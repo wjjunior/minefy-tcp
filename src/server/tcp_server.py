@@ -1,0 +1,121 @@
+"""Async TCP server for GalileoSky devices."""
+import asyncio
+import logging
+
+from src.config import config
+from src.database.engine import async_session
+from src.database.writer import DatabaseWriter
+from src.protocol.packet_parser import parse_packet, build_ack
+from src.server.connection import ConnectionHandler
+
+logger = logging.getLogger(__name__)
+
+
+class TcpServer:
+    def __init__(self):
+        self._server: asyncio.Server | None = None
+        self._connections: dict[str, ConnectionHandler] = {}
+        self._writer = DatabaseWriter(session_factory=async_session)
+        self._flush_task: asyncio.Task | None = None
+
+    async def start(self) -> None:
+        """Start the TCP server."""
+        self._server = await asyncio.start_server(
+            self._handle_connection,
+            host=config.tcp_host,
+            port=config.tcp_port,
+        )
+        self._flush_task = asyncio.create_task(self._periodic_flush())
+
+        addr = self._server.sockets[0].getsockname()
+        logger.info(f"TCP server listening on {addr[0]}:{addr[1]}")
+
+        async with self._server:
+            await self._server.serve_forever()
+
+    async def stop(self) -> None:
+        """Stop the TCP server."""
+        if self._flush_task:
+            self._flush_task.cancel()
+        if self._server:
+            self._server.close()
+            await self._server.wait_closed()
+        # Final flush
+        await self._writer.flush()
+        logger.info("TCP server stopped")
+
+    async def _handle_connection(
+        self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter
+    ) -> None:
+        """Handle a single device connection."""
+        peer = writer.get_extra_info("peername")
+        client_address = f"{peer[0]}:{peer[1]}" if peer else "unknown"
+        handler = ConnectionHandler(client_address)
+        self._connections[client_address] = handler
+
+        logger.info(f"[{client_address}] Connected")
+
+        try:
+            while True:
+                try:
+                    data = await asyncio.wait_for(
+                        reader.read(8192),
+                        timeout=config.socket_timeout,
+                    )
+                except asyncio.TimeoutError:
+                    logger.warning(f"[{client_address}] Socket timeout")
+                    break
+
+                if not data:
+                    logger.info(f"[{client_address}] Connection closed by peer")
+                    break
+
+                handler.feed_data(data)
+                packets = handler.extract_packets()
+
+                for packet in packets:
+                    try:
+                        result = parse_packet(packet)
+                        for record in result.records:
+                            imei = record.get("imei")
+                            if imei:
+                                self._writer.buffer_telemetry(imei, {
+                                    **record,
+                                    "raw_packet": packet,
+                                })
+
+                        # Send ACK
+                        ack = build_ack(packet)
+                        writer.write(ack)
+                        await writer.drain()
+
+                        if self._writer.should_flush():
+                            await self._writer.flush()
+
+                    except ValueError as e:
+                        logger.error(f"[{client_address}] Parse error: {e}")
+                    except Exception as e:
+                        logger.error(f"[{client_address}] Processing error: {e}")
+
+        except ConnectionResetError:
+            logger.warning(f"[{client_address}] Connection reset")
+        except Exception as e:
+            logger.error(f"[{client_address}] Unexpected error: {e}")
+        finally:
+            # Flush remaining data for this connection
+            await self._writer.flush()
+            writer.close()
+            self._connections.pop(client_address, None)
+            logger.info(
+                f"[{client_address}] Disconnected "
+                f"(packets={handler.packets_received}, bytes={handler.bytes_received})"
+            )
+
+    async def _periodic_flush(self) -> None:
+        """Periodically flush buffered telemetry to database."""
+        while True:
+            await asyncio.sleep(config.batch_flush_interval)
+            try:
+                await self._writer.flush()
+            except Exception as e:
+                logger.error(f"Periodic flush failed: {e}")
