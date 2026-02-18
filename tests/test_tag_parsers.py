@@ -1,0 +1,103 @@
+import struct
+from datetime import datetime, timezone
+
+from src.protocol.tag_parsers import (
+    parse_coordinates,
+    parse_datetime,
+    parse_elevation,
+    parse_hdop,
+    parse_imei,
+    parse_speed_direction,
+    parse_hardware_version,
+    parse_firmware_version,
+    parse_device_identifier,
+    parse_archive_record_number,
+    parse_can_a0,
+    parse_can_a1,
+    parse_can_b0,
+    parse_eco_drive,
+    dispatch_tag,
+)
+
+
+def test_parse_imei():
+    """IMEI '867959035419043' encoded as ASCII hex."""
+    imei_ascii = "867959035419043"
+    data = imei_ascii.encode("ascii")
+    assert len(data) == 15
+    result = parse_imei(data)
+    assert result["imei"] == "867959035419043"
+
+
+def test_parse_datetime():
+    """Unix timestamp 1704067200 = 2024-01-01 00:00:00 UTC."""
+    ts = 1704067200
+    data = struct.pack("<I", ts)
+    result = parse_datetime(data)
+    assert result["dateTime"] == datetime(2024, 1, 1, 0, 0, 0, tzinfo=timezone.utc)
+
+
+def test_parse_coordinates():
+    """Known GPS coordinates: lat=-23.550520, lon=-46.633308."""
+    lat_raw = int(-23.550520 * 1_000_000)
+    lon_raw = int(-46.633308 * 1_000_000)
+    # byte0: satellites=8, correctness=0 (valid) => 0x08
+    byte0 = (0 << 4) | 8
+    data = bytes([byte0]) + struct.pack("<i", lat_raw) + struct.pack("<i", lon_raw)
+    result = parse_coordinates(data)
+    assert result["satellites"] == 8
+    assert result["gps_valid"] is True
+    assert abs(result["latitude"] - (-23.550520)) < 0.000001
+    assert abs(result["longitude"] - (-46.633308)) < 0.000001
+
+
+def test_parse_speed_direction():
+    """Speed 85.5 km/h, direction 180.0 degrees."""
+    speed_raw = int(85.5 * 10)  # 855
+    direction_raw = int(180.0 * 10)  # 1800
+    data = struct.pack("<HH", speed_raw, direction_raw)
+    result = parse_speed_direction(data)
+    assert result["speed"] == 85.5
+    assert result["direction"] == 180.0
+
+
+def test_parse_elevation():
+    """Elevation 523 meters."""
+    data = struct.pack("<H", 523)
+    result = parse_elevation(data)
+    assert result["elevation"] == 523
+
+
+def test_parse_hdop():
+    """HDOP 1.2 (value 12, divided by 10)."""
+    data = bytes([12])
+    result = parse_hdop(data)
+    assert result["hdop"] == 1.2
+
+
+def test_parse_can_a1():
+    """CAN_A1: fuel=89.6%, coolant=72C, rpm=2569."""
+    # Byte 0: fuel = 0xE0 = 224 => 224*100/250 = 89.6
+    # Byte 1: coolant = 0x70 = 112 => 112-40 = 72
+    # Bytes 2-3: rpm = 0x2849 (BE) => 10313 / 4 = 2578.25
+    data = bytes([0xE0, 0x70, 0x28, 0x49])
+    result = parse_can_a1(data)
+    assert abs(result["fuelLevel"] - 89.6) < 0.1
+    assert result["coolantTemperature"] == 72
+    assert abs(result["engineSpeed"] - 2578) < 1
+
+
+def test_parse_eco_drive():
+    """EcoDrive: accel=0.15g, brake=0.08g, corner=0.12g."""
+    data = bytes([15, 8, 12, 5])
+    result = parse_eco_drive(data)
+    assert result["eco_accel"] == 0.15
+    assert result["eco_brake"] == 0.08
+    assert result["eco_cornering"] == 0.12
+
+
+def test_dispatch_tag_by_parser_name():
+    """dispatch_tag routes to the correct parser function by name."""
+    imei_data = "867959035419043".encode("ascii")
+    result = dispatch_tag("imei", imei_data, {})
+    assert result["imei"] == "867959035419043"
