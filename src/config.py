@@ -1,0 +1,25 @@
+import os
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Config:
+    db_host: str = os.getenv("DB_HOST", "localhost")
+    db_port: int = int(os.getenv("DB_PORT", "5433"))
+    db_name: str = os.getenv("DB_NAME", "minefy_tcp")
+    db_user: str = os.getenv("DB_USER", "minefy")
+    db_password: str = os.getenv("DB_PASSWORD", "minefy_secret")
+    tcp_port: int = int(os.getenv("TCP_PORT", "9281"))
+    tcp_host: str = os.getenv("TCP_HOST", "0.0.0.0")
+    log_level: str = os.getenv("LOG_LEVEL", "INFO")
+    connection_ttl: int = int(os.getenv("CONNECTION_TTL", "600"))
+    socket_timeout: int = int(os.getenv("SOCKET_TIMEOUT", "120"))
+    batch_size: int = int(os.getenv("BATCH_SIZE", "50"))
+    batch_flush_interval: float = float(os.getenv("BATCH_FLUSH_INTERVAL", "5.0"))
+
+    @property
+    def database_url(self) -> str:
+        return f"postgresql+asyncpg://{self.db_user}:{self.db_password}@{self.db_host}:{self.db_port}/{self.db_name}"
+
+
+config = Config()

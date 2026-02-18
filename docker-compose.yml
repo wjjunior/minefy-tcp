@@ -1,0 +1,44 @@
+services:
+  minefy-tcp-db:
+    image: postgis/postgis:16-3.4
+    restart: always
+    container_name: minefy-tcp-db
+    environment:
+      POSTGRES_DB: ${DB_NAME:-minefy_tcp}
+      POSTGRES_USER: ${DB_USER:-minefy}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-minefy_secret}
+      TZ: America/Sao_Paulo
+      PGTZ: America/Sao_Paulo
+    ports:
+      - "${DB_EXTERNAL_PORT:-5433}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - minefy-net
+
+  minefy-tcp:
+    build: .
+    restart: always
+    container_name: minefy-tcp
+    depends_on:
+      - minefy-tcp-db
+    environment:
+      DB_HOST: minefy-tcp-db
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-minefy_tcp}
+      DB_USER: ${DB_USER:-minefy}
+      DB_PASSWORD: ${DB_PASSWORD:-minefy_secret}
+      TCP_PORT: ${TCP_PORT:-9281}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      TZ: America/Sao_Paulo
+    ports:
+      - "${TCP_PORT:-9281}:9281"
+    networks:
+      - minefy-net
+
+volumes:
+  pgdata:
+
+networks:
+  minefy-net:
+    driver: bridge
