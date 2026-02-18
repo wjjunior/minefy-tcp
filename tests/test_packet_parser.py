@@ -1,0 +1,61 @@
+import struct
+
+from src.protocol.crc import calculate_crc
+from src.protocol.packet_parser import parse_packet, PacketType
+
+
+def _build_main_packet(payload: bytes) -> bytes:
+    """Helper: build a valid main packet with header, length, payload, CRC."""
+    header = b"\x01"
+    length = len(payload).to_bytes(2, "little")
+    packet_without_crc = header + length + payload
+    crc = calculate_crc(packet_without_crc).to_bytes(2, "little")
+    return packet_without_crc + crc
+
+
+def test_parse_minimal_packet_with_imei():
+    """Parse a packet containing just an IMEI tag."""
+    # Tag 0x03 (IMEI), length=15, value='867959035419043'
+    imei = b"867959035419043"
+    payload = b"\x03" + imei
+    packet = _build_main_packet(payload)
+
+    result = parse_packet(packet)
+    assert result.packet_type == PacketType.MAIN
+    assert len(result.records) == 1
+    assert result.records[0]["imei"] == "867959035419043"
+
+
+def test_parse_packet_with_datetime_and_coordinates():
+    """Parse a packet with IMEI + DateTime + Coordinates."""
+    imei = b"867959035419043"
+    ts = struct.pack("<I", 1704067200)
+    lat = struct.pack("<i", int(-23.55052 * 1_000_000))
+    lon = struct.pack("<i", int(-46.63331 * 1_000_000))
+    coords = bytes([(0 << 4) | 8]) + lat + lon
+
+    payload = b"\x03" + imei + b"\x20" + ts + b"\x30" + coords
+    packet = _build_main_packet(payload)
+
+    result = parse_packet(packet)
+    assert len(result.records) == 1
+    record = result.records[0]
+    assert record["imei"] == "867959035419043"
+    assert record["dateTime"].year == 2024
+    assert abs(record["latitude"] - (-23.55052)) < 0.00001
+
+
+def test_parse_packet_invalid_crc_raises():
+    """Packet with bad CRC should raise ValueError."""
+    packet = bytes.fromhex("010600030000FFFF")
+    import pytest
+    with pytest.raises(ValueError, match="CRC"):
+        parse_packet(packet)
+
+
+def test_parse_unknown_header_raises():
+    """Unknown header byte should raise ValueError."""
+    import pytest
+    bad_packet = b"\x99\x04\x00\x03\x00\x00"
+    with pytest.raises(ValueError, match="header"):
+        parse_packet(bad_packet)
