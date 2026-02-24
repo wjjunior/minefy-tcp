@@ -41,11 +41,15 @@ LOG_LEVEL="${LOG_LEVEL:-INFO}"
 
 info "Setting up minefy-tcp in: $PROJECT_DIR"
 
-# ─── Detect package manager ────────────────────────────────
+# ─── Detect package manager and setup PATH early ───────────
 if command -v brew &>/dev/null; then
     PKG_MANAGER="brew"
+    BREW_PREFIX="$(brew --prefix)"
+    # Add brew + postgresql binaries to PATH immediately
+    export PATH="$BREW_PREFIX/opt/postgresql@16/bin:$BREW_PREFIX/opt/python@3/bin:$BREW_PREFIX/bin:$PATH"
 elif command -v apt-get &>/dev/null; then
     PKG_MANAGER="apt"
+    BREW_PREFIX=""
 else
     fail "No supported package manager found (brew or apt)."
 fi
@@ -55,16 +59,13 @@ info "Using package manager: $PKG_MANAGER"
 info "Installing system packages..."
 
 if [[ "$PKG_MANAGER" == "brew" ]]; then
-    # Skip brew update — OpenClaw's linuxbrew may not have a remote configured
     HOMEBREW_NO_AUTO_UPDATE=1 brew install python@3 postgresql@16 postgis 2>/dev/null || {
         warn "Some packages may already be installed, continuing..."
     }
 
-    # Ensure brew binaries are on PATH
-    BREW_PREFIX="$(brew --prefix)"
-    export PATH="$BREW_PREFIX/opt/postgresql@16/bin:$BREW_PREFIX/bin:$PATH"
+    # Refresh PATH after install (postgresql bin may not have existed before)
+    export PATH="$BREW_PREFIX/opt/postgresql@16/bin:$BREW_PREFIX/opt/python@3/bin:$BREW_PREFIX/bin:$PATH"
 
-    # PostgreSQL data directory for brew
     PG_DATA="$BREW_PREFIX/var/postgresql@16"
 else
     apt-get update -qq
@@ -74,22 +75,50 @@ else
         > /dev/null 2>&1
     PG_DATA="/var/lib/postgresql/data"
 fi
+
+# Verify PostgreSQL binaries are available
+if ! command -v pg_ctl &>/dev/null; then
+    # Try to find pg_ctl in common locations
+    for candidate in \
+        "$BREW_PREFIX/opt/postgresql@16/bin" \
+        "$BREW_PREFIX/Cellar/postgresql@16"/*/bin \
+        /usr/lib/postgresql/*/bin; do
+        if [[ -x "$candidate/pg_ctl" ]]; then
+            export PATH="$candidate:$PATH"
+            info "Found PostgreSQL binaries in: $candidate"
+            break
+        fi
+    done
+fi
+
+command -v pg_ctl &>/dev/null || fail "pg_ctl not found. PostgreSQL installation may have failed."
+command -v initdb &>/dev/null || fail "initdb not found. PostgreSQL installation may have failed."
+
 info "System packages installed."
+info "pg_ctl: $(which pg_ctl)"
 
 # ─── 2. Start PostgreSQL ────────────────────────────────────
 info "Starting PostgreSQL..."
 
 if [[ "$PKG_MANAGER" == "brew" ]]; then
-    # Initialize database if needed
-    if [[ ! -d "$PG_DATA" ]] || [[ -z "$(ls -A "$PG_DATA" 2>/dev/null)" ]]; then
+    # Create data directory if needed
+    mkdir -p "$PG_DATA"
+
+    # Initialize database if empty
+    if [[ -z "$(ls -A "$PG_DATA" 2>/dev/null)" ]]; then
         info "Initializing PostgreSQL database..."
-        initdb -D "$PG_DATA" --username="$(whoami)" 2>/dev/null || true
+        initdb -D "$PG_DATA" --username="$(whoami)"
     fi
 
-    # Start PostgreSQL via brew services or pg_ctl
-    brew services start postgresql@16 2>/dev/null || \
-        pg_ctl -D "$PG_DATA" -l "$BREW_PREFIX/var/log/postgresql@16.log" start 2>/dev/null || \
-        warn "Could not auto-start PostgreSQL."
+    # Create log directory
+    mkdir -p "$BREW_PREFIX/var/log"
+
+    # Start PostgreSQL via pg_ctl (brew services may not work in containers)
+    if pg_isready &>/dev/null; then
+        info "PostgreSQL is already running."
+    else
+        pg_ctl -D "$PG_DATA" -l "$BREW_PREFIX/var/log/postgresql@16.log" start
+    fi
 
     # Wait for PostgreSQL to be ready
     for i in $(seq 1 15); do
@@ -97,6 +126,8 @@ if [[ "$PKG_MANAGER" == "brew" ]]; then
             break
         fi
         if [[ $i -eq 15 ]]; then
+            warn "PostgreSQL log:"
+            tail -20 "$BREW_PREFIX/var/log/postgresql@16.log" 2>/dev/null || true
             fail "PostgreSQL did not become ready in time."
         fi
         sleep 1
@@ -133,13 +164,13 @@ run_psql() {
     fi
 }
 
-# Create user
+# Create user (skip if already exists)
 run_psql -tc "SELECT 1 FROM pg_roles WHERE rolname='$DB_USER'" 2>/dev/null | grep -q 1 || \
-    run_psql -c "CREATE USER $DB_USER WITH PASSWORD '$DB_PASSWORD';" 2>/dev/null
+    run_psql -c "CREATE USER $DB_USER WITH PASSWORD '$DB_PASSWORD';"
 
-# Create database
+# Create database (skip if already exists)
 run_psql -tc "SELECT 1 FROM pg_database WHERE datname='$DB_NAME'" 2>/dev/null | grep -q 1 || \
-    run_psql -c "CREATE DATABASE $DB_NAME OWNER $DB_USER;" 2>/dev/null
+    run_psql -c "CREATE DATABASE $DB_NAME OWNER $DB_USER;"
 
 # Enable PostGIS extension
 run_psql -d "$DB_NAME" -c 'CREATE EXTENSION IF NOT EXISTS postgis;' 2>/dev/null || \
@@ -153,13 +184,7 @@ if [[ -n "$PG_HBA" ]] && [[ -f "$PG_HBA" ]] && ! grep -q "$DB_USER" "$PG_HBA" 2>
     info "Configuring PostgreSQL authentication..."
     echo "local   $DB_NAME   $DB_USER   md5" >> "$PG_HBA"
     echo "host    $DB_NAME   $DB_USER   127.0.0.1/32   md5" >> "$PG_HBA"
-    # Reload PostgreSQL config
-    if [[ "$PKG_MANAGER" == "brew" ]]; then
-        pg_ctl -D "$PG_DATA" reload 2>/dev/null || true
-    else
-        su - postgres -c "pg_ctl reload" 2>/dev/null || \
-            service postgresql reload 2>/dev/null || true
-    fi
+    pg_ctl -D "$PG_DATA" reload 2>/dev/null || true
 fi
 
 # ─── 5. Create Python venv and install deps ────────────────
@@ -168,8 +193,7 @@ cd "$PROJECT_DIR"
 
 PYTHON_BIN="python3"
 if [[ "$PKG_MANAGER" == "brew" ]]; then
-    # Prefer brew's python3
-    BREW_PYTHON="$BREW_PREFIX/bin/python3"
+    BREW_PYTHON="$BREW_PREFIX/opt/python@3/bin/python3"
     [[ -x "$BREW_PYTHON" ]] && PYTHON_BIN="$BREW_PYTHON"
 fi
 
@@ -222,8 +246,9 @@ info "Migrations applied."
 # ─── 8. Create start/stop helper scripts ───────────────────
 info "Creating helper scripts..."
 
-# Resolve paths for embedded scripts
-BREW_PREFIX_RESOLVED="${BREW_PREFIX:-/usr/local}"
+# Store the pg_ctl path found during setup
+PG_CTL_PATH="$(which pg_ctl)"
+PG_BIN_DIR="$(dirname "$PG_CTL_PATH")"
 
 cat > "$PROJECT_DIR/start.sh" <<STARTEOF
 #!/usr/bin/env bash
@@ -237,15 +262,14 @@ if [[ -f "\$PIDFILE" ]] && kill -0 "\$(cat "\$PIDFILE")" 2>/dev/null; then
     exit 1
 fi
 
-# Ensure brew binaries are on PATH
-export PATH="$BREW_PREFIX_RESOLVED/opt/postgresql@16/bin:$BREW_PREFIX_RESOLVED/bin:\$PATH"
+# Ensure PostgreSQL and brew binaries are on PATH
+export PATH="$PG_BIN_DIR:$BREW_PREFIX/bin:\$PATH"
 
 # Ensure PostgreSQL is running
-if command -v brew &>/dev/null; then
-    brew services start postgresql@16 2>/dev/null || \
-        pg_ctl -D "$BREW_PREFIX_RESOLVED/var/postgresql@16" -l "$BREW_PREFIX_RESOLVED/var/log/postgresql@16.log" start 2>/dev/null || true
-else
-    service postgresql start 2>/dev/null || true
+if ! pg_isready &>/dev/null; then
+    echo "Starting PostgreSQL..."
+    pg_ctl -D "$PG_DATA" -l "$BREW_PREFIX/var/log/postgresql@16.log" start
+    sleep 2
 fi
 
 # Load environment
@@ -278,7 +302,6 @@ PID=$(cat "$PIDFILE")
 if kill -0 "$PID" 2>/dev/null; then
     echo "Stopping server (PID $PID)..."
     kill "$PID"
-    # Wait up to 10s for graceful shutdown
     for i in $(seq 1 10); do
         if ! kill -0 "$PID" 2>/dev/null; then
             break
@@ -307,16 +330,11 @@ cat > "$PROJECT_DIR/autostart.sh" <<AUTOEOF
 # Auto-start minefy-tcp on container boot
 # Add to crontab: @reboot $PROJECT_DIR/autostart.sh
 set -euo pipefail
-DIR="\$(cd "\$(dirname "\$0")" && pwd)"
 
-# Ensure brew PATH
-export PATH="$BREW_PREFIX_RESOLVED/opt/postgresql@16/bin:$BREW_PREFIX_RESOLVED/bin:\$PATH"
+export PATH="$PG_BIN_DIR:$BREW_PREFIX/bin:\$PATH"
 
-# Wait for container to be fully up
 sleep 5
-
-# Start the application (start.sh handles PostgreSQL)
-bash "\$DIR/start.sh"
+bash "$PROJECT_DIR/start.sh"
 AUTOEOF
 chmod +x "$PROJECT_DIR/autostart.sh"
 
