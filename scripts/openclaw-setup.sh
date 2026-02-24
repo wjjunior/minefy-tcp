@@ -55,8 +55,8 @@ info "Using package manager: $PKG_MANAGER"
 info "Installing system packages..."
 
 if [[ "$PKG_MANAGER" == "brew" ]]; then
-    brew update --quiet
-    brew install python@3 postgresql@16 postgis 2>/dev/null || {
+    # Skip brew update — OpenClaw's linuxbrew may not have a remote configured
+    HOMEBREW_NO_AUTO_UPDATE=1 brew install python@3 postgresql@16 postgis 2>/dev/null || {
         warn "Some packages may already be installed, continuing..."
     }
 
