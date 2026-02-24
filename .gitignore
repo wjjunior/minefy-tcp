@@ -6,3 +6,9 @@ dist/
 .pytest_cache/
 .coverage
 pgdata/
+.venv/
+logs/
+start.sh
+stop.sh
+autostart.sh
+.minefy-tcp.pid
