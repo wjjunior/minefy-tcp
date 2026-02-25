@@ -39,10 +39,11 @@ export class TelemetryGateway
   ) {}
 
   async afterInit(): Promise<void> {
-    const redisUrl = this.configService.get<string>(
-      'REDIS_URL',
-      'redis://localhost:6379/0',
-    );
+    // Support either REDIS_URL or REDIS_HOST/REDIS_PORT for compatibility across PRs
+    const redisUrlFromEnv = this.configService.get<string>('REDIS_URL');
+    const redisHost = this.configService.get<string>('REDIS_HOST', 'localhost');
+    const redisPort = this.configService.get<number>('REDIS_PORT', 6379);
+    const redisUrl = redisUrlFromEnv || `redis://${redisHost}:${redisPort}/0`;
 
     try {
       this.subscriber = createClient({ url: redisUrl }) as RedisClientType;
