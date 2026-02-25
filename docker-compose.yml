@@ -18,7 +18,7 @@ services:
       - minefy-net
 
   minefy-tcp:
-    build: .
+    build: ./ingestor
     restart: always
     container_name: minefy-tcp
     depends_on:
@@ -31,9 +31,19 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:-minefy_secret}
       TCP_PORT: ${TCP_PORT:-9281}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      REDIS_URL: redis://redis:6379/0
       TZ: America/Sao_Paulo
     ports:
       - "${TCP_PORT:-9281}:9281"
+    networks:
+      - minefy-net
+
+  redis:
+    image: redis:7-alpine
+    restart: always
+    container_name: minefy-redis
+    ports:
+      - "127.0.0.1:6379:6379"
     networks:
       - minefy-net
 
