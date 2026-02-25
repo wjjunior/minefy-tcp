@@ -4,9 +4,8 @@ import {
   ExecutionContext,
   ForbiddenException,
 } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { User, UserRole } from '../../entities/user.entity';
+import { DataSource } from 'typeorm';
+import { UserRole } from '../../entities/user.entity';
 import { JwtPayload } from '../../auth/jwt.strategy';
 
 /**
@@ -20,10 +19,7 @@ import { JwtPayload } from '../../auth/jwt.strategy';
  */
 @Injectable()
 export class OperationGuard implements CanActivate {
-  constructor(
-    @InjectRepository(User)
-    private readonly userRepository: Repository<User>,
-  ) {}
+  constructor(private readonly dataSource: DataSource) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest();
@@ -52,21 +48,18 @@ export class OperationGuard implements CanActivate {
       return true;
     }
 
-    // Check user_operations junction table
-    const userWithOps = await this.userRepository.findOne({
-      where: { id: user.sub },
-      relations: ['operations'],
-    });
+    // Check user_operations junction table via COUNT to avoid loading all operations
+    const count = await this.dataSource
+      .createQueryBuilder()
+      .select('1')
+      .from('user_operations', 'uo')
+      .where('uo.user_id = :userId AND uo.operation_id = :operationId', {
+        userId: user.sub,
+        operationId,
+      })
+      .getCount();
 
-    if (!userWithOps) {
-      throw new ForbiddenException('User not found');
-    }
-
-    const hasAccess = userWithOps.operations.some(
-      (op) => op.id === operationId,
-    );
-
-    if (!hasAccess) {
+    if (count === 0) {
       throw new ForbiddenException(
         'You do not have access to this operation',
       );

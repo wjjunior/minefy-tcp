@@ -2,8 +2,10 @@ import {
   Repository,
   FindManyOptions,
   FindOneOptions,
+  FindOptionsWhere,
   SelectQueryBuilder,
   ObjectLiteral,
+  QueryRunner,
 } from 'typeorm';
 import { TenantContext } from './tenant.context';
 
@@ -14,7 +16,7 @@ import { TenantContext } from './tenant.context';
  * Usage: extend this instead of Repository<T> for tenant-scoped entities.
  */
 export class TenantBaseRepository<T extends ObjectLiteral> extends Repository<T> {
-  private applyTenantFilter<O extends { where?: any }>(options?: O): O {
+  private applyTenantFilter<O extends FindManyOptions<T> | FindOneOptions<T>>(options?: O): O {
     if (TenantContext.isSuperAdmin()) {
       return options ?? ({} as O);
     }
@@ -25,11 +27,14 @@ export class TenantBaseRepository<T extends ObjectLiteral> extends Repository<T>
     }
 
     const opts = options ?? ({} as O);
+    const tenantFilter = { tenantId } as unknown as FindOptionsWhere<T>;
 
     if (Array.isArray(opts.where)) {
-      opts.where = opts.where.map((w: any) => ({ ...w, tenantId }));
+      opts.where = (opts.where as FindOptionsWhere<T>[]).map(
+        (w) => ({ ...w, ...tenantFilter }),
+      );
     } else {
-      opts.where = { ...(opts.where || {}), tenantId };
+      opts.where = { ...(opts.where as FindOptionsWhere<T>), ...tenantFilter };
     }
 
     return opts;
@@ -49,7 +54,7 @@ export class TenantBaseRepository<T extends ObjectLiteral> extends Repository<T>
 
   override createQueryBuilder(
     alias?: string,
-    queryRunner?: any,
+    queryRunner?: QueryRunner,
   ): SelectQueryBuilder<T> {
     const qb = super.createQueryBuilder(alias, queryRunner);
 
