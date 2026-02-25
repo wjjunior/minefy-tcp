@@ -40,7 +40,7 @@ docker-compose down || true
 # Pull latest images
 echo ""
 echo "📦 Pulling latest base images..."
-docker-compose pull postgres redis || true
+docker-compose pull minefy-tcp-db redis || true
 
 # Build services
 echo ""

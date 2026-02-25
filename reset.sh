@@ -26,16 +26,8 @@ if [[ ! $REPLY =~ ^yes$ ]]; then
     exit 0
 fi
 
-echo "🛑 Stopping containers..."
-docker-compose down || true
-
-echo ""
-echo "🗑️  Removing volumes..."
-docker-compose down -v
-
-echo ""
-echo "🧹 Removing images..."
-docker-compose down --rmi local || true
+echo "🛑 Stopping containers, removing volumes and images..."
+docker-compose down -v --rmi local || true
 
 echo ""
 echo "✅ Reset complete!"
