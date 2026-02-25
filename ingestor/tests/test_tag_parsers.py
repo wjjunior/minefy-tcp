@@ -96,6 +96,39 @@ def test_parse_eco_drive():
     assert result["eco_cornering"] == 0.12
 
 
+def test_parse_coordinates_invalid_gps():
+    """When correctness != 0, gps_valid should be False."""
+    lat_raw = int(-23.550520 * 1_000_000)
+    lon_raw = int(-46.633308 * 1_000_000)
+    # correctness=1 (invalid), satellites=5
+    byte0 = (1 << 4) | 5
+    data = bytes([byte0]) + struct.pack("<i", lat_raw) + struct.pack("<i", lon_raw)
+    result = parse_coordinates(data)
+    assert result["gps_valid"] is False
+    assert result["satellites"] == 5
+
+
+def test_parse_elevation_zero():
+    """Elevation of 0 meters."""
+    data = struct.pack("<H", 0)
+    result = parse_elevation(data)
+    assert result["elevation"] == 0
+
+
+def test_parse_elevation_max():
+    """Elevation at max uint16 value."""
+    data = struct.pack("<H", 65535)
+    result = parse_elevation(data)
+    assert result["elevation"] == 65535
+
+
+def test_parse_hdop_zero():
+    """HDOP of 0."""
+    data = bytes([0])
+    result = parse_hdop(data)
+    assert result["hdop"] == 0.0
+
+
 def test_dispatch_tag_by_parser_name():
     """dispatch_tag routes to the correct parser function by name."""
     imei_data = "867959035419043".encode("ascii")
