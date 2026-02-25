@@ -11,7 +11,10 @@
     "start:dev": "ts-node -r tsconfig-paths/register src/main.ts",
     "start:prod": "node dist/main",
     "lint": "eslint \"{src,test}/**/*.ts\" --fix",
-    "test": "jest"
+    "test": "jest",
+    "test:load": "ts-node -r tsconfig-paths/register test/load/run-load-test.ts",
+    "test:load:devices": "ts-node -r tsconfig-paths/register test/load/device-simulator.ts",
+    "test:load:clients": "ts-node -r tsconfig-paths/register test/load/client-simulator.ts"
   },
   "dependencies": {
     "@nestjs/common": "^10.4.0",
@@ -27,6 +30,7 @@
     "bcrypt": "^6.0.0",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.1",
+    "ioredis": "^5.9.3",
     "passport": "^0.7.0",
     "passport-jwt": "^4.0.1",
     "pg": "^8.13.0",

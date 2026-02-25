@@ -54,6 +54,12 @@ import { ConnectionLog } from './entities/connection-log.entity';
         ],
       }),
     }),
+    ThrottlerModule.forRoot([
+      {
+        ttl: 60000, // 60 seconds
+        limit: 100, // 100 requests per minute
+      },
+    ]),
     HealthModule,
     AuthModule,
     UsersModule,
