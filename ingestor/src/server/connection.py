@@ -31,6 +31,16 @@ class ConnectionHandler:
         """Extract all complete packets from the buffer.
 
         Returns a list of complete packet bytes. Incomplete data stays in the buffer.
+        
+        Edge cases handled:
+        - Unknown headers (0x01, 0x08): Dropped byte-by-byte until known header found
+        - Oversized packets: Logged and dropped if exceeding MAX_PACKET_SIZE
+        - CRC failures: Logged, counter incremented, packet dropped
+        - Fragmented packets: Buffered until complete before extraction
+        - Incomplete packets: Remain in buffer until more data arrives
+        
+        Returns:
+            List of complete, valid packets with correct CRC
         """
         packets = []
 
