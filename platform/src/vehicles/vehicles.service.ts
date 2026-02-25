@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException, ForbiddenException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { Vehicle } from '../entities/vehicle.entity';
+import { Vehicle, VehicleStatus, VehicleType } from '../entities/vehicle.entity';
 import { CreateVehicleDto } from './dto/create-vehicle.dto';
 import { UpdateVehicleDto } from './dto/update-vehicle.dto';
 import { ListVehicleDto } from './dto/list-vehicle.dto';
@@ -39,17 +39,16 @@ export class VehiclesService {
       }
     }
 
-    const v = this.vehicleRepo.create({
-      operationId: dto.operationId,
-      plate: dto.plate,
-      model: dto.model ?? null,
-      year: dto.year ?? null,
-      type: dto.type ?? undefined,
-      color: dto.color ?? null,
-      chassis: dto.chassis ?? null,
-      currentDeviceId: dto.currentDeviceId ?? null,
-      status: dto.status ?? undefined,
-    } as Partial<Vehicle>);
+    const v = this.vehicleRepo.create();
+    v.operationId = dto.operationId;
+    v.plate = dto.plate;
+    v.model = dto.model ?? null;
+    v.year = dto.year ?? null;
+    v.type = dto.type ?? VehicleType.OTHER;
+    v.color = dto.color ?? null;
+    v.chassis = dto.chassis ?? null;
+    v.currentDeviceId = dto.currentDeviceId ?? null;
+    v.status = dto.status ?? VehicleStatus.ACTIVE;
 
     try {
       return await this.vehicleRepo.save(v);

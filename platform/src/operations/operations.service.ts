@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { Operation } from '../entities/operation.entity';
+import { Operation, OperationStatus } from '../entities/operation.entity';
 import { CreateOperationDto } from './dto/create-operation.dto';
 import { UpdateOperationDto } from './dto/update-operation.dto';
 import { ListOperationsDto } from './dto/list-operation.dto';
@@ -15,18 +15,20 @@ export class OperationsService {
   ) {}
 
   async create(dto: CreateOperationDto, caller: JwtPayload): Promise<Operation> {
-    const op = this.opRepo.create({
-      name: dto.name,
-      type: dto.type,
-      address: dto.address ?? null,
-      contractId: dto.contractId ?? null,
-      timezone: dto.timezone,
-      status: dto.status ?? undefined,
-      settings: dto.settings ?? null,
-      centerPoint: dto.centerPoint ?? null,
-      area: dto.area ?? null,
-      tenantId: caller.tenantId,
-    } as Partial<Operation>);
+    if (!caller.tenantId) {
+      throw new ForbiddenException('Tenant ID is required');
+    }
+
+    const op = this.opRepo.create();
+    op.name = dto.name;
+    op.type = dto.type;
+    op.address = dto.address ?? null;
+    op.timezone = dto.timezone;
+    op.status = dto.status ?? OperationStatus.ACTIVE;
+    op.settings = dto.settings ?? null;
+    op.centerPoint = dto.centerPoint ?? null;
+    op.area = dto.area ?? null;
+    op.tenantId = caller.tenantId;
 
     return this.opRepo.save(op);
   }
