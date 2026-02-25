@@ -20,14 +20,18 @@ class DatabaseWriter:
         self._device_cache: dict[str, int] = {}  # imei -> device_id
 
     def buffer_telemetry(self, imei: str, record: dict[str, Any]) -> None:
-        """Add a parsed telemetry record to the write buffer."""
+        """Add a parsed telemetry record to the write buffer.
+        
+        The record may include device metadata (hardwareVersion, firmwareVersion, deviceIdentifier)
+        which will be used for auto-registration and updates.
+        """
         self._buffer.append({"imei": imei, **record})
 
     def should_flush(self) -> bool:
         return len(self._buffer) >= self._batch_size
 
     async def flush(self) -> int:
-        """Write all buffered records to the database. Returns number of rows written."""
+        """Write all buffered records to the database using bulk insert. Returns number of rows written."""
         if not self._buffer:
             return 0
 
@@ -38,46 +42,82 @@ class DatabaseWriter:
         try:
             async with self._session_factory() as session:
                 async with session.begin():
+                    # Group rows by device to minimize lookups
+                    device_groups: dict[str, list[dict]] = {}
+                    device_info_map: dict[str, dict] = {}
+                    
                     for row in rows_to_write:
                         imei = row.pop("imei")
-                        device_id = await self._get_or_create_device(session, imei)
+                        
+                        # Extract device metadata for auto-registration
+                        device_info = {}
+                        for key in ["hardwareVersion", "firmwareVersion", "deviceIdentifier"]:
+                            if key in row:
+                                device_info[key] = row[key]
+                        
+                        if device_info and imei not in device_info_map:
+                            device_info_map[imei] = device_info
+                        
+                        device_groups.setdefault(imei, []).append(row)
 
-                        telemetry = Telemetry(
-                            device_id=device_id,
-                            recorded_at=row.get("dateTime", datetime.now(timezone.utc)),
-                            latitude=row.get("latitude"),
-                            longitude=row.get("longitude"),
-                            satellites=row.get("satellites"),
-                            gps_valid=row.get("gps_valid"),
-                            speed=row.get("speed"),
-                            direction=row.get("direction"),
-                            elevation=row.get("elevation"),
-                            hdop=row.get("hdop"),
-                            fuel_level=row.get("fuelLevel"),
-                            coolant_temp=row.get("coolantTemperature"),
-                            engine_rpm=row.get("engineSpeed"),
-                            fuel_used=row.get("fuelUsed"),
-                            mileage=row.get("mileage"),
-                            eco_accel=row.get("eco_accel"),
-                            eco_brake=row.get("eco_brake"),
-                            eco_cornering=row.get("eco_cornering"),
-                            extended_data=row.get("extended_data", {}),
-                            raw_packet=row.get("raw_packet"),
+                    # Build bulk insert data
+                    bulk_data = []
+                    for imei, rows in device_groups.items():
+                        device_info = device_info_map.get(imei)
+                        device_id = await self._get_or_create_device(session, imei, device_info)
+                        for row in rows:
+                            bulk_data.append({
+                                "device_id": device_id,
+                                "recorded_at": row.get("dateTime", datetime.now(timezone.utc)),
+                                "latitude": row.get("latitude"),
+                                "longitude": row.get("longitude"),
+                                "satellites": row.get("satellites"),
+                                "gps_valid": row.get("gps_valid"),
+                                "speed": row.get("speed"),
+                                "direction": row.get("direction"),
+                                "elevation": row.get("elevation"),
+                                "hdop": row.get("hdop"),
+                                "fuel_level": row.get("fuelLevel"),
+                                "coolant_temp": row.get("coolantTemperature"),
+                                "engine_rpm": row.get("engineSpeed"),
+                                "fuel_used": row.get("fuelUsed"),
+                                "mileage": row.get("mileage"),
+                                "eco_accel": row.get("eco_accel"),
+                                "eco_brake": row.get("eco_brake"),
+                                "eco_cornering": row.get("eco_cornering"),
+                                "extended_data": row.get("extended_data", {}),
+                                "raw_packet": row.get("raw_packet"),
+                            })
+
+                    # Bulk insert all telemetry records at once
+                    if bulk_data:
+                        await session.execute(
+                            Telemetry.__table__.insert(), bulk_data
                         )
-                        session.add(telemetry)
-                        count += 1
+                        count = len(bulk_data)
 
-            logger.info(f"Flushed {count} telemetry rows to database")
+            logger.info(f"Flushed {count} telemetry rows to database (bulk insert)")
         except Exception as e:
-            logger.error(f"Failed to flush telemetry: {e}")
+            logger.error(f"Failed to flush telemetry: {e}", exc_info=True)
             # Put rows back in buffer for retry
             self._buffer = rows_to_write + self._buffer
             raise
 
         return count
 
-    async def _get_or_create_device(self, session: AsyncSession, imei: str) -> int:
-        """Get device_id from cache or create new device record."""
+    async def _get_or_create_device(
+        self, session: AsyncSession, imei: str, device_info: dict | None = None
+    ) -> int:
+        """Get device_id from cache or create new device record with auto-registration.
+        
+        Args:
+            session: Database session
+            imei: Device IMEI
+            device_info: Optional dict with hw_version, fw_version, device_id from protocol
+        
+        Returns:
+            Device ID
+        """
         if imei in self._device_cache:
             return self._device_cache[imei]
 
@@ -85,9 +125,53 @@ class DatabaseWriter:
         device = result.scalar_one_or_none()
 
         if device is None:
-            device = Device(imei=imei)
+            # Auto-register new device
+            device = Device(
+                imei=imei,
+                hw_version=device_info.get("hardwareVersion") if device_info else None,
+                fw_version=device_info.get("firmwareVersion") if device_info else None,
+                device_id=device_info.get("deviceIdentifier") if device_info else None,
+            )
             session.add(device)
             await session.flush()
+            
+            logger.info(
+                "Auto-registered new device",
+                extra={
+                    "event": "device_auto_registered",
+                    "imei": imei,
+                    "device_id": device.id,
+                    "hw_version": device.hw_version,
+                    "fw_version": device.fw_version,
+                    "device_identifier": device.device_id,
+                },
+            )
+        else:
+            # Update device metadata if provided
+            if device_info:
+                updated = False
+                if "hardwareVersion" in device_info and device.hw_version != device_info["hardwareVersion"]:
+                    device.hw_version = device_info["hardwareVersion"]
+                    updated = True
+                if "firmwareVersion" in device_info and device.fw_version != device_info["firmwareVersion"]:
+                    device.fw_version = device_info["firmwareVersion"]
+                    updated = True
+                if "deviceIdentifier" in device_info and device.device_id != device_info["deviceIdentifier"]:
+                    device.device_id = device_info["deviceIdentifier"]
+                    updated = True
+                
+                if updated:
+                    logger.info(
+                        "Updated device metadata",
+                        extra={
+                            "event": "device_metadata_updated",
+                            "imei": imei,
+                            "device_id": device.id,
+                            "hw_version": device.hw_version,
+                            "fw_version": device.fw_version,
+                            "device_identifier": device.device_id,
+                        },
+                    )
 
         self._device_cache[imei] = device.id
         return device.id
