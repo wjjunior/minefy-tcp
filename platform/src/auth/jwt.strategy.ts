@@ -9,6 +9,7 @@ export interface JwtPayload {
   tenantId: number | null;
   role: UserRole;
   email: string;
+  type: 'access' | 'refresh';
 }
 
 @Injectable()
