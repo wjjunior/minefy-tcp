@@ -17,6 +17,7 @@ if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
 # Import models for autogenerate support
+import geoalchemy2  # noqa: F401 — required for PostGIS type reflection
 from src.database.models import Base
 from src.config import config as app_config
 

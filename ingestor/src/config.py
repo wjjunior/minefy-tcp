@@ -16,6 +16,7 @@ class Config:
     socket_timeout: int = int(os.getenv("SOCKET_TIMEOUT", "120"))
     batch_size: int = int(os.getenv("BATCH_SIZE", "50"))
     batch_flush_interval: float = float(os.getenv("BATCH_FLUSH_INTERVAL", "5.0"))
+    redis_url: str = os.getenv("REDIS_URL", "redis://localhost:6379/0")
 
     @property
     def database_url(self) -> str:
