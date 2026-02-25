@@ -8,6 +8,7 @@ import { AuthModule } from './auth/auth.module';
 import { UsersModule } from './users/users.module';
 import { TenantModule, TenantMiddleware } from './common/tenant';
 import { RolesGuard } from './common/rbac';
+import { WebSocketModule } from './websocket/websocket.module';
 import { Tenant } from './entities/tenant.entity';
 import { Contract } from './entities/contract.entity';
 import { Operation } from './entities/operation.entity';
@@ -53,10 +54,17 @@ import { ConnectionLog } from './entities/connection-log.entity';
         ],
       }),
     }),
+    ThrottlerModule.forRoot([
+      {
+        ttl: 60000, // 60 seconds
+        limit: 100, // 100 requests per minute
+      },
+    ]),
     HealthModule,
     AuthModule,
     UsersModule,
     TenantModule,
+    WebSocketModule,
   ],
   providers: [
     {
