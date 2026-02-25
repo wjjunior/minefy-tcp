@@ -1,0 +1,92 @@
+#!/bin/bash
+# ─────────────────────────────────────────────────────
+# setup.sh - Minefy TCP Development Environment Setup
+# MNY-68: Initial setup script
+# ─────────────────────────────────────────────────────
+
+set -e
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$SCRIPT_DIR"
+
+echo "🚀 Minefy TCP - Development Environment Setup"
+echo "================================================"
+
+# Check if Docker is installed
+if ! command -v docker &> /dev/null; then
+    echo "❌ Docker is not installed. Please install Docker first."
+    exit 1
+fi
+
+if ! command -v docker-compose &> /dev/null && ! docker compose version &> /dev/null; then
+    echo "❌ Docker Compose is not installed. Please install Docker Compose first."
+    exit 1
+fi
+
+# Check if .env exists, if not copy from .env.example
+if [ ! -f .env ]; then
+    echo "📝 Creating .env from .env.example..."
+    cp .env.example .env
+    echo "⚠️  Please edit .env and set secure passwords before running in production!"
+else
+    echo "✅ .env already exists"
+fi
+
+# Stop any running containers
+echo ""
+echo "🛑 Stopping any running containers..."
+docker-compose down || true
+
+# Pull latest images
+echo ""
+echo "📦 Pulling latest base images..."
+docker-compose pull minefy-tcp-db redis || true
+
+# Build services
+echo ""
+echo "🔨 Building services..."
+docker-compose build
+
+# Start services
+echo ""
+echo "🚀 Starting services..."
+docker-compose up -d
+
+# Wait for services to be healthy
+echo ""
+echo "⏳ Waiting for services to be healthy..."
+sleep 5
+
+MAX_WAIT=60
+ELAPSED=0
+while [ $ELAPSED -lt $MAX_WAIT ]; do
+    if docker-compose ps | grep -q "unhealthy"; then
+        echo "   Still waiting... ($ELAPSED/$MAX_WAIT seconds)"
+        sleep 5
+        ELAPSED=$((ELAPSED + 5))
+    else
+        break
+    fi
+done
+
+# Show status
+echo ""
+echo "📊 Service Status:"
+docker-compose ps
+
+echo ""
+echo "✅ Setup complete!"
+echo ""
+echo "🌐 Services available at:"
+echo "   - TCP Ingestor:  tcp://localhost:9281"
+echo "   - Platform API:  http://localhost:3000"
+echo "   - Web Dashboard: http://localhost:3001"
+echo "   - PostgreSQL:    localhost:5433 (host only)"
+echo "   - Redis:         localhost:6379 (host only)"
+echo ""
+echo "📝 Next steps:"
+echo "   - Run './simulate_device.py' to test TCP ingestion"
+echo "   - Check logs: docker-compose logs -f"
+echo "   - Stop all: docker-compose down"
+echo "   - Reset data: ./reset.sh"
+echo ""
