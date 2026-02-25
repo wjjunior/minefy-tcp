@@ -1,7 +1,7 @@
 import asyncio
 import logging
 from datetime import datetime, timezone
-from typing import Any
+from typing import Any, TYPE_CHECKING
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
@@ -9,15 +9,24 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from src.config import config
 from src.database.models import Device, Telemetry
 
+if TYPE_CHECKING:
+    from src.pubsub.publisher import RedisPublisher
+
 logger = logging.getLogger(__name__)
 
 
 class DatabaseWriter:
-    def __init__(self, session_factory: async_sessionmaker[AsyncSession]):
+    def __init__(
+        self,
+        session_factory: async_sessionmaker[AsyncSession],
+        publisher: "RedisPublisher | None" = None,
+    ):
         self._session_factory = session_factory
         self._buffer: list[dict[str, Any]] = []
         self._batch_size = config.batch_size
         self._device_cache: dict[str, int] = {}  # imei -> device_id
+        self._device_tenant_cache: dict[str, int | None] = {}  # imei -> tenant_id
+        self._publisher = publisher
 
     def buffer_telemetry(self, imei: str, record: dict[str, Any]) -> None:
         """Add a parsed telemetry record to the write buffer.
@@ -97,6 +106,39 @@ class DatabaseWriter:
                         count = len(bulk_data)
 
             logger.info(f"Flushed {count} telemetry rows to database (bulk insert)")
+
+            # Publish telemetry:received events (fire-and-forget, after commit)
+            if self._publisher and count > 0:
+                for imei, rows in device_groups.items():
+                    device_id = self._device_cache.get(imei)
+                    tenant_id = self._device_tenant_cache.get(imei)
+                    latest = rows[-1] if rows else {}
+                    try:
+                        await self._publisher.publish_telemetry_received(
+                            device_id=device_id,
+                            imei=imei,
+                            tenant_id=tenant_id,
+                            record_count=len(rows),
+                            latest_data={
+                                k: v
+                                for k, v in latest.items()
+                                if k
+                                in (
+                                    "latitude",
+                                    "longitude",
+                                    "speed",
+                                    "direction",
+                                    "satellites",
+                                    "gps_valid",
+                                    "dateTime",
+                                    "fuelLevel",
+                                    "engineSpeed",
+                                    "coolantTemperature",
+                                )
+                            },
+                        )
+                    except Exception:
+                        pass  # circuit breaker handles it
         except Exception as e:
             logger.error(f"Failed to flush telemetry: {e}", exc_info=True)
             # Put rows back in buffer for retry
@@ -146,6 +188,19 @@ class DatabaseWriter:
                     "device_identifier": device.device_id,
                 },
             )
+
+            # Publish device:registered event
+            if self._publisher:
+                try:
+                    await self._publisher.publish_device_registered(
+                        device_id=device.id,
+                        imei=imei,
+                        tenant_id=device.tenant_id,
+                        hw_version=device.hw_version,
+                        fw_version=device.fw_version,
+                    )
+                except Exception:
+                    pass
         else:
             # Update device metadata if provided
             if device_info:
@@ -174,4 +229,5 @@ class DatabaseWriter:
                     )
 
         self._device_cache[imei] = device.id
+        self._device_tenant_cache[imei] = device.tenant_id
         return device.id

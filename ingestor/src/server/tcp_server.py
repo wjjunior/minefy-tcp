@@ -6,6 +6,7 @@ from src.config import config
 from src.database.engine import async_session
 from src.database.writer import DatabaseWriter
 from src.protocol.packet_parser import parse_packet, build_ack
+from src.pubsub.publisher import RedisPublisher
 from src.server.connection import ConnectionHandler
 
 logger = logging.getLogger(__name__)
@@ -15,11 +16,13 @@ class TcpServer:
     def __init__(self):
         self._server: asyncio.Server | None = None
         self._connections: dict[str, ConnectionHandler] = {}
-        self._writer = DatabaseWriter(session_factory=async_session)
+        self._publisher = RedisPublisher()
+        self._writer = DatabaseWriter(session_factory=async_session, publisher=self._publisher)
         self._flush_task: asyncio.Task | None = None
 
     async def start(self) -> None:
         """Start the TCP server."""
+        await self._publisher.connect()
         self._server = await asyncio.start_server(
             self._handle_connection,
             host=config.tcp_host,
@@ -42,6 +45,7 @@ class TcpServer:
             await self._server.wait_closed()
         # Final flush
         await self._writer.flush()
+        await self._publisher.close()
         logger.info("TCP server stopped")
 
     async def _handle_connection(
@@ -54,6 +58,8 @@ class TcpServer:
         self._connections[client_address] = handler
 
         logger.info(f"[{client_address}] Connected")
+
+        connection_imei: str | None = None
 
         try:
             while True:
@@ -79,6 +85,17 @@ class TcpServer:
                         for record in result.records:
                             imei = record.get("imei")
                             if imei:
+                                # Publish device:connected on first IMEI seen
+                                if connection_imei is None:
+                                    connection_imei = imei
+                                    try:
+                                        await self._publisher.publish_device_connected(
+                                            imei=imei,
+                                            client_address=client_address,
+                                        )
+                                    except Exception:
+                                        pass
+
                                 self._writer.buffer_telemetry(imei, {
                                     **record,
                                     "raw_packet": packet,
@@ -102,6 +119,18 @@ class TcpServer:
         except Exception as e:
             logger.error(f"[{client_address}] Unexpected error: {e}")
         finally:
+            # Publish device:disconnected
+            if connection_imei:
+                try:
+                    await self._publisher.publish_device_disconnected(
+                        imei=connection_imei,
+                        client_address=client_address,
+                        packets_received=handler.packets_received,
+                        bytes_received=handler.bytes_received,
+                    )
+                except Exception:
+                    pass
+
             # Flush remaining data for this connection
             await self._writer.flush()
             writer.close()
