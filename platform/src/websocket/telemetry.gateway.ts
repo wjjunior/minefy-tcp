@@ -1,192 +1,133 @@
 import {
-  WebSocketGateway,
-  WebSocketServer,
-  SubscribeMessage,
-  MessageBody,
-  ConnectedSocket,
   OnGatewayConnection,
   OnGatewayDisconnect,
   OnGatewayInit,
+  WebSocketGateway,
+  WebSocketServer,
 } from '@nestjs/websockets';
 import { Logger, UseGuards } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { JwtService } from '@nestjs/jwt';
 import { Server, Socket } from 'socket.io';
-import { RedisSubscriberService, RedisEventHandler } from './redis-subscriber.service';
-import {
-  TelemetryReceivedEvent,
-  DeviceConnectedEvent,
-  DeviceDisconnectedEvent,
-  DeviceRegisteredEvent,
-} from './dto/telemetry-events.dto';
+import { createClient, RedisClientType } from 'redis';
+import { JwtPayload } from '../auth/jwt.strategy';
+import { WsJwtGuard } from './ws-jwt.guard';
 
-interface JoinOperationPayload {
-  operation_id: string;
+interface TelemetryMessage {
+  event: string;
+  timestamp: string;
+  device_id: number;
+  imei: string;
+  tenant_id: number | null;
+  record_count: number;
+  data: Record<string, unknown>;
 }
 
-@WebSocketGateway({
-  cors: {
-    origin: '*', // Configure properly in production
-  },
-  namespace: /^\/(telemetry|devices)$/, // Support both /telemetry and /devices
-})
+@WebSocketGateway({ namespace: '/telemetry', cors: { origin: '*' } })
 export class TelemetryGateway
-  implements OnGatewayInit, OnGatewayConnection, OnGatewayDisconnect, RedisEventHandler
+  implements OnGatewayInit, OnGatewayConnection, OnGatewayDisconnect
 {
-  @WebSocketServer()
-  server: Server;
-
   private readonly logger = new Logger(TelemetryGateway.name);
-  private deviceRateLimiter = new Map<string, { lastEmit: number; count: number }>();
-  private readonly RATE_LIMIT_WINDOW_MS = 1000; // 1 second
-  private readonly MAX_MESSAGES_PER_WINDOW = 1;
+  private subscriber: RedisClientType | null = null;
 
-  constructor(private redisSubscriber: RedisSubscriberService) {}
+  @WebSocketServer()
+  server!: Server;
 
-  afterInit(server: Server) {
-    this.logger.log('WebSocket Gateway initialized');
-    this.logger.log('Namespaces: /telemetry, /devices');
-    
-    // Register this gateway as the event handler for Redis messages
-    this.redisSubscriber.setEventHandler(this);
+  constructor(
+    private readonly jwtService: JwtService,
+    private readonly configService: ConfigService,
+  ) {}
+
+  async afterInit(): Promise<void> {
+    // Support either REDIS_URL or REDIS_HOST/REDIS_PORT for compatibility across PRs
+    const redisUrlFromEnv = this.configService.get<string>('REDIS_URL');
+    const redisHost = this.configService.get<string>('REDIS_HOST', 'localhost');
+    const redisPort = this.configService.get<number>('REDIS_PORT', 6379);
+    const redisUrl = redisUrlFromEnv || `redis://${redisHost}:${redisPort}/0`;
+
+    try {
+      this.subscriber = createClient({ url: redisUrl }) as RedisClientType;
+      await this.subscriber.connect();
+
+      await this.subscriber.subscribe(
+        'telemetry:received',
+        (message: string) => {
+          this.handleRedisMessage(message);
+        },
+      );
+
+      this.logger.log('Redis subscriber connected, listening on telemetry:received');
+    } catch (err) {
+      this.logger.error(`Failed to connect Redis subscriber: ${(err as Error).message}`);
+    }
   }
 
-  handleConnection(client: Socket) {
-    const namespace = client.nsp.name;
-    this.logger.log(`Client connected: ${client.id} on namespace ${namespace}`);
-  }
+  handleConnection(client: Socket): void {
+    const token =
+      client.handshake?.auth?.token ||
+      client.handshake?.headers?.authorization?.replace('Bearer ', '');
 
-  handleDisconnect(client: Socket) {
-    const namespace = client.nsp.name;
-    this.logger.log(`Client disconnected: ${client.id} from namespace ${namespace}`);
-  }
-
-  @SubscribeMessage('join_operation')
-  handleJoinOperation(
-    @ConnectedSocket() client: Socket,
-    @MessageBody() payload: JoinOperationPayload,
-  ) {
-    const { operation_id } = payload;
-    
-    if (!operation_id) {
-      client.emit('error', { message: 'operation_id is required' });
+    if (!token) {
+      this.logger.warn('Client connected without token, disconnecting');
+      client.emit('error', { message: 'Authentication required' });
+      client.disconnect(true);
       return;
     }
 
-    const room = `operation:${operation_id}`;
-    client.join(room);
-    
-    this.logger.log(`Client ${client.id} joined room ${room}`);
-    client.emit('joined', { operation_id, room });
+    try {
+      const payload = this.jwtService.verify<JwtPayload>(token, {
+        secret: this.configService.getOrThrow<string>('JWT_SECRET'),
+      });
+      (client as any).user = payload;
+
+      // Join tenant-specific room
+      if (payload.tenantId) {
+        client.join(`tenant:${payload.tenantId}`);
+      }
+
+      this.logger.log(
+        `Client connected: ${client.id} (tenant=${payload.tenantId}, role=${payload.role})`,
+      );
+    } catch (err) {
+      this.logger.warn(`Client auth failed: ${(err as Error).message}`);
+      client.emit('error', { message: 'Invalid or expired token' });
+      client.disconnect(true);
+    }
   }
 
-  @SubscribeMessage('leave_operation')
-  handleLeaveOperation(
-    @ConnectedSocket() client: Socket,
-    @MessageBody() payload: JoinOperationPayload,
-  ) {
-    const { operation_id } = payload;
-    
-    if (!operation_id) {
-      client.emit('error', { message: 'operation_id is required' });
+  handleDisconnect(client: Socket): void {
+    this.logger.log(`Client disconnected: ${client.id}`);
+  }
+
+  /**
+   * Handle incoming Redis telemetry message.
+   * Filters by tenant_id and forwards only to authorized clients.
+   */
+  private handleRedisMessage(rawMessage: string): void {
+    let message: TelemetryMessage;
+    try {
+      message = JSON.parse(rawMessage);
+    } catch {
+      this.logger.warn('Invalid JSON from Redis');
       return;
     }
 
-    const room = `operation:${operation_id}`;
-    client.leave(room);
-    
-    this.logger.log(`Client ${client.id} left room ${room}`);
-    client.emit('left', { operation_id, room });
-  }
+    const tenantId = message.tenant_id;
 
-  // Redis Event Handlers
-
-  onTelemetryReceived(event: TelemetryReceivedEvent): void {
-    if (!this.checkRateLimit(event.device_id)) {
-      this.logger.warn(`Rate limit exceeded for device ${event.device_id}`);
-      return;
+    if (tenantId) {
+      // Send to tenant room only
+      this.server.to(`tenant:${tenantId}`).emit('telemetry:update', message);
     }
-
-    // TODO: Get operation_id from device entity
-    // For now, emit to a default room or implement device->operation lookup
-    const room = `operation:default`; // Replace with actual operation_id from device
-    
-    this.server
-      .of('/telemetry')
-      .to(room)
-      .emit('telemetry:received', event);
-    
-    this.logger.debug(`Emitted telemetry for device ${event.device_id} to room ${room}`);
+    // If no tenant_id on the message, don't broadcast (unassigned device)
   }
 
-  onDeviceConnected(event: DeviceConnectedEvent): void {
-    const room = `operation:default`; // Replace with actual operation_id
-    
-    this.server
-      .of('/devices')
-      .to(room)
-      .emit('device:connected', event);
-    
-    this.logger.log(`Device connected: ${event.device_id}`);
-  }
-
-  onDeviceDisconnected(event: DeviceDisconnectedEvent): void {
-    const room = `operation:default`; // Replace with actual operation_id
-    
-    this.server
-      .of('/devices')
-      .to(room)
-      .emit('device:disconnected', event);
-    
-    this.logger.log(`Device disconnected: ${event.device_id}`);
-  }
-
-  onDeviceRegistered(event: DeviceRegisteredEvent): void {
-    const room = `operation:default`; // Replace with actual operation_id
-    
-    this.server
-      .of('/devices')
-      .to(room)
-      .emit('device:registered', event);
-    
-    this.logger.log(`Device registered: ${event.device_id}`);
-  }
-
-  // Rate Limiting
-
-  private checkRateLimit(deviceId: string): boolean {
-    const now = Date.now();
-    const limiter = this.deviceRateLimiter.get(deviceId);
-
-    if (!limiter) {
-      this.deviceRateLimiter.set(deviceId, { lastEmit: now, count: 1 });
-      return true;
-    }
-
-    const timeSinceLastEmit = now - limiter.lastEmit;
-
-    if (timeSinceLastEmit >= this.RATE_LIMIT_WINDOW_MS) {
-      // Window expired, reset
-      limiter.lastEmit = now;
-      limiter.count = 1;
-      return true;
-    }
-
-    if (limiter.count >= this.MAX_MESSAGES_PER_WINDOW) {
-      // Rate limit exceeded
-      return false;
-    }
-
-    limiter.count++;
-    return true;
-  }
-
-  // Cleanup rate limiter periodically (prevent memory leak)
-  private cleanupRateLimiter() {
-    const now = Date.now();
-    const threshold = this.RATE_LIMIT_WINDOW_MS * 10; // Keep for 10 windows
-
-    for (const [deviceId, limiter] of this.deviceRateLimiter.entries()) {
-      if (now - limiter.lastEmit > threshold) {
-        this.deviceRateLimiter.delete(deviceId);
+  async onModuleDestroy(): Promise<void> {
+    if (this.subscriber) {
+      try {
+        await this.subscriber.unsubscribe('telemetry:received');
+        await this.subscriber.disconnect();
+      } catch {
+        // ignore
       }
     }
   }
