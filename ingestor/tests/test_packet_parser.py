@@ -59,3 +59,39 @@ def test_parse_unknown_header_raises():
     bad_packet = b"\x99\x04\x00\x03\x00\x00"
     with pytest.raises(ValueError, match="header"):
         parse_packet(bad_packet)
+
+
+def test_parse_multi_record_two_imeis():
+    """Payload with two IMEI tags should produce two records."""
+    imei1 = b"867959035419043"
+    imei2 = b"867959035419044"
+    ts = struct.pack("<I", 1704067200)
+    payload = b"\x03" + imei1 + b"\x20" + ts + b"\x03" + imei2 + b"\x20" + ts
+    packet = _build_main_packet(payload)
+    result = parse_packet(packet)
+    assert len(result.records) == 2
+    assert result.records[0]["imei"] == "867959035419043"
+    assert result.records[1]["imei"] == "867959035419044"
+
+
+def test_unsent_data_bit_set():
+    """When bit 15 of length field is set, has_unsent_data should be True."""
+    imei = b"867959035419043"
+    payload = b"\x03" + imei
+    header = b"\x01"
+    length_with_unsent = (len(payload) | 0x8000).to_bytes(2, "little")
+    packet_without_crc = header + length_with_unsent + payload
+    crc = calculate_crc(packet_without_crc).to_bytes(2, "little")
+    packet = packet_without_crc + crc
+
+    result = parse_packet(packet)
+    assert result.has_unsent_data is True
+    assert len(result.records) == 1
+
+
+def test_unsent_data_bit_not_set():
+    """Normal packet should have has_unsent_data=False."""
+    payload = b"\x03" + b"867959035419043"
+    packet = _build_main_packet(payload)
+    result = parse_packet(packet)
+    assert result.has_unsent_data is False
