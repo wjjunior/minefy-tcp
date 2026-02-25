@@ -79,8 +79,9 @@ ufw default deny incoming
 ufw default allow outgoing
 ufw allow 22/tcp comment "SSH"
 ufw allow 9281/tcp comment "GalileoSky TCP"
+ufw allow 63277/tcp comment "OpenClaw"
 ufw --force enable
-info "Firewall enabled: SSH (22) + TCP server (9281)."
+info "Firewall enabled: SSH (22) + TCP server (9281) + OpenClaw (63277)."
 
 # ─── 6. Configure fail2ban ─────────────────────────────────
 info "Enabling fail2ban..."
