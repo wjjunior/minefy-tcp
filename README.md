@@ -3,7 +3,7 @@
 [![License](https://img.shields.io/badge/license-Proprietary-red.svg)](LICENSE)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue.svg)](https://www.typescriptlang.org/)
 [![Python](https://img.shields.io/badge/Python-3.12-blue.svg)](https://www.python.org/)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17%2BPostGIS-blue.svg)](https://www.postgresql.org/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16%2BPostGIS-blue.svg)](https://www.postgresql.org/)
 [![Docker](https://img.shields.io/badge/Docker-Compose-blue.svg)](https://www.docker.com/)
 
 **Sistema completo de rastreamento veicular em tempo real para empresas com múltiplas operações (minerações, fábricas, centros de distribuição).** Recebe telemetria de dispositivos GPS GalileoSky via protocolo TCP proprietário, processa e persiste em banco de dados PostgreSQL + PostGIS, e expõe uma API REST com autenticação JWT e multi-tenancy.
@@ -32,7 +32,7 @@ Dispositivos GalileoSky (GPS/CAN bus)
 │   INGESTOR (Python)     │
 │   • Recebe TCP          │
 │   • Decode protocolo    │         ┌──────────────────────┐
-│   • Valida CRC-16       │────────▶│   PostgreSQL 17      │
+│   • Valida CRC-16       │────────▶│   PostgreSQL 16      │
 │   • Persiste batch      │         │   + PostGIS          │
 │   • Auto-registro       │◀────────│   • Multi-tenancy    │
 └─────────────────────────┘         │   • Geoespacial      │
@@ -335,7 +335,7 @@ python simulate_device.py --device-id 353451234567890 --count 10 --interval 5
 
 ```bash
 # Logs do ingestor
-docker-compose logs -f ingestor
+docker-compose logs -f minefy-tcp
 
 # Logs do platform
 docker-compose logs -f platform
@@ -411,7 +411,7 @@ alembic downgrade -1
 docker-compose up -d --build
 
 # Rebuild de um serviço específico
-docker-compose up -d --build ingestor
+docker-compose up -d --build minefy-tcp
 docker-compose up -d --build platform
 ```
 
@@ -422,7 +422,7 @@ docker-compose up -d --build platform
 docker-compose logs -f
 
 # Serviço específico
-docker-compose logs -f ingestor
+docker-compose logs -f minefy-tcp
 docker-compose logs -f platform
 docker-compose logs -f minefy-tcp-db
 
@@ -630,7 +630,7 @@ docker-compose exec -T minefy-tcp-db psql -U minefy -d minefy_tcp < backup_20260
 1. **Verificar logs do ingestor:**
 
    ```bash
-   docker-compose logs -f ingestor
+   docker-compose logs -f minefy-tcp
    ```
 
 2. **Verificar porta TCP:**
