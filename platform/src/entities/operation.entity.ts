@@ -10,6 +10,7 @@ import {
   JoinColumn,
 } from 'typeorm';
 import { Tenant } from './tenant.entity';
+import { Contract } from './contract.entity';
 import { User } from './user.entity';
 import { Vehicle } from './vehicle.entity';
 import { Geofence } from './geofence.entity';
@@ -34,6 +35,9 @@ export class Operation {
 
   @Column({ name: 'tenant_id', type: 'int' })
   tenantId!: number;
+
+  @Column({ name: 'contract_id', type: 'int', nullable: true })
+  contractId!: number | null;
 
   @Column({ type: 'varchar', length: 200 })
   name!: string;
@@ -85,6 +89,10 @@ export class Operation {
   @ManyToOne(() => Tenant, (tenant) => tenant.operations)
   @JoinColumn({ name: 'tenant_id' })
   tenant!: Tenant;
+
+  @ManyToOne(() => Contract, (contract) => contract.operations, { nullable: true })
+  @JoinColumn({ name: 'contract_id' })
+  contract!: Contract | null;
 
   @ManyToMany(() => User, (user) => user.operations)
   users!: User[];

@@ -5,9 +5,11 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
   ManyToOne,
+  OneToMany,
   JoinColumn,
 } from 'typeorm';
 import { Tenant } from './tenant.entity';
+import { Operation } from './operation.entity';
 
 export enum ContractStatus {
   ACTIVE = 'active',
@@ -54,4 +56,7 @@ export class Contract {
   @ManyToOne(() => Tenant, (tenant) => tenant.contracts)
   @JoinColumn({ name: 'tenant_id' })
   tenant!: Tenant;
+
+  @OneToMany(() => Operation, (operation) => operation.contract)
+  operations!: Operation[];
 }
