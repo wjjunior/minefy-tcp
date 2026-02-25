@@ -109,6 +109,56 @@ def parse_can_b0(data: bytes) -> dict:
     return {"mileage": mileage_km}
 
 
+def parse_can_8bit_speed_reverse(data: bytes) -> dict:
+    """CAN8BITR0: Speed or reverse gear (1 byte).
+
+    Bit 7: reverse gear indicator (1 = engaged).
+    Bits 0-6: speed in km/h (0-127).
+    """
+    raw = data[0]
+    reverse = bool(raw & 0x80)
+    speed = raw & 0x7F
+    return {
+        "reverse_gear": reverse,
+        "can_speed": _clamp(float(speed), LIMITS["speed"]),
+    }
+
+
+def parse_can_8bit_pto(data: bytes) -> dict:
+    """CAN8BITR1: PTO (Power Take-Off) status (1 byte).
+
+    0 = inactive, non-zero = active.
+    """
+    return {"pto_active": data[0] != 0}
+
+
+def parse_can_16bit(data: bytes) -> dict:
+    """CAN16BITRx: Generic 16-bit CAN register (2 bytes LE unsigned)."""
+    value = struct.unpack_from("<H", data)[0]
+    return {"value": value}
+
+
+def parse_engine_operation_time(data: bytes) -> dict:
+    """CAN32BITR0: Engine operation time (4 bytes LE unsigned).
+
+    Value in seconds. Also returns hours for convenience.
+    """
+    seconds = struct.unpack_from("<I", data)[0]
+    return {
+        "engine_time_seconds": seconds,
+        "engine_time_hours": round(seconds / 3600, 2),
+    }
+
+
+def parse_fuel_level_can_log(data: bytes) -> dict:
+    """CAN32BITR1: Fuel level from CAN-LOG (4 bytes LE unsigned).
+
+    Value in 0.5L increments — divide by 2 for liters.
+    """
+    raw = struct.unpack_from("<I", data)[0]
+    return {"fuel_level_liters": round(raw / 2, 1)}
+
+
 # --- Sensor parsers ---
 
 def parse_eco_drive(data: bytes) -> dict:
@@ -213,6 +263,11 @@ _PARSER_MAP: dict[str, Callable[[bytes], dict]] = {
     "can_a0": parse_can_a0,
     "can_a1": parse_can_a1,
     "can_b0": parse_can_b0,
+    "can_8bit_speed_reverse": parse_can_8bit_speed_reverse,
+    "can_8bit_pto": parse_can_8bit_pto,
+    "can_16bit": parse_can_16bit,
+    "engine_operation_time": parse_engine_operation_time,
+    "fuel_level_can_log": parse_fuel_level_can_log,
     "eco_drive": parse_eco_drive,
     "acceleration": parse_acceleration,
     "default_le": parse_default_le,
