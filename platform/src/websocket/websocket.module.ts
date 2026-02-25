@@ -3,6 +3,8 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { TelemetryGateway } from './telemetry.gateway';
 import { WsJwtGuard } from './ws-jwt.guard';
+import { RedisSubscriberService } from './redis-subscriber.service';
+import { WebSocketMetricsController } from './websocket-metrics.controller';
 
 @Module({
   imports: [
@@ -16,7 +18,9 @@ import { WsJwtGuard } from './ws-jwt.guard';
       }),
     }),
   ],
-  providers: [TelemetryGateway, WsJwtGuard],
-  exports: [TelemetryGateway],
+  controllers: [WebSocketMetricsController],
+  providers: [TelemetryGateway, RedisSubscriberService, WsJwtGuard],
+  exports: [TelemetryGateway, RedisSubscriberService],
 })
 export class WebSocketModule {}
+
