@@ -121,6 +121,28 @@ services:
       retries: 3
       start_period: 30s
 
+  platform:
+    build: ./platform
+    restart: always
+    container_name: minefy-platform
+    depends_on:
+      - minefy-tcp-db
+      - redis
+    environment:
+      DB_HOST: minefy-tcp-db
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-minefy_tcp}
+      DB_USER: ${DB_USER:-minefy}
+      DB_PASSWORD: ${DB_PASSWORD:-minefy_secret}
+      JWT_SECRET: ${JWT_SECRET:-CHANGE_ME_JWT_SECRET}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      PLATFORM_PORT: ${PLATFORM_PORT:-3000}
+      NODE_ENV: production
+    ports:
+      - "${PLATFORM_PORT:-3000}:3000"
+    networks:
+      - minefy-net
+
 volumes:
   pgdata:
   redis-data:
