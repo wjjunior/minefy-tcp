@@ -1,7 +1,7 @@
 services:
   minefy-tcp-db:
     image: postgis/postgis:16-3.4
-    restart: always
+    restart: unless-stopped
     container_name: minefy-tcp-db
     environment:
       POSTGRES_DB: ${DB_NAME:-minefy_tcp}
@@ -16,13 +16,22 @@ services:
       - pgdata:/var/lib/postgresql/data
     networks:
       - minefy-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-minefy} -d ${DB_NAME:-minefy_tcp}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
 
   minefy-tcp:
     build: ./ingestor
-    restart: always
+    restart: unless-stopped
     container_name: minefy-tcp
     depends_on:
-      - minefy-tcp-db
+      minefy-tcp-db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
     environment:
       DB_HOST: minefy-tcp-db
       DB_PORT: 5432
@@ -37,18 +46,84 @@ services:
       - "${TCP_PORT:-9281}:9281"
     networks:
       - minefy-net
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z localhost 9281 || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
 
   redis:
     image: redis:7-alpine
-    restart: always
+    restart: unless-stopped
     container_name: minefy-redis
     ports:
       - "127.0.0.1:6379:6379"
+    volumes:
+      - redis-data:/data
     networks:
       - minefy-net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
+  platform:
+    build: ./platform
+    restart: unless-stopped
+    container_name: minefy-platform
+    depends_on:
+      minefy-tcp-db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      DB_HOST: minefy-tcp-db
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-minefy_tcp}
+      DB_USER: ${DB_USER:-minefy}
+      DB_PASSWORD: ${DB_PASSWORD:-minefy_secret}
+      JWT_SECRET: ${JWT_SECRET:-CHANGE_ME_JWT_SECRET}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      PLATFORM_PORT: ${PLATFORM_PORT:-3000}
+      NODE_ENV: production
+    ports:
+      - "${PLATFORM_PORT:-3000}:3000"
+    networks:
+      - minefy-net
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:3000/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  web:
+    build: ./web
+    restart: unless-stopped
+    container_name: minefy-web
+    depends_on:
+      platform:
+        condition: service_healthy
+    environment:
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:3000}
+      NODE_ENV: production
+    ports:
+      - "${WEB_PORT:-3001}:3000"
+    networks:
+      - minefy-net
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:3000 || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
 
 volumes:
   pgdata:
+  redis-data:
 
 networks:
   minefy-net:
