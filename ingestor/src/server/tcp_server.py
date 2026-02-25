@@ -108,7 +108,8 @@ class TcpServer:
             self._connections.pop(client_address, None)
             logger.info(
                 f"[{client_address}] Disconnected "
-                f"(packets={handler.packets_received}, bytes={handler.bytes_received})"
+                f"(packets={handler.packets_received}, bytes={handler.bytes_received}, "
+                f"crc_failures={handler.crc_failures})"
             )
 
     async def _periodic_flush(self) -> None:
