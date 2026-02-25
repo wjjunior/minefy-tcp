@@ -8,6 +8,7 @@ import { AuthModule } from './auth/auth.module';
 import { UsersModule } from './users/users.module';
 import { TenantModule, TenantMiddleware } from './common/tenant';
 import { RolesGuard } from './common/rbac';
+import { WebSocketModule } from './websocket/websocket.module';
 import { Tenant } from './entities/tenant.entity';
 import { Contract } from './entities/contract.entity';
 import { Operation } from './entities/operation.entity';
@@ -57,6 +58,7 @@ import { ConnectionLog } from './entities/connection-log.entity';
     AuthModule,
     UsersModule,
     TenantModule,
+    WebSocketModule,
   ],
   providers: [
     {

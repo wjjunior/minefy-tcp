@@ -1,0 +1,133 @@
+import {
+  OnGatewayConnection,
+  OnGatewayDisconnect,
+  OnGatewayInit,
+  WebSocketGateway,
+  WebSocketServer,
+} from '@nestjs/websockets';
+import { Logger, UseGuards } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { JwtService } from '@nestjs/jwt';
+import { Server, Socket } from 'socket.io';
+import { createClient, RedisClientType } from 'redis';
+import { JwtPayload } from '../auth/jwt.strategy';
+import { WsJwtGuard } from './ws-jwt.guard';
+
+interface TelemetryMessage {
+  event: string;
+  timestamp: string;
+  device_id: number;
+  imei: string;
+  tenant_id: number | null;
+  record_count: number;
+  data: Record<string, unknown>;
+}
+
+@WebSocketGateway({ namespace: '/telemetry', cors: { origin: '*' } })
+export class TelemetryGateway
+  implements OnGatewayInit, OnGatewayConnection, OnGatewayDisconnect
+{
+  private readonly logger = new Logger(TelemetryGateway.name);
+  private subscriber: RedisClientType | null = null;
+
+  @WebSocketServer()
+  server!: Server;
+
+  constructor(
+    private readonly jwtService: JwtService,
+    private readonly configService: ConfigService,
+  ) {}
+
+  async afterInit(): Promise<void> {
+    const redisUrl = this.configService.get<string>(
+      'REDIS_URL',
+      'redis://localhost:6379/0',
+    );
+
+    try {
+      this.subscriber = createClient({ url: redisUrl }) as RedisClientType;
+      await this.subscriber.connect();
+
+      await this.subscriber.subscribe(
+        'telemetry:received',
+        (message: string) => {
+          this.handleRedisMessage(message);
+        },
+      );
+
+      this.logger.log('Redis subscriber connected, listening on telemetry:received');
+    } catch (err) {
+      this.logger.error(`Failed to connect Redis subscriber: ${(err as Error).message}`);
+    }
+  }
+
+  handleConnection(client: Socket): void {
+    const token =
+      client.handshake?.auth?.token ||
+      client.handshake?.headers?.authorization?.replace('Bearer ', '');
+
+    if (!token) {
+      this.logger.warn('Client connected without token, disconnecting');
+      client.emit('error', { message: 'Authentication required' });
+      client.disconnect(true);
+      return;
+    }
+
+    try {
+      const payload = this.jwtService.verify<JwtPayload>(token, {
+        secret: this.configService.getOrThrow<string>('JWT_SECRET'),
+      });
+      (client as any).user = payload;
+
+      // Join tenant-specific room
+      if (payload.tenantId) {
+        client.join(`tenant:${payload.tenantId}`);
+      }
+
+      this.logger.log(
+        `Client connected: ${client.id} (tenant=${payload.tenantId}, role=${payload.role})`,
+      );
+    } catch (err) {
+      this.logger.warn(`Client auth failed: ${(err as Error).message}`);
+      client.emit('error', { message: 'Invalid or expired token' });
+      client.disconnect(true);
+    }
+  }
+
+  handleDisconnect(client: Socket): void {
+    this.logger.log(`Client disconnected: ${client.id}`);
+  }
+
+  /**
+   * Handle incoming Redis telemetry message.
+   * Filters by tenant_id and forwards only to authorized clients.
+   */
+  private handleRedisMessage(rawMessage: string): void {
+    let message: TelemetryMessage;
+    try {
+      message = JSON.parse(rawMessage);
+    } catch {
+      this.logger.warn('Invalid JSON from Redis');
+      return;
+    }
+
+    const tenantId = message.tenant_id;
+
+    if (tenantId) {
+      // Send to tenant room only
+      this.server.to(`tenant:${tenantId}`).emit('telemetry:update', message);
+    }
+    // If no tenant_id on the message, don't broadcast (unassigned device)
+  }
+
+  async onModuleDestroy(): Promise<void> {
+    if (this.subscriber) {
+      try {
+        await this.subscriber.unsubscribe('telemetry:received');
+        await this.subscriber.disconnect();
+      } catch {
+        // ignore
+      }
+    }
+  }
+}
