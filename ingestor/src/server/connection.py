@@ -19,6 +19,7 @@ class ConnectionHandler:
         self.last_activity = time.monotonic()
         self.packets_received = 0
         self.bytes_received = 0
+        self.crc_failures = 0
 
     def feed_data(self, data: bytes) -> None:
         """Append received data to the internal buffer."""
@@ -30,6 +31,16 @@ class ConnectionHandler:
         """Extract all complete packets from the buffer.
 
         Returns a list of complete packet bytes. Incomplete data stays in the buffer.
+        
+        Edge cases handled:
+        - Unknown headers (0x01, 0x08): Dropped byte-by-byte until known header found
+        - Oversized packets: Logged and dropped if exceeding MAX_PACKET_SIZE
+        - CRC failures: Logged, counter incremented, packet dropped
+        - Fragmented packets: Buffered until complete before extraction
+        - Incomplete packets: Remain in buffer until more data arrives
+        
+        Returns:
+            List of complete, valid packets with correct CRC
         """
         packets = []
 
@@ -72,8 +83,10 @@ class ConnectionHandler:
                 packets.append(packet)
                 self.packets_received += 1
             else:
+                self.crc_failures += 1
                 logger.warning(
-                    f"[{self.client_address}] CRC failed, dropping packet ({total_size} bytes)"
+                    f"[{self.client_address}] CRC failed, dropping packet ({total_size} bytes) "
+                    f"[total_crc_failures={self.crc_failures}]"
                 )
 
             del self._buffer[:total_size]
