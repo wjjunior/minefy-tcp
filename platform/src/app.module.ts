@@ -1,9 +1,11 @@
 import { Module, MiddlewareConsumer, NestModule } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { HealthModule } from './health/health.module';
 import { AuthModule } from './auth/auth.module';
 import { TenantModule, TenantMiddleware } from './common/tenant';
+import { RolesGuard } from './common/rbac';
 import { Tenant } from './entities/tenant.entity';
 import { Contract } from './entities/contract.entity';
 import { Operation } from './entities/operation.entity';
@@ -52,6 +54,12 @@ import { ConnectionLog } from './entities/connection-log.entity';
     HealthModule,
     AuthModule,
     TenantModule,
+  ],
+  providers: [
+    {
+      provide: APP_GUARD,
+      useClass: RolesGuard,
+    },
   ],
 })
 export class AppModule implements NestModule {
