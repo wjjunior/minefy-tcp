@@ -267,6 +267,7 @@ def upgrade() -> None:
     )
     op.create_foreign_key("fk_devices_tenant", "devices", "tenants", ["tenant_id"], ["id"])
     op.create_index("ix_devices_tenant", "devices", ["tenant_id"])
+    op.create_index("ix_vehicles_plate", "vehicles", ["plate"])
 
     # Migrate is_active data to registration_status
     op.execute(
@@ -326,6 +327,7 @@ def downgrade() -> None:
     op.drop_table("alert_events")
     op.drop_table("alert_rules")
     op.drop_table("geofences")
+    op.drop_index("ix_vehicles_plate", table_name="vehicles")
     op.drop_table("vehicles")
     op.drop_table("user_operations")
     op.drop_table("users")
