@@ -2,11 +2,8 @@ import { Body, Controller, Post } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
 import { AuthResponseDto } from './dto/auth-response.dto';
+import { RefreshDto } from './dto/refresh.dto';
 import { Public } from './decorators/public.decorator';
-
-class RefreshDto {
-  refreshToken!: string;
-}
 
 @Controller('auth')
 export class AuthController {
