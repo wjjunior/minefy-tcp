@@ -41,6 +41,48 @@ def test_extract_no_complete_packet():
     assert len(handler._buffer) == 3  # Data preserved
 
 
+def test_unknown_header_dropped():
+    """Unknown header byte should be dropped and parsing should continue."""
+    handler = ConnectionHandler("192.168.1.1:5000")
+    imei = b"867959035419043"
+    good_packet = _build_main_packet(b"\x03" + imei)
+    # Prepend a garbage byte
+    handler.feed_data(b"\xFF" + good_packet)
+    packets = handler.extract_packets()
+    assert len(packets) == 1
+    assert packets[0] == good_packet
+
+
+def test_oversized_packet_dropped():
+    """Packet claiming more than MAX_PACKET_SIZE should be dropped."""
+    handler = ConnectionHandler("192.168.1.1:5000")
+    # header=0x01, length=0x7FFF (32767 payload) → total > MAX_PACKET_SIZE
+    handler.feed_data(b"\x01\xFF\x7F" + b"\x00" * 100)
+    packets = handler.extract_packets()
+    assert len(packets) == 0
+
+
+def test_crc_failure_counter():
+    """CRC failures should increment the crc_failures counter."""
+    handler = ConnectionHandler("192.168.1.1:5000")
+    # Build a packet with bad CRC: header + length(1) + 1 byte payload + bad crc
+    bad_packet = b"\x01\x01\x00\xAA\x00\x00"
+    handler.feed_data(bad_packet)
+    packets = handler.extract_packets()
+    assert len(packets) == 0
+    assert handler.crc_failures == 1
+
+
+def test_packets_received_counter():
+    """packets_received should increment for each valid packet."""
+    handler = ConnectionHandler("192.168.1.1:5000")
+    p1 = _build_main_packet(b"\x03" + b"867959035419043")
+    p2 = _build_main_packet(b"\x03" + b"867959035419044")
+    handler.feed_data(p1 + p2)
+    handler.extract_packets()
+    assert handler.packets_received == 2
+
+
 def test_extract_fragmented_packets():
     """Two packets arriving in fragments should both be extracted."""
     imei1 = b"867959035419043"
