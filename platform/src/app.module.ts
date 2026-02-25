@@ -1,8 +1,9 @@
-import { Module } from '@nestjs/common';
+import { Module, MiddlewareConsumer, NestModule } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { HealthModule } from './health/health.module';
 import { AuthModule } from './auth/auth.module';
+import { TenantModule, TenantMiddleware } from './common/tenant';
 import { Tenant } from './entities/tenant.entity';
 import { Contract } from './entities/contract.entity';
 import { Operation } from './entities/operation.entity';
@@ -50,6 +51,11 @@ import { ConnectionLog } from './entities/connection-log.entity';
     }),
     HealthModule,
     AuthModule,
+    TenantModule,
   ],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer): void {
+    consumer.apply(TenantMiddleware).forRoutes('*');
+  }
+}
