@@ -19,6 +19,7 @@ class ConnectionHandler:
         self.last_activity = time.monotonic()
         self.packets_received = 0
         self.bytes_received = 0
+        self.crc_failures = 0
 
     def feed_data(self, data: bytes) -> None:
         """Append received data to the internal buffer."""
@@ -72,8 +73,10 @@ class ConnectionHandler:
                 packets.append(packet)
                 self.packets_received += 1
             else:
+                self.crc_failures += 1
                 logger.warning(
-                    f"[{self.client_address}] CRC failed, dropping packet ({total_size} bytes)"
+                    f"[{self.client_address}] CRC failed, dropping packet ({total_size} bytes) "
+                    f"[total_crc_failures={self.crc_failures}]"
                 )
 
             del self._buffer[:total_size]
