@@ -18,7 +18,7 @@ export interface RedisEventHandler {
 @Injectable()
 export class RedisSubscriberService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(RedisSubscriberService.name);
-  private subscriber: Redis;
+  private subscriber!: Redis;
   private eventHandler: RedisEventHandler | null = null;
 
   constructor(private configService: ConfigService) {}
