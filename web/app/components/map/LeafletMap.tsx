@@ -5,6 +5,8 @@ import { MapContainer as LeafletMapContainer, TileLayer, LayersControl, FeatureG
 import type { Map as LeafletMapType } from 'leaflet';
 import { Geofence } from '../../types/geofence';
 import { GeofenceLayer } from './GeofenceLayer';
+import { DrawingControl } from './DrawingControl';
+import { DrawnGeometry } from '../../hooks/useDrawing';
 
 const { BaseLayer, Overlay } = LayersControl;
 
@@ -14,6 +16,13 @@ interface LeafletMapProps {
   geofencesVisible: boolean;
   center: [number, number];
   zoom: number;
+  // Drawing props
+  isDrawing?: boolean;
+  activeDrawingTool?: import('../../hooks/useDrawing').DrawingTool;
+  onGeometryDrawn?: (geometry: DrawnGeometry) => void;
+  onDrawingStart?: () => void;
+  onDrawingStop?: () => void;
+  drawingLayerRef?: React.MutableRefObject<import('leaflet').Layer | null>;
 }
 
 /**
@@ -88,6 +97,7 @@ function calculateBounds(geofences: Geofence[]): [[number, number], [number, num
 /**
  * Main Leaflet Map Component
  * Renders the map with tile layers and geofence overlays
+ * Supports drawing tools for creating new geofences
  */
 export default function LeafletMap({
   geofences,
@@ -95,8 +105,19 @@ export default function LeafletMap({
   geofencesVisible,
   center,
   zoom,
+  // Drawing props
+  isDrawing = false,
+  activeDrawingTool = null,
+  onGeometryDrawn,
+  onDrawingStart,
+  onDrawingStop,
+  drawingLayerRef,
 }: LeafletMapProps) {
   const mapRef = useRef<LeafletMapType | null>(null);
+  const internalDrawingLayerRef = useRef<import('leaflet').Layer | null>(null);
+  
+  // Use external ref if provided, otherwise use internal
+  const effectiveDrawingLayerRef = drawingLayerRef || internalDrawingLayerRef;
 
   // Memoize geofence layers to prevent unnecessary re-renders
   const geofenceLayers = useMemo(() => {
@@ -119,6 +140,18 @@ export default function LeafletMap({
       zoomControl={true}
     >
       <MapController geofences={geofences} selectedOperationId={selectedOperationId} />
+      
+      {/* Drawing Control - only render when in drawing mode */}
+      {onGeometryDrawn && (
+        <DrawingControl
+          activeTool={activeDrawingTool}
+          isDrawing={isDrawing}
+          onGeometryDrawn={onGeometryDrawn}
+          onDrawingStart={onDrawingStart}
+          onDrawingStop={onDrawingStop}
+          drawingLayerRef={effectiveDrawingLayerRef}
+        />
+      )}
       
       <LayersControl position="topright">
         {/* Base Layers */}

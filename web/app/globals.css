@@ -65,3 +65,269 @@ aside::-webkit-scrollbar-thumb {
 aside::-webkit-scrollbar-thumb:hover {
   background: #a1a1a1;
 }
+
+/* ============================================
+   Drawing Tools Styles - MNY-92
+   ============================================ */
+
+/* Crosshair cursor during drawing */
+.cursor-crosshair,
+.leaflet-container.cursor-crosshair,
+.leaflet-container.cursor-crosshair .leaflet-interactive {
+  cursor: crosshair !important;
+}
+
+/* Leaflet Draw custom styles */
+.leaflet-draw-section {
+  position: relative;
+}
+
+.leaflet-draw-toolbar {
+  margin-top: 0;
+}
+
+.leaflet-draw-toolbar-top {
+  margin-top: 0;
+}
+
+.leaflet-draw-toolbar a {
+  background-image: none;
+  background-color: white;
+  border-radius: 4px;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  transition: all 0.2s ease;
+}
+
+.leaflet-draw-toolbar a:hover {
+  background-color: #f3f4f6;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.leaflet-draw-toolbar a.leaflet-draw-toolbar-button-enabled {
+  background-color: #3B82F6;
+  color: white;
+}
+
+/* Drawing guides */
+.leaflet-draw-guide-dash {
+  background-color: #3B82F6;
+  opacity: 0.6;
+}
+
+/* Tooltip during drawing */
+.leaflet-draw-tooltip {
+  background: rgba(0, 0, 0, 0.8);
+  border: none;
+  border-radius: 4px;
+  color: white;
+  font-size: 12px;
+  padding: 4px 8px;
+  white-space: nowrap;
+  z-index: 1000;
+}
+
+.leaflet-draw-tooltip:before {
+  border-right-color: rgba(0, 0, 0, 0.8);
+}
+
+.leaflet-draw-tooltip-single {
+  margin-top: -12px;
+}
+
+.leaflet-draw-tooltip-subtext {
+  color: #9CA3AF;
+  font-size: 11px;
+}
+
+/* Drawing actions */
+.leaflet-draw-actions {
+  background: white;
+  border-radius: 4px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  padding: 4px;
+}
+
+.leaflet-draw-actions li {
+  display: inline-block;
+}
+
+.leaflet-draw-actions a {
+  color: #374151;
+  font-size: 12px;
+  padding: 4px 8px;
+  border-radius: 2px;
+  transition: background-color 0.2s;
+}
+
+.leaflet-draw-actions a:hover {
+  background-color: #F3F4F6;
+  text-decoration: none;
+}
+
+/* Edit mode styles */
+.leaflet-edit-move {
+  cursor: move !important;
+}
+
+.leaflet-edit-resize {
+  cursor: pointer !important;
+}
+
+.leaflet-editing-icon {
+  border-radius: 50%;
+  background-color: #3B82F6;
+  border: 2px solid white;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+/* ============================================
+   Mobile Responsive Styles
+   ============================================ */
+
+@media (max-width: 768px) {
+  /* Sidebar adjustments */
+  aside {
+    width: 100% !important;
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    max-height: 40vh;
+    z-index: 500;
+    border-top: 1px solid #E5E7EB;
+    border-right: none;
+  }
+
+  /* Touch-friendly buttons */
+  .drawing-tool-btn {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  /* Larger touch targets for Leaflet controls */
+  .leaflet-control-zoom a {
+    width: 40px !important;
+    height: 40px !important;
+    line-height: 40px !important;
+    font-size: 18px !important;
+  }
+
+  /* Mobile modal adjustments */
+  .geofence-modal {
+    margin: 0;
+    min-height: 100vh;
+    border-radius: 0;
+  }
+
+  /* Prevent text selection during drawing on mobile */
+  .leaflet-container {
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+  }
+
+  /* Larger touch targets for drawing tools */
+  .leaflet-draw-toolbar a {
+    width: 44px;
+    height: 44px;
+  }
+
+  /* Adjust map controls for mobile */
+  .leaflet-control-container .leaflet-top.leaflet-right {
+    top: 60px;
+  }
+
+  /* Mobile-friendly form inputs */
+  input[type="text"],
+  input[type="time"],
+  select,
+  textarea {
+    font-size: 16px !important; /* Prevents zoom on iOS */
+    min-height: 44px;
+  }
+
+  /* Better touch targets for checkboxes and radios */
+  input[type="checkbox"],
+  input[type="radio"] {
+    min-width: 20px;
+    min-height: 20px;
+  }
+}
+
+/* Touch-specific styles */
+@media (hover: none) and (pointer: coarse) {
+  /* Larger touch targets */
+  .touch-target {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  /* Disable hover effects on touch devices */
+  .leaflet-draw-toolbar a:hover {
+    transform: none;
+  }
+
+  /* Active state for touch */
+  .leaflet-draw-toolbar a:active {
+    background-color: #E5E7EB;
+  }
+}
+
+/* ============================================
+   Animation Utilities
+   ============================================ */
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.5;
+  }
+  100% {
+    transform: scale(1.2);
+    opacity: 0;
+  }
+}
+
+.drawing-pulse {
+  animation: pulse-ring 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* Smooth transitions */
+.transition-all {
+  transition-property: all;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 200ms;
+}
+
+/* Focus styles for accessibility */
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #3B82F6;
+  outline-offset: 2px;
+}
+
+/* ============================================
+   Color Picker Styles
+   ============================================ */
+
+.color-picker-swatch {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.color-picker-swatch:hover {
+  transform: scale(1.1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.color-picker-swatch.active {
+  transform: scale(1.15);
+  box-shadow: 0 0 0 2px white, 0 0 0 4px #1F2937;
+}
