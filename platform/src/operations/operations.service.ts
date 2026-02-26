@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, IsNull } from 'typeorm';
 import { Operation, OperationStatus } from '../entities/operation.entity';
 import { CreateOperationDto } from './dto/create-operation.dto';
 import { UpdateOperationDto } from './dto/update-operation.dto';
@@ -36,6 +36,9 @@ export class OperationsService {
   async findAll(query: ListOperationsDto): Promise<Operation[]> {
     const qb = this.opRepo.createQueryBuilder('op');
 
+    // Only show non-deleted operations
+    qb.andWhere('op.deleted_at IS NULL');
+
     if (query?.name) {
       qb.andWhere('op.name ILIKE :name', { name: `%${query.name}%` });
     }
@@ -59,7 +62,7 @@ export class OperationsService {
   }
 
   async findOne(id: number): Promise<Operation> {
-    const op = await this.opRepo.findOne({ where: { id } });
+    const op = await this.opRepo.findOne({ where: { id, deletedAt: IsNull() } });
     if (!op) throw new NotFoundException('Operation not found');
 
     // Ensure tenant allowed
@@ -86,10 +89,22 @@ export class OperationsService {
   }
 
   async remove(id: number): Promise<void> {
-    const op = await this.opRepo.findOne({ where: { id } });
+    const op = await this.opRepo.findOne({ where: { id, deletedAt: IsNull() } });
     if (!op) throw new NotFoundException('Operation not found');
     this.ensureTenantAllowed(op);
 
     await this.opRepo.remove(op);
+  }
+
+  /**
+   * Soft delete an operation by setting deleted_at timestamp
+   */
+  async softDelete(id: number): Promise<void> {
+    const op = await this.opRepo.findOne({ where: { id, deletedAt: IsNull() } });
+    if (!op) throw new NotFoundException('Operation not found');
+    this.ensureTenantAllowed(op);
+
+    op.deletedAt = new Date();
+    await this.opRepo.save(op);
   }
 }
