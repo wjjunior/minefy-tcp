@@ -30,10 +30,12 @@ export class WsJwtGuard implements CanActivate {
       });
 
       // Attach payload to socket data for downstream use
-      (client as any).user = payload;
+      interface AuthenticatedSocket extends Socket { user?: JwtPayload }
+      (client as unknown as AuthenticatedSocket).user = payload;
       return true;
-    } catch (err) {
-      this.logger.warn(`WebSocket auth failed: ${err.message}`);
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : String(err);
+      this.logger.warn(`WebSocket auth failed: ${errorMessage}`);
       throw new WsException('Invalid or expired token');
     }
   }

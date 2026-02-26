@@ -13,6 +13,10 @@ import { createClient, RedisClientType } from 'redis';
 import { JwtPayload } from '../auth/jwt.strategy';
 import { WsJwtGuard } from './ws-jwt.guard';
 
+interface AuthenticatedSocket extends Socket {
+  user?: JwtPayload;
+}
+
 interface TelemetryMessage {
   event: string;
   timestamp: string;
@@ -78,7 +82,7 @@ export class TelemetryGateway
       const payload = this.jwtService.verify<JwtPayload>(token, {
         secret: this.configService.getOrThrow<string>('JWT_SECRET'),
       });
-      (client as any).user = payload;
+      ((client as unknown) as AuthenticatedSocket).user = payload;
 
       // Join tenant-specific room
       if (payload.tenantId) {

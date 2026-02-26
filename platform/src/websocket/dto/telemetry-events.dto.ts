@@ -11,7 +11,7 @@ export interface TelemetryReceivedEvent {
   satellites: number;
   fuel?: number;
   rpm?: number;
-  [key: string]: any; // Allow additional telemetry fields
+  [key: string]: string | number | boolean | null | undefined; // Allow additional telemetry fields
 }
 
 export interface DeviceConnectedEvent {

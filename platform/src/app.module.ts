@@ -20,6 +20,8 @@ import { Geofence } from './entities/geofence.entity';
 import { AlertRule } from './entities/alert-rule.entity';
 import { AlertEvent } from './entities/alert-event.entity';
 import { ConnectionLog } from './entities/connection-log.entity';
+import { OperationsModule } from './operations/operations.module';
+import { VehiclesModule } from './vehicles/vehicles.module';
 
 @Module({
   imports: [
@@ -65,6 +67,9 @@ import { ConnectionLog } from './entities/connection-log.entity';
     UsersModule,
     TenantModule,
     WebSocketModule,
+    // Feature modules
+    OperationsModule,
+    VehiclesModule,
   ],
   providers: [
     {

@@ -22,6 +22,12 @@ interface LatencyMetric {
   p99: number;
 }
 
+interface TelemetryData {
+  timestamp: string;
+  device_id: number;
+  [key: string]: string | number | boolean | null | undefined;
+}
+
 export class ClientSimulator {
   private config: ClientSimulatorConfig;
   private clients: Socket[] = [];
@@ -70,7 +76,7 @@ export class ClientSimulator {
 
       telemetrySocket.on('joined', () => {
         // Setup telemetry listener
-        telemetrySocket.on('telemetry:received', (data: any) => {
+        telemetrySocket.on('telemetry:received', (data: TelemetryData) => {
           this.handleTelemetryReceived(data);
         });
 
@@ -92,7 +98,7 @@ export class ClientSimulator {
     });
   }
 
-  private handleTelemetryReceived(data: any): void {
+  private handleTelemetryReceived(data: TelemetryData): void {
     this.messagesReceived++;
 
     // Calculate latency (server timestamp to now)

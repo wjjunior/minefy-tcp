@@ -16,25 +16,29 @@ import { TenantContext } from './tenant.context';
  * Usage: extend this instead of Repository<T> for tenant-scoped entities.
  */
 export class TenantBaseRepository<T extends ObjectLiteral> extends Repository<T> {
-  private applyTenantFilter<O extends FindManyOptions<T> | FindOneOptions<T>>(options?: O): O {
+  private applyTenantFilter(options?: FindManyOptions<T> | FindOneOptions<T>): FindManyOptions<T> | FindOneOptions<T> {
     if (TenantContext.isSuperAdmin()) {
-      return options ?? ({} as O);
+      return options ?? {};
     }
 
     const tenantId = TenantContext.getTenantId();
     if (tenantId == null) {
-      return options ?? ({} as O);
+      return options ?? {};
     }
 
-    const opts = options ?? ({} as O);
-    const tenantFilter = { tenantId } as unknown as FindOptionsWhere<T>;
-
-    if (Array.isArray(opts.where)) {
-      opts.where = (opts.where as FindOptionsWhere<T>[]).map(
-        (w) => ({ ...w, ...tenantFilter }),
-      );
+    const opts: FindManyOptions<T> | FindOneOptions<T> = options ?? {};
+    
+    const whereClause = opts.where;
+    if (Array.isArray(whereClause)) {
+      opts.where = whereClause.map((w) => ({
+        ...w,
+        tenantId,
+      })) as unknown as FindOptionsWhere<T>[];
     } else {
-      opts.where = { ...(opts.where as FindOptionsWhere<T>), ...tenantFilter };
+      opts.where = {
+        ...(whereClause || {}),
+        tenantId,
+      } as unknown as FindOptionsWhere<T>;
     }
 
     return opts;
