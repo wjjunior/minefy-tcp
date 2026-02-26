@@ -35,7 +35,7 @@ describe('GraphqlModule (Isolated)', () => {
 
   describe('GraphQL Configuration', () => {
     it('should generate valid GraphQL config', () => {
-      const config = graphqlConfig();
+      const config = graphqlConfig() as any;
       expect(config).toBeDefined();
       expect(config.path).toBe('/graphql');
       expect(config.sortSchema).toBe(true);
@@ -43,7 +43,7 @@ describe('GraphqlModule (Isolated)', () => {
     });
 
     it('should have ComplexityPlugin registered', () => {
-      const config = graphqlConfig();
+      const config = graphqlConfig() as any;
       expect(config.plugins).toBeDefined();
       expect(config.plugins?.length).toBeGreaterThan(0);
     });
@@ -53,12 +53,12 @@ describe('GraphqlModule (Isolated)', () => {
       
       // Test development mode
       process.env.NODE_ENV = 'development';
-      let config = graphqlConfig();
+      let config = graphqlConfig() as any;
       expect(config.introspection).toBe(true);
 
       // Test production mode
       process.env.NODE_ENV = 'production';
-      config = graphqlConfig();
+      config = graphqlConfig() as any;
       expect(config.introspection).toBe(false);
 
       // Restore
@@ -70,38 +70,38 @@ describe('GraphqlModule (Isolated)', () => {
       
       // Test development mode
       process.env.NODE_ENV = 'development';
-      let config = graphqlConfig();
-      expect((config as any).apollo?.sandbox).toBe(true);
+      let config = graphqlConfig() as any;
+      expect(config.apollo?.sandbox).toBe(true);
 
-      // Test production mode
+      // Test production mode - apollo config not created in prod
       process.env.NODE_ENV = 'production';
-      config = graphqlConfig();
-      expect((config as any).apollo?.sandbox).toBe(false);
+      config = graphqlConfig() as any;
+      expect(config.apollo?.sandbox ?? false).toBe(false);
 
       // Restore
       process.env.NODE_ENV = originalEnv;
     });
 
     it('should have CORS configured', () => {
-      const config = graphqlConfig();
+      const config = graphqlConfig() as any;
       expect(config.cors).toBeDefined();
       expect(config.cors?.credentials).toBe(true);
     });
 
     it('should have batched HTTP requests allowed', () => {
-      const config = graphqlConfig();
+      const config = graphqlConfig() as any;
       expect(config.allowBatchedHttpRequests).toBe(true);
     });
 
     it('should have WebSocket subscriptions enabled', () => {
-      const config = graphqlConfig();
+      const config = graphqlConfig() as any;
       expect(config.installSubscriptionHandlers).toBe(true);
     });
   });
 
   describe('Exception Handling', () => {
     it('should have formatError function', () => {
-      const config = graphqlConfig();
+      const config = graphqlConfig() as any;
       expect(config.formatError).toBeDefined();
       expect(typeof config.formatError).toBe('function');
     });
@@ -110,7 +110,7 @@ describe('GraphqlModule (Isolated)', () => {
       const originalEnv = process.env.NODE_ENV;
       process.env.NODE_ENV = 'development';
       
-      const config = graphqlConfig();
+      const config = graphqlConfig() as any;
       const mockError = {
         message: 'Test error',
         locations: [],
@@ -119,7 +119,7 @@ describe('GraphqlModule (Isolated)', () => {
         originalError: new Error('Original'),
       };
 
-      const formatted = (config.formatError as any)(mockError);
+      const formatted = config.formatError(mockError);
       expect(formatted.originalError).toBeDefined();
       expect(formatted.locations).toBeDefined();
 
@@ -130,13 +130,13 @@ describe('GraphqlModule (Isolated)', () => {
       const originalEnv = process.env.NODE_ENV;
       process.env.NODE_ENV = 'production';
       
-      const config = graphqlConfig();
+      const config = graphqlConfig() as any;
       const mockError = {
         message: 'Test error',
         extensions: { code: 'TEST_CODE' },
       };
 
-      const formatted = (config.formatError as any)(mockError);
+      const formatted = config.formatError(mockError);
       expect(formatted.originalError).toBeUndefined();
       expect(formatted.locations).toBeUndefined();
       expect(formatted.extensions).toBeDefined();
@@ -147,7 +147,7 @@ describe('GraphqlModule (Isolated)', () => {
 
   describe('Schema Auto-Generation', () => {
     it('should have autoSchemaFile configured', () => {
-      const config = graphqlConfig();
+      const config = graphqlConfig() as any;
       expect(config.autoSchemaFile).toBeDefined();
       expect(config.autoSchemaFile).toContain('schema.gql');
     });
@@ -155,7 +155,7 @@ describe('GraphqlModule (Isolated)', () => {
 
   describe('GraphQL Endpoint', () => {
     it('should expose GraphQL at /graphql', () => {
-      const config = graphqlConfig();
+      const config = graphqlConfig() as any;
       expect(config.path).toBe('/graphql');
     });
   });
