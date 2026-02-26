@@ -4,6 +4,7 @@ import {
   Column,
   CreateDateColumn,
   UpdateDateColumn,
+  DeleteDateColumn,
   ManyToOne,
   ManyToMany,
   OneToMany,
@@ -85,6 +86,9 @@ export class Operation {
 
   @UpdateDateColumn({ name: 'updated_at' })
   updatedAt!: Date;
+
+  @DeleteDateColumn({ name: 'deleted_at', nullable: true })
+  deletedAt!: Date | null;
 
   @ManyToOne(() => Tenant, (tenant) => tenant.operations)
   @JoinColumn({ name: 'tenant_id' })
