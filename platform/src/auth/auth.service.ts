@@ -8,9 +8,9 @@ import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import * as bcrypt from 'bcrypt';
-import { User, UserStatus } from '../entities/user.entity';
-import { LoginDto } from './dto/login.dto';
-import { AuthResponseDto } from './dto/auth-response.dto';
+import { User, UserStatus } from '@minefy/types/user.entity';
+import { LoginDto } from '@minefy/types/login.dto';
+import { AuthResponseDto } from '@minefy/types/auth-response.dto';
 import { JwtPayload } from './jwt.strategy';
 
 const ACCESS_TOKEN_EXPIRY = '15m';

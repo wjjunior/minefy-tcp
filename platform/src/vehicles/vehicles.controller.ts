@@ -1,10 +1,10 @@
 import { Controller, Post, Get, Patch, Delete, Body, Param, Query, ParseIntPipe } from '@nestjs/common';
 import { VehiclesService } from './vehicles.service';
-import { CreateVehicleDto } from './dto/create-vehicle.dto';
-import { UpdateVehicleDto } from './dto/update-vehicle.dto';
-import { ListVehicleDto } from './dto/list-vehicle.dto';
+import { CreateVehicleDto } from '@minefy/types/create-vehicle.dto';
+import { UpdateVehicleDto } from '@minefy/types/update-vehicle.dto';
+import { ListVehicleDto } from '@minefy/types/list-vehicle.dto';
 import { Roles } from '../common/rbac/roles.decorator';
-import { UserRole } from '../entities/user.entity';
+import { UserRole } from '@minefy/types/user.entity';
 
 @Controller('vehicles')
 export class VehiclesController {

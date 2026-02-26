@@ -1,12 +1,12 @@
 import { Injectable, NotFoundException, ForbiddenException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { Vehicle, VehicleStatus, VehicleType } from '../entities/vehicle.entity';
-import { CreateVehicleDto } from './dto/create-vehicle.dto';
-import { UpdateVehicleDto } from './dto/update-vehicle.dto';
-import { ListVehicleDto } from './dto/list-vehicle.dto';
-import { Operation } from '../entities/operation.entity';
-import { Device } from '../entities/device.entity';
+import { Vehicle, VehicleStatus, VehicleType } from '@minefy/types/vehicle.entity';
+import { CreateVehicleDto } from '@minefy/types/create-vehicle.dto';
+import { UpdateVehicleDto } from '@minefy/types/update-vehicle.dto';
+import { ListVehicleDto } from '@minefy/types/list-vehicle.dto';
+import { Operation } from '@minefy/types/operation.entity';
+import { Device } from '@minefy/types/device.entity';
 import { TenantContext } from '../common/tenant/tenant.context';
 
 @Injectable()

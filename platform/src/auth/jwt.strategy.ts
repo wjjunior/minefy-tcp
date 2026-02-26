@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
-import { UserRole } from '../entities/user.entity';
+import { UserRole } from '@minefy/types/user.entity';
 
 export interface JwtPayload {
   sub: number;

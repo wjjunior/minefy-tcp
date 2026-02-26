@@ -10,11 +10,11 @@ import {
   Query,
 } from '@nestjs/common';
 import { OperationsService } from './operations.service';
-import { CreateOperationDto } from './dto/create-operation.dto';
-import { UpdateOperationDto } from './dto/update-operation.dto';
-import { ListOperationsDto } from './dto/list-operation.dto';
+import { CreateOperationDto } from '@minefy/types/create-operation.dto';
+import { UpdateOperationDto } from '@minefy/types/update-operation.dto';
+import { ListOperationsDto } from '@minefy/types/list-operation.dto';
 import { Roles } from '../common/rbac/roles.decorator';
-import { UserRole } from '../entities/user.entity';
+import { UserRole } from '@minefy/types/user.entity';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { JwtPayload } from '../auth/jwt.strategy';
 

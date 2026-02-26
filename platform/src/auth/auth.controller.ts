@@ -1,9 +1,9 @@
 import { Body, Controller, Post } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { AuthService } from './auth.service';
-import { LoginDto } from './dto/login.dto';
-import { AuthResponseDto } from './dto/auth-response.dto';
-import { RefreshDto } from './dto/refresh.dto';
+import { LoginDto } from '@minefy/types/login.dto';
+import { AuthResponseDto } from '@minefy/types/auth-response.dto';
+import { RefreshDto } from '@minefy/types/refresh.dto';
 import { Public } from './decorators/public.decorator';
 
 @Controller('auth')
