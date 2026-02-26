@@ -180,17 +180,55 @@ async def seed() -> None:
         )
         session.add_all([speed_rule, offline_rule])
 
-        # 8. Geofence (simple polygon around a mining area)
-        geofence = Geofence(
-            operation_id=op_mina.id,
-            name="Área de Detonação",
-            type=GeofenceType.polygon,
-            geometry="SRID=4326;POLYGON((-49.95 -6.05, -49.93 -6.05, -49.93 -6.03, -49.95 -6.03, -49.95 -6.05))",
-            color="#FF4444",
-            trigger_on=GeofenceTrigger.enter,
-            status=EntityStatus.active,
-        )
-        session.add(geofence)
+        # 8. Geofences (diverse examples)
+        geofences = [
+            # Polígono: Área de Detonação (restrita - alerta ao entrar)
+            Geofence(
+                operation_id=op_mina.id,
+                name="Área de Detonação",
+                type=GeofenceType.polygon,
+                geometry="SRID=4326;POLYGON((-49.95 -6.05, -49.93 -6.05, -49.93 -6.03, -49.95 -6.03, -49.95 -6.05))",
+                color="#FF4444",
+                trigger_on=GeofenceTrigger.enter,
+                active_hours={
+                    "monday": [{"start": "06:00", "end": "18:00"}],
+                    "tuesday": [{"start": "06:00", "end": "18:00"}],
+                    "wednesday": [{"start": "06:00", "end": "18:00"}],
+                    "thursday": [{"start": "06:00", "end": "18:00"}],
+                    "friday": [{"start": "06:00", "end": "18:00"}],
+                },
+                status=EntityStatus.active,
+            ),
+            # Círculo: Estacionamento Administrativo (simulado como POLYGON circular)
+            Geofence(
+                operation_id=op_mina.id,
+                name="Estacionamento Administrativo",
+                type=GeofenceType.circle,
+                geometry="SRID=4326;POLYGON((-49.885 -6.12, -49.8845 -6.1204, -49.884 -6.12, -49.8845 -6.1196, -49.885 -6.12))",
+                color="#4488FF",
+                trigger_on=GeofenceTrigger.both,  # Alerta ao entrar e sair
+                active_hours=None,  # 24/7
+                status=EntityStatus.active,
+            ),
+            # Polígono: Área de Manutenção (alerta ao sair - monitoramento de veículos)
+            Geofence(
+                operation_id=op_mina.id,
+                name="Área de Manutenção",
+                type=GeofenceType.polygon,
+                geometry="SRID=4326;POLYGON((-49.88 -6.08, -49.875 -6.08, -49.875 -6.075, -49.88 -6.075, -49.88 -6.08))",
+                color="#FFAA00",
+                trigger_on=GeofenceTrigger.exit,  # Alerta quando veículo sai sem autorização
+                active_hours={
+                    "monday": [{"start": "07:00", "end": "17:00"}],
+                    "tuesday": [{"start": "07:00", "end": "17:00"}],
+                    "wednesday": [{"start": "07:00", "end": "17:00"}],
+                    "thursday": [{"start": "07:00", "end": "17:00"}],
+                    "friday": [{"start": "07:00", "end": "17:00"}],
+                },
+                status=EntityStatus.active,
+            ),
+        ]
+        session.add_all(geofences)
 
         await session.commit()
         print("✅ Seed completed successfully!")
@@ -200,7 +238,7 @@ async def seed() -> None:
         print(f"   Devices: {len(devices)}")
         print(f"   Vehicles: {len(vehicles_data)}")
         print(f"   Alert Rules: 2")
-        print(f"   Geofences: 1")
+        print(f"   Geofences: {len(geofences)}")
 
 
 if __name__ == "__main__":

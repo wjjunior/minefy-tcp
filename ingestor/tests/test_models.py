@@ -78,6 +78,16 @@ class TestSchemaCompleteness:
         assert "geometry" in cols
         assert "trigger_on" in cols
 
+    def test_geofence_columns_mny88(self):
+        """Verify MNY-88 spec: all geofence columns exist."""
+        cols = {c.name for c in Geofence.__table__.columns}
+        expected = {
+            "id", "operation_id", "name", "type", "geometry", "color",
+            "trigger_on", "active_hours", "vehicle_ids", "status",
+            "created_at", "updated_at",
+        }
+        assert expected <= cols, f"Missing columns: {expected - cols}"
+
     def test_alert_rule_columns(self):
         cols = {c.name for c in AlertRule.__table__.columns}
         assert {"id", "operation_id", "type", "params", "vehicle_scope", "channels", "cooldown_min"} <= cols
@@ -113,6 +123,12 @@ class TestEnums:
     def test_vehicle_types(self):
         assert {t.value for t in VehicleType} == {"truck", "car", "motorcycle", "machine", "other"}
 
+    def test_geofence_types(self):
+        assert {t.value for t in GeofenceType} == {"polygon", "circle"}
+
+    def test_geofence_triggers(self):
+        assert {t.value for t in GeofenceTrigger} == {"enter", "exit", "both"}
+
 
 class TestForeignKeys:
     """Verify key foreign key relationships exist."""
@@ -144,3 +160,6 @@ class TestForeignKeys:
 
     def test_user_refs_tenant(self):
         assert "tenants.id" in self._fk_targets(User.__table__)
+
+    def test_geofence_refs_operation(self):
+        assert "operations.id" in self._fk_targets(Geofence.__table__)
