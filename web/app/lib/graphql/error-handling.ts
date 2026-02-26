@@ -1,7 +1,5 @@
 'use client';
 
-import { ApolloError } from '@apollo/client';
-
 /**
  * Error types for GraphQL operations
  */
@@ -28,13 +26,13 @@ export const ERROR_MESSAGES: Record<GraphQLErrorType, string> = {
 };
 
 /**
- * Extract error type from Apollo error
+ * Extract error type from Apollo error or Error
  */
-export function extractErrorType(error: ApolloError | Error | null | undefined): GraphQLErrorType {
+export function extractErrorType(error: any): GraphQLErrorType {
   if (!error) return 'UNKNOWN_ERROR';
 
-  // Check for ApolloError
-  if (error instanceof ApolloError) {
+  // Check for network or GraphQL errors
+  if (error && typeof error === 'object') {
     // Network error
     if (error.networkError) {
       // Check for timeout
@@ -91,7 +89,7 @@ export function extractErrorType(error: ApolloError | Error | null | undefined):
 /**
  * Get user-friendly error message
  */
-export function getUserFriendlyErrorMessage(error: ApolloError | Error | null | undefined): string {
+export function getUserFriendlyErrorMessage(error: any | Error | null | undefined): string {
   if (!error) return ERROR_MESSAGES.UNKNOWN_ERROR;
   
   const errorType = extractErrorType(error);
@@ -101,7 +99,7 @@ export function getUserFriendlyErrorMessage(error: ApolloError | Error | null | 
 /**
  * Check if error is retryable
  */
-export function isRetryableError(error: ApolloError | Error | null | undefined): boolean {
+export function isRetryableError(error: any | Error | null | undefined): boolean {
   if (!error) return false;
   
   const errorType = extractErrorType(error);
