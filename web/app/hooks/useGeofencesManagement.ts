@@ -56,6 +56,19 @@ export interface GeofenceFilter {
   status?: GeofenceStatus | null;
 }
 
+interface GetGeofencesByOperationData {
+  geofencesByOperation: Geofence[];
+}
+
+interface GetGeofencesByOperationVars {
+  operationId: string;
+  filter?: {
+    search?: string;
+    type?: GeofenceType;
+    status?: GeofenceStatus;
+  };
+}
+
 interface UseGeofencesManagementOptions {
   operationId: string | null;
   pageSize?: number;
@@ -106,7 +119,10 @@ export function useGeofencesManagement(
   const [togglingId, setTogglingId] = useState<string | null>(null);
 
   // Query for geofences
-  const { data, loading, error, refetch } = useQuery(
+  const { data, loading, error, refetch } = useQuery<
+    GetGeofencesByOperationData,
+    GetGeofencesByOperationVars
+  >(
     GET_GEOFENCES_BY_OPERATION,
     {
       variables: {

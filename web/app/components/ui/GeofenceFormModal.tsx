@@ -1,9 +1,11 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { useForm } from 'react-hook-form';
+import toast from 'react-hot-toast';
 import { GeofenceType, GeofenceTriggerOn } from '../../types/geofence';
 import { DrawnGeometry } from '../../hooks/useDrawing';
+import { MutationError } from '../../hooks/useCreateGeofence';
 
 export interface GeofenceFormData {
   name: string;
@@ -20,12 +22,16 @@ export interface GeofenceFormData {
 interface GeofenceFormModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSubmit: (data: GeofenceFormData) => void;
+  onSubmit: (data: GeofenceFormData) => Promise<void> | void;
   onCancel: () => void;
   geometry: DrawnGeometry | null;
   availableVehicles?: { id: number; name: string; plate: string }[];
   isEditing?: boolean;
   initialData?: Partial<GeofenceFormData>;
+  isSubmitting?: boolean;
+  submitError?: MutationError | null;
+  onClearError?: () => void;
+  onRetry?: () => void;
 }
 
 const DAYS_OF_WEEK = [
@@ -58,9 +64,37 @@ const PRESET_COLORS = [
 ];
 
 /**
+ * Loading Spinner Component
+ */
+function LoadingSpinner({ className = 'w-4 h-4' }: { className?: string }) {
+  return (
+    <svg
+      className={`animate-spin ${className}`}
+      xmlns="http://www.w3.org/2000/svg"
+      fill="none"
+      viewBox="0 0 24 24"
+    >
+      <circle
+        className="opacity-25"
+        cx="12"
+        cy="12"
+        r="10"
+        stroke="currentColor"
+        strokeWidth="4"
+      />
+      <path
+        className="opacity-75"
+        fill="currentColor"
+        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+      />
+    </svg>
+  );
+}
+
+/**
  * Geofence Form Modal Component
- * Form for creating/editing geofences with validation
- * Uses React Hook Form for form management
+ * Form for creating/editing geofences with validation and error handling
+ * Uses React Hook Form for form management and react-hot-toast for notifications
  */
 export function GeofenceFormModal({
   isOpen,
@@ -71,14 +105,21 @@ export function GeofenceFormModal({
   availableVehicles = [],
   isEditing = false,
   initialData,
+  isSubmitting = false,
+  submitError,
+  onClearError,
+  onRetry,
 }: GeofenceFormModalProps) {
+  const [showRetryButton, setShowRetryButton] = useState(false);
+  const [lastFormData, setLastFormData] = useState<GeofenceFormData | null>(null);
+
   const {
     register,
     handleSubmit,
     watch,
     setValue,
     reset,
-    formState: { errors, isSubmitting },
+    formState: { errors, isValid },
   } = useForm<GeofenceFormData>({
     defaultValues: {
       name: '',
@@ -92,6 +133,7 @@ export function GeofenceFormModal({
       vehicleIds: [],
       ...initialData,
     },
+    mode: 'onChange',
   });
 
   const activeHoursEnabled = watch('activeHoursEnabled');
@@ -115,19 +157,43 @@ export function GeofenceFormModal({
         vehicleIds: [],
         ...initialData,
       });
+      setShowRetryButton(false);
+      setLastFormData(null);
+      onClearError?.();
     }
-  }, [isOpen, reset, initialData]);
+  }, [isOpen, reset, initialData, onClearError]);
+
+  // Show toast on successful submit
+  useEffect(() => {
+    if (!isSubmitting && lastFormData && !submitError) {
+      toast.success(isEditing ? 'Geocerca atualizada com sucesso!' : 'Geocerca criada com sucesso!', {
+        duration: 3000,
+        position: 'top-right',
+      });
+    }
+  }, [isSubmitting, lastFormData, submitError, isEditing]);
+
+  // Handle error state
+  useEffect(() => {
+    if (submitError) {
+      setShowRetryButton(submitError.retryable);
+      toast.error(submitError.message, {
+        duration: 5000,
+        position: 'top-right',
+      });
+    }
+  }, [submitError]);
 
   // Handle escape key
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) {
+      if (e.key === 'Escape' && isOpen && !isSubmitting) {
         onClose();
       }
     };
     window.addEventListener('keydown', handleEscape);
     return () => window.removeEventListener('keydown', handleEscape);
-  }, [isOpen, onClose]);
+  }, [isOpen, onClose, isSubmitting]);
 
   if (!isOpen) return null;
 
@@ -151,35 +217,55 @@ export function GeofenceFormModal({
 
   const geometryError = validateGeometry();
 
-  const handleFormSubmit = (data: GeofenceFormData) => {
-    if (geometryError) return;
-    onSubmit(data);
-  };
+  const handleFormSubmit = useCallback(async (data: GeofenceFormData) => {
+    if (geometryError || isSubmitting) return;
+    
+    setLastFormData(data);
+    onClearError?.();
+    
+    try {
+      await onSubmit(data);
+    } catch (err) {
+      // Error is handled via submitError prop
+      console.error('Form submission error:', err);
+    }
+  }, [geometryError, isSubmitting, onSubmit, onClearError]);
+
+  const handleRetry = useCallback(() => {
+    if (lastFormData && onRetry) {
+      onRetry();
+    } else if (lastFormData) {
+      // Retry the submission with the last form data
+      handleFormSubmit(lastFormData);
+    }
+  }, [lastFormData, onRetry, handleFormSubmit]);
 
   const toggleDay = (day: string) => {
     const current = selectedDays || [];
     if (current.includes(day)) {
-      setValue('activeDays', current.filter((d) => d !== day));
+      setValue('activeDays', current.filter((d) => d !== day), { shouldValidate: true });
     } else {
-      setValue('activeDays', [...current, day]);
+      setValue('activeDays', [...current, day], { shouldValidate: true });
     }
   };
 
   const toggleVehicle = (vehicleId: number) => {
     const current = selectedVehicles || [];
     if (current.includes(vehicleId)) {
-      setValue('vehicleIds', current.filter((id) => id !== vehicleId));
+      setValue('vehicleIds', current.filter((id) => id !== vehicleId), { shouldValidate: true });
     } else {
-      setValue('vehicleIds', [...current, vehicleId]);
+      setValue('vehicleIds', [...current, vehicleId], { shouldValidate: true });
     }
   };
+
+  const canSubmit = !geometryError && isValid && !isSubmitting;
 
   return (
     <div className="fixed inset-0 z-[1000] overflow-y-auto">
       {/* Backdrop */}
       <div
         className="fixed inset-0 bg-black/50 transition-opacity"
-        onClick={onClose}
+        onClick={!isSubmitting ? onClose : undefined}
       />
 
       {/* Modal */}
@@ -191,8 +277,9 @@ export function GeofenceFormModal({
               {isEditing ? 'Editar Geocerca' : 'Nova Geocerca'}
             </h2>
             <button
-              onClick={onClose}
-              className="text-gray-400 hover:text-gray-600 transition-colors"
+              onClick={!isSubmitting ? onClose : undefined}
+              disabled={isSubmitting}
+              className="text-gray-400 hover:text-gray-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               type="button"
             >
               <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -215,6 +302,30 @@ export function GeofenceFormModal({
               </div>
             )}
 
+            {/* Submit error */}
+            {submitError && (
+              <div className="p-3 bg-red-50 border border-red-200 rounded-md">
+                <div className="flex items-start gap-2">
+                  <svg className="w-4 h-4 text-red-600 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  <div className="flex-1">
+                    <p className="text-sm text-red-600">{submitError.message}</p>
+                    {submitError.retryable && (
+                      <button
+                        type="button"
+                        onClick={handleRetry}
+                        disabled={isSubmitting}
+                        className="mt-2 text-sm text-blue-600 hover:text-blue-800 font-medium disabled:opacity-50"
+                      >
+                        Tentar novamente
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+
             {/* Name */}
             <div>
               <label htmlFor="name" className="block text-sm font-medium text-gray-700">
@@ -224,7 +335,8 @@ export function GeofenceFormModal({
                 type="text"
                 id="name"
                 {...register('name', { required: 'Nome é obrigatório' })}
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm border px-3 py-2"
+                disabled={isSubmitting}
+                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm border px-3 py-2 disabled:bg-gray-100 disabled:cursor-not-allowed"
                 placeholder="Ex: Área Restrita - Setor A"
               />
               {errors.name && (
@@ -241,13 +353,14 @@ export function GeofenceFormModal({
                 {TRIGGER_OPTIONS.map((option) => (
                   <label
                     key={option.value}
-                    className="flex items-start p-3 border rounded-md cursor-pointer hover:bg-gray-50 transition-colors"
+                    className={`flex items-start p-3 border rounded-md cursor-pointer hover:bg-gray-50 transition-colors ${isSubmitting ? 'opacity-50 cursor-not-allowed' : ''}`}
                   >
                     <input
                       type="radio"
                       value={option.value}
+                      disabled={isSubmitting}
                       {...register('triggerOn', { required: true })}
-                      className="mt-1 h-4 w-4 text-blue-600 border-gray-300"
+                      className="mt-1 h-4 w-4 text-blue-600 border-gray-300 disabled:cursor-not-allowed"
                     />
                     <div className="ml-3">
                       <span className="block text-sm font-medium text-gray-900">
@@ -272,8 +385,9 @@ export function GeofenceFormModal({
                   <button
                     key={color}
                     type="button"
-                    onClick={() => setValue('color', color)}
-                    className={`w-8 h-8 rounded-full border-2 transition-all ${
+                    disabled={isSubmitting}
+                    onClick={() => setValue('color', color, { shouldValidate: true })}
+                    className={`w-8 h-8 rounded-full border-2 transition-all disabled:cursor-not-allowed disabled:opacity-50 ${
                       selectedColor === color
                         ? 'border-gray-900 scale-110'
                         : 'border-gray-200 hover:border-gray-400'
@@ -288,13 +402,14 @@ export function GeofenceFormModal({
 
             {/* Active Hours */}
             <div className="border rounded-md p-4">
-              <label className="flex items-center cursor-pointer">
+              <label className={`flex items-center cursor-pointer ${isSubmitting ? 'cursor-not-allowed' : ''}`}>
                 <input
                   type="checkbox"
+                  disabled={isSubmitting}
                   {...register('activeHoursEnabled')}
-                  className="h-4 w-4 text-blue-600 rounded border-gray-300"
+                  className="h-4 w-4 text-blue-600 rounded border-gray-300 disabled:cursor-not-allowed"
                 />
-                <span className="ml-2 text-sm font-medium text-gray-700">
+                <span className={`ml-2 text-sm font-medium text-gray-700 ${isSubmitting ? 'opacity-50' : ''}`}>
                   Horário Ativo (opcional)
                 </span>
               </label>
@@ -309,8 +424,9 @@ export function GeofenceFormModal({
                         <button
                           key={day.value}
                           type="button"
+                          disabled={isSubmitting}
                           onClick={() => toggleDay(day.value)}
-                          className={`px-2 py-1 text-xs rounded transition-colors ${
+                          className={`px-2 py-1 text-xs rounded transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
                             selectedDays?.includes(day.value)
                               ? 'bg-blue-600 text-white'
                               : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
@@ -330,8 +446,9 @@ export function GeofenceFormModal({
                       </label>
                       <input
                         type="time"
+                        disabled={isSubmitting}
                         {...register('startTime')}
-                        className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm border px-2 py-1"
+                        className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm border px-2 py-1 disabled:bg-gray-100 disabled:cursor-not-allowed"
                       />
                     </div>
                     <div>
@@ -340,8 +457,9 @@ export function GeofenceFormModal({
                       </label>
                       <input
                         type="time"
+                        disabled={isSubmitting}
                         {...register('endTime')}
-                        className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm border px-2 py-1"
+                        className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm border px-2 py-1 disabled:bg-gray-100 disabled:cursor-not-allowed"
                       />
                     </div>
                   </div>
@@ -351,13 +469,14 @@ export function GeofenceFormModal({
 
             {/* Specific Vehicles */}
             <div className="border rounded-md p-4">
-              <label className="flex items-center cursor-pointer">
+              <label className={`flex items-center cursor-pointer ${isSubmitting ? 'cursor-not-allowed' : ''}`}>
                 <input
                   type="checkbox"
+                  disabled={isSubmitting}
                   {...register('specificVehiclesEnabled')}
-                  className="h-4 w-4 text-blue-600 rounded border-gray-300"
+                  className="h-4 w-4 text-blue-600 rounded border-gray-300 disabled:cursor-not-allowed"
                 />
-                <span className="ml-2 text-sm font-medium text-gray-700">
+                <span className={`ml-2 text-sm font-medium text-gray-700 ${isSubmitting ? 'opacity-50' : ''}`}>
                   Veículos Específicos (opcional)
                 </span>
               </label>
@@ -373,15 +492,16 @@ export function GeofenceFormModal({
                       {availableVehicles.map((vehicle) => (
                         <label
                           key={vehicle.id}
-                          className="flex items-center p-2 hover:bg-gray-50 rounded cursor-pointer"
+                          className={`flex items-center p-2 hover:bg-gray-50 rounded cursor-pointer ${isSubmitting ? 'cursor-not-allowed opacity-50' : ''}`}
                         >
                           <input
                             type="checkbox"
+                            disabled={isSubmitting}
                             checked={selectedVehicles?.includes(vehicle.id)}
                             onChange={() => toggleVehicle(vehicle.id)}
-                            className="h-4 w-4 text-blue-600 rounded border-gray-300"
+                            className="h-4 w-4 text-blue-600 rounded border-gray-300 disabled:cursor-not-allowed"
                           />
-                          <span className="ml-2 text-sm text-gray-700">
+                          <span className={`ml-2 text-sm text-gray-700 ${isSubmitting ? 'opacity-50' : ''}`}>
                             {vehicle.name} ({vehicle.plate})
                           </span>
                         </label>
@@ -397,16 +517,21 @@ export function GeofenceFormModal({
               <button
                 type="button"
                 onClick={onCancel}
-                className="w-full sm:w-auto px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                disabled={isSubmitting}
+                className="w-full sm:w-auto px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Cancelar
               </button>
               <button
                 type="submit"
-                disabled={isSubmitting || !!geometryError}
-                className="w-full sm:w-auto px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                disabled={!canSubmit}
+                className="w-full sm:w-auto px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
               >
-                {isSubmitting ? 'Salvando...' : isEditing ? 'Salvar Alterações' : 'Criar Geocerca'}
+                {isSubmitting && <LoadingSpinner className="w-4 h-4" />}
+                {isSubmitting 
+                  ? (isEditing ? 'Salvando...' : 'Criando...')
+                  : (isEditing ? 'Salvar Alterações' : 'Criar Geocerca')
+                }
               </button>
             </div>
           </form>
