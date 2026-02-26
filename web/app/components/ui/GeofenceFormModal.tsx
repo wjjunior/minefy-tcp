@@ -302,6 +302,33 @@ export function GeofenceFormModal({
               </div>
             )}
 
+            {/* Mutation error state with retry button */}
+            {error && (
+              <div className="p-3 bg-red-50 border border-red-200 rounded-md">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-start gap-2 flex-1">
+                    <svg className="w-4 h-4 text-red-600 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4v2m0 4v2M12 3a9 9 0 100 18 9 9 0 000-18z" />
+                    </svg>
+                    <div>
+                      <p className="text-sm font-medium text-red-900">Erro na operação</p>
+                      <p className="text-sm text-red-700 mt-1">{error}</p>
+                    </div>
+                  </div>
+                  {onRetry && (
+                    <button
+                      type="button"
+                      onClick={onRetry}
+                      disabled={isLoading}
+                      className="flex-shrink-0 text-sm font-medium text-red-600 hover:text-red-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      Tentar novamente
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+
             {/* Submit error */}
             {submitError && (
               <div className="p-3 bg-red-50 border border-red-200 rounded-md">
