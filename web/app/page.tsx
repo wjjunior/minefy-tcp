@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 
 export default function Home() {
   const [email, setEmail] = useState('')
@@ -61,7 +62,17 @@ export default function Home() {
           </button>
         </form>
 
-        <div className="mt-8 pt-6 border-t border-gray-200">
+        {/* Dashboard Link for MNY-91 */}
+        <div className="mt-6 pt-6 border-t border-gray-200">
+          <Link 
+            href="/dashboard"
+            className="block w-full text-center bg-green-600 hover:bg-green-700 text-white font-medium py-2 px-4 rounded-lg transition duration-200"
+          >
+            🗺️ Acessar Dashboard (MNY-91)
+          </Link>
+        </div>
+
+        <div className="mt-6 pt-4 border-t border-gray-200">
           <div className="text-xs text-gray-500 space-y-1">
             <p>🚀 <strong>Status:</strong> Development</p>
             <p>🔌 <strong>API:</strong> {apiUrl || 'Not configured'}</p>
