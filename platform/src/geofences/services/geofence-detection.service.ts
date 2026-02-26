@@ -1,4 +1,4 @@
-import { Injectable, Logger, OnModuleInit, OnModuleDestroy } from '@nestjs/common';
+import { Injectable, Logger, OnModuleInit, OnModuleDestroy, Inject } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -51,19 +51,21 @@ export class GeofenceDetectionService implements OnModuleInit, OnModuleDestroy {
   private geofencesCache: Map<number, Geofence> = new Map();
   private cacheRefreshInterval?: NodeJS.Timeout;
 
+  // Reconnection backoff for subscriber
+  private reconnectAttempts = 0;
+  private readonly MAX_RECONNECT_ATTEMPTS = 5;
+
   constructor(
     @InjectRepository(Geofence)
     private readonly geofenceRepo: Repository<Geofence>,
     @InjectRepository(Vehicle)
     private readonly vehicleRepo: Repository<Vehicle>,
     private readonly configService: ConfigService,
+    @Inject('REDIS_MAIN') private readonly redisMain: Redis,
+    @Inject('REDIS_SUBSCRIBER') private readonly redisSubscriber: Redis,
   ) {
-    // Initialize Redis client (will be set up in onModuleInit)
-    // Create main client for state/commands and subscriber for pub/sub
-    const redisConfig = this.getRedisConfig();
-    const mainClient = new Redis(redisConfig);
-    this.redis = mainClient;
-    this.subscriber = new Redis(redisConfig);
+    this.redis = this.redisMain;
+    this.subscriber = this.redisSubscriber;
   }
 
   private getRedisConfig() {
@@ -116,10 +118,26 @@ export class GeofenceDetectionService implements OnModuleInit, OnModuleDestroy {
         }
       });
 
-      this.subscriber.on('error', (err) => {
-        this.logger.error('Redis subscriber error', err);
-        // Attempt to reconnect
-        setTimeout(() => this.subscribeToTelemetry(), 5000);
+      this.subscriber.on('error', async (err) => {
+        this.logger.error(`Redis subscriber error: ${err.message}`);
+        
+        if (this.reconnectAttempts < this.MAX_RECONNECT_ATTEMPTS) {
+          this.reconnectAttempts++;
+          const delay = Math.min(1000 * Math.pow(2, this.reconnectAttempts), 30000);
+          this.logger.warn(
+            `Reconnecting in ${delay}ms (attempt ${this.reconnectAttempts}/${this.MAX_RECONNECT_ATTEMPTS})`,
+          );
+          
+          await new Promise(resolve => setTimeout(resolve, delay));
+          await this.subscribeToTelemetry();
+        } else {
+          this.logger.error('Max reconnection attempts reached. Manual intervention required.');
+        }
+      });
+
+      // Reset on successful connection
+      this.subscriber.on('ready', () => {
+        this.reconnectAttempts = 0;
       });
 
       this.isSubscribed = true;
