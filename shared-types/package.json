@@ -1,0 +1,26 @@
+{
+  "name": "@minefy/types",
+  "version": "1.0.0",
+  "description": "Shared TypeScript types for Minefy TCP project",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc"
+  },
+  "keywords": [
+    "minefy",
+    "types",
+    "shared",
+    "typescript"
+  ],
+  "author": "Minefy Team",
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "typescript": "^5.0.0",
+    "@types/node": "^22.0.0",
+    "@nestjs/mapped-types": "^2.1.0",
+    "class-transformer": "^0.5.1",
+    "class-validator": "^0.14.1",
+    "typeorm": "^0.3.20"
+  }
+}
