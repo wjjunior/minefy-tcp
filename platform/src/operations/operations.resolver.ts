@@ -523,8 +523,8 @@ export class OperationsResolver {
       type?: OperationEntity['type'];
       address?: string;
       contractId?: number;
-      centerPoint?: unknown;
-      area?: unknown;
+      centerPoint?: { type: 'Point'; coordinates: [number, number] };
+      area?: { type: 'Polygon'; coordinates: number[][][] };
       timezone?: string;
       status?: OperationEntity['status'];
       settings?: Record<string, unknown>;

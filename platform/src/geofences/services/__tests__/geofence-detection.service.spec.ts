@@ -1,4 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
+import { ConfigService } from '@nestjs/config';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Redis } from 'ioredis';
@@ -6,20 +7,23 @@ import { GeofenceDetectionService } from '../geofence-detection.service';
 import { Geofence, GeofenceTriggerOn, GeofenceStatus } from '../../../entities/geofence.entity';
 import { Vehicle } from '../../../entities/vehicle.entity';
 
-// Mock getRedisToken
-const getRedisToken = () => 'REDIS_CLIENT';
-
 describe('GeofenceDetectionService', () => {
   let service: GeofenceDetectionService;
   let geofenceRepo: jest.Mocked<Repository<Geofence>>;
   let vehicleRepo: jest.Mocked<Repository<Vehicle>>;
-  let redisMock: jest.Mocked<Redis>;
+  let redisMock: any;
+
+  // Shared mocks
+  let redisClientMock: any;
+  let geofenceRepoMock: any;
+  let vehicleRepoMock: any;
+  let configServiceMock: any;
 
   const mockGeofence: Geofence = {
     id: 1,
     operationId: 1,
     name: 'Warehouse Zone A',
-    type: 'polygon',
+    type: 'polygon' as any, // Type enum from geofence.entity
     geometry: {
       type: 'Polygon',
       coordinates: [
@@ -37,6 +41,7 @@ describe('GeofenceDetectionService', () => {
     activeHours: null,
     vehicleIds: null,
     status: GeofenceStatus.ACTIVE,
+    operation: { id: 1, tenantId: 1, name: 'Test Op' } as any,
     createdAt: new Date(),
     updatedAt: new Date(),
   };
@@ -54,17 +59,17 @@ describe('GeofenceDetectionService', () => {
 
   beforeEach(async () => {
     // Create mocks
-    const geofenceRepoMock = {
+    geofenceRepoMock = {
       find: jest.fn(),
       findOne: jest.fn(),
       query: jest.fn(),
     };
 
-    const vehicleRepoMock = {
+    vehicleRepoMock = {
       findOne: jest.fn(),
     };
 
-    const redisClientMock = {
+    redisClientMock = {
       duplicate: jest.fn(),
       get: jest.fn(),
       set: jest.fn(),
@@ -75,6 +80,17 @@ describe('GeofenceDetectionService', () => {
       unsubscribe: jest.fn(),
       quit: jest.fn(),
       on: jest.fn(),
+    };
+
+    configServiceMock = {
+      get: jest.fn((key: string, defaultValue?: any) => {
+        const config: Record<string, any> = {
+          REDIS_HOST: 'localhost',
+          REDIS_PORT: 6379,
+          REDIS_PASSWORD: undefined,
+        };
+        return config[key] ?? defaultValue;
+      }),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -89,8 +105,8 @@ describe('GeofenceDetectionService', () => {
           useValue: vehicleRepoMock,
         },
         {
-          provide: getRedisToken(),
-          useValue: redisClientMock,
+          provide: ConfigService,
+          useValue: configServiceMock,
         },
       ],
     }).compile();
@@ -98,10 +114,9 @@ describe('GeofenceDetectionService', () => {
     service = module.get<GeofenceDetectionService>(GeofenceDetectionService);
     geofenceRepo = module.get(getRepositoryToken(Geofence));
     vehicleRepo = module.get(getRepositoryToken(Vehicle));
-    redisMock = module.get(getRedisToken());
+    redisMock = redisClientMock as any;
 
     // Setup default mock behavior
-    (redisMock.duplicate as jest.Mock).mockReturnValue(redisMock);
     (redisMock.subscribe as jest.Mock).mockResolvedValue(1);
     (redisMock.unsubscribe as jest.Mock).mockResolvedValue(1);
     (redisMock.quit as jest.Mock).mockResolvedValue('OK');
@@ -168,8 +183,8 @@ describe('GeofenceDetectionService', () => {
       expect(service['shouldTriggerEvent']('exit', geofence, 1)).toBe(true);
     });
 
-    it('should respect triggerOn ENTRY', () => {
-      const geofence: Geofence = { ...mockGeofence, triggerOn: GeofenceTriggerOn.ENTRY };
+    it('should respect triggerOn ENTER', () => {
+      const geofence: Geofence = { ...mockGeofence, triggerOn: GeofenceTriggerOn.ENTER };
       expect(service['shouldTriggerEvent']('entry', geofence, 1)).toBe(true);
       expect(service['shouldTriggerEvent']('exit', geofence, 1)).toBe(false);
     });
