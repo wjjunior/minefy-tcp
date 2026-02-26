@@ -28,6 +28,7 @@ describe('GeofencesService', () => {
     status: GeofenceStatus.ACTIVE,
     createdAt: new Date(),
     updatedAt: new Date(),
+    deletedAt: null,
     operation: {
       id: 1,
       tenantId: 1,
