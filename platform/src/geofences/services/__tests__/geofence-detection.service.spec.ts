@@ -108,6 +108,14 @@ describe('GeofenceDetectionService', () => {
           provide: ConfigService,
           useValue: configServiceMock,
         },
+        {
+          provide: 'REDIS_MAIN',
+          useValue: redisClientMock,
+        },
+        {
+          provide: 'REDIS_SUBSCRIBER',
+          useValue: redisClientMock,
+        },
       ],
     }).compile();
 
