@@ -367,9 +367,11 @@ export class GeofenceDetectionService implements OnModuleInit, OnModuleDestroy {
     vehicleId: number,
   ): boolean {
     // Check trigger_on configuration
+    // Map: 'entry' → 'enter', 'exit' → 'exit'
+    const triggerKey = eventType === 'entry' ? 'enter' : 'exit';
     if (
       geofence.triggerOn !== GeofenceTriggerOn.BOTH &&
-      geofence.triggerOn !== eventType.toUpperCase()
+      geofence.triggerOn !== triggerKey
     ) {
       return false;
     }
