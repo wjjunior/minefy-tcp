@@ -2,6 +2,7 @@ import { GqlModuleOptions } from '@nestjs/graphql';
 import { ApolloDriver } from '@nestjs/apollo';
 import { join } from 'path';
 import { Request, Response } from 'express';
+import { ComplexityPlugin } from './plugins/complexity.plugin';
 
 /**
  * GraphQL Configuration
@@ -67,6 +68,9 @@ export const graphqlConfig = (): GqlModuleOptions => {
 
     // Apollo Server options
     allowBatchedHttpRequests: true,
+
+    // Plugins Apollo (Query Complexity Check)
+    plugins: [new ComplexityPlugin()],
   };
 
   // Adiciona configuração de playground se suportado
