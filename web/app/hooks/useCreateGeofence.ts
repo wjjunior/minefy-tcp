@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useCallback } from 'react';
-import { useMutation } from '@apollo/client/react/index.js';
+import { useMutation, ApolloError } from '@apollo/client/react/index.js';
 import { gql } from '@apollo/client';
 import { toast } from 'react-hot-toast';
 import { Geofence, GeofenceType, GeofenceTriggerOn } from '../types/geofence';
@@ -136,7 +136,7 @@ export interface UseCreateGeofenceReturn {
 /**
  * Extract mutation error with detailed information
  */
-function extractMutationError(err: any | null | undefined): MutationError | null {
+function extractMutationError(err: ApolloError | Error | null | undefined): MutationError | null {
   if (!err) return null;
   
   const errorType = extractErrorType(err);
@@ -159,7 +159,7 @@ export function useCreateGeofence(): UseCreateGeofenceReturn {
   const [isRetrying, setIsRetrying] = useState(false);
   const [mutationError, setMutationError] = useState<MutationError | null>(null);
 
-  const handleMutationError = (err: any, operation: string) => {
+  const handleMutationError = (err: ApolloError, operation: string) => {
     const mutationErr = extractMutationError(err);
     setMutationError(mutationErr);
     
@@ -202,15 +202,19 @@ export function useCreateGeofence(): UseCreateGeofenceReturn {
     let toastId: string | undefined;
 
     const executeMutation = async (): Promise<Geofence> => {
-      const result = await createMutation({
+      const { data, errors } = await createMutation({
         variables: { input },
       });
       
-      if (!result.data) {
+      if (errors && errors.length > 0) {
+        throw new ApolloError({ graphQLErrors: errors });
+      }
+      
+      if (!data) {
         throw new Error('Failed to create geofence: No data returned');
       }
       
-      return result.data.createGeofence;
+      return data.createGeofence;
     };
 
     try {
@@ -244,7 +248,7 @@ export function useCreateGeofence(): UseCreateGeofenceReturn {
       }
     } catch (err) {
       const error = err instanceof Error ? err : new Error(String(err));
-      const mutationErr = extractMutationError(error);
+      const mutationErr = extractMutationError(error as ApolloError);
       setMutationError(mutationErr);
       
       if (showToast && toastId) {
@@ -268,15 +272,19 @@ export function useCreateGeofence(): UseCreateGeofenceReturn {
     let toastId: string | undefined;
 
     const executeMutation = async (): Promise<Geofence> => {
-      const result = await updateMutation({
+      const { data, errors } = await updateMutation({
         variables: { id, input },
       });
       
-      if (!result.data) {
+      if (errors && errors.length > 0) {
+        throw new ApolloError({ graphQLErrors: errors });
+      }
+      
+      if (!data) {
         throw new Error('Failed to update geofence: No data returned');
       }
       
-      return result.data.updateGeofence;
+      return data.updateGeofence;
     };
 
     try {
@@ -310,7 +318,7 @@ export function useCreateGeofence(): UseCreateGeofenceReturn {
       }
     } catch (err) {
       const error = err instanceof Error ? err : new Error(String(err));
-      const mutationErr = extractMutationError(error);
+      const mutationErr = extractMutationError(error as ApolloError);
       setMutationError(mutationErr);
       
       if (showToast && toastId) {
@@ -333,11 +341,15 @@ export function useCreateGeofence(): UseCreateGeofenceReturn {
     let toastId: string | undefined;
 
     const executeMutation = async (): Promise<boolean> => {
-      const result = await deleteMutation({
+      const { data, errors } = await deleteMutation({
         variables: { id },
       });
       
-      return result.data?.deleteGeofence ?? false;
+      if (errors && errors.length > 0) {
+        throw new ApolloError({ graphQLErrors: errors });
+      }
+      
+      return data?.deleteGeofence ?? false;
     };
 
     try {
@@ -371,7 +383,7 @@ export function useCreateGeofence(): UseCreateGeofenceReturn {
       }
     } catch (err) {
       const error = err instanceof Error ? err : new Error(String(err));
-      const mutationErr = extractMutationError(error);
+      const mutationErr = extractMutationError(error as ApolloError);
       setMutationError(mutationErr);
       
       if (showToast && toastId) {
