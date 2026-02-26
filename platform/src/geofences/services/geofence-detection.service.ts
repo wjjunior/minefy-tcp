@@ -106,7 +106,7 @@ export class GeofenceDetectionService implements OnModuleInit, OnModuleDestroy, 
    * Implementa RedisEventHandler - processa evento de telemetria recebida
    * Detecta entradas/saídas de geocercas
    */
-  async onTelemetryReceived(event: TelemetryReceivedEvent): Promise<void> {
+  async processTelemetry(event: TelemetryReceivedEvent): Promise<void> {
     const startTime = Date.now();
 
     try {
