@@ -5,7 +5,7 @@ import {
   ForbiddenException,
 } from '@nestjs/common';
 import { DataSource } from 'typeorm';
-import { UserRole } from '@minefy/types/user.entity';
+import { UserRole } from '../../entities/user.entity';
 import { JwtPayload } from '../../auth/jwt.strategy';
 
 /**

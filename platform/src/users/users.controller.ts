@@ -1,8 +1,8 @@
 import { Body, Controller, Post } from '@nestjs/common';
 import { UsersService } from './users.service';
-import { CreateUserDto } from '@minefy/types/create-user.dto';
+import { CreateUserDto } from './dto/create-user.dto';
 import { Roles } from '../common/rbac/roles.decorator';
-import { UserRole } from '@minefy/types/user.entity';
+import { UserRole } from '../entities/user.entity';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { JwtPayload } from '../auth/jwt.strategy';
 

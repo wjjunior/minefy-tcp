@@ -17,9 +17,6 @@
     "strictBindCallApply": true,
     "forceConsistentCasingInFileNames": true,
     "noFallthroughCasesInSwitch": true,
-    "strict": true,
-    "paths": {
-      "@minefy/types/*": ["../shared-types/src/types/*"]
-    }
+    "strict": true
   }
 }

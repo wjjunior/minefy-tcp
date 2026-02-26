@@ -1,4 +1,4 @@
-import { UserRole } from '@minefy/types/user.entity';
+import { UserRole } from '../../entities/user.entity';
 
 /**
  * Permission matrix for Minefy platform.

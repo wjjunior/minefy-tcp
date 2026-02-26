@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { Operation } from '@minefy/types/operation.entity';
+import { Operation } from '../entities/operation.entity';
 import { OperationsService } from './operations.service';
 import { OperationsController } from './operations.controller';
 

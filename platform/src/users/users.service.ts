@@ -2,8 +2,8 @@ import { ConflictException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import * as bcrypt from 'bcrypt';
-import { User, UserStatus } from '@minefy/types/user.entity';
-import { CreateUserDto } from '@minefy/types/create-user.dto';
+import { User, UserStatus } from '../entities/user.entity';
+import { CreateUserDto } from './dto/create-user.dto';
 import { JwtPayload } from '../auth/jwt.strategy';
 
 const BCRYPT_ROUNDS = 12;

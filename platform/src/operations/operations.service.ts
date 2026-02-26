@@ -1,10 +1,10 @@
 import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { Operation, OperationStatus } from '@minefy/types/operation.entity';
-import { CreateOperationDto } from '@minefy/types/create-operation.dto';
-import { UpdateOperationDto } from '@minefy/types/update-operation.dto';
-import { ListOperationsDto } from '@minefy/types/list-operation.dto';
+import { Operation, OperationStatus } from '../entities/operation.entity';
+import { CreateOperationDto } from './dto/create-operation.dto';
+import { UpdateOperationDto } from './dto/update-operation.dto';
+import { ListOperationsDto } from './dto/list-operation.dto';
 import { JwtPayload } from '../auth/jwt.strategy';
 import { TenantContext } from '../common/tenant/tenant.context';
 

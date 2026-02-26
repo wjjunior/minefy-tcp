@@ -6,7 +6,7 @@ import {
   DeviceConnectedEvent,
   DeviceDisconnectedEvent,
   DeviceRegisteredEvent,
-} from '@minefy/types/telemetry-events.dto';
+} from './dto/telemetry-events.dto';
 
 export interface RedisEventHandler {
   onTelemetryReceived(event: TelemetryReceivedEvent): void;

@@ -1,2 +1,2 @@
 // Re-export from entity for convenience
-export { UserRole as Role } from '@minefy/types/user.entity';
+export { UserRole as Role } from '../../entities/user.entity';
