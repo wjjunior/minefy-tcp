@@ -36,7 +36,7 @@ import { TelemetryReceivedEvent } from '../websocket/dto/telemetry-events.dto';
  *     this.redisSubscriber.setEventHandler(this);
  *   }
  *
- *   async onTelemetryReceived(event: TelemetryReceivedEvent) {
+ *   async processTelemetry(event: TelemetryReceivedEvent) {
  *     // Processa geofence detection
  *     await this.geofenceDetection.processTelemetry(event);
  *
@@ -64,7 +64,7 @@ export class GeofenceIntegrationService implements RedisEventHandler {
     this.redisSubscriber.setEventHandler(this);
   }
 
-  async onTelemetryReceived(event: TelemetryReceivedEvent): Promise<void> {
+  async processTelemetry(event: TelemetryReceivedEvent): Promise<void> {
     // Processa detecção de geofence
     // O serviço publicará eventos em geofence:entry e geofence:exit automaticamente
     await this.geofenceDetection.processTelemetry(event);
@@ -92,14 +92,14 @@ export class GeofenceEventListenerService {
 
   async onModuleInit() {
     const Redis = require('ioredis');
-    const host = this.configService.get<string>('REDIS_HOST', 'localhost');
-    const port = this.configService.get<number>('REDIS_PORT', 6379);
-    const password = this.configService.get<string>('REDIS_PASSWORD');
+    const host = this.configService.get('REDIS_HOST') as string || 'localhost';
+    const port = this.configService.get('REDIS_PORT') as number || 6379;
+    const password = this.configService.get('REDIS_PASSWORD') as string | undefined;
 
-    this.geofenceListener = new Redis({ host, port, password });
+    this.geofenceListener = new (Redis as any)({ host, port, password });
 
     // Escuta eventos de entrada
-    this.geofenceListener.subscribe('geofence:entry', (err) => {
+    this.geofenceListener.subscribe('geofence:entry', (err: any) => {
       if (err) {
         this.logger.error('Failed to subscribe to geofence:entry:', err);
       } else {
@@ -108,7 +108,7 @@ export class GeofenceEventListenerService {
     });
 
     // Escuta eventos de saída
-    this.geofenceListener.subscribe('geofence:exit', (err) => {
+    this.geofenceListener.subscribe('geofence:exit', (err: any) => {
       if (err) {
         this.logger.error('Failed to subscribe to geofence:exit:', err);
       } else {
@@ -241,7 +241,7 @@ export async function testGeofenceIntegration() {
  *    └─> publica em 'telemetry:received'
  *
  * 2. RedisSubscriberService ouve 'telemetry:received'
- *    └─> chama handler.onTelemetryReceived()
+ *    └─> chama handler.processTelemetry()
  *
  * 3. GeofenceIntegrationService processa
  *    └─> chama geofenceDetection.processTelemetry()
