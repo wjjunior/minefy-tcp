@@ -17,6 +17,7 @@
   "license": "UNLICENSED",
   "devDependencies": {
     "typescript": "^5.0.0",
+    "@types/node": "^22.0.0",
     "@nestjs/mapped-types": "^2.1.0",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.1",
