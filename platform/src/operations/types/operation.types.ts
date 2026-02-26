@@ -1,20 +1,23 @@
 import { ObjectType, Field, ID, registerEnumType } from '@nestjs/graphql';
 import { OperationType, OperationStatus } from '../../entities/operation.entity';
+import { Vehicle } from '../../entities/vehicle.entity';
+import { Geofence } from '../../entities/geofence.entity';
+import { AlertRule } from '../../entities/alert-rule.entity';
 
 // Register enums for GraphQL
 registerEnumType(OperationType, {
   name: 'OperationType',
-  description: 'Tipo de operação (mineração, fábrica, distribuição, outros)',
+  description: 'Tipo da operação (mineração, fábrica, distribuição, outros)',
 });
 
 registerEnumType(OperationStatus, {
   name: 'OperationStatus',
-  description: 'Status da operação (ativa ou inativa)',
+  description: 'Status da operação',
 });
 
 /**
  * GeoJSON Point scalar type
- * Representa um ponto geográfico (longitude, latitude)
+ * Representa um ponto geográfico [longitude, latitude]
  */
 @ObjectType()
 export class GeoJSONPoint {
@@ -39,57 +42,18 @@ export class GeoJSONPolygon {
 }
 
 /**
- * Vehicle GraphQL Type (simplified for relations)
+ * Settings configuration for operation
  */
 @ObjectType()
-export class Vehicle {
-  @Field(() => ID)
-  id!: number;
-
-  @Field(() => String)
-  plate!: string;
-
+export class OperationSettings {
   @Field(() => String, { nullable: true })
-  model?: string | null;
+  notificationEmail?: string;
 
-  @Field(() => String, { nullable: true })
-  type?: string | null;
+  @Field(() => Boolean, { nullable: true })
+  autoAlertEnabled?: boolean;
 
-  @Field(() => String)
-  status!: string;
-}
-
-/**
- * Geofence GraphQL Type (simplified for relations)
- */
-@ObjectType()
-export class Geofence {
-  @Field(() => ID)
-  id!: number;
-
-  @Field(() => String)
-  name!: string;
-
-  @Field(() => String)
-  type!: string;
-
-  @Field(() => String)
-  status!: string;
-}
-
-/**
- * AlertRule GraphQL Type (simplified for relations)
- */
-@ObjectType()
-export class AlertRule {
-  @Field(() => ID)
-  id!: number;
-
-  @Field(() => String)
-  type!: string;
-
-  @Field(() => String)
-  status!: string;
+  @Field(() => Number, { nullable: true })
+  geofenceCheckInterval?: number;
 }
 
 /**
@@ -127,8 +91,8 @@ export class Operation {
   @Field(() => OperationStatus)
   status!: OperationStatus;
 
-  @Field(() => Date, { nullable: true })
-  settings?: Record<string, unknown> | null;
+  @Field(() => OperationSettings, { nullable: true })
+  settings?: OperationSettings | null;
 
   @Field(() => Date)
   createdAt!: Date;
@@ -148,4 +112,19 @@ export class Operation {
 
   @Field(() => [AlertRule], { nullable: true })
   alertRules?: AlertRule[];
+}
+
+/**
+ * Simplified Operation type for relations
+ */
+@ObjectType()
+export class OperationSummary {
+  @Field(() => ID)
+  id!: number;
+
+  @Field(() => String)
+  name!: string;
+
+  @Field(() => OperationStatus)
+  status!: OperationStatus;
 }

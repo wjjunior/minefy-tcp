@@ -4,16 +4,17 @@ import { OperationType, OperationStatus } from '../../entities/operation.entity'
 // Register enums for GraphQL inputs
 registerEnumType(OperationType, {
   name: 'OperationTypeInput',
-  description: 'Tipo de operação (mineração, fábrica, distribuição, outros)',
+  description: 'Tipo da operação (mineração, fábrica, distribuição, outros)',
 });
 
 registerEnumType(OperationStatus, {
   name: 'OperationStatusInput',
-  description: 'Status da operação (ativa ou inativa)',
+  description: 'Status da operação',
 });
 
 /**
  * GeoJSON Point Input Type
+ * Representa um ponto geográfico [longitude, latitude]
  */
 @InputType()
 export class GeoJSONPointInput {
@@ -26,6 +27,7 @@ export class GeoJSONPointInput {
 
 /**
  * GeoJSON Polygon Input Type
+ * Representa um polígono geográfico
  */
 @InputType()
 export class GeoJSONPolygonInput {
@@ -34,6 +36,21 @@ export class GeoJSONPolygonInput {
 
   @Field(() => [[[Number]]])
   coordinates!: number[][][];
+}
+
+/**
+ * Settings configuration Input
+ */
+@InputType()
+export class OperationSettingsInput {
+  @Field(() => String, { nullable: true })
+  notificationEmail?: string;
+
+  @Field(() => Boolean, { nullable: true })
+  autoAlertEnabled?: boolean;
+
+  @Field(() => Number, { nullable: true })
+  geofenceCheckInterval?: number;
 }
 
 /**
@@ -53,20 +70,20 @@ export class CreateOperationInput {
   @Field(() => ID, { nullable: true })
   contractId?: number;
 
-  @Field(() => String)
-  timezone!: string;
-
-  @Field(() => OperationStatus, { defaultValue: OperationStatus.ACTIVE })
-  status!: OperationStatus;
-
   @Field(() => GeoJSONPointInput, { nullable: true })
   centerPoint?: GeoJSONPointInput;
 
   @Field(() => GeoJSONPolygonInput, { nullable: true })
   area?: GeoJSONPolygonInput;
 
-  @Field(() => String, { nullable: true })
-  settings?: string; // JSON string for settings
+  @Field(() => String)
+  timezone!: string;
+
+  @Field(() => OperationStatus, { defaultValue: OperationStatus.ACTIVE })
+  status!: OperationStatus;
+
+  @Field(() => OperationSettingsInput, { nullable: true })
+  settings?: OperationSettingsInput;
 }
 
 /**
@@ -86,12 +103,6 @@ export class UpdateOperationInput {
   @Field(() => ID, { nullable: true })
   contractId?: number;
 
-  @Field(() => String, { nullable: true })
-  timezone?: string;
-
-  @Field(() => OperationStatus, { nullable: true })
-  status?: OperationStatus;
-
   @Field(() => GeoJSONPointInput, { nullable: true })
   centerPoint?: GeoJSONPointInput;
 
@@ -99,5 +110,11 @@ export class UpdateOperationInput {
   area?: GeoJSONPolygonInput;
 
   @Field(() => String, { nullable: true })
-  settings?: string; // JSON string for settings
+  timezone?: string;
+
+  @Field(() => OperationStatus, { nullable: true })
+  status?: OperationStatus;
+
+  @Field(() => OperationSettingsInput, { nullable: true })
+  settings?: OperationSettingsInput;
 }
