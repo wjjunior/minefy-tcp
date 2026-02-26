@@ -195,10 +195,8 @@ export function GeofenceFormModal({
     return () => window.removeEventListener('keydown', handleEscape);
   }, [isOpen, onClose, isSubmitting]);
 
-  if (!isOpen) return null;
-
   // Validate geometry
-  const validateGeometry = (): string | null => {
+  const validateGeometry = useCallback((): string | null => {
     if (!geometry) return 'Nenhuma geometria desenhada';
 
     if (geometry.type === GeofenceType.POLYGON) {
@@ -213,13 +211,11 @@ export function GeofenceFormModal({
     }
 
     return null;
-  };
+  }, [geometry]);
 
   const geometryError = validateGeometry();
 
   const handleFormSubmit = useCallback(async (data: GeofenceFormData) => {
-    if (geometryError || isSubmitting) return;
-    
     setLastFormData(data);
     onClearError?.();
     
@@ -229,34 +225,38 @@ export function GeofenceFormModal({
       // Error is handled via submitError prop
       console.error('Form submission error:', err);
     }
-  }, [geometryError, isSubmitting, onSubmit, onClearError]);
+  }, [onSubmit, onClearError]);
 
   const handleRetry = useCallback(() => {
-    if (lastFormData && onRetry) {
-      onRetry();
-    } else if (lastFormData) {
-      // Retry the submission with the last form data
-      handleFormSubmit(lastFormData);
+    if (lastFormData) {
+      if (onRetry) {
+        onRetry();
+      } else {
+        // Retry the submission with the last form data
+        handleFormSubmit(lastFormData);
+      }
     }
   }, [lastFormData, onRetry, handleFormSubmit]);
 
-  const toggleDay = (day: string) => {
+  const toggleDay = useCallback((day: string) => {
     const current = selectedDays || [];
     if (current.includes(day)) {
       setValue('activeDays', current.filter((d) => d !== day), { shouldValidate: true });
     } else {
       setValue('activeDays', [...current, day], { shouldValidate: true });
     }
-  };
+  }, [selectedDays, setValue]);
 
-  const toggleVehicle = (vehicleId: number) => {
+  const toggleVehicle = useCallback((vehicleId: number) => {
     const current = selectedVehicles || [];
     if (current.includes(vehicleId)) {
       setValue('vehicleIds', current.filter((id) => id !== vehicleId), { shouldValidate: true });
     } else {
       setValue('vehicleIds', [...current, vehicleId], { shouldValidate: true });
     }
-  };
+  }, [selectedVehicles, setValue]);
+
+  if (!isOpen) return null;
 
   const canSubmit = !geometryError && isValid && !isSubmitting;
 
@@ -299,33 +299,6 @@ export function GeofenceFormModal({
                   </svg>
                   {geometryError}
                 </p>
-              </div>
-            )}
-
-            {/* Mutation error state with retry button */}
-            {error && (
-              <div className="p-3 bg-red-50 border border-red-200 rounded-md">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-start gap-2 flex-1">
-                    <svg className="w-4 h-4 text-red-600 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4v2m0 4v2M12 3a9 9 0 100 18 9 9 0 000-18z" />
-                    </svg>
-                    <div>
-                      <p className="text-sm font-medium text-red-900">Erro na operação</p>
-                      <p className="text-sm text-red-700 mt-1">{error}</p>
-                    </div>
-                  </div>
-                  {onRetry && (
-                    <button
-                      type="button"
-                      onClick={onRetry}
-                      disabled={isLoading}
-                      className="flex-shrink-0 text-sm font-medium text-red-600 hover:text-red-700 disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                      Tentar novamente
-                    </button>
-                  )}
-                </div>
               </div>
             )}
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useState, useEffect } from 'react';
 import { useQuery, useSubscription } from '@apollo/client/react/index.js';
 import { toast } from 'react-hot-toast';
 import { GET_GEOFENCES, GEOFENCE_CREATED_SUBSCRIPTION, GEOFENCE_UPDATED_SUBSCRIPTION } from '../lib/graphql/queries';
@@ -41,17 +41,21 @@ export function useGeofences(operationId: string | null): UseGeofencesReturn {
       skip: !operationId,
       pollInterval: 30000, // Auto-refresh every 30 seconds as fallback
       notifyOnNetworkStatusChange: true,
-      onError: (err) => {
-        console.error('useGeofences query error:', err);
-        const errorMessage = getUserFriendlyErrorMessage(err);
-        setLocalError(err);
-        toast.error(errorMessage, {
-          position: 'bottom-right',
-          duration: 4000,
-        });
-      },
     }
   );
+
+  // Handle query errors with toast notification
+  useEffect(() => {
+    if (error) {
+      console.error('useGeofences query error:', error);
+      const errorMessage = getUserFriendlyErrorMessage(error);
+      setLocalError(error);
+      toast.error(errorMessage, {
+        position: 'bottom-right',
+        duration: 4000,
+      });
+    }
+  }, [error]);
 
   // Subscribe to real-time updates (if subscriptions are available)
   useSubscription(GEOFENCE_CREATED_SUBSCRIPTION, {
