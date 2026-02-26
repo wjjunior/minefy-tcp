@@ -30,7 +30,7 @@ export interface TelemetryData {
   satellites: number;
   fuel?: number;
   rpm?: number;
-  [key: string]: any;
+  [key: string]: string | number | boolean | null | undefined;
 }
 
 export interface DeviceConnectedData {

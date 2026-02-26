@@ -3,6 +3,11 @@ import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { TelemetryGateway } from '../telemetry.gateway';
 import { Server, Socket } from 'socket.io';
+import { JwtPayload } from '../../auth/jwt.strategy';
+
+interface AuthenticatedSocket extends Socket {
+  user?: JwtPayload;
+}
 
 describe('TelemetryGateway', () => {
   let gateway: TelemetryGateway;
@@ -80,7 +85,7 @@ describe('TelemetryGateway', () => {
 
       expect(socket.disconnect).not.toHaveBeenCalled();
       expect(socket.join).toHaveBeenCalledWith('tenant:10');
-      expect((socket as any).user.tenantId).toBe(10);
+      expect(((socket as unknown) as AuthenticatedSocket).user?.tenantId).toBe(10);
     });
 
     it('should reject connection with missing token', () => {
@@ -132,7 +137,7 @@ describe('TelemetryGateway', () => {
       });
 
       // Access private method
-      (gateway as any).handleRedisMessage(message);
+      ((gateway as unknown) as { handleRedisMessage: (msg: string) => void }).handleRedisMessage(message);
 
       expect(gateway.server.to).toHaveBeenCalledWith('tenant:10');
       expect(gateway.server.emit).toHaveBeenCalledWith(
@@ -152,7 +157,7 @@ describe('TelemetryGateway', () => {
         data: {},
       });
 
-      (gateway as any).handleRedisMessage(message);
+      ((gateway as unknown) as { handleRedisMessage: (msg: string) => void }).handleRedisMessage(message);
 
       expect(gateway.server.to).not.toHaveBeenCalled();
     });
@@ -182,7 +187,7 @@ describe('TelemetryGateway', () => {
         data: {},
       });
 
-      (gateway as any).handleRedisMessage(message);
+      ((gateway as unknown) as { handleRedisMessage: (msg: string) => void }).handleRedisMessage(message);
 
       // Only sent to tenant:2 room, user A (in tenant:1) won't get it
       expect(gateway.server.to).toHaveBeenCalledWith('tenant:2');
