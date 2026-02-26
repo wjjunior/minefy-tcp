@@ -9,7 +9,7 @@ import {
 } from './dto/telemetry-events.dto';
 
 export interface RedisEventHandler {
-  onTelemetryReceived(event: TelemetryReceivedEvent): void;
+  processTelemetry(event: TelemetryReceivedEvent): void;
   onDeviceConnected(event: DeviceConnectedEvent): void;
   onDeviceDisconnected(event: DeviceDisconnectedEvent): void;
   onDeviceRegistered(event: DeviceRegisteredEvent): void;
@@ -84,7 +84,7 @@ export class RedisSubscriberService implements OnModuleInit, OnModuleDestroy {
 
       switch (channel) {
         case 'telemetry:received':
-          this.eventHandler.onTelemetryReceived(data as TelemetryReceivedEvent);
+          this.eventHandler.processTelemetry(data as TelemetryReceivedEvent);
           break;
         case 'device:connected':
           this.eventHandler.onDeviceConnected(data as DeviceConnectedEvent);
