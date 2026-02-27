@@ -6,8 +6,11 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { User } from '../entities/user.entity';
+import { Tenant } from '../entities/tenant.entity';
+import { Operation } from '../entities/operation.entity';
 import { AuthService } from './auth.service';
 import { AuthController } from './auth.controller';
+import { AuthResolver } from './auth.resolver';
 import { JwtStrategy } from './jwt.strategy';
 import { JwtAuthGuard } from './jwt-auth.guard';
 
@@ -15,7 +18,7 @@ import { JwtAuthGuard } from './jwt-auth.guard';
   imports: [
     ThrottlerModule.forRoot([{ ttl: 60000, limit: 60 }]),
     PassportModule,
-    TypeOrmModule.forFeature([User]),
+    TypeOrmModule.forFeature([User, Tenant, Operation]),
     JwtModule.registerAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
@@ -27,6 +30,7 @@ import { JwtAuthGuard } from './jwt-auth.guard';
   ],
   providers: [
     AuthService,
+    AuthResolver,
     JwtStrategy,
     {
       provide: APP_GUARD,
