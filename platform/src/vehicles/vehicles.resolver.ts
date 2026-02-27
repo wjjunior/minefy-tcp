@@ -153,9 +153,7 @@ export class VehiclesResolver {
   async assignDeviceToVehicle(
     @Args('input') input: AssignDeviceToVehicleInput,
   ): Promise<VehicleEntity> {
-    // Update vehicle's currentDeviceId
-    const dto = { currentDeviceId: input.deviceId };
-    return this.vehiclesService.update(input.vehicleId, dto);
+    return this.vehiclesService.assignDeviceToVehicle(input.vehicleId, input.deviceId);
   }
 
   /**
