@@ -1,12 +1,12 @@
-import { Injectable, NotFoundException, ForbiddenException, BadRequestException } from '@nestjs/common';
+import { Injectable, NotFoundException, ForbiddenException, BadRequestException, ConflictException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Vehicle, VehicleStatus, VehicleType } from '../entities/vehicle.entity';
+import { Device, DeviceRegistrationStatus } from '../entities/device.entity';
 import { CreateVehicleDto } from './dto/create-vehicle.dto';
 import { UpdateVehicleDto } from './dto/update-vehicle.dto';
 import { ListVehicleDto } from './dto/list-vehicle.dto';
 import { Operation } from '../entities/operation.entity';
-import { Device } from '../entities/device.entity';
 import { TenantContext } from '../common/tenant/tenant.context';
 
 @Injectable()
@@ -24,6 +24,16 @@ export class VehiclesService {
     if (!TenantContext.isSuperAdmin()) {
       const tenantId = TenantContext.getTenantId();
       if (tenantId == null || op.tenantId !== tenantId) throw new ForbiddenException('Not allowed');
+    }
+
+    // Validar placa única por tenant
+    const tenantId = TenantContext.isSuperAdmin() ? op.tenantId : TenantContext.getTenantId();
+    const existingVehicle = await this.vehicleRepo.findOne({
+      where: { plate: dto.plate },
+      relations: ['operation'],
+    });
+    if (existingVehicle && existingVehicle.operation?.tenantId === tenantId) {
+      throw new ConflictException('Placa já existe neste tenant');
     }
 
     let device = null;
@@ -133,5 +143,40 @@ export class VehiclesService {
     }
 
     await this.vehicleRepo.remove(v);
+  }
+
+  async assignDeviceToVehicle(vehicleId: number, deviceId: number): Promise<Vehicle> {
+    const vehicle = await this.vehicleRepo.findOne({ where: { id: vehicleId }, relations: ['operation'] });
+    if (!vehicle) throw new NotFoundException('Vehicle not found');
+
+    const device = await this.deviceRepo.findOne({ where: { id: deviceId } });
+    if (!device) throw new NotFoundException('Device not found');
+
+    // Verificar se device está pending/active
+    if (![DeviceRegistrationStatus.PENDING, DeviceRegistrationStatus.ACTIVE].includes(device.registrationStatus)) {
+      throw new BadRequestException('Device must be in PENDING or ACTIVE status');
+    }
+
+    // Validar tenant
+    const tenantId = TenantContext.isSuperAdmin() ? null : TenantContext.getTenantId();
+    if (tenantId != null) {
+      if (vehicle.operation?.tenantId !== tenantId) {
+        throw new ForbiddenException('Vehicle belongs to another tenant');
+      }
+      if (device.tenantId !== null && device.tenantId !== tenantId) {
+        throw new ForbiddenException('Device belongs to another tenant');
+      }
+    }
+
+    // Atualizar device.tenant_id se pending
+    if (device.registrationStatus === DeviceRegistrationStatus.PENDING) {
+      device.tenantId = vehicle.operation?.tenantId ?? null;
+      device.registrationStatus = DeviceRegistrationStatus.ACTIVE;
+      await this.deviceRepo.save(device);
+    }
+
+    // Atualizar vehicle
+    vehicle.currentDeviceId = deviceId;
+    return this.vehicleRepo.save(vehicle);
   }
 }
