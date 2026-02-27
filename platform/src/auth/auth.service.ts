@@ -2,13 +2,16 @@ import {
   Injectable,
   Logger,
   UnauthorizedException,
+  BadRequestException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, LessThan } from 'typeorm';
 import * as bcrypt from 'bcrypt';
+import { randomUUID } from 'crypto';
 import { User, UserStatus } from '../entities/user.entity';
+import { PasswordResetToken } from '../entities/password-reset-token.entity';
 import { LoginDto } from './dto/login.dto';
 import { AuthResponseDto } from './dto/auth-response.dto';
 import { JwtPayload } from './jwt.strategy';
@@ -33,6 +36,7 @@ export class AuthService {
 
   constructor(
     @InjectRepository(User) private userRepo: Repository<User>,
+    @InjectRepository(PasswordResetToken) private tokenRepo: Repository<PasswordResetToken>,
     private jwtService: JwtService,
     private config: ConfigService,
   ) {
@@ -139,5 +143,98 @@ export class AuthService {
     );
 
     return { accessToken, refreshToken, expiresIn: ACCESS_TOKEN_SECONDS };
+  }
+
+  /**
+   * Request password reset token
+   * Always returns true to prevent email enumeration
+   */
+  async forgotPassword(email: string): Promise<boolean> {
+    const user = await this.userRepo.findOne({ where: { email } });
+
+    // Don't reveal if user exists (security by obscurity)
+    if (!user) {
+      this.logger.log(`Password reset requested for non-existent email: ${email}`);
+      return true;
+    }
+
+    // Delete any existing unused tokens for this user
+    await this.tokenRepo.delete({ userId: user.id, usedAt: null as any });
+
+    // Generate secure token (UUID v4)
+    const token = randomUUID();
+
+    // Token expires in 1 hour
+    const expiresAt = new Date(Date.now() + 60 * 60 * 1000);
+
+    // Save token to database
+    const resetToken = this.tokenRepo.create({
+      userId: user.id,
+      token,
+      expiresAt,
+    });
+    await this.tokenRepo.save(resetToken);
+
+    this.logger.log(`Password reset token generated for user: ${user.id}`);
+
+    // In production, here you would send an email with the token
+    // For now, we return true (token can be retrieved from DB for testing)
+    return true;
+  }
+
+  /**
+   * Reset password using valid token
+   */
+  async resetPassword(token: string, newPassword: string): Promise<boolean> {
+    // Find valid token
+    const resetToken = await this.tokenRepo.findOne({
+      where: { token },
+      relations: ['user'],
+    });
+
+    if (!resetToken) {
+      this.logger.warn(`Password reset failed: token not found`);
+      throw new BadRequestException('Invalid or expired token');
+    }
+
+    // Check if token is expired
+    if (resetToken.expiresAt < new Date()) {
+      this.logger.warn(`Password reset failed: token expired [userId=${resetToken.userId}]`);
+      throw new BadRequestException('Invalid or expired token');
+    }
+
+    // Check if token was already used
+    if (resetToken.usedAt) {
+      this.logger.warn(`Password reset failed: token already used [userId=${resetToken.userId}]`);
+      throw new BadRequestException('Invalid or expired token');
+    }
+
+    // Validate password strength
+    if (newPassword.length < 8) {
+      throw new BadRequestException('Password must be at least 8 characters');
+    }
+
+    // Hash new password
+    const passwordHash = await bcrypt.hash(newPassword, 12);
+
+    // Update user password
+    await this.userRepo.update(
+      { id: resetToken.userId },
+      { passwordHash }
+    );
+
+    // Mark token as used
+    resetToken.usedAt = new Date();
+    await this.tokenRepo.save(resetToken);
+
+    // Delete all other unused tokens for this user (cleanup)
+    await this.tokenRepo.delete({
+      userId: resetToken.userId,
+      usedAt: null as any,
+      id: resetToken.id, // Exclude current token (already marked as used)
+    });
+
+    this.logger.log(`Password reset successful for user: ${resetToken.userId}`);
+    return true;
   }
 }
