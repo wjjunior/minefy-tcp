@@ -55,16 +55,16 @@ export class DevicesResolver {
     return this.toGraphQLDevice(device);
   }
 
-  @Query(() => [Device], { name: 'devicesByVehicle' })
+  @Query(() => Device, { name: 'deviceByVehicle', nullable: true })
   @UseGuards(PermissionGuard)
   @RequirePermissions(Permission.DEVICE_READ)
-  async getDevicesByVehicle(
+  async getDeviceByVehicle(
     @Args('vehicleId', { type: () => ID }) vehicleId: number,
     @CurrentUser() user?: JwtPayload,
-  ): Promise<Device[]> {
-    const devices = await this.devicesService.findByVehicle(vehicleId, user);
-    if (!Array.isArray(devices)) return [];
-    return devices.map(device => this.toGraphQLDevice(device));
+  ): Promise<Device | null> {
+    const device = await this.devicesService.findByVehicle(vehicleId, user);
+    if (!device) return null;
+    return this.toGraphQLDevice(device);
   }
 
   // ==================== MUTATIONS ====================

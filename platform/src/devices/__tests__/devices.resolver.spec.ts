@@ -114,9 +114,9 @@ describe('DevicesResolver', () => {
     });
   });
 
-  describe('devicesByVehicle query', () => {
+  describe('deviceByVehicle query', () => {
     it('should return device associated with vehicle', async () => {
-      const result = await resolver.getDevicesByVehicle(1, mockCaller);
+      const result = await resolver.getDeviceByVehicle(1, mockCaller);
       expect(result).toEqual(mockDevice);
       expect(service.findByVehicle).toHaveBeenCalledWith(1, mockCaller);
     });

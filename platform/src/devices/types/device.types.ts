@@ -8,58 +8,6 @@ registerEnumType(DeviceRegistrationStatus, {
 });
 
 /**
- * Device GraphQL Type
- */
-@ObjectType()
-export class Device {
-  @Field(() => ID)
-  id!: number;
-
-  @Field(() => String)
-  imei!: string;
-
-  @Field(() => Number, { nullable: true })
-  tenantId!: number | null;
-
-  @Field(() => Number, { nullable: true })
-  hwVersion!: number | null;
-
-  @Field(() => Number, { nullable: true })
-  fwVersion!: number | null;
-
-  @Field(() => Number, { nullable: true })
-  deviceId!: number | null;
-
-  @Field(() => DeviceRegistrationStatus)
-  registrationStatus!: DeviceRegistrationStatus;
-
-  @Field(() => Date)
-  firstSeen!: Date;
-
-  @Field(() => Date)
-  lastSeen!: Date;
-
-  @Field(() => Boolean)
-  isActive!: boolean;
-
-  @Field(() => Date)
-  createdAt!: Date;
-
-  @Field(() => Date)
-  updatedAt!: Date;
-
-  // Field resolvers will be implemented in the resolver
-  @Field(() => Vehicle, { nullable: true })
-  vehicle?: Vehicle;
-
-  @Field(() => Telemetry, { nullable: true })
-  latestTelemetry?: Telemetry;
-
-  @Field(() => Tenant, { nullable: true })
-  tenant?: Tenant | null;
-}
-
-/**
  * Vehicle GraphQL Type (simplified for relations)
  */
 @ObjectType()
@@ -141,4 +89,56 @@ export class Tenant {
 
   @Field(() => String)
   name!: string;
+}
+
+/**
+ * Device GraphQL Type
+ */
+@ObjectType()
+export class Device {
+  @Field(() => ID)
+  id!: number;
+
+  @Field(() => String)
+  imei!: string;
+
+  @Field(() => Number, { nullable: true })
+  tenantId!: number | null;
+
+  @Field(() => Number, { nullable: true })
+  hwVersion!: number | null;
+
+  @Field(() => Number, { nullable: true })
+  fwVersion!: number | null;
+
+  @Field(() => Number, { nullable: true })
+  deviceId!: number | null;
+
+  @Field(() => DeviceRegistrationStatus)
+  registrationStatus!: DeviceRegistrationStatus;
+
+  @Field(() => Date)
+  firstSeen!: Date;
+
+  @Field(() => Date)
+  lastSeen!: Date;
+
+  @Field(() => Boolean)
+  isActive!: boolean;
+
+  @Field(() => Date)
+  createdAt!: Date;
+
+  @Field(() => Date)
+  updatedAt!: Date;
+
+  // Field resolvers will be implemented in the resolver
+  @Field(() => Vehicle, { nullable: true })
+  vehicle?: Vehicle;
+
+  @Field(() => Telemetry, { nullable: true })
+  latestTelemetry?: Telemetry;
+
+  @Field(() => Tenant, { nullable: true })
+  tenant?: Tenant | null;
 }
