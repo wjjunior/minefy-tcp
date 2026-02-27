@@ -189,7 +189,7 @@ export class VehiclesResolver {
     if (!vehicle.currentDeviceId) return null;
     const latest = await this.telemetryRepo.findOne({
       where: { deviceId: vehicle.currentDeviceId },
-      order: { timestamp: 'DESC' },
+      order: { recordedAt: 'DESC' },
     });
     return latest || null;
   }

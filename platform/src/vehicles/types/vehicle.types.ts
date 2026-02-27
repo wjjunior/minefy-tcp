@@ -33,13 +33,13 @@ export class Device {
 @ObjectType()
 export class Telemetry {
   @Field(() => ID)
-  id!: number;
+  id!: string;
 
   @Field(() => ID)
   deviceId!: number;
 
   @Field(() => Date)
-  timestamp!: Date;
+  recordedAt!: Date;
 
   @Field(() => Number, { nullable: true })
   latitude?: number | null;
