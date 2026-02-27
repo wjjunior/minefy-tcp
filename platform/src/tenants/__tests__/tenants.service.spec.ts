@@ -3,6 +3,7 @@ import { getRepositoryToken } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { TenantsService } from '../tenants.service';
 import { Tenant, TenantStatus } from '../../entities/tenant.entity';
+import { UserRole } from '../../entities/user.entity';
 import { ConflictException, ForbiddenException, NotFoundException } from '@nestjs/common';
 
 // Mock TenantContext
@@ -35,24 +36,27 @@ describe('TenantsService', () => {
   };
 
   const mockSuperAdminPayload = {
-    id: 1,
+    sub: 1,
     email: 'superadmin@test.com',
-    role: 'super_admin',
+    role: UserRole.SUPER_ADMIN,
     tenantId: null,
+    type: 'access' as const,
   };
 
   const mockOwnerPayload = {
-    id: 2,
+    sub: 2,
     email: 'owner@test.com',
-    role: 'owner',
+    role: UserRole.OWNER,
     tenantId: 1,
+    type: 'access' as const,
   };
 
   const mockOtherOwnerPayload = {
-    id: 3,
+    sub: 3,
     email: 'other@test.com',
-    role: 'owner',
+    role: UserRole.OWNER,
     tenantId: 2,
+    type: 'access' as const,
   };
 
   beforeEach(async () => {

@@ -48,6 +48,12 @@ describe('UsersResolver', () => {
   const mockTenant: Tenant = {
     id: 1,
     name: 'Test Tenant',
+    cnpj: '12345678000195',
+    email: 'tenant@test.com',
+    phone: '+5511999999999',
+    logo: null,
+    status: 'active' as any,
+    settings: {},
     createdAt: new Date(),
     updatedAt: new Date(),
     contracts: [],
@@ -71,7 +77,7 @@ describe('UsersResolver', () => {
     createdAt: new Date(),
     updatedAt: new Date(),
     deletedAt: null,
-    tenant: null,
+    tenant: mockTenant,
     contract: null,
     users: [],
     vehicles: [],
@@ -138,7 +144,7 @@ describe('UsersResolver', () => {
 
   describe('users query', () => {
     it('should return array of users', async () => {
-      const result = await resolver.getUsers(null, mockCaller);
+      const result = await resolver.getUsers(undefined, mockCaller);
       expect(result).toEqual([mockUser]);
     });
 
@@ -235,7 +241,7 @@ describe('UsersResolver', () => {
       });
 
       it('should load operations if not loaded', async () => {
-        const user = { ...mockUser, operations: undefined };
+        const user = { ...mockUser, operations: undefined as any };
         jest.spyOn(userRepo, 'findOne').mockResolvedValueOnce({ ...mockUser, operations: [mockOperation] });
         const result = await resolver.operations(user);
         expect(result).toEqual([mockOperation]);
