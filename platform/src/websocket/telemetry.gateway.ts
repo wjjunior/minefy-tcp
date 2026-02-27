@@ -5,13 +5,15 @@ import {
   WebSocketGateway,
   WebSocketServer,
 } from '@nestjs/websockets';
-import { Logger, UseGuards } from '@nestjs/common';
+import { Logger, UseGuards, Inject } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { Server, Socket } from 'socket.io';
 import { createClient, RedisClientType } from 'redis';
 import { JwtPayload } from '../auth/jwt.strategy';
 import { WsJwtGuard } from './ws-jwt.guard';
+import { TelemetryResolver } from '../telemetry/telemetry.resolver';
+import { Telemetry } from '../entities/telemetry.entity';
 
 interface AuthenticatedSocket extends Socket {
   user?: JwtPayload;
@@ -40,6 +42,7 @@ export class TelemetryGateway
   constructor(
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
+    @Inject(TelemetryResolver) private readonly telemetryResolver: TelemetryResolver,
   ) {}
 
   async afterInit(): Promise<void> {
@@ -107,7 +110,7 @@ export class TelemetryGateway
    * Handle incoming Redis telemetry message.
    * Filters by tenant_id and forwards only to authorized clients.
    */
-  private handleRedisMessage(rawMessage: string): void {
+  private async handleRedisMessage(rawMessage: string): Promise<void> {
     let message: TelemetryMessage;
     try {
       message = JSON.parse(rawMessage);
@@ -121,6 +124,37 @@ export class TelemetryGateway
     if (tenantId) {
       // Send to tenant room only
       this.server.to(`tenant:${tenantId}`).emit('telemetry:update', message);
+
+      // Also publish to GraphQL subscriptions
+      try {
+        // Create a Telemetry entity from the message
+        const telemetry = new Telemetry();
+        telemetry.deviceId = message.device_id;
+        telemetry.recordedAt = new Date(message.timestamp);
+        telemetry.receivedAt = new Date();
+        telemetry.extendedData = message.data;
+
+        // Extract position data if available
+        if (message.data.latitude && message.data.longitude) {
+          telemetry.latitude = message.data.latitude as number;
+          telemetry.longitude = message.data.longitude as number;
+          telemetry.position = {
+            type: 'Point',
+            coordinates: [message.data.longitude, message.data.latitude],
+          };
+        }
+
+        // Extract other telemetry fields
+        if (message.data.speed !== undefined) telemetry.speed = message.data.speed as number;
+        if (message.data.direction !== undefined) telemetry.direction = message.data.direction as number;
+        if (message.data.fuel_level !== undefined) telemetry.fuelLevel = message.data.fuel_level as number;
+        if (message.data.engine_rpm !== undefined) telemetry.engineRpm = message.data.engine_rpm as number;
+
+        // Publish to GraphQL subscriptions
+        await TelemetryResolver.publishTelemetryUpdate(telemetry);
+      } catch (error) {
+        this.logger.error('Failed to publish to GraphQL subscription', error);
+      }
     }
     // If no tenant_id on the message, don't broadcast (unassigned device)
   }

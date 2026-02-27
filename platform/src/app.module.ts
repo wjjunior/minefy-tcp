@@ -74,6 +74,7 @@ import { GraphqlModule } from './graphql/graphql.module';
     OperationsModule,
     VehiclesModule,
     GeofencesModule,
+    TelemetryModule,
   ],
   providers: [
     {
