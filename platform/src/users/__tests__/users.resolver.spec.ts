@@ -4,9 +4,10 @@ import { UsersService } from '../users.service';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User, UserRole, UserStatus } from '../../entities/user.entity';
-import { Tenant } from '../../entities/tenant.entity';
 import { Operation } from '../../entities/operation.entity';
 import { JwtPayload } from '../../auth/jwt.strategy';
+import { TenantLoader } from '../../graphql/loaders/tenant.loader';
+import { OperationLoader } from '../../graphql/loaders/operation.loader';
 
 // Mock decorators and guards
 jest.mock('../../common/rbac/roles.decorator', () => ({
@@ -15,7 +16,7 @@ jest.mock('../../common/rbac/roles.decorator', () => ({
 
 jest.mock('../../auth/decorators/current-user.decorator', () => ({
   CurrentUser: () => jest.fn().mockImplementation((_, ctx) => {
-    const req = ctx?.req || { user: { sub: 1, tenantId: 1, role: "admin" as any } };
+    const req = ctx?.req || { user: { sub: 1, tenantId: 1, role: UserRole.ADMIN } };
     return req.user;
   }),
 }));
@@ -24,8 +25,8 @@ describe('UsersResolver', () => {
   let resolver: UsersResolver;
   let service: UsersService;
   let userRepo: Repository<User>;
-  let tenantRepo: Repository<Tenant>;
-  let operationRepo: Repository<Operation>;
+  let tenantLoader: TenantLoader;
+  let operationLoader: OperationLoader;
 
   const mockUser: User = {
     id: 1,
@@ -41,25 +42,13 @@ describe('UsersResolver', () => {
     preferences: null,
     createdAt: new Date(),
     updatedAt: new Date(),
-    tenant: undefined as any,
+    tenant: null,
     operations: [],
   };
 
-  const mockTenant: any = {
+  const mockTenant = {
     id: 1,
     name: 'Test Tenant',
-    cnpj: '12345678000195',
-    email: 'tenant@test.com',
-    phone: '+5511999999999',
-    logo: null,
-    status: 'active' as any,
-    settings: {},
-    createdAt: new Date(),
-    updatedAt: new Date(),
-    contracts: [],
-    users: [],
-    operations: [],
-    devices: [],
   };
 
   const mockOperation: Operation = {
@@ -77,7 +66,7 @@ describe('UsersResolver', () => {
     createdAt: new Date(),
     updatedAt: new Date(),
     deletedAt: null,
-    tenant: mockTenant,
+    tenant: null,
     contract: null,
     users: [],
     vehicles: [],
@@ -106,26 +95,26 @@ describe('UsersResolver', () => {
         {
           provide: getRepositoryToken(User),
           useValue: {
-            createQueryBuilder: jest.fn().mockReturnValue({
+            createQueryBuilder: jest.fn(() => ({
               andWhere: jest.fn().mockReturnThis(),
               leftJoinAndSelect: jest.fn().mockReturnThis(),
-              getMany: jest.fn().mockResolvedValue([mockUser]), getOne: jest.fn().mockResolvedValue(mockUser),
-            }),
+              getMany: jest.fn().mockResolvedValue([mockUser]),
+              getOne: jest.fn().mockResolvedValue(mockUser),
+            })),
             findOne: jest.fn().mockResolvedValue(mockUser),
             save: jest.fn().mockResolvedValue(mockUser),
-            findByIds: jest.fn().mockResolvedValue([mockOperation]),
           },
         },
         {
-          provide: getRepositoryToken(Tenant),
+          provide: TenantLoader,
           useValue: {
-            findOne: jest.fn().mockResolvedValue(mockTenant),
+            load: jest.fn().mockResolvedValue(mockTenant),
           },
         },
         {
-          provide: getRepositoryToken(Operation),
+          provide: OperationLoader,
           useValue: {
-            findByIds: jest.fn().mockResolvedValue([mockOperation]),
+            loadMany: jest.fn().mockResolvedValue([mockOperation]),
           },
         },
       ],
@@ -134,8 +123,8 @@ describe('UsersResolver', () => {
     resolver = module.get<UsersResolver>(UsersResolver);
     service = module.get<UsersService>(UsersService);
     userRepo = module.get<Repository<User>>(getRepositoryToken(User));
-    tenantRepo = module.get<Repository<Tenant>>(getRepositoryToken(Tenant));
-    operationRepo = module.get<Repository<Operation>>(getRepositoryToken(Operation));
+    tenantLoader = module.get<TenantLoader>(TenantLoader);
+    operationLoader = module.get<OperationLoader>(OperationLoader);
   });
 
   afterEach(() => {
@@ -144,7 +133,7 @@ describe('UsersResolver', () => {
 
   describe('users query', () => {
     it('should return array of users', async () => {
-      const result = await resolver.getUsers(undefined, mockCaller);
+      const result = await resolver.getUsers(null, mockCaller);
       expect(result).toEqual([mockUser]);
     });
 
@@ -162,7 +151,6 @@ describe('UsersResolver', () => {
       expect(result).toEqual(mockUser);
       expect(userRepo.findOne).toHaveBeenCalledWith({
         where: { id: 1 },
-        relations: ['tenant', 'operations'],
       });
     });
 
@@ -214,37 +202,50 @@ describe('UsersResolver', () => {
     it('should assign operations and return user', async () => {
       const result = await resolver.assignOperationsToUser(assignInput, mockCaller);
       expect(result).toEqual(mockUser);
+      expect(operationLoader.loadMany).toHaveBeenCalledWith([1, 2]);
       expect(userRepo.save).toHaveBeenCalled();
     });
   });
 
   describe('field resolvers', () => {
     describe('tenant', () => {
-      it('should return tenant', async () => {
+      it('should return tenant using DataLoader', async () => {
         const result = await resolver.tenant(mockUser);
         expect(result).toEqual(mockTenant);
-        expect(tenantRepo.findOne).toHaveBeenCalledWith({ where: { id: 1 } });
+        expect(tenantLoader.load).toHaveBeenCalledWith(1);
       });
 
       it('should return null when no tenantId', async () => {
         const user = { ...mockUser, tenantId: null };
         const result = await resolver.tenant(user);
         expect(result).toBeNull();
+        expect(tenantLoader.load).not.toHaveBeenCalled();
+      });
+
+      it('should return cached tenant if already loaded', async () => {
+        const user = { ...mockUser, tenant: mockTenant };
+        const result = await resolver.tenant(user);
+        expect(result).toEqual(mockTenant);
+        expect(tenantLoader.load).not.toHaveBeenCalled();
       });
     });
 
     describe('operations', () => {
-      it('should return operations', async () => {
+      it('should return operations if already loaded', async () => {
         const user = { ...mockUser, operations: [mockOperation] };
-        const result = await resolver.operations(user as any);
+        const result = await resolver.operations(user);
         expect(result).toEqual([mockOperation]);
       });
 
-      it('should load operations if not loaded', async () => {
-        const user = { ...mockUser, operations: undefined as any };
-        jest.spyOn(userRepo, 'findOne').mockResolvedValueOnce({ ...mockUser, operations: [mockOperation] });
-        const result = await resolver.operations(user as any);
+      it('should load operations from repo if not loaded', async () => {
+        const user = { ...mockUser, operations: undefined };
+        jest.spyOn(userRepo, 'findOne').mockResolvedValueOnce({ ...mockUser, operations: [mockOperation] } as User);
+        const result = await resolver.operations(user);
         expect(result).toEqual([mockOperation]);
+        expect(userRepo.findOne).toHaveBeenCalledWith({
+          where: { id: user.id },
+          relations: ['operations'],
+        });
       });
     });
   });
