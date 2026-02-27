@@ -1,6 +1,9 @@
-import { InputType, Field } from '@nestjs/graphql';
+import { InputType, Field, ID } from '@nestjs/graphql';
 import { DeviceRegistrationStatus } from '../../entities/device.entity';
 
+/**
+ * Input for creating a new device
+ */
 @InputType()
 export class CreateDeviceInput {
   @Field(() => String)
@@ -28,6 +31,9 @@ export class CreateDeviceInput {
   isActive?: boolean;
 }
 
+/**
+ * Input for updating an existing device
+ */
 @InputType()
 export class UpdateDeviceInput {
   @Field(() => String, { nullable: true })
@@ -52,6 +58,9 @@ export class UpdateDeviceInput {
   isActive?: boolean;
 }
 
+/**
+ * Input for filtering devices
+ */
 @InputType()
 export class DeviceFilter {
   @Field(() => DeviceRegistrationStatus, { nullable: true })

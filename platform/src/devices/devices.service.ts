@@ -16,88 +16,143 @@ export class DevicesService {
     @InjectRepository(Telemetry) private readonly telemetryRepo: Repository<Telemetry>,
   ) {}
 
+  /**
+   * Create a new device
+   */
+  async create(input: CreateDeviceInput, caller: JwtPayload): Promise<Device> {
+    // Check if IMEI already exists
+    const existingDevice = await this.deviceRepo.findOne({ where: { imei: input.imei } });
+    if (existingDevice) {
+      throw new ConflictException('Device with this IMEI already exists');
+    }
+
+    const device = this.deviceRepo.create();
+    device.imei = input.imei;
+    device.hwVersion = input.hwVersion || null;
+    device.fwVersion = input.fwVersion || null;
+    device.deviceId = input.deviceId || null;
+    device.registrationStatus = input.registrationStatus || DeviceRegistrationStatus.PENDING;
+    device.firstSeen = input.firstSeen || new Date();
+    device.lastSeen = input.lastSeen || new Date();
+    device.isActive = input.isActive ?? true;
+
+    // Set tenant from caller context
+    if (caller.tenantId) {
+      device.tenantId = caller.tenantId;
+    }
+
+    return this.deviceRepo.save(device);
+  }
+
+  /**
+   * Find all devices with optional filtering
+   */
   async findAll(filter?: DeviceFilter, caller?: JwtPayload): Promise<Device[]> {
     const qb = this.deviceRepo.createQueryBuilder('device');
 
     // Apply filters
     if (filter?.registrationStatus) {
-      qb.andWhere('device.registrationStatus = :status', { status: filter.registrationStatus });
-    }
-    if (filter?.isActive !== undefined) {
-      qb.andWhere('device.isActive = :isActive', { isActive: filter.isActive });
-    }
-    if (filter?.search) {
-      qb.andWhere('(device.imei ILIKE :search OR CAST(device.deviceId AS TEXT) ILIKE :search)', {
-        search: `%${filter.search}%`,
+      qb.andWhere('device.registration_status = :registrationStatus', {
+        registrationStatus: filter.registrationStatus,
       });
+    }
+
+    if (filter?.isActive !== undefined) {
+      qb.andWhere('device.is_active = :isActive', { isActive: filter.isActive });
+    }
+
+    if (filter?.search) {
+      qb.andWhere('device.imei ILIKE :search', { search: `%${filter.search}%` });
     }
 
     // Multi-tenant: non-super-admins only see their tenant's devices
     if (!TenantContext.isSuperAdmin()) {
       const tenantId = TenantContext.getTenantId();
       if (tenantId != null) {
-        qb.andWhere('device.tenantId = :tenantId', { tenantId });
+        qb.andWhere('device.tenant_id = :tenantId', { tenantId });
+      } else {
+        // Regular users without tenant context shouldn't see any devices
+        return [];
       }
     }
 
     return qb.getMany();
   }
 
+  /**
+   * Find devices by vehicle ID
+   * Returns the device currently assigned to the vehicle (if any)
+   */
+  async findByVehicle(vehicleId: number, caller?: JwtPayload): Promise<Device | null> {
+    // First, verify the vehicle exists
+    const vehicle = await this.vehicleRepo.findOne({ 
+      where: { id: vehicleId },
+      relations: ['currentDevice'],
+    });
+    
+    if (!vehicle) {
+      throw new NotFoundException('Vehicle not found');
+    }
+
+    // Ensure user has access to this vehicle's tenant
+    if (caller && !TenantContext.isSuperAdmin()) {
+      this.ensureTenantAllowedForVehicle(vehicle, caller);
+    }
+
+    // Vehicle has currentDevice relation - return it directly
+    if (vehicle.currentDevice) {
+      // Multi-tenant check
+      if (!TenantContext.isSuperAdmin()) {
+        const tenantId = TenantContext.getTenantId();
+        if (tenantId != null && vehicle.currentDevice.tenantId !== tenantId) {
+          throw new ForbiddenException('Not allowed to access this device');
+        }
+      }
+      return vehicle.currentDevice;
+    }
+
+    return null;
+  }
+
+  /**
+   * Find a device by ID
+   */
   async findOne(id: number): Promise<Device> {
     const device = await this.deviceRepo.findOne({ where: { id } });
     if (!device) {
       throw new NotFoundException('Device not found');
     }
+
     // Ensure tenant allowed
     this.ensureTenantAllowed(device);
+
     return device;
   }
 
-  async findByVehicle(vehicleId: number, caller?: JwtPayload): Promise<Device | null> {
-    // Find vehicle first
-    const vehicle = await this.vehicleRepo.findOne({
-      where: { id: vehicleId },
-      relations: ['currentDevice'],
-    });
-    if (!vehicle || !vehicle.currentDevice) {
-      return null;
-    }
-    // Ensure tenant allowed
-    this.ensureTenantAllowed(vehicle.currentDevice);
-    return vehicle.currentDevice;
-  }
-
-  async create(input: CreateDeviceInput, caller: JwtPayload): Promise<Device> {
-    // Check duplicate IMEI
-    const existing = await this.deviceRepo.findOne({ where: { imei: input.imei } });
-    if (existing) {
-      throw new ConflictException('Device with this IMEI already exists');
-    }
-
-    const device = this.deviceRepo.create({
-      imei: input.imei,
-      hwVersion: input.hwVersion,
-      fwVersion: input.fwVersion,
-      deviceId: input.deviceId,
-      registrationStatus: input.registrationStatus || DeviceRegistrationStatus.PENDING,
-      firstSeen: input.firstSeen || new Date(),
-      lastSeen: input.lastSeen || new Date(),
-      isActive: input.isActive !== undefined ? input.isActive : true,
-      tenantId: caller.tenantId,
-    });
-
-    return this.deviceRepo.save(device);
-  }
-
+  /**
+   * Update a device
+   */
   async update(id: number, input: UpdateDeviceInput, caller: JwtPayload): Promise<Device> {
     const device = await this.deviceRepo.findOne({ where: { id } });
     if (!device) {
       throw new NotFoundException('Device not found');
     }
+
+    // Ensure tenant allowed
     this.ensureTenantAllowed(device);
 
     // Update fields
-    if (input.imei !== undefined) device.imei = input.imei;
+    if (input.imei !== undefined) {
+      // Check if new IMEI already exists (excluding current device)
+      if (input.imei !== device.imei) {
+        const existingDevice = await this.deviceRepo.findOne({ where: { imei: input.imei } });
+        if (existingDevice) {
+          throw new ConflictException('Device with this IMEI already exists');
+        }
+      }
+      device.imei = input.imei;
+    }
+
     if (input.hwVersion !== undefined) device.hwVersion = input.hwVersion;
     if (input.fwVersion !== undefined) device.fwVersion = input.fwVersion;
     if (input.deviceId !== undefined) device.deviceId = input.deviceId;
@@ -108,30 +163,68 @@ export class DevicesService {
     return this.deviceRepo.save(device);
   }
 
+  /**
+   * Delete a device
+   */
   async delete(id: number, caller: JwtPayload): Promise<boolean> {
     const device = await this.deviceRepo.findOne({ where: { id } });
     if (!device) {
       throw new NotFoundException('Device not found');
     }
+
+    // Ensure tenant allowed
     this.ensureTenantAllowed(device);
+
+    // Only SUPER_ADMIN or device owner can delete
+    if (caller.role !== 'super_admin' && caller.tenantId !== device.tenantId) {
+      throw new ForbiddenException('You can only delete devices from your own tenant');
+    }
 
     await this.deviceRepo.remove(device);
     return true;
   }
 
+  /**
+   * Get latest telemetry for a device
+   */
   async getLatestTelemetry(deviceId: number): Promise<Telemetry | null> {
-    const telemetry = await this.telemetryRepo.findOne({
-      where: { deviceId },
+    const device = await this.deviceRepo.findOne({ where: { id: deviceId } });
+    if (!device) {
+      throw new NotFoundException('Device not found');
+    }
+
+    // Ensure tenant allowed
+    this.ensureTenantAllowed(device);
+
+    return this.telemetryRepo.findOne({
+      where: { deviceId: device.id },
       order: { recordedAt: 'DESC' },
     });
-    return telemetry || null;
   }
 
+  /**
+   * Ensure the current user has access to the device
+   */
   private ensureTenantAllowed(device: Device): void {
     if (TenantContext.isSuperAdmin()) return;
+    
     const tenantId = TenantContext.getTenantId();
     if (tenantId == null || device.tenantId !== tenantId) {
       throw new ForbiddenException('Not allowed to access this device');
+    }
+  }
+
+  /**
+   * Ensure the current user has access to the vehicle's tenant
+   */
+  private ensureTenantAllowedForVehicle(vehicle: Vehicle, caller: JwtPayload): void {
+    if (TenantContext.isSuperAdmin()) return;
+    
+    // Vehicle belongs to an operation, which belongs to a tenant
+    // For now, we'll rely on the caller's tenant context
+    const tenantId = TenantContext.getTenantId();
+    if (tenantId == null) {
+      throw new ForbiddenException('Not allowed to access this vehicle');
     }
   }
 }
