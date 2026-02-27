@@ -1,0 +1,235 @@
+import {
+  Resolver,
+  Query,
+  Mutation,
+  Args,
+  ID,
+  ResolveField,
+  Parent,
+} from '@nestjs/graphql';
+import { UseGuards } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { UsersService } from './users.service';
+import { User, Tenant, Operation } from './types/user.types';
+import {
+  InviteUserInput,
+  UpdateUserInput,
+  UserFilter,
+  AssignOperationsToUserInput,
+} from './types/user.inputs';
+import { User as UserEntity, UserStatus } from '../entities/user.entity';
+import { Tenant as TenantEntity } from '../entities/tenant.entity';
+import { Operation as OperationEntity } from '../entities/operation.entity';
+import { Roles } from '../common/rbac/roles.decorator';
+import { UserRole } from '../entities/user.entity';
+import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import { JwtPayload } from '../auth/jwt.strategy';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { Logger } from '@nestjs/common';
+
+/**
+ * Users GraphQL Resolver
+ *
+ * Queries:
+ * - users(filter: UserFilter): [User!]!
+ * - user(id: ID!): User
+ *
+ * Mutations:
+ * - inviteUser(input: InviteUserInput!): User!
+ * - updateUser(id: ID!, input: UpdateUserInput!): User!
+ * - deactivateUser(id: ID!): User!
+ * - assignOperationsToUser(input: AssignOperationsToUserInput!): User!
+ */
+@UseGuards(JwtAuthGuard)
+@Resolver(() => User)
+export class UsersResolver {
+  private readonly logger = new Logger(UsersResolver.name);
+
+  constructor(
+    private readonly usersService: UsersService,
+    @InjectRepository(UserEntity)
+    private readonly userRepo: Repository<UserEntity>,
+    @InjectRepository(TenantEntity)
+    private readonly tenantRepo: Repository<TenantEntity>,
+    @InjectRepository(OperationEntity)
+    private readonly operationRepo: Repository<OperationEntity>,
+  ) {}
+
+  /**
+   * Query: Get users for current tenant (filtered)
+   * Accessible by: owner, admin (viewer/operator maybe not)
+   */
+  @Query(() => [User], { name: 'users' })
+  @Roles(UserRole.OWNER, UserRole.ADMIN)
+  async getUsers(
+    @Args('filter', { type: () => UserFilter, nullable: true }) filter?: UserFilter,
+    @CurrentUser() caller?: JwtPayload,
+  ): Promise<UserEntity[]> {
+    // Filtra por tenant do JWT (exceto Super Admin)
+    const qb = this.userRepo.createQueryBuilder('u');
+    if (caller && caller.role !== UserRole.SUPER_ADMIN) {
+      qb.andWhere('u.tenant_id = :tenantId', { tenantId: caller.tenantId });
+    }
+    if (filter) {
+      if (filter.role) qb.andWhere('u.role = :role', { role: filter.role });
+      if (filter.status) qb.andWhere('u.status = :status', { status: filter.status });
+      if (filter.search) {
+        qb.andWhere('(u.name ILIKE :search OR u.email ILIKE :search)', {
+          search: `%${filter.search}%`,
+        });
+      }
+    }
+    qb.leftJoinAndSelect('u.tenant', 'tenant');
+    qb.leftJoinAndSelect('u.operations', 'operations');
+    return qb.getMany();
+  }
+
+  /**
+   * Query: Get a single user by ID
+   * Accessible by: owner, admin (or self?)
+   */
+  @Query(() => User, { name: 'user', nullable: true })
+  @Roles(UserRole.OWNER, UserRole.ADMIN)
+  async getUser(
+    @Args('id', { type: () => ID }) id: number,
+    @CurrentUser() caller?: JwtPayload,
+  ): Promise<UserEntity> {
+    const user = await this.userRepo.findOne({
+      where: { id },
+      relations: ['tenant', 'operations'],
+    });
+    if (!user) throw new Error('User not found');
+    // Validar tenant (exceto super admin)
+    if (caller && caller.role !== UserRole.SUPER_ADMIN && user.tenantId !== caller.tenantId) {
+      throw new Error('Access denied');
+    }
+    return user;
+  }
+
+  /**
+   * Mutation: Invite a new user (creates with invited status)
+   * Accessible by: owner, admin
+   */
+  @Mutation(() => User, { name: 'inviteUser' })
+  @Roles(UserRole.OWNER, UserRole.ADMIN)
+  async inviteUser(
+    @Args('input') input: InviteUserInput,
+    @CurrentUser() caller: JwtPayload,
+  ): Promise<UserEntity> {
+    // Converter para CreateUserDto
+    const dto: any = {
+      name: input.name,
+      email: input.email,
+      password: '', // Gerar senha temporária? O serviço requer password.
+      role: input.role,
+      phone: input.phone,
+    };
+    // TODO: Gerar senha temporária e token de convite
+    // Por enquanto, usar o serviço create com senha padrão
+    dto.password = Math.random().toString(36).slice(-10);
+    return this.usersService.create(dto, caller);
+  }
+
+  /**
+   * Mutation: Update user details
+   * Accessible by: owner, admin
+   */
+  @Mutation(() => User, { name: 'updateUser' })
+  @Roles(UserRole.OWNER, UserRole.ADMIN)
+  async updateUser(
+    @Args('id', { type: () => ID }) id: number,
+    @Args('input') input: UpdateUserInput,
+    @CurrentUser() caller: JwtPayload,
+  ): Promise<UserEntity> {
+    const user = await this.userRepo.findOne({ where: { id } });
+    if (!user) throw new Error('User not found');
+    // Validar tenant
+    if (caller.role !== UserRole.SUPER_ADMIN && user.tenantId !== caller.tenantId) {
+      throw new Error('Access denied');
+    }
+    // Atualizar campos permitidos
+    if (input.name !== undefined) user.name = input.name;
+    if (input.role !== undefined) user.role = input.role;
+    if (input.phone !== undefined) user.phone = input.phone;
+    if (input.avatar !== undefined) user.avatar = input.avatar;
+    if (input.status !== undefined) user.status = input.status;
+    await this.userRepo.save(user);
+    return user;
+  }
+
+  /**
+   * Mutation: Deactivate user (soft delete)
+   * Accessible by: owner, admin
+   */
+  @Mutation(() => User, { name: 'deactivateUser' })
+  @Roles(UserRole.OWNER, UserRole.ADMIN)
+  async deactivateUser(
+    @Args('id', { type: () => ID }) id: number,
+    @CurrentUser() caller: JwtPayload,
+  ): Promise<UserEntity> {
+    const user = await this.userRepo.findOne({ where: { id } });
+    if (!user) throw new Error('User not found');
+    if (caller.role !== UserRole.SUPER_ADMIN && user.tenantId !== caller.tenantId) {
+      throw new Error('Access denied');
+    }
+    user.status = UserStatus.INACTIVE;
+    await this.userRepo.save(user);
+    return user;
+  }
+
+  /**
+   * Mutation: Assign operations to user
+   * Accessible by: owner, admin
+   */
+  @Mutation(() => User, { name: 'assignOperationsToUser' })
+  @Roles(UserRole.OWNER, UserRole.ADMIN)
+  async assignOperationsToUser(
+    @Args('input') input: AssignOperationsToUserInput,
+    @CurrentUser() caller: JwtPayload,
+  ): Promise<UserEntity> {
+    const user = await this.userRepo.findOne({
+      where: { id: input.userId },
+      relations: ['operations'],
+    });
+    if (!user) throw new Error('User not found');
+    if (caller.role !== UserRole.SUPER_ADMIN && user.tenantId !== caller.tenantId) {
+      throw new Error('Access denied');
+    }
+    // Buscar operações que pertencem ao mesmo tenant
+    const operations = await this.operationRepo.findByIds(input.operationIds);
+    // Filtrar operações do tenant (exceto super admin)
+    let allowedOperations = operations;
+    if (caller.role !== UserRole.SUPER_ADMIN) {
+      allowedOperations = operations.filter(op => op.tenantId === caller.tenantId);
+    }
+    user.operations = allowedOperations;
+    await this.userRepo.save(user);
+    return user;
+  }
+
+  /**
+   * Field Resolver: tenant do usuário
+   */
+  @ResolveField(() => Tenant, { nullable: true })
+  async tenant(@Parent() user: UserEntity): Promise<TenantEntity | null> {
+    if (!user.tenantId) return null;
+    if (user.tenant) return user.tenant;
+    return this.tenantRepo.findOne({ where: { id: user.tenantId } });
+  }
+
+  /**
+   * Field Resolver: operations do usuário
+   */
+  @ResolveField(() => [Operation])
+  async operations(@Parent() user: UserEntity): Promise<OperationEntity[]> {
+    if (user.operations && Array.isArray(user.operations)) {
+      return user.operations;
+    }
+    const userWithOps = await this.userRepo.findOne({
+      where: { id: user.id },
+      relations: ['operations'],
+    });
+    return userWithOps?.operations || [];
+  }
+}
