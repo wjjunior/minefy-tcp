@@ -4,11 +4,12 @@ import { AuthService } from '../auth.service';
 import { JwtService } from '@nestjs/jwt';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { User } from '../../entities/user.entity';
+import { User, UserRole, UserStatus } from '../../entities/user.entity';
 import { Tenant } from '../../entities/tenant.entity';
 import { Operation } from '../../entities/operation.entity';
+import { PasswordResetToken } from '../../entities/password-reset-token.entity';
 import { JwtPayload } from '../jwt.strategy';
-import { UserRole, UserStatus } from '../../entities/user.entity';
+import { BadRequestException } from '@nestjs/common';
 
 // Mock decorators and guards
 jest.mock('../jwt-auth.guard', () => ({
@@ -59,6 +60,8 @@ describe('AuthResolver', () => {
           useValue: {
             login: jest.fn().mockResolvedValue(mockAuthResponse),
             refresh: jest.fn().mockResolvedValue(mockAuthResponse),
+            forgotPassword: jest.fn().mockResolvedValue(true),
+            resetPassword: jest.fn().mockResolvedValue(true),
           },
         },
         {
@@ -83,6 +86,15 @@ describe('AuthResolver', () => {
           provide: getRepositoryToken(Operation),
           useValue: {
             findOne: jest.fn().mockResolvedValue(null),
+          },
+        },
+        {
+          provide: getRepositoryToken(PasswordResetToken),
+          useValue: {
+            findOne: jest.fn().mockResolvedValue(null),
+            save: jest.fn().mockResolvedValue({}),
+            delete: jest.fn().mockResolvedValue({}),
+            create: jest.fn().mockReturnValue({}),
           },
         },
       ],
@@ -139,10 +151,28 @@ describe('AuthResolver', () => {
   });
 
   describe('forgotPassword mutation', () => {
-    it('should return true (placeholder)', async () => {
+    it('should return true and call authService.forgotPassword', async () => {
       const input = { email: 'test@example.com' };
       const result = await resolver.forgotPassword(input);
       expect(result).toBe(true);
+      expect(authService.forgotPassword).toHaveBeenCalledWith('test@example.com');
+    });
+  });
+
+  describe('resetPassword mutation', () => {
+    it('should return true and call authService.resetPassword', async () => {
+      const input = { token: 'valid-token', password: 'newPassword123' };
+      const result = await resolver.resetPassword(input);
+      expect(result).toBe(true);
+      expect(authService.resetPassword).toHaveBeenCalledWith('valid-token', 'newPassword123');
+    });
+
+    it('should propagate errors from authService.resetPassword', async () => {
+      jest.spyOn(authService, 'resetPassword').mockRejectedValueOnce(
+        new BadRequestException('Invalid or expired token')
+      );
+      const input = { token: 'invalid-token', password: 'newPassword123' };
+      await expect(resolver.resetPassword(input)).rejects.toThrow(BadRequestException);
     });
   });
 

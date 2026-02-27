@@ -140,10 +140,7 @@ export class AuthResolver {
   @Mutation(() => Boolean)
   @Public()
   async forgotPassword(@Args('input') input: ForgotPasswordInput): Promise<boolean> {
-    // TODO: implementar lógica de forgot password
-    this.logger.log(`Forgot password requested for email: ${input.email}`);
-    // Por enquanto, sempre retorna true (segurança por obscuridade)
-    return true;
+    return this.authService.forgotPassword(input.email);
   }
 
   /**
@@ -153,9 +150,7 @@ export class AuthResolver {
   @Mutation(() => Boolean)
   @Public()
   async resetPassword(@Args('input') input: ResetPasswordInput): Promise<boolean> {
-    // TODO: implementar lógica de reset password
-    this.logger.log(`Reset password attempted with token: ${input.token}`);
-    return true;
+    return this.authService.resetPassword(input.token, input.password);
   }
 
   /**
