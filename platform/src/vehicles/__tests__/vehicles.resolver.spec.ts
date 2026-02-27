@@ -5,9 +5,10 @@ import { getRepositoryToken } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Vehicle, VehicleType, VehicleStatus } from '../../entities/vehicle.entity';
 import { Operation } from '../../entities/operation.entity';
-import { Device } from '../../entities/device.entity';
+import { Device, DeviceRegistrationStatus } from '../../entities/device.entity';
 import { Telemetry } from '../../entities/telemetry.entity';
 import { UserRole } from '../../entities/user.entity';
+import { Tenant } from '../../entities/tenant.entity';
 
 // Mock decorators and guards
 jest.mock('../../common/rbac/roles.decorator', () => ({
@@ -20,25 +21,6 @@ describe('VehiclesResolver', () => {
   let operationRepo: Repository<Operation>;
   let deviceRepo: Repository<Device>;
   let telemetryRepo: Repository<Telemetry>;
-
-  const mockVehicle: Vehicle = {
-    id: 1,
-    operationId: 1,
-    plate: 'ABC1234',
-    model: 'Test Model',
-    year: 2023,
-    type: VehicleType.TRUCK,
-    color: 'Red',
-    chassis: '12345678901234567',
-    currentDriverId: null,
-    currentDeviceId: null,
-    status: VehicleStatus.ACTIVE,
-    createdAt: new Date(),
-    updatedAt: new Date(),
-    operation: null,
-    currentDevice: null,
-    alertEvents: [],
-  };
 
   const mockOperation: Operation = {
     id: 1,
@@ -55,7 +37,7 @@ describe('VehiclesResolver', () => {
     createdAt: new Date(),
     updatedAt: new Date(),
     deletedAt: null,
-    tenant: null,
+    tenant: {} as Tenant,
     contract: null,
     users: [],
     vehicles: [],
@@ -63,16 +45,42 @@ describe('VehiclesResolver', () => {
     alertRules: [],
   };
 
+  const mockVehicle: Vehicle = {
+    id: 1,
+    operationId: 1,
+    plate: 'ABC1234',
+    model: 'Test Model',
+    year: 2023,
+    type: VehicleType.TRUCK,
+    color: 'Red',
+    chassis: '12345678901234567',
+    currentDriverId: null,
+    currentDeviceId: null,
+    status: VehicleStatus.ACTIVE,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    operation: mockOperation,
+    currentDevice: null,
+    alertEvents: [],
+  };
+
   const mockDevice: Device = {
     id: 1,
     tenantId: 1,
     imei: '123456789012345',
-    status: 'active',
+    registrationStatus: DeviceRegistrationStatus.ACTIVE,
+    firstSeen: new Date(),
+    lastSeen: new Date(),
+    isActive: true,
+    hwVersion: null,
+    fwVersion: null,
+    deviceId: null,
     createdAt: new Date(),
     updatedAt: new Date(),
+    tenant: null,
     telemetry: [],
-    currentVehicle: null,
     alertEvents: [],
+    connectionLogs: [],
   };
 
   const mockTelemetry: Telemetry = {
@@ -99,7 +107,7 @@ describe('VehiclesResolver', () => {
     ecoCornering: null,
     extendedData: null,
     rawPacket: null,
-    device: null,
+    device: {} as Device,
   };
 
   beforeEach(async () => {
@@ -114,6 +122,7 @@ describe('VehiclesResolver', () => {
             create: jest.fn().mockResolvedValue(mockVehicle),
             update: jest.fn().mockResolvedValue(mockVehicle),
             remove: jest.fn().mockResolvedValue(undefined),
+            assignDeviceToVehicle: jest.fn().mockResolvedValue(mockVehicle),
           },
         },
         {
@@ -150,7 +159,7 @@ describe('VehiclesResolver', () => {
 
   describe('vehicles query', () => {
     it('should return array of vehicles', async () => {
-      const result = await resolver.getVehicles(1, null);
+      const result = await resolver.getVehicles(1, undefined);
       expect(result).toEqual([mockVehicle]);
       expect(service.findAll).toHaveBeenCalledWith({ operationId: 1 });
     });
@@ -223,7 +232,7 @@ describe('VehiclesResolver', () => {
     it('should assign device and return updated vehicle', async () => {
       const result = await resolver.assignDeviceToVehicle(assignInput);
       expect(result).toEqual(mockVehicle);
-      expect(service.update).toHaveBeenCalledWith(1, { currentDeviceId: 2 });
+      expect(service.assignDeviceToVehicle).toHaveBeenCalledWith(1, 2);
     });
   });
 
@@ -231,6 +240,12 @@ describe('VehiclesResolver', () => {
     describe('operation', () => {
       it('should return operation', async () => {
         const result = await resolver.operation(mockVehicle);
+        expect(result).toEqual(mockOperation);
+      });
+
+      it('should fetch operation when not loaded', async () => {
+        const vehicleWithoutOp = { ...mockVehicle, operation: undefined } as any;
+        const result = await resolver.operation(vehicleWithoutOp);
         expect(result).toEqual(mockOperation);
         expect(operationRepo.findOne).toHaveBeenCalledWith({ where: { id: 1 } });
       });
