@@ -25,6 +25,7 @@ import { Roles } from '../common/rbac/roles.decorator';
 import { UserRole } from '../entities/user.entity';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { JwtPayload } from '../auth/jwt.strategy';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { Logger } from '@nestjs/common';
 
 /**
@@ -40,6 +41,7 @@ import { Logger } from '@nestjs/common';
  * - deactivateUser(id: ID!): User!
  * - assignOperationsToUser(input: AssignOperationsToUserInput!): User!
  */
+@UseGuards(JwtAuthGuard)
 @Resolver(() => User)
 export class UsersResolver {
   private readonly logger = new Logger(UsersResolver.name);
