@@ -2,8 +2,6 @@ import { Module, MiddlewareConsumer, NestModule } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { GraphQLModule } from '@nestjs/graphql';
-import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
 import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
 import { HealthModule } from './health/health.module';
 import { AuthModule } from './auth/auth.module';
@@ -25,6 +23,7 @@ import { ConnectionLog } from './entities/connection-log.entity';
 import { OperationsModule } from './operations/operations.module';
 import { VehiclesModule } from './vehicles/vehicles.module';
 import { GeofencesModule } from './geofences/geofences.module';
+import { GraphqlModule } from './graphql/graphql.module';
 
 @Module({
   imports: [
@@ -65,13 +64,7 @@ import { GeofencesModule } from './geofences/geofences.module';
         limit: 100, // 100 requests per minute
       },
     ]),
-    GraphQLModule.forRoot<ApolloDriverConfig>({
-      driver: ApolloDriver,
-      autoSchemaFile: 'src/schema.gql',
-      sortSchema: true,
-      playground: true,
-      context: ({ req }: { req: { user?: unknown } }) => ({ req }),
-    }),
+    GraphqlModule,
     HealthModule,
     AuthModule,
     UsersModule,
