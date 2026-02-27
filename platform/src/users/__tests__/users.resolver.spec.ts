@@ -4,6 +4,7 @@ import { UsersService } from '../users.service';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User, UserRole, UserStatus } from '../../entities/user.entity';
+import { Tenant, TenantStatus } from '../../entities/tenant.entity';
 import { Operation } from '../../entities/operation.entity';
 import { JwtPayload } from '../../auth/jwt.strategy';
 import { TenantLoader } from '../../graphql/loaders/tenant.loader';
@@ -46,9 +47,21 @@ describe('UsersResolver', () => {
     operations: [],
   };
 
-  const mockTenant = {
+  const mockTenant: Tenant = {
     id: 1,
     name: 'Test Tenant',
+    cnpj: '12345678000195',
+    email: 'tenant@test.com',
+    phone: '11999999999',
+    logo: null,
+    settings: null,
+    status: TenantStatus.ACTIVE,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+    contracts: [],
+    users: [],
+    operations: [],
+    devices: [],
   };
 
   const mockOperation: Operation = {
@@ -133,7 +146,7 @@ describe('UsersResolver', () => {
 
   describe('users query', () => {
     it('should return array of users', async () => {
-      const result = await resolver.getUsers(null, mockCaller);
+      const result = await resolver.getUsers(undefined, mockCaller);
       expect(result).toEqual([mockUser]);
     });
 
@@ -237,9 +250,9 @@ describe('UsersResolver', () => {
         expect(result).toEqual([mockOperation]);
       });
 
-      it('should load operations from repo if not loaded', async () => {
-        const user = { ...mockUser, operations: undefined };
-        jest.spyOn(userRepo, 'findOne').mockResolvedValueOnce({ ...mockUser, operations: [mockOperation] } as User);
+      it('should load operations if not loaded', async () => {
+        const user = { ...mockUser, operations: undefined } as any;
+        jest.spyOn(userRepo, 'findOne').mockResolvedValueOnce({ ...mockUser, operations: [mockOperation] } as any);
         const result = await resolver.operations(user);
         expect(result).toEqual([mockOperation]);
         expect(userRepo.findOne).toHaveBeenCalledWith({
