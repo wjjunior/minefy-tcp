@@ -1,0 +1,17 @@
+# GraphQL Config
+# https://www.graphql-config.com/docs
+
+schema: "./platform/src/schema.gql"
+documents: "./web/src/**/*.{ts,tsx}"
+extensions:
+  codegen:
+    overwrite: true
+    generates:
+      ./web/src/generated/graphql.ts:
+        plugins:
+          - typescript
+          - typescript-operations
+          - typescript-react-query
+        config:
+          withHooks: true
+          reactQueryVersion: 5

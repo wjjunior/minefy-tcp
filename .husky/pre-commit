@@ -1,0 +1,50 @@
+#!/bin/sh
+#
+# Pre-commit hook for GraphQL type synchronization
+# This hook regenerates GraphQL types if the schema has changed
+#
+
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+NC='\033[0m' # No Color
+
+echo "${YELLOW}🔍 Checking for GraphQL schema changes...${NC}"
+
+# Check if schema.gql was modified
+if git diff --cached --name-only | grep -q "platform/src/schema.gql"; then
+    echo "${YELLOW}📦 Schema changes detected. Regenerating types...${NC}"
+    
+    # Generate types for shared-types package
+    echo "${YELLOW}   → Generating shared types...${NC}"
+    cd shared-types
+    if npm run generate:types; then
+        echo "${GREEN}   ✓ Shared types generated${NC}"
+        # Add generated files to commit
+        git add src/graphql.ts 2>/dev/null || true
+    else
+        echo "${RED}   ✗ Failed to generate shared types${NC}"
+        exit 1
+    fi
+    cd ..
+    
+    # Generate types for web frontend
+    echo "${YELLOW}   → Generating frontend types...${NC}"
+    cd web
+    if npm run generate:types; then
+        echo "${GREEN}   ✓ Frontend types generated${NC}"
+        # Add generated files to commit
+        git add src/generated/graphql.ts 2>/dev/null || true
+        git add src/generated/schema.json 2>/dev/null || true
+    else
+        echo "${RED}   ✗ Failed to generate frontend types${NC}"
+        exit 1
+    fi
+    cd ..
+    
+    echo "${GREEN}✅ GraphQL types synchronized!${NC}"
+else
+    echo "${GREEN}✓ No schema changes detected${NC}"
+fi
+
+exit 0

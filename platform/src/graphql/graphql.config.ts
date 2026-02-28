@@ -3,6 +3,7 @@ import { ApolloDriver } from '@nestjs/apollo';
 import { join } from 'path';
 import { Request, Response } from 'express';
 import { ComplexityPlugin } from './plugins/complexity.plugin';
+import { ErrorMetricsPlugin } from './plugins/error-metrics.plugin';
 import { DataloaderService } from './loaders/dataloader.service';
 
 /**
@@ -75,8 +76,8 @@ export const graphqlConfig = (dataloaderService?: DataloaderService): GqlModuleO
     // Apollo Server options
     allowBatchedHttpRequests: true,
 
-    // Plugins Apollo (Query Complexity Check)
-    plugins: [new ComplexityPlugin()],
+    // Plugins Apollo (Query Complexity Check + Error Metrics)
+    plugins: [new ComplexityPlugin(), new ErrorMetricsPlugin()],
   };
 
   // Adiciona configuração de playground se suportado

@@ -161,6 +161,47 @@ npm install
 npm run dev
 ```
 
+### GraphQL Code Generator
+
+The frontend uses GraphQL Code Generator to automatically generate TypeScript types from the GraphQL schema.
+
+#### Configuration
+
+- **Config file**: `web/codegen.ts`
+- **Schema location**: `platform/src/schema.gql`
+- **Generated files**: `web/src/generated/graphql.ts`
+
+#### Available Scripts
+
+```bash
+# Generate types once
+cd web && npm run generate:types
+
+# Generate types in watch mode (for development)
+cd web && npm run generate:types:watch
+
+# Build includes type generation automatically
+npm run build
+```
+
+#### Using Generated Types
+
+Import hooks and types from the generated files:
+```typescript
+import { useGetUserQuery, useCreateUserMutation } from '@/generated/graphql';
+
+// Use typed React Query hooks
+const { data, loading } = useGetUserQuery({ variables: { id: '123' } });
+const [createUser] = useCreateUserMutation();
+```
+
+#### Workflow
+
+1. **Update GraphQL schema** (backend changes types/resolvers)
+2. **Regenerate types**: `cd web && npm run generate:types`
+3. **Use generated hooks** in frontend components
+4. **Commit generated files** along with component changes
+
 ### Using Shared Types
 
 Import from `@minefy/types`:

@@ -1,23 +1,13 @@
+/**
+ * @fileoverview Shared Types Package
+ * @description Centralized TypeScript types for Minefy TCP
+ * This package contains:
+ * - GraphQL types auto-generated from schema
+ * - Shared domain types used across frontend and backend
+ */
 
-export * from './types/alert-event.entity';
-export * from './types/alert-rule.entity';
-export * from './types/auth-response.dto';
-export * from './types/connection-log.entity';
-export * from './types/contract.entity';
-export * from './types/create-operation.dto';
-export * from './types/create-user.dto';
-export * from './types/create-vehicle.dto';
-export * from './types/device.entity';
-export * from './types/geofence.entity';
-export * from './types/list-operation.dto';
-export * from './types/list-vehicle.dto';
-export * from './types/login.dto';
-export * from './types/operation.entity';
-export * from './types/refresh.dto';
-export * from './types/telemetry-events.dto';
-export * from './types/telemetry.entity';
-export * from './types/tenant.entity';
-export * from './types/update-operation.dto';
-export * from './types/update-vehicle.dto';
-export * from './types/user.entity';
-export * from './types/vehicle.entity';
+// GraphQL Types (auto-generated)
+export * from './graphql';
+
+// Re-export domain types
+export * from './domain';
