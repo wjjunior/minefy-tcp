@@ -7,10 +7,12 @@ import {
   ManyToOne,
   OneToMany,
   JoinColumn,
+  ManyToMany,
 } from 'typeorm';
 import { Operation } from './operation.entity';
 import { Device } from './device.entity';
 import { AlertEvent } from './alert-event.entity';
+import { AlertRule } from './alert-rule.entity';
 
 export enum VehicleType {
   TRUCK = 'truck',
@@ -85,4 +87,7 @@ export class Vehicle {
 
   @OneToMany(() => AlertEvent, (alertEvent) => alertEvent.vehicle)
   alertEvents!: AlertEvent[];
+
+  @ManyToMany(() => AlertRule, (alertRule) => alertRule.vehicles)
+  alertRules!: AlertRule[];
 }

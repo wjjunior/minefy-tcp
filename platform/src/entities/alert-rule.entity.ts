@@ -7,9 +7,12 @@ import {
   ManyToOne,
   OneToMany,
   JoinColumn,
+  ManyToMany,
+  JoinTable,
 } from 'typeorm';
 import { Operation } from './operation.entity';
 import { AlertEvent } from './alert-event.entity';
+import { Vehicle } from './vehicle.entity';
 
 export enum AlertRuleType {
   SPEED = 'speed',
@@ -86,4 +89,12 @@ export class AlertRule {
 
   @OneToMany(() => AlertEvent, (alertEvent) => alertEvent.alertRule)
   alertEvents!: AlertEvent[];
+
+  @ManyToMany(() => Vehicle, (vehicle) => vehicle.alertRules)
+  @JoinTable({
+    name: 'alert_rule_vehicles',
+    joinColumn: { name: 'alert_rule_id', referencedColumnName: 'id' },
+    inverseJoinColumn: { name: 'vehicle_id', referencedColumnName: 'id' },
+  })
+  vehicles!: Vehicle[];
 }
