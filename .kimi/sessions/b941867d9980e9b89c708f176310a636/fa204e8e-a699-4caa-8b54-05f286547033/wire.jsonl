@@ -1,2 +1,0 @@
-{"type": "metadata", "protocol_version": "1.3"}
-{"timestamp": 1772240407.4976997, "message": {"type": "TurnBegin", "payload": {"user_input": "Review PR #26 MNY-112:\nVerifique implementação de filtros e paginação GraphQL.\nCódigo em: platform/src/common/graphql/ e platform/src/vehicles/\n\nREPORTE:\n- ✅ Pontos positivos\n- ❌ Deficiências encontradas  \n- 🔧 Sugestões de melhoria\n\nSe aprovado: comente 'APROVADO' na PR.\nSe ressalvas: comente o que precisa corrigir."}}}
