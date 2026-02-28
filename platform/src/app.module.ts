@@ -1,5 +1,5 @@
 import { Module, MiddlewareConsumer, NestModule } from '@nestjs/common';
-import { APP_GUARD } from '@nestjs/core';
+import { APP_GUARD, APP_FILTER } from '@nestjs/core';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
@@ -28,6 +28,7 @@ import { TelemetryModule } from './telemetry/telemetry.module';
 import { TenantsModule } from './tenants/tenants.module';
 import { DevicesModule } from './devices/devices.module';
 import { GraphqlModule } from './graphql/graphql.module';
+import { GraphqlExceptionFilter } from './graphql/filters/graphql-exception.filter';
 
 @Module({
   imports: [
@@ -84,6 +85,10 @@ import { GraphqlModule } from './graphql/graphql.module';
     DevicesModule,
   ],
   providers: [
+    {
+      provide: APP_FILTER,
+      useClass: GraphqlExceptionFilter,
+    },
     {
       provide: APP_GUARD,
       useClass: ThrottlerGuard,
