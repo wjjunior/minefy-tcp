@@ -8,3 +8,27 @@ dist/
 pgdata/
 .venv/
 node_modules/
+
+# Debug/Cache directories
+.cache/
+.claude/
+.claude.json
+.kimi/
+.npm/
+
+# Logs
+*.log
+logs/
+
+
+# Debug/Cache directories
+.cache/
+.claude/
+.claude.json
+.kimi/
+.npm/
+
+# Logs
+*.log
+logs/
+

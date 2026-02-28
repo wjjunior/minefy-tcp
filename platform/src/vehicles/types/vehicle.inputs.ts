@@ -1,147 +1,84 @@
-import { InputType, Field, ID, Int } from '@nestjs/graphql';
+import { InputType, Field, ID } from '@nestjs/graphql';
 import {
   IsString,
-  IsInt,
   IsOptional,
   IsEnum,
-  MinLength,
-  MaxLength,
 } from 'class-validator';
 import { VehicleType, VehicleStatus } from '../../entities/vehicle.entity';
+import { StringFilter, NumberFilter } from '../../common/graphql/filter.types';
+import { PaginationInput, SortInput } from '../../common/graphql/pagination.types';
 
 /**
- * Input para criação de veículo
- */
-@InputType()
-export class CreateVehicleInput {
-  @Field(() => Int)
-  operationId!: number;
-
-  @Field(() => String)
-  @IsString()
-  @MinLength(1)
-  @MaxLength(10)
-  plate!: string;
-
-  @Field(() => String, { nullable: true })
-  @IsString()
-  @IsOptional()
-  @MaxLength(100)
-  model?: string;
-
-  @Field(() => Int, { nullable: true })
-  @IsInt()
-  @IsOptional()
-  year?: number;
-
-  @Field(() => VehicleType, { nullable: true })
-  @IsEnum(VehicleType)
-  @IsOptional()
-  type?: VehicleType;
-
-  @Field(() => String, { nullable: true })
-  @IsString()
-  @IsOptional()
-  @MaxLength(30)
-  color?: string;
-
-  @Field(() => String, { nullable: true })
-  @IsString()
-  @IsOptional()
-  @MaxLength(17)
-  chassis?: string;
-
-  @Field(() => Int, { nullable: true })
-  @IsInt()
-  @IsOptional()
-  currentDeviceId?: number;
-
-  @Field(() => VehicleStatus, { nullable: true })
-  @IsEnum(VehicleStatus)
-  @IsOptional()
-  status?: VehicleStatus;
-}
-
-/**
- * Input para atualização de veículo
- */
-@InputType()
-export class UpdateVehicleInput {
-  @Field(() => String, { nullable: true })
-  @IsString()
-  @IsOptional()
-  @MinLength(1)
-  @MaxLength(10)
-  plate?: string;
-
-  @Field(() => String, { nullable: true })
-  @IsString()
-  @IsOptional()
-  @MaxLength(100)
-  model?: string;
-
-  @Field(() => Int, { nullable: true })
-  @IsInt()
-  @IsOptional()
-  year?: number;
-
-  @Field(() => VehicleType, { nullable: true })
-  @IsEnum(VehicleType)
-  @IsOptional()
-  type?: VehicleType;
-
-  @Field(() => String, { nullable: true })
-  @IsString()
-  @IsOptional()
-  @MaxLength(30)
-  color?: string;
-
-  @Field(() => String, { nullable: true })
-  @IsString()
-  @IsOptional()
-  @MaxLength(17)
-  chassis?: string;
-
-  @Field(() => Int, { nullable: true })
-  @IsInt()
-  @IsOptional()
-  currentDeviceId?: number;
-
-  @Field(() => VehicleStatus, { nullable: true })
-  @IsEnum(VehicleStatus)
-  @IsOptional()
-  status?: VehicleStatus;
-}
-
-/**
- * Filtro para query vehicles
+ * Filtro para query vehicles com filtros complexos
  */
 @InputType()
 export class VehicleFilter {
-  @Field(() => VehicleStatus, { nullable: true })
-  @IsEnum(VehicleStatus)
+  @Field(() => StringFilter, { nullable: true })
   @IsOptional()
-  status?: VehicleStatus;
+  plate?: StringFilter;
+
+  @Field(() => StringFilter, { nullable: true })
+  @IsOptional()
+  model?: StringFilter;
+
+  @Field(() => NumberFilter, { nullable: true })
+  @IsOptional()
+  year?: NumberFilter;
 
   @Field(() => VehicleType, { nullable: true })
   @IsEnum(VehicleType)
   @IsOptional()
   type?: VehicleType;
 
+  @Field(() => StringFilter, { nullable: true })
+  @IsOptional()
+  color?: StringFilter;
+
+  @Field(() => VehicleStatus, { nullable: true })
+  @IsEnum(VehicleStatus)
+  @IsOptional()
+  status?: VehicleStatus;
+
+  @Field(() => ID, { nullable: true })
+  @IsOptional()
+  operationId?: number;
+
+  @Field(() => ID, { nullable: true })
+  @IsOptional()
+  currentDeviceId?: number;
+
   @Field(() => String, { nullable: true })
   @IsString()
   @IsOptional()
-  search?: string; // placa ou modelo
+  search?: string; // Busca em placa ou modelo
+
+  @Field(() => [VehicleFilter], { nullable: true })
+  @IsOptional()
+  AND?: VehicleFilter[];
+
+  @Field(() => [VehicleFilter], { nullable: true })
+  @IsOptional()
+  OR?: VehicleFilter[];
+
+  @Field(() => VehicleFilter, { nullable: true })
+  @IsOptional()
+  NOT?: VehicleFilter;
 }
 
 /**
- * Input para atribuir dispositivo a veículo
+ * Input para listar vehicles com filtros e paginação
  */
 @InputType()
-export class AssignDeviceToVehicleInput {
-  @Field(() => ID)
-  vehicleId!: number;
+export class ListVehiclesInput {
+  @Field(() => VehicleFilter, { nullable: true })
+  @IsOptional()
+  filter?: VehicleFilter;
 
-  @Field(() => ID)
-  deviceId!: number;
+  @Field(() => PaginationInput, { nullable: true })
+  @IsOptional()
+  pagination?: PaginationInput;
+
+  @Field(() => [SortInput], { nullable: true })
+  @IsOptional()
+  sort?: SortInput[];
 }

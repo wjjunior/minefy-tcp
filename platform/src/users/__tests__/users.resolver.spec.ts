@@ -15,7 +15,7 @@ jest.mock('../../common/rbac/roles.decorator', () => ({
 
 jest.mock('../../auth/decorators/current-user.decorator', () => ({
   CurrentUser: () => jest.fn().mockImplementation((_, ctx) => {
-    const req = ctx?.req || { user: { sub: 1, tenantId: 1, role: 'admin' } };
+    const req = ctx?.req || { user: { sub: 1, tenantId: 1, role: "admin" as any } };
     return req.user;
   }),
 }));
@@ -24,6 +24,8 @@ describe('UsersResolver', () => {
   let resolver: UsersResolver;
   let service: UsersService;
   let userRepo: Repository<User>;
+  let tenantRepo: Repository<Tenant>;
+  let operationRepo: Repository<Operation>;
 
   const mockUser: User = {
     id: 1,
@@ -39,11 +41,11 @@ describe('UsersResolver', () => {
     preferences: null,
     createdAt: new Date(),
     updatedAt: new Date(),
-    tenant: null as any,
+    tenant: undefined as any,
     operations: [],
   };
 
-  const mockTenant: Tenant = {
+  const mockTenant: any = {
     id: 1,
     name: 'Test Tenant',
     cnpj: '12345678000195',
@@ -104,13 +106,26 @@ describe('UsersResolver', () => {
         {
           provide: getRepositoryToken(User),
           useValue: {
-            createQueryBuilder: jest.fn(() => ({
+            createQueryBuilder: jest.fn().mockReturnValue({
               andWhere: jest.fn().mockReturnThis(),
               leftJoinAndSelect: jest.fn().mockReturnThis(),
-              getMany: jest.fn().mockResolvedValue([mockUser]),
-            })),
+              getMany: jest.fn().mockResolvedValue([mockUser]), getOne: jest.fn().mockResolvedValue(mockUser),
+            }),
             findOne: jest.fn().mockResolvedValue(mockUser),
             save: jest.fn().mockResolvedValue(mockUser),
+            findByIds: jest.fn().mockResolvedValue([mockOperation]),
+          },
+        },
+        {
+          provide: getRepositoryToken(Tenant),
+          useValue: {
+            findOne: jest.fn().mockResolvedValue(mockTenant),
+          },
+        },
+        {
+          provide: getRepositoryToken(Operation),
+          useValue: {
+            findByIds: jest.fn().mockResolvedValue([mockOperation]),
           },
         },
       ],
@@ -119,6 +134,8 @@ describe('UsersResolver', () => {
     resolver = module.get<UsersResolver>(UsersResolver);
     service = module.get<UsersService>(UsersService);
     userRepo = module.get<Repository<User>>(getRepositoryToken(User));
+    tenantRepo = module.get<Repository<Tenant>>(getRepositoryToken(Tenant));
+    operationRepo = module.get<Repository<Operation>>(getRepositoryToken(Operation));
   });
 
   afterEach(() => {
@@ -133,9 +150,9 @@ describe('UsersResolver', () => {
 
     it('should apply filter', async () => {
       const filter = { role: UserRole.ADMIN, search: 'test' };
+      const qb = userRepo.createQueryBuilder();
       await resolver.getUsers(filter, mockCaller);
-      // Verify query was called with filter
-      expect(userRepo.createQueryBuilder).toHaveBeenCalled();
+      expect(qb.andWhere).toHaveBeenCalled();
     });
   });
 
@@ -145,6 +162,7 @@ describe('UsersResolver', () => {
       expect(result).toEqual(mockUser);
       expect(userRepo.findOne).toHaveBeenCalledWith({
         where: { id: 1 },
+        relations: ['tenant', 'operations'],
       });
     });
 
@@ -203,9 +221,9 @@ describe('UsersResolver', () => {
   describe('field resolvers', () => {
     describe('tenant', () => {
       it('should return tenant', async () => {
-        const user = { ...mockUser, tenant: mockTenant };
-        const result = await resolver.tenant(user);
+        const result = await resolver.tenant(mockUser);
         expect(result).toEqual(mockTenant);
+        expect(tenantRepo.findOne).toHaveBeenCalledWith({ where: { id: 1 } });
       });
 
       it('should return null when no tenantId', async () => {
@@ -218,14 +236,14 @@ describe('UsersResolver', () => {
     describe('operations', () => {
       it('should return operations', async () => {
         const user = { ...mockUser, operations: [mockOperation] };
-        const result = await resolver.operations(user);
+        const result = await resolver.operations(user as any);
         expect(result).toEqual([mockOperation]);
       });
 
       it('should load operations if not loaded', async () => {
         const user = { ...mockUser, operations: undefined as any };
         jest.spyOn(userRepo, 'findOne').mockResolvedValueOnce({ ...mockUser, operations: [mockOperation] });
-        const result = await resolver.operations(user);
+        const result = await resolver.operations(user as any);
         expect(result).toEqual([mockOperation]);
       });
     });
