@@ -1,7 +1,7 @@
-import { Resolver, Query, Mutation, Args, ID, Subscription } from '@nestjs/graphql';
+import { Resolver, Query, Mutation, Args, ID, Subscription, Context } from '@nestjs/graphql';
 import { UseGuards } from '@nestjs/common';
-import { PubSub } from 'graphql-subscriptions';
 import { AlertEventsService } from './alert-events.service';
+import { AlertNotificationService, alertPubSub } from './alert-notification.service';
 import { AlertEvent, AlertEventPagination } from './types/alert-event.types';
 import {
   AlertEventFilter,
@@ -16,8 +16,9 @@ import { AlertEvent as AlertEventEntity, AlertEventStatus } from '../entities/al
 import { CurrentUser } from '../auth/current-user.decorator';
 import { JwtPayload } from '../auth/jwt.strategy';
 
-// Create pubsub for subscriptions
-const pubSub = new PubSub();
+interface SubscriptionContext {
+  user?: JwtPayload;
+}
 
 /**
  * AlertEvents GraphQL Resolver
@@ -34,12 +35,15 @@ const pubSub = new PubSub();
  * - bulkAcknowledgeAlertEvents(ids: [ID!]!, note: String): [AlertEvent!]!
  *
  * Subscriptions:
- * - alertEventCreated: AlertEvent!
- * - alertEventUpdated: AlertEvent!
+ * - alertEventCreated(operationId: ID!): AlertEvent!
+ * - alertEventUpdated(operationId: ID!): AlertEvent!
  */
 @Resolver(() => AlertEvent)
 export class AlertEventsResolver {
-  constructor(private readonly alertEventsService: AlertEventsService) {}
+  constructor(
+    private readonly alertEventsService: AlertEventsService,
+    private readonly alertNotificationService: AlertNotificationService,
+  ) {}
 
   /**
    * Query: Get alert events with filter and pagination
@@ -128,10 +132,10 @@ export class AlertEventsResolver {
       userId: user.sub,
       note: input.note,
     });
-    
+
     // Publish subscription event
-    await pubSub.publish('alertEventUpdated', { alertEventUpdated: result });
-    
+    await alertPubSub.publish('alertEventUpdated', { alertEventUpdated: result });
+
     return result;
   }
 
@@ -150,10 +154,10 @@ export class AlertEventsResolver {
       userId: user.sub,
       note: input.note,
     });
-    
+
     // Publish subscription event
-    await pubSub.publish('alertEventUpdated', { alertEventUpdated: result });
-    
+    await alertPubSub.publish('alertEventUpdated', { alertEventUpdated: result });
+
     return result;
   }
 
@@ -172,12 +176,12 @@ export class AlertEventsResolver {
       userId: user.sub,
       note: input.note,
     });
-    
+
     // Publish subscription events for each updated event
     for (const result of results) {
-      await pubSub.publish('alertEventUpdated', { alertEventUpdated: result });
+      await alertPubSub.publish('alertEventUpdated', { alertEventUpdated: result });
     }
-    
+
     return results;
   }
 
@@ -195,7 +199,7 @@ export class AlertEventsResolver {
     },
   })
   alertEventCreated() {
-    return pubSub.asyncIterableIterator('alertEventCreated');
+    return alertPubSub.asyncIterableIterator('alertEventCreated');
   }
 
   /**
@@ -212,6 +216,6 @@ export class AlertEventsResolver {
     },
   })
   alertEventUpdated() {
-    return pubSub.asyncIterableIterator('alertEventUpdated');
+    return alertPubSub.asyncIterableIterator('alertEventUpdated');
   }
 }
