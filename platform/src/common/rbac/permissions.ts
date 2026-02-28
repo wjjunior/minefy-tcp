@@ -35,7 +35,10 @@ export enum Permission {
   OPERATION_DELETE = 'operation:delete',
 
   // Device management
+  DEVICE_CREATE = 'device:create',
   DEVICE_READ = 'device:read',
+  DEVICE_UPDATE = 'device:update',
+  DEVICE_DELETE = 'device:delete',
   DEVICE_ACTIVATE = 'device:activate',
   DEVICE_SUSPEND = 'device:suspend',
 
@@ -78,7 +81,10 @@ const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     Permission.OPERATION_READ,
     Permission.OPERATION_UPDATE,
     Permission.OPERATION_DELETE,
+    Permission.DEVICE_CREATE,
     Permission.DEVICE_READ,
+    Permission.DEVICE_UPDATE,
+    Permission.DEVICE_DELETE,
     Permission.DEVICE_ACTIVATE,
     Permission.DEVICE_SUSPEND,
     Permission.VEHICLE_CREATE,
@@ -105,7 +111,10 @@ const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     Permission.OPERATION_CREATE,
     Permission.OPERATION_READ,
     Permission.OPERATION_UPDATE,
+    Permission.DEVICE_CREATE,
     Permission.DEVICE_READ,
+    Permission.DEVICE_UPDATE,
+    Permission.DEVICE_DELETE,
     Permission.DEVICE_ACTIVATE,
     Permission.DEVICE_SUSPEND,
     Permission.VEHICLE_CREATE,
