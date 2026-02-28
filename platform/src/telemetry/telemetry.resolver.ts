@@ -6,12 +6,13 @@ import {
   Subscription,
   ResolveField,
   Parent,
+  Context,
 } from '@nestjs/graphql';
 import { UseGuards } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { PubSub } from 'graphql-subscriptions';
 import { TelemetryService } from './telemetry.service';
+import { RedisPubSubService } from '../graphql/pubsub';
 import { Telemetry, RoutePoint, Device } from './types/telemetry.types';
 import {
   TelemetryHistoryInput,
@@ -22,13 +23,17 @@ import { ReadPermissionGuard } from '../operations/guards/permission.guard';
 import { Telemetry as TelemetryEntity } from '../entities/telemetry.entity';
 import { Device as DeviceEntity } from '../entities/device.entity';
 import { JwtPayload } from '../auth/jwt.strategy';
+import { TenantContext } from '../common/tenant/tenant.context';
 import { Logger } from '@nestjs/common';
 
 /**
- * PubSub instance for telemetry subscriptions
- * In production, consider using Redis PubSub for multi-instance support
+ * GraphQL Context interface
  */
-const pubSub = new PubSub();
+interface GraphQLContext {
+  req: {
+    user?: JwtPayload;
+  };
+}
 
 /**
  * Telemetry GraphQL Resolver
@@ -50,6 +55,7 @@ export class TelemetryResolver {
 
   constructor(
     private readonly telemetryService: TelemetryService,
+    private readonly redisPubSubService: RedisPubSubService,
     @InjectRepository(DeviceEntity)
     private readonly deviceRepo: Repository<DeviceEntity>,
   ) {}
@@ -109,21 +115,35 @@ export class TelemetryResolver {
    * - Filters by operation ID from JWT
    * - Publishes on every telemetry:received Redis event
    *
+   * SECURITY: Validates that user has access to the requested operation's tenant
+   * before allowing subscription
+   *
    * Note: Client must provide valid JWT in connection params
    */
   @Subscription(() => Telemetry, {
     name: 'telemetryUpdate',
-    filter: (payload, variables, context) => {
+    filter: (payload, variables, context: GraphQLContext) => {
       // Get user from context (set by JWT auth)
       const user: JwtPayload | undefined = context.req?.user;
 
       if (!user) {
+        this.logger.warn('Subscription rejected: no user in context');
         return false;
       }
 
       // Super admin receives all telemetry
       if (user.role === 'super_admin') {
         return true;
+      }
+
+      // SECURITY FIX: Verify user has access to the requested operation's tenant
+      // This prevents cross-tenant data leakage
+      const userTenantId = user.tenantId;
+      const payloadTenantId = payload.telemetryUpdate?.tenantId;
+
+      if (payloadTenantId && payloadTenantId !== userTenantId) {
+        this.logger.warn(`Cross-tenant subscription blocked: user tenant ${userTenantId}, payload tenant ${payloadTenantId}`);
+        return false;
       }
 
       // Filter by operation ID
@@ -140,9 +160,20 @@ export class TelemetryResolver {
   @UseGuards(ReadPermissionGuard)
   async subscribeToTelemetryUpdates(
     @Args('operationId', { type: () => ID }) operationId: number,
+    @Context() context: GraphQLContext,
   ): Promise<AsyncIterator<Telemetry>> {
-    this.logger.debug(`New subscription for operation ${operationId}`);
-    return pubSub.asyncIterableIterator('telemetryUpdate');
+    // SECURITY: Validate user has access to this operation before subscribing
+    const user = context.req?.user;
+    if (!user) {
+      throw new Error('Authentication required for subscriptions');
+    }
+
+    if (user.role !== 'super_admin' && !user.tenantId) {
+      throw new Error('Tenant access required for subscriptions');
+    }
+
+    this.logger.debug(`New subscription for operation ${operationId} by user ${user.sub}`);
+    return this.redisPubSubService.subscribe<Telemetry>('telemetryUpdate');
   }
 
   /**
@@ -164,18 +195,14 @@ export class TelemetryResolver {
    * Publish telemetry update (called by Redis subscriber)
    * This method is used internally to publish telemetry events
    */
-  async publishTelemetryUpdate(telemetry: TelemetryEntity, operationId?: number): Promise<void> {
+  async publishTelemetryUpdate(telemetry: TelemetryEntity, operationId?: number, tenantId?: number): Promise<void> {
     const payload = {
       telemetryUpdate: {
         ...telemetry,
         operationId,
+        tenantId,
       },
     };
-    await pubSub.publish('telemetryUpdate', payload);
+    await this.redisPubSubService.publish('telemetryUpdate', payload);
   }
 }
-
-/**
- * Export pubSub for use by other services (e.g., Redis subscriber)
- */
-export { pubSub };

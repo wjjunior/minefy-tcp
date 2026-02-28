@@ -7,6 +7,7 @@ import { Telemetry } from '../entities/telemetry.entity';
 import { Device } from '../entities/device.entity';
 import { Vehicle } from '../entities/vehicle.entity';
 import { ReadPermissionGuard } from '../operations/guards/permission.guard';
+import { PubsubModule } from '../graphql/pubsub';
 
 /**
  * Telemetry GraphQL Module
@@ -27,6 +28,7 @@ import { ReadPermissionGuard } from '../operations/guards/permission.guard';
   imports: [
     TypeOrmModule.forFeature([Telemetry, Device, Vehicle]),
     ConfigModule,
+    PubsubModule,
   ],
   providers: [
     TelemetryService,

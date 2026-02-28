@@ -37,6 +37,7 @@
     "express": "^5.2.1",
     "graphql": "^16.13.0",
     "graphql-query-complexity": "^1.1.0",
+    "graphql-redis-subscriptions": "^2.7.0",
     "graphql-subscriptions": "^3.0.0",
     "ioredis": "^5.9.3",
     "passport": "^0.7.0",
