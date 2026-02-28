@@ -1,0 +1,12 @@
+{
+  "firstStartTime": "2026-02-27T22:11:27.778Z",
+  "opusProMigrationComplete": true,
+  "sonnet1m45MigrationComplete": true,
+  "userID": "80ad64ea6556c276d108cb3eca12af2c445a673df96aa6c921af2be1ba959ffd",
+  "cachedChromeExtensionInstalled": false,
+  "changelogLastFetched": 1772230357373,
+  "clientDataCache": {
+    "data": null,
+    "timestamp": 1772230287870
+  }
+}

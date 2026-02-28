@@ -1,0 +1,2 @@
+{"type": "metadata", "protocol_version": "1.3"}
+{"timestamp": 1772240413.835229, "message": {"type": "TurnBegin", "payload": {"user_input": "Review PR #22 MNY-105 Tenant GraphQL:\n\nAnalise o código desta branch feature/MNY-105-tenant-graphql. Foque em:\n1. Queries GraphQL para Tenant\n2. Mutations GraphQL para Tenant\n3. Guards de autenticação/autorização\n4. Validações de input\n5. Padrões de código e consistência\n6. Testes (se existirem)\n\nReporte deficiências encontradas e indique se está APROVADO ou precisa de ajustes. Seja técnico e objetivo."}}}
