@@ -142,6 +142,17 @@ export class AlertEventsService {
   }
 
   /**
+   * Find a single alert event by ID with all relations (for notifications)
+   * Bypasses tenant check for internal service use
+   */
+  async findOneWithRelations(id: string): Promise<AlertEvent | null> {
+    return this.alertEventRepo.findOne({
+      where: { id },
+      relations: ['alertRule', 'alertRule.operation', 'vehicle', 'device', 'resolvedByUser'],
+    });
+  }
+
+  /**
    * Find alert events by vehicle ID
    */
   async findByVehicle(
