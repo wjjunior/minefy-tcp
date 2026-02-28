@@ -13,11 +13,7 @@ const config: CodegenConfig = {
           DateTime: 'Date',
           JSON: 'Record<string, any>',
         },
-        namingConvention: {
-          typeNames: 'PascalCase',
-          enumValues: 'PascalCase',
-          transformUnderscore: true,
-        },
+        namingConvention: 'keep',
         avoidOptionals: {
           field: true,
           inputValue: false,
