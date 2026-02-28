@@ -25,6 +25,7 @@ import { OperationsModule } from './operations/operations.module';
 import { VehiclesModule } from './vehicles/vehicles.module';
 import { GeofencesModule } from './geofences/geofences.module';
 import { DashboardModule } from './dashboard/dashboard.module';
+import { TenantsModule } from './tenants/tenants.module';
 import { GraphqlModule } from './graphql/graphql.module';
 
 @Module({
@@ -78,6 +79,7 @@ import { GraphqlModule } from './graphql/graphql.module';
     VehiclesModule,
     GeofencesModule,
     DashboardModule,
+    TenantsModule,
   ],
   providers: [
     {
