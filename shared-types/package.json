@@ -5,7 +5,9 @@
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "scripts": {
-    "build": "tsc"
+    "build": "tsc",
+    "generate:types": "graphql-codegen --config codegen.ts",
+    "generate:types:watch": "graphql-codegen --config codegen.ts --watch"
   },
   "keywords": [
     "minefy",
@@ -18,6 +20,8 @@
   "devDependencies": {
     "typescript": "^5.0.0",
     "@types/node": "^22.0.0",
+    "@graphql-codegen/cli": "^6.1.2",
+    "@graphql-codegen/typescript": "^5.0.8",
     "@nestjs/mapped-types": "^2.1.0",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.1",
