@@ -11,7 +11,8 @@ import { UseGuards } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { UsersService } from './users.service';
-import { User, Tenant, Operation } from './types/user.types';
+import { User, Tenant, Operation as OperationType } from './types/user.types';
+import { Operation } from '../entities/operation.entity';
 import {
   InviteUserInput,
   UpdateUserInput,
@@ -19,14 +20,14 @@ import {
   AssignOperationsToUserInput,
 } from './types/user.inputs';
 import { User as UserEntity, UserStatus } from '../entities/user.entity';
-import { Tenant as TenantEntity } from '../entities/tenant.entity';
-import { Operation as OperationEntity } from '../entities/operation.entity';
 import { Roles } from '../common/rbac/roles.decorator';
 import { UserRole } from '../entities/user.entity';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { JwtPayload } from '../auth/jwt.strategy';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { Logger } from '@nestjs/common';
+import { TenantLoader } from '../graphql/loaders/tenant.loader';
+import { OperationLoader } from '../graphql/loaders/operation.loader';
 
 /**
  * Users GraphQL Resolver
@@ -50,10 +51,8 @@ export class UsersResolver {
     private readonly usersService: UsersService,
     @InjectRepository(UserEntity)
     private readonly userRepo: Repository<UserEntity>,
-    @InjectRepository(TenantEntity)
-    private readonly tenantRepo: Repository<TenantEntity>,
-    @InjectRepository(OperationEntity)
-    private readonly operationRepo: Repository<OperationEntity>,
+    private readonly tenantLoader: TenantLoader,
+    private readonly operationLoader: OperationLoader,
   ) {}
 
   /**
@@ -80,8 +79,7 @@ export class UsersResolver {
         });
       }
     }
-    qb.leftJoinAndSelect('u.tenant', 'tenant');
-    qb.leftJoinAndSelect('u.operations', 'operations');
+    // Removemos o leftJoinAndSelect pois agora usamos DataLoaders
     return qb.getMany();
   }
 
@@ -97,7 +95,6 @@ export class UsersResolver {
   ): Promise<UserEntity> {
     const user = await this.userRepo.findOne({
       where: { id },
-      relations: ['tenant', 'operations'],
     });
     if (!user) throw new Error('User not found');
     // Validar tenant (exceto super admin)
@@ -196,12 +193,14 @@ export class UsersResolver {
     if (caller.role !== UserRole.SUPER_ADMIN && user.tenantId !== caller.tenantId) {
       throw new Error('Access denied');
     }
-    // Buscar operações que pertencem ao mesmo tenant
-    const operations = await this.operationRepo.findByIds(input.operationIds);
-    // Filtrar operações do tenant (exceto super admin)
-    let allowedOperations = operations;
+    // Buscar operações que pertencem ao mesmo tenant usando DataLoader
+    const operations = await this.operationLoader.loadMany(input.operationIds);
+    // Filtrar operações válidas (não null e não Error)
+    let allowedOperations = operations.filter((op): op is Operation => 
+      op !== null && !(op instanceof Error)
+    );
     if (caller.role !== UserRole.SUPER_ADMIN) {
-      allowedOperations = operations.filter(op => op.tenantId === caller.tenantId);
+      allowedOperations = allowedOperations.filter(op => op.tenantId === caller.tenantId);
     }
     user.operations = allowedOperations;
     await this.userRepo.save(user);
@@ -210,22 +209,29 @@ export class UsersResolver {
 
   /**
    * Field Resolver: tenant do usuário
+   * Uses DataLoader to batch and cache queries
    */
   @ResolveField(() => Tenant, { nullable: true })
-  async tenant(@Parent() user: UserEntity): Promise<TenantEntity | null> {
+  async tenant(@Parent() user: UserEntity) {
     if (!user.tenantId) return null;
     if (user.tenant) return user.tenant;
-    return this.tenantRepo.findOne({ where: { id: user.tenantId } });
+    
+    this.logger.debug(`Resolving tenant for user ${user.id} using DataLoader`);
+    return this.tenantLoader.load(user.tenantId);
   }
 
   /**
    * Field Resolver: operations do usuário
+   * Uses DataLoader to batch and cache queries
    */
-  @ResolveField(() => [Operation])
-  async operations(@Parent() user: UserEntity): Promise<OperationEntity[]> {
+  @ResolveField(() => [OperationType])
+  async operations(@Parent() user: UserEntity) {
     if (user.operations && Array.isArray(user.operations)) {
       return user.operations;
     }
+    
+    // Buscar o usuário com suas operações
+    this.logger.debug(`Resolving operations for user ${user.id}`);
     const userWithOps = await this.userRepo.findOne({
       where: { id: user.id },
       relations: ['operations'],

@@ -8,9 +8,13 @@ import { OperationsService } from './operations.service';
 import { OperationsController } from './operations.controller';
 import { OperationsResolver } from './operations.resolver';
 import { PermissionGuard, ReadPermissionGuard } from './guards/permission.guard';
+import { DataloaderModule } from '../graphql/loaders/dataloader.module';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Operation, Vehicle, Geofence, AlertRule])],
+  imports: [
+    TypeOrmModule.forFeature([Operation, Vehicle, Geofence, AlertRule]),
+    DataloaderModule,
+  ],
   providers: [
     OperationsService,
     OperationsResolver,

@@ -8,8 +8,6 @@ import {
   Parent,
 } from '@nestjs/graphql';
 import { UseGuards } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
 import { VehiclesService } from './vehicles.service';
 import { Vehicle, Device, Telemetry, Operation } from './types/vehicle.types';
 import {
@@ -19,12 +17,12 @@ import {
   AssignDeviceToVehicleInput,
 } from './types/vehicle.inputs';
 import { Vehicle as VehicleEntity, VehicleStatus } from '../entities/vehicle.entity';
-import { Operation as OperationEntity } from '../entities/operation.entity';
-import { Device as DeviceEntity } from '../entities/device.entity';
-import { Telemetry as TelemetryEntity } from '../entities/telemetry.entity';
 import { Roles } from '../common/rbac/roles.decorator';
 import { UserRole } from '../entities/user.entity';
 import { Logger } from '@nestjs/common';
+import { OperationLoader } from '../graphql/loaders/operation.loader';
+import { DeviceLoader } from '../graphql/loaders/device.loader';
+import { TelemetryLoader } from '../graphql/loaders/telemetry.loader';
 
 /**
  * Vehicles GraphQL Resolver
@@ -45,12 +43,9 @@ export class VehiclesResolver {
 
   constructor(
     private readonly vehiclesService: VehiclesService,
-    @InjectRepository(OperationEntity)
-    private readonly operationRepo: Repository<OperationEntity>,
-    @InjectRepository(DeviceEntity)
-    private readonly deviceRepo: Repository<DeviceEntity>,
-    @InjectRepository(TelemetryEntity)
-    private readonly telemetryRepo: Repository<TelemetryEntity>,
+    private readonly operationLoader: OperationLoader,
+    private readonly deviceLoader: DeviceLoader,
+    private readonly telemetryLoader: TelemetryLoader,
   ) {}
 
   /**
@@ -158,37 +153,41 @@ export class VehiclesResolver {
 
   /**
    * Field Resolver: operation do veículo
+   * Uses DataLoader to batch and cache queries
    */
   @ResolveField(() => Operation)
-  async operation(@Parent() vehicle: VehicleEntity): Promise<OperationEntity> {
+  async operation(@Parent() vehicle: VehicleEntity) {
     // Se já carregado, retorna
     if (vehicle.operation) return vehicle.operation;
-    const op = await this.operationRepo.findOne({ where: { id: vehicle.operationId } });
-    if (!op) throw new Error(`Operation ${vehicle.operationId} not found`);
-    return op;
+    
+    this.logger.debug(`Resolving operation for vehicle ${vehicle.id} using DataLoader`);
+    const operation = await this.operationLoader.load(vehicle.operationId);
+    if (!operation) throw new Error(`Operation ${vehicle.operationId} not found`);
+    return operation;
   }
 
   /**
    * Field Resolver: currentDevice do veículo
+   * Uses DataLoader to batch and cache queries
    */
   @ResolveField(() => Device, { nullable: true })
-  async currentDevice(@Parent() vehicle: VehicleEntity): Promise<DeviceEntity | null> {
+  async currentDevice(@Parent() vehicle: VehicleEntity) {
     if (!vehicle.currentDeviceId) return null;
     if (vehicle.currentDevice) return vehicle.currentDevice;
-    return this.deviceRepo.findOne({ where: { id: vehicle.currentDeviceId } });
+    
+    this.logger.debug(`Resolving currentDevice for vehicle ${vehicle.id} using DataLoader`);
+    return this.deviceLoader.load(vehicle.currentDeviceId);
   }
 
   /**
    * Field Resolver: latestTelemetry do veículo
+   * Uses DataLoader to batch and cache queries
    */
   @ResolveField(() => Telemetry, { nullable: true })
-  async latestTelemetry(@Parent() vehicle: VehicleEntity): Promise<TelemetryEntity | null> {
-    // Buscar a última telemetria pelo deviceId atual
+  async latestTelemetry(@Parent() vehicle: VehicleEntity): Promise<Telemetry | null> {
     if (!vehicle.currentDeviceId) return null;
-    const latest = await this.telemetryRepo.findOne({
-      where: { deviceId: vehicle.currentDeviceId },
-      order: { recordedAt: 'DESC' },
-    });
-    return latest || null;
+    
+    this.logger.debug(`Resolving latestTelemetry for vehicle ${vehicle.id} using DataLoader`);
+    return this.telemetryLoader.loadLatestByDeviceId(vehicle.currentDeviceId);
   }
 }

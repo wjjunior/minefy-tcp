@@ -8,19 +8,16 @@ import {
   Parent,
 } from '@nestjs/graphql';
 import { UseGuards } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
 import { DevicesService } from './devices.service';
 import { Device, Vehicle, Telemetry, Tenant } from './types/device.types';
 import { CreateDeviceInput, UpdateDeviceInput, DeviceFilter } from './types/device.inputs';
 import { PermissionGuard, ReadPermissionGuard, RequirePermissions } from '../operations/guards/permission.guard';
 import { Permission } from '../common/rbac/permissions';
 import { Device as DeviceEntity } from '../entities/device.entity';
-import { Vehicle as VehicleEntity } from '../entities/vehicle.entity';
-import { Telemetry as TelemetryEntity } from '../entities/telemetry.entity';
-import { Tenant as TenantEntity } from '../entities/tenant.entity';
 import { JwtPayload } from '../auth/jwt.strategy';
 import { Logger } from '@nestjs/common';
+import { VehicleLoader } from '../graphql/loaders/vehicle.loader';
+import { TenantLoader } from '../graphql/loaders/tenant.loader';
 
 @Resolver(() => Device)
 export class DevicesResolver {
@@ -28,12 +25,8 @@ export class DevicesResolver {
 
   constructor(
     private readonly devicesService: DevicesService,
-    @InjectRepository(VehicleEntity)
-    private readonly vehicleRepo: Repository<VehicleEntity>,
-    @InjectRepository(TenantEntity)
-    private readonly tenantRepo: Repository<TenantEntity>,
-    @InjectRepository(TelemetryEntity)
-    private readonly telemetryRepo: Repository<TelemetryEntity>,
+    private readonly vehicleLoader: VehicleLoader,
+    private readonly tenantLoader: TenantLoader,
   ) {}
 
   /**
@@ -122,32 +115,31 @@ export class DevicesResolver {
 
   /**
    * Field Resolver: Get vehicle for a device
+   * Uses DataLoader to batch and cache queries
    */
   @ResolveField(() => Vehicle, { name: 'vehicle', nullable: true })
-  async vehicle(@Parent() device: DeviceEntity): Promise<VehicleEntity | null> {
-    const vehicle = await this.vehicleRepo.findOne({
-      where: { currentDeviceId: device.id },
-    });
-    return vehicle || null;
+  async vehicle(@Parent() device: DeviceEntity) {
+    this.logger.debug(`Resolving vehicle for device ${device.id} using DataLoader`);
+    return this.vehicleLoader.loadByCurrentDeviceId(device.id);
   }
 
   /**
    * Field Resolver: Get tenant for a device
+   * Uses DataLoader to batch and cache queries
    */
   @ResolveField(() => Tenant, { name: 'tenant', nullable: true })
-  async tenant(@Parent() device: DeviceEntity): Promise<TenantEntity | null> {
+  async tenant(@Parent() device: DeviceEntity) {
     if (!device.tenantId) return null;
-    const tenant = await this.tenantRepo.findOne({
-      where: { id: device.tenantId },
-    });
-    return tenant || null;
+    
+    this.logger.debug(`Resolving tenant for device ${device.id} using DataLoader`);
+    return this.tenantLoader.load(device.tenantId);
   }
 
   /**
    * Field Resolver: Get latest telemetry for a device
    */
   @ResolveField(() => Telemetry, { name: 'latestTelemetry', nullable: true })
-  async latestTelemetry(@Parent() device: DeviceEntity): Promise<TelemetryEntity | null> {
+  async latestTelemetry(@Parent() device: DeviceEntity) {
     return this.devicesService.getLatestTelemetry(device.id);
   }
 }

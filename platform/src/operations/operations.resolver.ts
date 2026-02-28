@@ -20,10 +20,10 @@ import {
   OperationType,
   OperationStatus,
 } from '../entities/operation.entity';
-import { Vehicle as VehicleEntity } from '../entities/vehicle.entity';
 import { Geofence as GeofenceEntity } from '../entities/geofence.entity';
 import { AlertRule as AlertRuleEntity } from '../entities/alert-rule.entity';
 import { Logger } from '@nestjs/common';
+import { VehicleLoader } from '../graphql/loaders/vehicle.loader';
 
 // IANA timezone validation - common timezones
 const VALID_TIMEZONES = new Set([
@@ -221,12 +221,11 @@ export class OperationsResolver {
 
   constructor(
     private readonly operationsService: OperationsService,
-    @InjectRepository(VehicleEntity)
-    private readonly vehicleRepo: Repository<VehicleEntity>,
     @InjectRepository(GeofenceEntity)
     private readonly geofenceRepo: Repository<GeofenceEntity>,
     @InjectRepository(AlertRuleEntity)
     private readonly alertRuleRepo: Repository<AlertRuleEntity>,
+    private readonly vehicleLoader: VehicleLoader,
   ) {}
 
   /**
@@ -418,10 +417,10 @@ export class OperationsResolver {
   async deleteOperation(
     @Args('id', { type: () => ID }) id: number,
   ): Promise<boolean> {
-    // Check for linked vehicles
-    const vehicleCount = await this.vehicleRepo.count({ where: { operationId: id } });
-    if (vehicleCount > 0) {
-      this.logger.warn(`Operation ${id} has ${vehicleCount} vehicles linked. Proceeding with soft delete.`);
+    // Check for linked vehicles using the loader
+    const vehicles = await this.vehicleLoader.loadByOperationId(id);
+    if (vehicles.length > 0) {
+      this.logger.warn(`Operation ${id} has ${vehicles.length} vehicles linked. Proceeding with soft delete.`);
     }
 
     await this.operationsService.softDelete(id);
@@ -430,10 +429,12 @@ export class OperationsResolver {
 
   /**
    * Field Resolver: Get vehicles for an operation
+   * Uses DataLoader to batch and cache queries
    */
   @ResolveField(() => [Vehicle], { name: 'vehicles' })
-  async resolveVehicles(@Parent() operation: OperationEntity): Promise<VehicleEntity[]> {
-    return this.vehicleRepo.find({ where: { operationId: operation.id } });
+  async resolveVehicles(@Parent() operation: OperationEntity) {
+    this.logger.debug(`Resolving vehicles for operation ${operation.id} using DataLoader`);
+    return this.vehicleLoader.loadByOperationId(operation.id);
   }
 
   /**

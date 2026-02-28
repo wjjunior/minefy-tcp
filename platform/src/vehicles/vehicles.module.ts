@@ -7,9 +7,13 @@ import { Telemetry } from '../entities/telemetry.entity';
 import { VehiclesService } from './vehicles.service';
 import { VehiclesResolver } from './vehicles.resolver';
 import { VehiclesController } from './vehicles.controller';
+import { DataloaderModule } from '../graphql/loaders/dataloader.module';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Vehicle, Operation, Device, Telemetry])],
+  imports: [
+    TypeOrmModule.forFeature([Vehicle, Operation, Device, Telemetry]),
+    DataloaderModule,
+  ],
   providers: [VehiclesService, VehiclesResolver],
   controllers: [VehiclesController],
   exports: [VehiclesService],
