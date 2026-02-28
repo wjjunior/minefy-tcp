@@ -20,3 +20,15 @@ node_modules/
 *.log
 logs/
 
+
+# Debug/Cache directories
+.cache/
+.claude/
+.claude.json
+.kimi/
+.npm/
+
+# Logs
+*.log
+logs/
+
