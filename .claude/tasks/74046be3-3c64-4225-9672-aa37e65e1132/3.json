@@ -1,9 +1,0 @@
-{
-  "id": "3",
-  "subject": "MNY-80: Structured logging + device auto-registration improvements",
-  "description": "Add JsonFormatter to logging.py. Add structured logs for device auto-registration. Update last_seen on flush. Add new device counter.",
-  "activeForm": "Adding structured logging",
-  "status": "pending",
-  "blocks": [],
-  "blockedBy": []
-}

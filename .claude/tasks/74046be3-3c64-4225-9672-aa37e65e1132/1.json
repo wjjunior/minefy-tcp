@@ -1,9 +1,0 @@
-{
-  "id": "1",
-  "subject": "MNY-77: Implement CAN bus tag parsers",
-  "description": "Add parsers for: parse_can_8bit_speed_reverse (0xC4), parse_can_8bit_pto (0xC5), parse_can_16bit (0xC8-0xCB), parse_engine_operation_time (0xD4), parse_fuel_level_can_log (0xD5). Add to _PARSER_MAP and write tests.",
-  "activeForm": "Implementing CAN bus parsers",
-  "status": "in_progress",
-  "blocks": [],
-  "blockedBy": []
-}
