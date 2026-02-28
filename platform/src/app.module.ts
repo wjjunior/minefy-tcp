@@ -29,6 +29,7 @@ import { TenantsModule } from './tenants/tenants.module';
 import { DevicesModule } from './devices/devices.module';
 import { AlertRulesModule } from './alert-rules/alert-rules.module';
 import { AlertEngineModule } from './alert-engine/alert-engine.module';
+import { AlertEventsModule } from './alert-events/alert-events.module';
 import { GraphqlModule } from './graphql/graphql.module';
 import { GraphqlExceptionFilter } from './graphql/filters/graphql-exception.filter';
 
@@ -87,6 +88,7 @@ import { GraphqlExceptionFilter } from './graphql/filters/graphql-exception.filt
     DevicesModule,
     AlertRulesModule,
     AlertEngineModule,
+    AlertEventsModule,
   ],
   providers: [
     {
