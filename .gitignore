@@ -1,34 +1,20 @@
-__pycache__/
-*.pyc
-.env
+
+# Debug/Cache directories
+# Logs
 *.egg-info/
-dist/
-.pytest_cache/
+*.log
+*.pyc
+.cache/
+.claude.json
+.claude/
 .coverage
-pgdata/
+.env
+.kimi/
+.npm/
+.pytest_cache/
 .venv/
+__pycache__/
+dist/
+logs/
 node_modules/
-
-# Debug/Cache directories
-.cache/
-.claude/
-.claude.json
-.kimi/
-.npm/
-
-# Logs
-*.log
-logs/
-
-
-# Debug/Cache directories
-.cache/
-.claude/
-.claude.json
-.kimi/
-.npm/
-
-# Logs
-*.log
-logs/
-
+pgdata/
