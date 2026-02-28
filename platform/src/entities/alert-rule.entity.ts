@@ -21,6 +21,7 @@ export enum AlertRuleType {
   BATTERY = 'battery',
   FUEL_DROP = 'fuel_drop',
   COOLANT = 'coolant',
+  RPM = 'rpm',
 }
 
 export enum AlertVehicleScope {
