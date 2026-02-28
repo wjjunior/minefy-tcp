@@ -205,7 +205,7 @@ export class DevicesService {
 
     // Soft delete: mark as inactive instead of removing
     device.isActive = false;
-    device.registrationStatus = DeviceRegistrationStatus.CANCELLED;
+    device.registrationStatus = DeviceRegistrationStatus.DECOMMISSIONED;
     await this.deviceRepo.save(device);
     return true;
   }

@@ -1,0 +1,9 @@
+{
+  "id": "4",
+  "subject": "Present design for approval",
+  "description": "Present the full design in sections, get user approval after each",
+  "activeForm": "Presenting design",
+  "status": "pending",
+  "blocks": [],
+  "blockedBy": []
+}

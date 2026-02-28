@@ -1,0 +1,692 @@
+2026-02-25T00:20:25.270Z [DEBUG] MDM settings load completed in 3ms
+2026-02-25T00:20:25.283Z [DEBUG] [init] configureGlobalMTLS starting
+2026-02-25T00:20:25.283Z [DEBUG] [init] configureGlobalMTLS complete
+2026-02-25T00:20:25.283Z [DEBUG] [init] configureGlobalAgents starting
+2026-02-25T00:20:25.283Z [DEBUG] [init] configureGlobalAgents complete
+2026-02-25T00:20:25.292Z [DEBUG] [STARTUP] Loading MCP configs...
+2026-02-25T00:20:25.343Z [DEBUG] Git remote URL: git@github.com:wjjunior/minefy-tcp.git
+2026-02-25T00:20:25.344Z [DEBUG] Parsed repository: github.com/wjjunior/minefy-tcp from URL: git@github.com:wjjunior/minefy-tcp.git
+2026-02-25T00:20:25.351Z [DEBUG] [ToolSearch:optimistic] mode=tst-auto, ENABLE_TOOL_SEARCH=undefined, result=true
+2026-02-25T00:20:25.352Z [DEBUG] [STARTUP] Running setup()...
+2026-02-25T00:20:25.355Z [DEBUG] Loading skills from: managed=/etc/claude-code/.claude/skills, user=/data/.claude/skills, project=[]
+2026-02-25T00:20:25.356Z [ERROR] Error: Error: ENOENT: no such file or directory, open '/etc/claude-code/managed-settings.json'
+    at openSync (unknown)
+    at readSync (/$bunfs/root/claude:12:1441)
+    at zF (/$bunfs/root/claude:6410:113)
+    at L5 (/$bunfs/root/claude:6412:226)
+    at oO9 (/$bunfs/root/claude:6396:4964)
+    at hLB (/$bunfs/root/claude:6396:4737)
+    at <anonymous> (/$bunfs/root/claude:6396:3430)
+    at async yLB (/$bunfs/root/claude:6396:3812)
+    at async <anonymous> (/$bunfs/root/claude:11963:400)
+2026-02-25T00:20:25.356Z [ERROR] Error: Error: ENOENT: no such file or directory, open '/data/.claude/remote-settings.json'
+    at openSync (unknown)
+    at readSync (/$bunfs/root/claude:12:1441)
+    at zF (/$bunfs/root/claude:6410:113)
+    at L5 (/$bunfs/root/claude:6412:226)
+    at nqA (/$bunfs/root/claude:2300:32739)
+    at F2$ (/$bunfs/root/claude:2300:32902)
+    at Jx9 (/$bunfs/root/claude:6397:1279)
+    at wfH (/$bunfs/root/claude:6397:2366)
+    at UD (/$bunfs/root/claude:6397:2293)
+    at gDB (/$bunfs/root/claude:6480:4053)
+2026-02-25T00:20:25.356Z [ERROR] Error: Error: ENOENT: no such file or directory, open '/data/.claude/remote-settings.json'
+    at openSync (unknown)
+    at readSync (/$bunfs/root/claude:12:1441)
+    at zF (/$bunfs/root/claude:6410:113)
+    at L5 (/$bunfs/root/claude:6412:226)
+    at nqA (/$bunfs/root/claude:2300:32739)
+    at eqA (/$bunfs/root/claude:2300:36040)
+    at JUD (/$bunfs/root/claude:2300:36945)
+    at <anonymous> (/$bunfs/root/claude:11963:548)
+2026-02-25T00:20:25.356Z [ERROR] Error: Error: ENOENT: no such file or directory, open '/data/.claude/remote-settings.json'
+    at openSync (unknown)
+    at readSync (/$bunfs/root/claude:12:1441)
+    at zF (/$bunfs/root/claude:6410:113)
+    at L5 (/$bunfs/root/claude:6412:226)
+    at nqA (/$bunfs/root/claude:2300:32739)
+    at F2$ (/$bunfs/root/claude:2300:32902)
+    at sL (/$bunfs/root/claude:6396:9695)
+    at FSH (/$bunfs/root/claude:266:20608)
+    at rG$ (/$bunfs/root/claude:266:21103)
+    at U$B (/$bunfs/root/claude:5780:3859)
+2026-02-25T00:20:25.356Z [ERROR] Error: Error: ENOENT: no such file or directory, open '/data/.claude/remote-settings.json'
+    at openSync (unknown)
+    at readSync (/$bunfs/root/claude:12:1441)
+    at zF (/$bunfs/root/claude:6410:113)
+    at L5 (/$bunfs/root/claude:6412:226)
+    at nqA (/$bunfs/root/claude:2300:32739)
+    at F2$ (/$bunfs/root/claude:2300:32902)
+    at sL (/$bunfs/root/claude:6396:9695)
+    at XSH (/$bunfs/root/claude:266:21213)
+    at rG$ (/$bunfs/root/claude:266:21175)
+    at U$B (/$bunfs/root/claude:5780:3859)
+2026-02-25T00:20:25.356Z [ERROR] Error: Error: ENOENT: no such file or directory, open '/data/.claude/remote-settings.json'
+    at openSync (unknown)
+    at readSync (/$bunfs/root/claude:12:1441)
+    at zF (/$bunfs/root/claude:6410:113)
+    at L5 (/$bunfs/root/claude:6412:226)
+    at nqA (/$bunfs/root/claude:2300:32739)
+    at F2$ (/$bunfs/root/claude:2300:32902)
+    at sL (/$bunfs/root/claude:6396:9695)
+    at $s (/$bunfs/root/claude:6397:2576)
+    at eM (/$bunfs/root/claude:6414:3327)
+    at <anonymous> (/$bunfs/root/claude:6408:11471)
+2026-02-25T00:20:25.356Z [ERROR] Error: Error: ENOENT: no such file or directory, open '/data/.claude/remote-settings.json'
+    at openSync (unknown)
+    at readSync (/$bunfs/root/claude:12:1441)
+    at zF (/$bunfs/root/claude:6410:113)
+    at L5 (/$bunfs/root/claude:6412:226)
+    at nqA (/$bunfs/root/claude:2300:32739)
+    at F2$ (/$bunfs/root/claude:2300:32902)
+    at sL (/$bunfs/root/claude:6396:9695)
+    at N21 (/$bunfs/root/claude:1696:2765)
+    at zbH (/$bunfs/root/claude:1696:4754)
+    at B1H (/$bunfs/root/claude:1696:4829)
+    at async <anonymous> (/$bunfs/root/claude:3469:16246)
+    at async M6H (/$bunfs/root/claude:1922:14627)
+    at async Kb (/$bunfs/root/claude:1922:15379)
+2026-02-25T00:20:25.356Z [ERROR] Error: Error: ENOENT: no such file or directory, open '/data/.claude/remote-settings.json'
+    at openSync (unknown)
+    at readSync (/$bunfs/root/claude:12:1441)
+    at zF (/$bunfs/root/claude:6410:113)
+    at L5 (/$bunfs/root/claude:6412:226)
+    at nqA (/$bunfs/root/claude:2300:32739)
+    at F2$ (/$bunfs/root/claude:2300:32902)
+    at sL (/$bunfs/root/claude:6396:9695)
+    at D1H (/$bunfs/root/claude:1696:2647)
+    at B1H (/$bunfs/root/claude:1696:4851)
+    at <anonymous> (/$bunfs/root/claude:3469:6315)
+    at async <anonymous> (/$bunfs/root/claude:3469:16246)
+    at async M6H (/$bunfs/root/claude:1922:14627)
+    at async Kb (/$bunfs/root/claude:1922:15379)
+2026-02-25T00:20:25.356Z [ERROR] Error: Error: ENOENT: no such file or directory, open '/data/.claude/remote-settings.json'
+    at openSync (unknown)
+    at readSync (/$bunfs/root/claude:12:1441)
+    at zF (/$bunfs/root/claude:6410:113)
+    at L5 (/$bunfs/root/claude:6412:226)
+    at nqA (/$bunfs/root/claude:2300:32739)
+    at F2$ (/$bunfs/root/claude:2300:32902)
+    at sL (/$bunfs/root/claude:6396:9695)
+    at XdA (/$bunfs/root/claude:6366:39508)
+    at KdA (/$bunfs/root/claude:6366:40241)
+    at Bv9 (/$bunfs/root/claude:11577:4357)
+    at async <anonymous> (/$bunfs/root/claude:11988:2358)
+2026-02-25T00:20:25.356Z [DEBUG] Error log sink initialized
+2026-02-25T00:20:25.363Z [DEBUG] [STARTUP] setup() completed in 11ms
+2026-02-25T00:20:25.363Z [DEBUG] [STARTUP] Loading commands and agents...
+2026-02-25T00:20:25.372Z [DEBUG] Loading plugin superpowers from source: {"source":"url","url":"https://github.com/obra/superpowers.git"}
+2026-02-25T00:20:25.372Z [DEBUG] Using provided version for superpowers@superpowers-marketplace: 4.3.1
+2026-02-25T00:20:25.375Z [DEBUG] Acquired PID lock for 2.1.52 (PID 914)
+2026-02-25T00:20:25.375Z [DEBUG] Acquired PID lock on running version: /data/.local/share/claude/versions/2.1.52
+2026-02-25T00:20:25.376Z [DEBUG] Loaded 0 unique skills (0 unconditional, 0 conditional, managed: 0, user: 0, project: 0, additional: 0, legacy commands: 0)
+2026-02-25T00:20:25.376Z [DEBUG] Using versioned cached plugin superpowers from /data/.claude/plugins/cache/superpowers-marketplace/superpowers/4.3.1
+2026-02-25T00:20:25.384Z [DEBUG] Loaded hooks from standard location for plugin superpowers: /data/.claude/plugins/cache/superpowers-marketplace/superpowers/4.3.1/hooks/hooks.json
+2026-02-25T00:20:25.384Z [DEBUG] Found 1 plugins (1 enabled, 0 disabled)
+2026-02-25T00:20:25.384Z [DEBUG] getPluginSkills: Processing 1 enabled plugins
+2026-02-25T00:20:25.384Z [DEBUG] Checking plugin superpowers: skillsPath=exists, skillsPaths=0 paths
+2026-02-25T00:20:25.384Z [DEBUG] Attempting to load skills from plugin superpowers default skillsPath: /data/.claude/plugins/cache/superpowers-marketplace/superpowers/4.3.1/skills
+2026-02-25T00:20:25.398Z [DEBUG] Loading hooks from plugin: superpowers
+2026-02-25T00:20:25.398Z [DEBUG] Registered 1 hooks from 1 plugins
+2026-02-25T00:20:25.399Z [ERROR] Error: Error: ENOENT: no such file or directory, open '/data/.claude/remote-settings.json'
+    at openSync (unknown)
+    at readSync (/$bunfs/root/claude:12:1441)
+    at zF (/$bunfs/root/claude:6410:113)
+    at L5 (/$bunfs/root/claude:6412:226)
+    at nqA (/$bunfs/root/claude:2300:32739)
+    at F2$ (/$bunfs/root/claude:2300:32902)
+    at Jx9 (/$bunfs/root/claude:6397:1279)
+    at wfH (/$bunfs/root/claude:6397:2366)
+    at UD (/$bunfs/root/claude:6397:2293)
+    at Jf (/$bunfs/root/claude:432:3161)
+    at async <anonymous> (/$bunfs/root/claude:3476:1746)
+    at async <anonymous> (/$bunfs/root/claude:11988:2646)
+2026-02-25T00:20:25.399Z [DEBUG] Loaded 1 agents from plugin superpowers default directory
+2026-02-25T00:20:25.399Z [DEBUG] Total plugin agents loaded: 1
+2026-02-25T00:20:25.399Z [DEBUG] Loaded 14 skills from plugin superpowers default directory
+2026-02-25T00:20:25.399Z [DEBUG] Total plugin skills loaded: 14
+2026-02-25T00:20:25.399Z [DEBUG] Loaded 3 commands from plugin superpowers default directory
+2026-02-25T00:20:25.399Z [DEBUG] Total plugin commands loaded: 3
+2026-02-25T00:20:25.400Z [DEBUG] [claudeai-mcp] Checking gate (cached)...
+2026-02-25T00:20:25.400Z [DEBUG] [claudeai-mcp] Gate returned: true
+2026-02-25T00:20:25.400Z [DEBUG] [claudeai-mcp] Fetching from https://api.anthropic.com/v1/mcp_servers?limit=1000
+2026-02-25T00:20:25.404Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.914.1771978825404
+2026-02-25T00:20:25.404Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T00:20:25.406Z [DEBUG] Temp file written successfully, size: 8405 bytes
+2026-02-25T00:20:25.406Z [DEBUG] Applied original permissions to temp file
+2026-02-25T00:20:25.406Z [DEBUG] Renaming /data/.claude.json.tmp.914.1771978825404 to /data/.claude.json
+2026-02-25T00:20:25.407Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T00:20:25.407Z [DEBUG] getSkills returning: 0 skill dir commands, 14 plugin skills, 3 bundled skills
+2026-02-25T00:20:25.408Z [DEBUG] [STARTUP] Commands and agents loaded in 45ms
+2026-02-25T00:20:25.408Z [DEBUG] [LSP MANAGER] initializeLspServerManager() called
+2026-02-25T00:20:25.408Z [DEBUG] [LSP MANAGER] Created manager instance, state=pending
+2026-02-25T00:20:25.408Z [DEBUG] [LSP MANAGER] Starting async initialization (generation 1)
+2026-02-25T00:20:25.410Z [DEBUG] Total LSP servers loaded: 0
+2026-02-25T00:20:25.410Z [DEBUG] [LSP SERVER MANAGER] getAllLspServers returned 0 server(s)
+2026-02-25T00:20:25.410Z [DEBUG] LSP manager initialized with 0 servers
+2026-02-25T00:20:25.410Z [DEBUG] LSP server manager initialized successfully
+2026-02-25T00:20:25.410Z [DEBUG] LSP notification handlers registered successfully for all 0 server(s)
+2026-02-25T00:20:25.528Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.914.1771978825528
+2026-02-25T00:20:25.528Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T00:20:25.530Z [DEBUG] Temp file written successfully, size: 8545 bytes
+2026-02-25T00:20:25.530Z [DEBUG] Applied original permissions to temp file
+2026-02-25T00:20:25.530Z [DEBUG] Renaming /data/.claude.json.tmp.914.1771978825528 to /data/.claude.json
+2026-02-25T00:20:25.530Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T00:20:25.531Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.914.1771978825531
+2026-02-25T00:20:25.531Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T00:20:25.532Z [DEBUG] Temp file written successfully, size: 8546 bytes
+2026-02-25T00:20:25.532Z [DEBUG] Applied original permissions to temp file
+2026-02-25T00:20:25.532Z [DEBUG] Renaming /data/.claude.json.tmp.914.1771978825531 to /data/.claude.json
+2026-02-25T00:20:25.533Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T00:20:25.534Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.914.1771978825534
+2026-02-25T00:20:25.534Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T00:20:25.536Z [DEBUG] Temp file written successfully, size: 8577 bytes
+2026-02-25T00:20:25.536Z [DEBUG] Applied original permissions to temp file
+2026-02-25T00:20:25.536Z [DEBUG] Renaming /data/.claude.json.tmp.914.1771978825534 to /data/.claude.json
+2026-02-25T00:20:25.536Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T00:20:25.537Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.914.1771978825537
+2026-02-25T00:20:25.537Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T00:20:25.539Z [DEBUG] Temp file written successfully, size: 8607 bytes
+2026-02-25T00:20:25.540Z [DEBUG] Applied original permissions to temp file
+2026-02-25T00:20:25.540Z [DEBUG] Renaming /data/.claude.json.tmp.914.1771978825537 to /data/.claude.json
+2026-02-25T00:20:25.540Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T00:20:25.557Z [DEBUG] Policy limits: Fetched successfully
+2026-02-25T00:20:25.606Z [DEBUG] [claudeai-mcp] Fetched 2 servers
+2026-02-25T00:20:25.606Z [DEBUG] [STARTUP] MCP configs loaded in 314ms
+2026-02-25T00:20:25.609Z [DEBUG] MCP server "claude.ai Google Calendar": Initializing claude.ai proxy transport for server mcpsrv_01UokLam4UyYrx3wezaXBptB
+2026-02-25T00:20:25.609Z [DEBUG] MCP server "claude.ai Google Calendar": Using claude.ai proxy at https://mcp-proxy.anthropic.com/v1/mcp/mcpsrv_01UokLam4UyYrx3wezaXBptB
+2026-02-25T00:20:25.609Z [DEBUG] MCP server "claude.ai Google Calendar": claude.ai proxy transport created successfully
+2026-02-25T00:20:25.612Z [DEBUG] MCP server "claude.ai Google Calendar": Starting connection with timeout of 30000ms
+2026-02-25T00:20:25.613Z [DEBUG] MCP server "claude.ai Gmail": Initializing claude.ai proxy transport for server mcpsrv_01K4DaACFiEygctCLd81E2f1
+2026-02-25T00:20:25.613Z [DEBUG] MCP server "claude.ai Gmail": Using claude.ai proxy at https://mcp-proxy.anthropic.com/v1/mcp/mcpsrv_01K4DaACFiEygctCLd81E2f1
+2026-02-25T00:20:25.613Z [DEBUG] MCP server "claude.ai Gmail": claude.ai proxy transport created successfully
+2026-02-25T00:20:25.614Z [DEBUG] MCP server "claude.ai Gmail": Starting connection with timeout of 30000ms
+2026-02-25T00:20:25.616Z [DEBUG] Remote settings: No settings found (404)
+2026-02-25T00:20:25.616Z [DEBUG] Programmatic settings change notification for policySettings
+2026-02-25T00:20:25.617Z [DEBUG] Plugin hooks: skipping reload, enabledPlugins unchanged
+2026-02-25T00:20:25.619Z [DEBUG] Org fast mode: enabled
+2026-02-25T00:20:25.921Z [DEBUG] MCP server "claude.ai Gmail": claude.ai proxy connection failed after 308ms: Streamable HTTP error: Error POSTing to endpoint: {"type":"error","error":{"type":"authentication_error","message":"MCP server requires authentication but no OAuth token is configured."},"request_id":"req_011CYTq6rzixdzrdFJdCGt9C"}
+2026-02-25T00:20:25.922Z [ERROR] MCP server "claude.ai Gmail" Error: Streamable HTTP error: Error POSTing to endpoint: {"type":"error","error":{"type":"authentication_error","message":"MCP server requires authentication but no OAuth token is configured."},"request_id":"req_011CYTq6rzixdzrdFJdCGt9C"}
+2026-02-25T00:20:25.922Z [DEBUG] MCP server "claude.ai Gmail": Authentication required for claude.ai proxy server
+2026-02-25T00:20:26.185Z [DEBUG] MCP server "claude.ai Google Calendar": claude.ai proxy connection failed after 577ms: Streamable HTTP error: Error POSTing to endpoint: {"type":"error","error":{"type":"authentication_error","message":"MCP server requires authentication but no OAuth token is configured."},"request_id":"req_011CYTq6s1URTTqJFFzAiUX6"}
+2026-02-25T00:20:26.185Z [ERROR] MCP server "claude.ai Google Calendar" Error: Streamable HTTP error: Error POSTing to endpoint: {"type":"error","error":{"type":"authentication_error","message":"MCP server requires authentication but no OAuth token is configured."},"request_id":"req_011CYTq6s1URTTqJFFzAiUX6"}
+2026-02-25T00:20:26.185Z [DEBUG] MCP server "claude.ai Google Calendar": Authentication required for claude.ai proxy server
+2026-02-25T00:20:26.204Z [DEBUG] All plugins already exist, skipping migration
+2026-02-25T00:20:26.216Z [DEBUG] Loaded 1 installed plugins from /data/.claude/plugins/installed_plugins.json
+2026-02-25T00:20:26.216Z [DEBUG] Initialized versioned plugins system with 1 plugins
+2026-02-25T00:20:26.217Z [DEBUG] [3P telemetry] Waiting for remote managed settings before telemetry init
+2026-02-25T00:20:26.217Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-25T00:20:26.224Z [DEBUG] Watching for changes in setting files /data/.claude/settings.json...
+2026-02-25T00:20:26.228Z [DEBUG] [3P telemetry] Remote managed settings loaded, initializing telemetry
+2026-02-25T00:20:26.395Z [DEBUG] [Perfetto] initializePerfettoTracing called, env value: undefined
+2026-02-25T00:20:26.395Z [DEBUG] [3P telemetry] isTelemetryEnabled=false (CLAUDE_CODE_ENABLE_TELEMETRY=undefined)
+2026-02-25T00:20:26.399Z [DEBUG] Getting matching hook commands for SessionStart with query: startup
+2026-02-25T00:20:26.399Z [DEBUG] Found 1 hook matchers in settings
+2026-02-25T00:20:26.400Z [DEBUG] Matched 1 unique hooks for query "startup" (1 before deduplication)
+2026-02-25T00:20:26.405Z [DEBUG] git pull: cwd=/data/.claude/plugins/marketplaces/claude-plugins-official ref=default
+2026-02-25T00:20:26.424Z [DEBUG] Hooks: Checking initial response for async: {
+  "additional_context": "<EXTREMELY_IMPORTANT>\nYou have superpowers.\n\n**Below is the full content of your 'superpowers:using-superpowers' skill - your introduction to using skills. For all other skills, use the 'Skill' tool:**\n\n---\nname: using-superpowers\ndescription: Use when starting any conversation - establishes how to find and use skills, requiring Skill tool invocation before ANY response including clarifying questions\n---\n\n<EXTREMELY-IMPORTANT>\nIf you think there is even a 1% chance a skill might apply to what you are doing, you ABSOLUTELY MUST invoke the skill.\n\nIF A SKILL APPLIES TO YOUR TASK, YOU DO NOT HAVE A CHOICE. YOU MUST USE IT.\n\nThis is not negotiable. This is not optional. You cannot rationalize your way out of this.\n</EXTREMELY-IMPORTANT>\n\n## How to Access Skills\n\n**In Claude Code:** Use the `Skill` tool. When you invoke a skill, its content is loaded and presented to you—follow it directly. Never use the Read tool on skill files.\n\n**In other environments:** Check your platform's documentation for how skills are loaded.\n\n# Using Skills\n\n## The Rule\n\n**Invoke relevant or requested skills BEFORE any response or action.** Even a 1% chance a skill might apply means that you should invoke the skill to check. If an invoked skill turns out to be wrong for the situation, you don't need to use it.\n\n```dot\ndigraph skill_flow {\n    \"User message received\" [shape=doublecircle];\n    \"About to EnterPlanMode?\" [shape=doublecircle];\n    \"Already brainstormed?\" [shape=diamond];\n    \"Invoke brainstorming skill\" [shape=box];\n    \"Might any skill apply?\" [shape=diamond];\n    \"Invoke Skill tool\" [shape=box];\n    \"Announce: 'Using [skill] to [purpose]'\" [shape=box];\n    \"Has checklist?\" [shape=diamond];\n    \"Create TodoWrite todo per item\" [shape=box];\n    \"Follow skill exactly\" [shape=box];\n    \"Respond (including clarifications)\" [shape=doublecircle];\n\n    \"About to EnterPlanMode?\" -> \"Already brainstormed?\";\n    \"Already brainstormed?\" -> \"Invoke brainstorming skill\" [label=\"no\"];\n    \"Already brainstormed?\" -> \"Might any skill apply?\" [label=\"yes\"];\n    \"Invoke brainstorming skill\" -> \"Might any skill apply?\";\n\n    \"User message received\" -> \"Might any skill apply?\";\n    \"Might any skill apply?\" -> \"Invoke Skill tool\" [label=\"yes, even 1%\"];\n    \"Might any skill apply?\" -> \"Respond (including clarifications)\" [label=\"definitely not\"];\n    \"Invoke Skill tool\" -> \"Announce: 'Using [skill] to [purpose]'\";\n    \"Announce: 'Using [skill] to [purpose]'\" -> \"Has checklist?\";\n    \"Has checklist?\" -> \"Create TodoWrite todo per item\" [label=\"yes\"];\n    \"Has checklist?\" -> \"Follow skill exactly\" [label=\"no\"];\n    \"Create TodoWrite todo per item\" -> \"Follow skill exactly\";\n}\n```\n\n## Red Flags\n\nThese thoughts mean STOP—you're rationalizing:\n\n| Thought | Reality |\n|---------|---------|\n| \"This is just a simple question\" | Questions are tasks. Check for skills. |\n| \"I need more context first\" | Skill check comes BEFORE clarifying questions. |\n| \"Let me explore the codebase first\" | Skills tell you HOW to explore. Check first. |\n| \"I can check git/files quickly\" | Files lack conversation context. Check for skills. |\n| \"Let me gather information first\" | Skills tell you HOW to gather information. |\n| \"This doesn't need a formal skill\" | If a skill exists, use it. |\n| \"I remember this skill\" | Skills evolve. Read current version. |\n| \"This doesn't count as a task\" | Action = task. Check for skills. |\n| \"The skill is overkill\" | Simple things become complex. Use it. |\n| \"I'll just do this one thing first\" | Check BEFORE doing anything. |\n| \"This feels productive\" | Undisciplined action wastes time. Skills prevent this. |\n| \"I know what that means\" | Knowing the concept ≠ using the skill. Invoke it. |\n\n## Skill Priority\n\nWhen multiple skills could apply, use this order:\n\n1. **Process skills first** (brainstorming, debugging) - these determine HOW to approach the task\n2. **Implementation skills second** (frontend-design, mcp-builder) - these guide execution\n\n\"Let's build X\" → brainstorming first, then implementation skills.\n\"Fix this bug\" → debugging first, then domain-specific skills.\n\n## Skill Types\n\n**Rigid** (TDD, debugging): Follow exactly. Don't adapt away discipline.\n\n**Flexible** (patterns): Adapt principles to context.\n\nThe skill itself tells you which.\n\n## User Instructions\n\nInstructions say WHAT, not HOW. \"Add X\" or \"Fix Y\" doesn't mean skip workflows.\n\n\n</EXTREMELY_IMPORTANT>",
+  "hookSpecificOutput": {
+    "hookEventName": "SessionStart",
+    "additionalContext": "<EXTREMELY_IMPORTANT>\nYou have superpowers.\n\n**Below is the full content of your 'superpowers:using-superpowers' skill - your introduction to using skills. For all other skills, use the 'Skill' tool:**\n\n---\nname: using-superpowers\ndescription: Use when starting any conversation - establishes how to find and use skills, requiring Skill tool invocation before ANY response including clarifying questions\n---\n\n<EXTREMELY-IMPORTANT>\nIf you think there is even a 1% chance a skill might apply to what you are doing, you ABSOLUTELY MUST invoke the skill.\n\nIF A SKILL APPLIES TO YOUR TASK, YOU DO NOT HAVE A CHOICE. YOU MUST USE IT.\n\nThis is not negotiable. This is not optional. You cannot rationalize your way out of this.\n</EXTREMELY-IMPORTANT>\n\n## How to Access Skills\n\n**In Claude Code:** Use the `Skill` tool. When you invoke a skill, its content is loaded and presented to you—follow it directly. Never use the Read tool on skill files.\n\n**In other environments:** Check your platform's documentation for how skills are loaded.\n\n# Using Skills\n\n## The Rule\n\n**Invoke relevant or requested skills BEFORE any response or action.** Even a 1% chance a skill might apply means that you should invoke the skill to check. If an invoked skill turns out to be wrong for the situation, you don't need to use it.\n\n```dot\ndigraph skill_flow {\n    \"User message received\" [shape=doublecircle];\n    \"About to EnterPlanMode?\" [shape=doublecircle];\n    \"Already brainstormed?\" [shape=diamond];\n    \"Invoke brainstorming skill\" [shape=box];\n    \"Might any skill apply?\" [shape=diamond];\n    \"Invoke Skill tool\" [shape=box];\n    \"Announce: 'Using [skill] to [purpose]'\" [shape=box];\n    \"Has checklist?\" [shape=diamond];\n    \"Create TodoWrite todo per item\" [shape=box];\n    \"Follow skill exactly\" [shape=box];\n    \"Respond (including clarifications)\" [shape=doublecircle];\n\n    \"About to EnterPlanMode?\" -> \"Already brainstormed?\";\n    \"Already brainstormed?\" -> \"Invoke brainstorming skill\" [label=\"no\"];\n    \"Already brainstormed?\" -> \"Might any skill apply?\" [label=\"yes\"];\n    \"Invoke brainstorming skill\" -> \"Might any skill apply?\";\n\n    \"User message received\" -> \"Might any skill apply?\";\n    \"Might any skill apply?\" -> \"Invoke Skill tool\" [label=\"yes, even 1%\"];\n    \"Might any skill apply?\" -> \"Respond (including clarifications)\" [label=\"definitely not\"];\n    \"Invoke Skill tool\" -> \"Announce: 'Using [skill] to [purpose]'\";\n    \"Announce: 'Using [skill] to [purpose]'\" -> \"Has checklist?\";\n    \"Has checklist?\" -> \"Create TodoWrite todo per item\" [label=\"yes\"];\n    \"Has checklist?\" -> \"Follow skill exactly\" [label=\"no\"];\n    \"Create TodoWrite todo per item\" -> \"Follow skill exactly\";\n}\n```\n\n## Red Flags\n\nThese thoughts mean STOP—you're rationalizing:\n\n| Thought | Reality |\n|---------|---------|\n| \"This is just a simple question\" | Questions are tasks. Check for skills. |\n| \"I need more context first\" | Skill check comes BEFORE clarifying questions. |\n| \"Let me explore the codebase first\" | Skills tell you HOW to explore. Check first. |\n| \"I can check git/files quickly\" | Files lack conversation context. Check for skills. |\n| \"Let me gather information first\" | Skills tell you HOW to gather information. |\n| \"This doesn't need a formal skill\" | If a skill exists, use it. |\n| \"I remember this skill\" | Skills evolve. Read current version. |\n| \"This doesn't count as a task\" | Action = task. Check for skills. |\n| \"The skill is overkill\" | Simple things become complex. Use it. |\n| \"I'll just do this one thing first\" | Check BEFORE doing anything. |\n| \"This feels productive\" | Undisciplined action wastes time. Skills prevent this. |\n| \"I know what that means\" | Knowing the concept ≠ using the skill. Invoke it. |\n\n## Skill Priority\n\nWhen multiple skills could apply, use this order:\n\n1. **Process skills first** (brainstorming, debugging) - these determine HOW to approach the task\n2. **Implementation skills second** (frontend-design, mcp-builder) - these guide execution\n\n\"Let's build X\" → brainstorming first, then implementation skills.\n\"Fix this bug\" → debugging first, then domain-specific skills.\n\n## Skill Types\n\n**Rigid** (TDD, debugging): Follow exactly. Don't adapt away discipline.\n\n**Flexible** (patterns): Adapt principles to context.\n\nThe skill itself tells you which.\n\n## User Instructions\n\nInstructions say WHAT, not HOW. \"Add X\" or \"Fix Y\" doesn't mean skip workflows.\n\n\n</EXTREMELY_IMPORTANT>"
+  }
+}
+2026-02-25T00:20:26.425Z [DEBUG] Hooks: Parsed initial response: {"additional_context":"<EXTREMELY_IMPORTANT>\nYou have superpowers.\n\n**Below is the full content of your 'superpowers:using-superpowers' skill - your introduction to using skills. For all other skills, use the 'Skill' tool:**\n\n---\nname: using-superpowers\ndescription: Use when starting any conversation - establishes how to find and use skills, requiring Skill tool invocation before ANY response including clarifying questions\n---\n\n<EXTREMELY-IMPORTANT>\nIf you think there is even a 1% chance a skill might apply to what you are doing, you ABSOLUTELY MUST invoke the skill.\n\nIF A SKILL APPLIES TO YOUR TASK, YOU DO NOT HAVE A CHOICE. YOU MUST USE IT.\n\nThis is not negotiable. This is not optional. You cannot rationalize your way out of this.\n</EXTREMELY-IMPORTANT>\n\n## How to Access Skills\n\n**In Claude Code:** Use the `Skill` tool. When you invoke a skill, its content is loaded and presented to you—follow it directly. Never use the Read tool on skill files.\n\n**In other environments:** Check your platform's documentation for how skills are loaded.\n\n# Using Skills\n\n## The Rule\n\n**Invoke relevant or requested skills BEFORE any response or action.** Even a 1% chance a skill might apply means that you should invoke the skill to check. If an invoked skill turns out to be wrong for the situation, you don't need to use it.\n\n```dot\ndigraph skill_flow {\n    \"User message received\" [shape=doublecircle];\n    \"About to EnterPlanMode?\" [shape=doublecircle];\n    \"Already brainstormed?\" [shape=diamond];\n    \"Invoke brainstorming skill\" [shape=box];\n    \"Might any skill apply?\" [shape=diamond];\n    \"Invoke Skill tool\" [shape=box];\n    \"Announce: 'Using [skill] to [purpose]'\" [shape=box];\n    \"Has checklist?\" [shape=diamond];\n    \"Create TodoWrite todo per item\" [shape=box];\n    \"Follow skill exactly\" [shape=box];\n    \"Respond (including clarifications)\" [shape=doublecircle];\n\n    \"About to EnterPlanMode?\" -> \"Already brainstormed?\";\n    \"Already brainstormed?\" -> \"Invoke brainstorming skill\" [label=\"no\"];\n    \"Already brainstormed?\" -> \"Might any skill apply?\" [label=\"yes\"];\n    \"Invoke brainstorming skill\" -> \"Might any skill apply?\";\n\n    \"User message received\" -> \"Might any skill apply?\";\n    \"Might any skill apply?\" -> \"Invoke Skill tool\" [label=\"yes, even 1%\"];\n    \"Might any skill apply?\" -> \"Respond (including clarifications)\" [label=\"definitely not\"];\n    \"Invoke Skill tool\" -> \"Announce: 'Using [skill] to [purpose]'\";\n    \"Announce: 'Using [skill] to [purpose]'\" -> \"Has checklist?\";\n    \"Has checklist?\" -> \"Create TodoWrite todo per item\" [label=\"yes\"];\n    \"Has checklist?\" -> \"Follow skill exactly\" [label=\"no\"];\n    \"Create TodoWrite todo per item\" -> \"Follow skill exactly\";\n}\n```\n\n## Red Flags\n\nThese thoughts mean STOP—you're rationalizing:\n\n| Thought | Reality |\n|---------|---------|\n| \"This is just a simple question\" | Questions are tasks. Check for skills. |\n| \"I need more context first\" | Skill check comes BEFORE clarifying questions. |\n| \"Let me explore the codebase first\" | Skills tell you HOW to explore. Check first. |\n| \"I can check git/files quickly\" | Files lack conversation context. Check for skills. |\n| \"Let me gather information first\" | Skills tell you HOW to gather information. |\n| \"This doesn't need a formal skill\" | If a skill exists, use it. |\n| \"I remember this skill\" | Skills evolve. Read current version. |\n| \"This doesn't count as a task\" | Action = task. Check for skills. |\n| \"The skill is overkill\" | Simple things become complex. Use it. |\n| \"I'll just do this one thing first\" | Check BEFORE doing anything. |\n| \"This feels productive\" | Undisciplined action wastes time. Skills prevent this. |\n| \"I know what that means\" | Knowing the concept ≠ using the skill. Invoke it. |\n\n## Skill Priority\n\nWhen multiple skills could apply, use this order:\n\n1. **Process skills first** (brainstorming, debugging) - these determine HOW to approach the task\n2. **Implementation skills second** (frontend-design, mcp-builder) - these guide execution\n\n\"Let's build X\" → brainstorming first, then implementation skills.\n\"Fix this bug\" → debugging first, then domain-specific skills.\n\n## Skill Types\n\n**Rigid** (TDD, debugging): Follow exactly. Don't adapt away discipline.\n\n**Flexible** (patterns): Adapt principles to context.\n\nThe skill itself tells you which.\n\n## User Instructions\n\nInstructions say WHAT, not HOW. \"Add X\" or \"Fix Y\" doesn't mean skip workflows.\n\n\n</EXTREMELY_IMPORTANT>","hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"<EXTREMELY_IMPORTANT>\nYou have superpowers.\n\n**Below is the full content of your 'superpowers:using-superpowers' skill - your introduction to using skills. For all other skills, use the 'Skill' tool:**\n\n---\nname: using-superpowers\ndescription: Use when starting any conversation - establishes how to find and use skills, requiring Skill tool invocation before ANY response including clarifying questions\n---\n\n<EXTREMELY-IMPORTANT>\nIf you think there is even a 1% chance a skill might apply to what you are doing, you ABSOLUTELY MUST invoke the skill.\n\nIF A SKILL APPLIES TO YOUR TASK, YOU DO NOT HAVE A CHOICE. YOU MUST USE IT.\n\nThis is not negotiable. This is not optional. You cannot rationalize your way out of this.\n</EXTREMELY-IMPORTANT>\n\n## How to Access Skills\n\n**In Claude Code:** Use the `Skill` tool. When you invoke a skill, its content is loaded and presented to you—follow it directly. Never use the Read tool on skill files.\n\n**In other environments:** Check your platform's documentation for how skills are loaded.\n\n# Using Skills\n\n## The Rule\n\n**Invoke relevant or requested skills BEFORE any response or action.** Even a 1% chance a skill might apply means that you should invoke the skill to check. If an invoked skill turns out to be wrong for the situation, you don't need to use it.\n\n```dot\ndigraph skill_flow {\n    \"User message received\" [shape=doublecircle];\n    \"About to EnterPlanMode?\" [shape=doublecircle];\n    \"Already brainstormed?\" [shape=diamond];\n    \"Invoke brainstorming skill\" [shape=box];\n    \"Might any skill apply?\" [shape=diamond];\n    \"Invoke Skill tool\" [shape=box];\n    \"Announce: 'Using [skill] to [purpose]'\" [shape=box];\n    \"Has checklist?\" [shape=diamond];\n    \"Create TodoWrite todo per item\" [shape=box];\n    \"Follow skill exactly\" [shape=box];\n    \"Respond (including clarifications)\" [shape=doublecircle];\n\n    \"About to EnterPlanMode?\" -> \"Already brainstormed?\";\n    \"Already brainstormed?\" -> \"Invoke brainstorming skill\" [label=\"no\"];\n    \"Already brainstormed?\" -> \"Might any skill apply?\" [label=\"yes\"];\n    \"Invoke brainstorming skill\" -> \"Might any skill apply?\";\n\n    \"User message received\" -> \"Might any skill apply?\";\n    \"Might any skill apply?\" -> \"Invoke Skill tool\" [label=\"yes, even 1%\"];\n    \"Might any skill apply?\" -> \"Respond (including clarifications)\" [label=\"definitely not\"];\n    \"Invoke Skill tool\" -> \"Announce: 'Using [skill] to [purpose]'\";\n    \"Announce: 'Using [skill] to [purpose]'\" -> \"Has checklist?\";\n    \"Has checklist?\" -> \"Create TodoWrite todo per item\" [label=\"yes\"];\n    \"Has checklist?\" -> \"Follow skill exactly\" [label=\"no\"];\n    \"Create TodoWrite todo per item\" -> \"Follow skill exactly\";\n}\n```\n\n## Red Flags\n\nThese thoughts mean STOP—you're rationalizing:\n\n| Thought | Reality |\n|---------|---------|\n| \"This is just a simple question\" | Questions are tasks. Check for skills. |\n| \"I need more context first\" | Skill check comes BEFORE clarifying questions. |\n| \"Let me explore the codebase first\" | Skills tell you HOW to explore. Check first. |\n| \"I can check git/files quickly\" | Files lack conversation context. Check for skills. |\n| \"Let me gather information first\" | Skills tell you HOW to gather information. |\n| \"This doesn't need a formal skill\" | If a skill exists, use it. |\n| \"I remember this skill\" | Skills evolve. Read current version. |\n| \"This doesn't count as a task\" | Action = task. Check for skills. |\n| \"The skill is overkill\" | Simple things become complex. Use it. |\n| \"I'll just do this one thing first\" | Check BEFORE doing anything. |\n| \"This feels productive\" | Undisciplined action wastes time. Skills prevent this. |\n| \"I know what that means\" | Knowing the concept ≠ using the skill. Invoke it. |\n\n## Skill Priority\n\nWhen multiple skills could apply, use this order:\n\n1. **Process skills first** (brainstorming, debugging) - these determine HOW to approach the task\n2. **Implementation skills second** (frontend-design, mcp-builder) - these guide execution\n\n\"Let's build X\" → brainstorming first, then implementation skills.\n\"Fix this bug\" → debugging first, then domain-specific skills.\n\n## Skill Types\n\n**Rigid** (TDD, debugging): Follow exactly. Don't adapt away discipline.\n\n**Flexible** (patterns): Adapt principles to context.\n\nThe skill itself tells you which.\n\n## User Instructions\n\nInstructions say WHAT, not HOW. \"Add X\" or \"Fix Y\" doesn't mean skip workflows.\n\n\n</EXTREMELY_IMPORTANT>"}}
+2026-02-25T00:20:26.425Z [DEBUG] Hooks: Initial response is not async, continuing normal processing
+2026-02-25T00:20:26.428Z [DEBUG] Successfully parsed and validated hook JSON output
+2026-02-25T00:20:26.428Z [DEBUG] Hook SessionStart:startup (SessionStart) success:
+{
+  "additional_context": "<EXTREMELY_IMPORTANT>\nYou have superpowers.\n\n**Below is the full content of your 'superpowers:using-superpowers' skill - your introduction to using skills. For all other skills, use the 'Skill' tool:**\n\n---\nname: using-superpowers\ndescription: Use when starting any conversation - establishes how to find and use skills, requiring Skill tool invocation before ANY response including clarifying questions\n---\n\n<EXTREMELY-IMPORTANT>\nIf you think there is even a 1% chance a skill might apply to what you are doing, you ABSOLUTELY MUST invoke the skill.\n\nIF A SKILL APPLIES TO YOUR TASK, YOU DO NOT HAVE A CHOICE. YOU MUST USE IT.\n\nThis is not negotiable. This is not optional. You cannot rationalize your way out of this.\n</EXTREMELY-IMPORTANT>\n\n## How to Access Skills\n\n**In Claude Code:** Use the `Skill` tool. When you invoke a skill, its content is loaded and presented to you—follow it directly. Never use the Read tool on skill files.\n\n**In other environments:** Check your platform's documentation for how skills are loaded.\n\n# Using Skills\n\n## The Rule\n\n**Invoke relevant or requested skills BEFORE any response or action.** Even a 1% chance a skill might apply means that you should invoke the skill to check. If an invoked skill turns out to be wrong for the situation, you don't need to use it.\n\n```dot\ndigraph skill_flow {\n    \"User message received\" [shape=doublecircle];\n    \"About to EnterPlanMode?\" [shape=doublecircle];\n    \"Already brainstormed?\" [shape=diamond];\n    \"Invoke brainstorming skill\" [shape=box];\n    \"Might any skill apply?\" [shape=diamond];\n    \"Invoke Skill tool\" [shape=box];\n    \"Announce: 'Using [skill] to [purpose]'\" [shape=box];\n    \"Has checklist?\" [shape=diamond];\n    \"Create TodoWrite todo per item\" [shape=box];\n    \"Follow skill exactly\" [shape=box];\n    \"Respond (including clarifications)\" [shape=doublecircle];\n\n    \"About to EnterPlanMode?\" -> \"Already brainstormed?\";\n    \"Already brainstormed?\" -> \"Invoke brainstorming skill\" [label=\"no\"];\n    \"Already brainstormed?\" -> \"Might any skill apply?\" [label=\"yes\"];\n    \"Invoke brainstorming skill\" -> \"Might any skill apply?\";\n\n    \"User message received\" -> \"Might any skill apply?\";\n    \"Might any skill apply?\" -> \"Invoke Skill tool\" [label=\"yes, even 1%\"];\n    \"Might any skill apply?\" -> \"Respond (including clarifications)\" [label=\"definitely not\"];\n    \"Invoke Skill tool\" -> \"Announce: 'Using [skill] to [purpose]'\";\n    \"Announce: 'Using [skill] to [purpose]'\" -> \"Has checklist?\";\n    \"Has checklist?\" -> \"Create TodoWrite todo per item\" [label=\"yes\"];\n    \"Has checklist?\" -> \"Follow skill exactly\" [label=\"no\"];\n    \"Create TodoWrite todo per item\" -> \"Follow skill exactly\";\n}\n```\n\n## Red Flags\n\nThese thoughts mean STOP—you're rationalizing:\n\n| Thought | Reality |\n|---------|---------|\n| \"This is just a simple question\" | Questions are tasks. Check for skills. |\n| \"I need more context first\" | Skill check comes BEFORE clarifying questions. |\n| \"Let me explore the codebase first\" | Skills tell you HOW to explore. Check first. |\n| \"I can check git/files quickly\" | Files lack conversation context. Check for skills. |\n| \"Let me gather information first\" | Skills tell you HOW to gather information. |\n| \"This doesn't need a formal skill\" | If a skill exists, use it. |\n| \"I remember this skill\" | Skills evolve. Read current version. |\n| \"This doesn't count as a task\" | Action = task. Check for skills. |\n| \"The skill is overkill\" | Simple things become complex. Use it. |\n| \"I'll just do this one thing first\" | Check BEFORE doing anything. |\n| \"This feels productive\" | Undisciplined action wastes time. Skills prevent this. |\n| \"I know what that means\" | Knowing the concept ≠ using the skill. Invoke it. |\n\n## Skill Priority\n\nWhen multiple skills could apply, use this order:\n\n1. **Process skills first** (brainstorming, debugging) - these determine HOW to approach the task\n2. **Implementation skills second** (frontend-design, mcp-builder) - these guide execution\n\n\"Let's build X\" → brainstorming first, then implementation skills.\n\"Fix this bug\" → debugging first, then domain-specific skills.\n\n## Skill Types\n\n**Rigid** (TDD, debugging): Follow exactly. Don't adapt away discipline.\n\n**Flexible** (patterns): Adapt principles to context.\n\nThe skill itself tells you which.\n\n## User Instructions\n\nInstructions say WHAT, not HOW. \"Add X\" or \"Fix Y\" doesn't mean skip workflows.\n\n\n</EXTREMELY_IMPORTANT>",
+  "hookSpecificOutput": {
+    "hookEventName": "SessionStart",
+    "additionalContext": "<EXTREMELY_IMPORTANT>\nYou have superpowers.\n\n**Below is the full content of your 'superpowers:using-superpowers' skill - your introduction to using skills. For all other skills, use the 'Skill' tool:**\n\n---\nname: using-superpowers\ndescription: Use when starting any conversation - establishes how to find and use skills, requiring Skill tool invocation before ANY response including clarifying questions\n---\n\n<EXTREMELY-IMPORTANT>\nIf you think there is even a 1% chance a skill might apply to what you are doing, you ABSOLUTELY MUST invoke the skill.\n\nIF A SKILL APPLIES TO YOUR TASK, YOU DO NOT HAVE A CHOICE. YOU MUST USE IT.\n\nThis is not negotiable. This is not optional. You cannot rationalize your way out of this.\n</EXTREMELY-IMPORTANT>\n\n## How to Access Skills\n\n**In Claude Code:** Use the `Skill` tool. When you invoke a skill, its content is loaded and presented to you—follow it directly. Never use the Read tool on skill files.\n\n**In other environments:** Check your platform's documentation for how skills are loaded.\n\n# Using Skills\n\n## The Rule\n\n**Invoke relevant or requested skills BEFORE any response or action.** Even a 1% chance a skill might apply means that you should invoke the skill to check. If an invoked skill turns out to be wrong for the situation, you don't need to use it.\n\n```dot\ndigraph skill_flow {\n    \"User message received\" [shape=doublecircle];\n    \"About to EnterPlanMode?\" [shape=doublecircle];\n    \"Already brainstormed?\" [shape=diamond];\n    \"Invoke brainstorming skill\" [shape=box];\n    \"Might any skill apply?\" [shape=diamond];\n    \"Invoke Skill tool\" [shape=box];\n    \"Announce: 'Using [skill] to [purpose]'\" [shape=box];\n    \"Has checklist?\" [shape=diamond];\n    \"Create TodoWrite todo per item\" [shape=box];\n    \"Follow skill exactly\" [shape=box];\n    \"Respond (including clarifications)\" [shape=doublecircle];\n\n    \"About to EnterPlanMode?\" -> \"Already brainstormed?\";\n    \"Already brainstormed?\" -> \"Invoke brainstorming skill\" [label=\"no\"];\n    \"Already brainstormed?\" -> \"Might any skill apply?\" [label=\"yes\"];\n    \"Invoke brainstorming skill\" -> \"Might any skill apply?\";\n\n    \"User message received\" -> \"Might any skill apply?\";\n    \"Might any skill apply?\" -> \"Invoke Skill tool\" [label=\"yes, even 1%\"];\n    \"Might any skill apply?\" -> \"Respond (including clarifications)\" [label=\"definitely not\"];\n    \"Invoke Skill tool\" -> \"Announce: 'Using [skill] to [purpose]'\";\n    \"Announce: 'Using [skill] to [purpose]'\" -> \"Has checklist?\";\n    \"Has checklist?\" -> \"Create TodoWrite todo per item\" [label=\"yes\"];\n    \"Has checklist?\" -> \"Follow skill exactly\" [label=\"no\"];\n    \"Create TodoWrite todo per item\" -> \"Follow skill exactly\";\n}\n```\n\n## Red Flags\n\nThese thoughts mean STOP—you're rationalizing:\n\n| Thought | Reality |\n|---------|---------|\n| \"This is just a simple question\" | Questions are tasks. Check for skills. |\n| \"I need more context first\" | Skill check comes BEFORE clarifying questions. |\n| \"Let me explore the codebase first\" | Skills tell you HOW to explore. Check first. |\n| \"I can check git/files quickly\" | Files lack conversation context. Check for skills. |\n| \"Let me gather information first\" | Skills tell you HOW to gather information. |\n| \"This doesn't need a formal skill\" | If a skill exists, use it. |\n| \"I remember this skill\" | Skills evolve. Read current version. |\n| \"This doesn't count as a task\" | Action = task. Check for skills. |\n| \"The skill is overkill\" | Simple things become complex. Use it. |\n| \"I'll just do this one thing first\" | Check BEFORE doing anything. |\n| \"This feels productive\" | Undisciplined action wastes time. Skills prevent this. |\n| \"I know what that means\" | Knowing the concept ≠ using the skill. Invoke it. |\n\n## Skill Priority\n\nWhen multiple skills could apply, use this order:\n\n1. **Process skills first** (brainstorming, debugging) - these determine HOW to approach the task\n2. **Implementation skills second** (frontend-design, mcp-builder) - these guide execution\n\n\"Let's build X\" → brainstorming first, then implementation skills.\n\"Fix this bug\" → debugging first, then domain-specific skills.\n\n## Skill Types\n\n**Rigid** (TDD, debugging): Follow exactly. Don't adapt away discipline.\n\n**Flexible** (patterns): Adapt principles to context.\n\nThe skill itself tells you which.\n\n## User Instructions\n\nInstructions say WHAT, not HOW. \"Add X\" or \"Fix Y\" doesn't mean skip workflows.\n\n\n</EXTREMELY_IMPORTANT>"
+  }
+}
+2026-02-25T00:20:26.429Z [DEBUG] [FileIndex] getProjectFiles called, respectGitignore=true
+2026-02-25T00:20:26.429Z [DEBUG] [FileIndex] getFilesUsingGit called
+2026-02-25T00:20:26.434Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.914.1771978826434
+2026-02-25T00:20:26.434Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T00:20:26.437Z [DEBUG] Temp file written successfully, size: 8651 bytes
+2026-02-25T00:20:26.437Z [DEBUG] Applied original permissions to temp file
+2026-02-25T00:20:26.438Z [DEBUG] Renaming /data/.claude.json.tmp.914.1771978826434 to /data/.claude.json
+2026-02-25T00:20:26.438Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T00:20:26.439Z [DEBUG] installPluginsForHeadless: starting
+2026-02-25T00:20:26.439Z [DEBUG] All plugins already exist, skipping migration
+2026-02-25T00:20:26.439Z [DEBUG] Found 1 installed plugins (V2 format)
+2026-02-25T00:20:26.439Z [DEBUG] installPluginsForHeadless: no missing plugins or marketplaces configured
+2026-02-25T00:20:26.443Z [DEBUG] [SystemPrompt] path=simple proactive=false
+2026-02-25T00:20:26.448Z [DEBUG] Total plugin output styles loaded: 0
+2026-02-25T00:20:26.449Z [DEBUG] Fetching plugin security messages from https://raw.githubusercontent.com/anthropics/claude-plugins-official/refs/heads/security/security.json
+2026-02-25T00:20:26.451Z [DEBUG] [FileIndex] git ls-files (tracked) took 22ms
+2026-02-25T00:20:26.451Z [DEBUG] [FileIndex] git ls-files: 40 tracked files in 22ms
+2026-02-25T00:20:26.453Z [DEBUG] [FileIndex] using git ls-files result (40 files)
+2026-02-25T00:20:26.459Z [DEBUG] [FileIndex] cache refresh completed in 30ms (rust index)
+2026-02-25T00:20:26.461Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.914.1771978826461
+2026-02-25T00:20:26.461Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T00:20:26.464Z [DEBUG] Temp file written successfully, size: 8652 bytes
+2026-02-25T00:20:26.464Z [DEBUG] Applied original permissions to temp file
+2026-02-25T00:20:26.464Z [DEBUG] Renaming /data/.claude.json.tmp.914.1771978826461 to /data/.claude.json
+2026-02-25T00:20:26.464Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T00:20:26.466Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.914.1771978826466
+2026-02-25T00:20:26.466Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T00:20:26.469Z [DEBUG] Temp file written successfully, size: 8652 bytes
+2026-02-25T00:20:26.472Z [DEBUG] Applied original permissions to temp file
+2026-02-25T00:20:26.472Z [DEBUG] Renaming /data/.claude.json.tmp.914.1771978826466 to /data/.claude.json
+2026-02-25T00:20:26.472Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T00:20:26.473Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.914.1771978826473
+2026-02-25T00:20:26.473Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T00:20:26.476Z [DEBUG] Temp file written successfully, size: 8689 bytes
+2026-02-25T00:20:26.476Z [DEBUG] Applied original permissions to temp file
+2026-02-25T00:20:26.476Z [DEBUG] Renaming /data/.claude.json.tmp.914.1771978826473 to /data/.claude.json
+2026-02-25T00:20:26.477Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T00:20:26.478Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.914.1771978826478
+2026-02-25T00:20:26.478Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T00:20:26.481Z [DEBUG] Temp file written successfully, size: 8727 bytes
+2026-02-25T00:20:26.481Z [DEBUG] Applied original permissions to temp file
+2026-02-25T00:20:26.481Z [DEBUG] Renaming /data/.claude.json.tmp.914.1771978826478 to /data/.claude.json
+2026-02-25T00:20:26.481Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T00:20:26.482Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.914.1771978826482
+2026-02-25T00:20:26.482Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T00:20:26.483Z [DEBUG] Temp file written successfully, size: 8728 bytes
+2026-02-25T00:20:26.483Z [DEBUG] Applied original permissions to temp file
+2026-02-25T00:20:26.483Z [DEBUG] Renaming /data/.claude.json.tmp.914.1771978826482 to /data/.claude.json
+2026-02-25T00:20:26.483Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T00:20:26.485Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-02-25T00:20:26.485Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-02-25T00:20:26.485Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-02-25T00:20:26.485Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-02-25T00:20:26.485Z [DEBUG] Sending 15 skills via attachment (initial, 15 total sent)
+2026-02-25T00:20:26.485Z [DEBUG] Skill prompt: showing "superpowers:systematic-debugging" (userFacingName="systematic-debugging")
+2026-02-25T00:20:26.485Z [DEBUG] Skill prompt: showing "superpowers:verification-before-completion" (userFacingName="verification-before-completion")
+2026-02-25T00:20:26.485Z [DEBUG] Skill prompt: showing "superpowers:requesting-code-review" (userFacingName="requesting-code-review")
+2026-02-25T00:20:26.485Z [DEBUG] Skill prompt: showing "superpowers:dispatching-parallel-agents" (userFacingName="dispatching-parallel-agents")
+2026-02-25T00:20:26.485Z [DEBUG] Skill prompt: showing "superpowers:receiving-code-review" (userFacingName="receiving-code-review")
+2026-02-25T00:20:26.485Z [DEBUG] Skill prompt: showing "superpowers:writing-skills" (userFacingName="writing-skills")
+2026-02-25T00:20:26.485Z [DEBUG] Skill prompt: showing "superpowers:subagent-driven-development" (userFacingName="subagent-driven-development")
+2026-02-25T00:20:26.485Z [DEBUG] Skill prompt: showing "superpowers:using-superpowers" (userFacingName="using-superpowers")
+2026-02-25T00:20:26.485Z [DEBUG] Skill prompt: showing "superpowers:brainstorming" (userFacingName="brainstorming")
+2026-02-25T00:20:26.485Z [DEBUG] Skill prompt: showing "superpowers:writing-plans" (userFacingName="writing-plans")
+2026-02-25T00:20:26.485Z [DEBUG] Skill prompt: showing "superpowers:test-driven-development" (userFacingName="test-driven-development")
+2026-02-25T00:20:26.485Z [DEBUG] Skill prompt: showing "superpowers:executing-plans" (userFacingName="executing-plans")
+2026-02-25T00:20:26.485Z [DEBUG] Skill prompt: showing "superpowers:finishing-a-development-branch" (userFacingName="finishing-a-development-branch")
+2026-02-25T00:20:26.485Z [DEBUG] Skill prompt: showing "superpowers:using-git-worktrees" (userFacingName="using-git-worktrees")
+2026-02-25T00:20:26.486Z [WARN] [3P telemetry] Event dropped (no event logger initialized): user_prompt
+2026-02-25T00:20:26.486Z [DEBUG] Getting matching hook commands for UserPromptSubmit with query: undefined
+2026-02-25T00:20:26.486Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T00:20:26.486Z [DEBUG] Matched 0 unique hooks for query "no match query" (0 before deduplication)
+2026-02-25T00:20:26.491Z [DEBUG] autocompact: tokens=2171 threshold=167000 effectiveWindow=180000
+2026-02-25T00:20:26.492Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.914.1771978826492
+2026-02-25T00:20:26.492Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T00:20:26.494Z [DEBUG] Temp file written successfully, size: 8729 bytes
+2026-02-25T00:20:26.494Z [DEBUG] Applied original permissions to temp file
+2026-02-25T00:20:26.494Z [DEBUG] Renaming /data/.claude.json.tmp.914.1771978826492 to /data/.claude.json
+2026-02-25T00:20:26.494Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T00:20:26.525Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.914.1771978826525
+2026-02-25T00:20:26.525Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T00:20:26.527Z [DEBUG] Temp file written successfully, size: 8729 bytes
+2026-02-25T00:20:26.527Z [DEBUG] Applied original permissions to temp file
+2026-02-25T00:20:26.527Z [DEBUG] Renaming /data/.claude.json.tmp.914.1771978826525 to /data/.claude.json
+2026-02-25T00:20:26.527Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T00:20:26.528Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.52.c19; cc_entrypoint=sdk-cli; cch=00000;
+2026-02-25T00:20:26.529Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-25T00:20:26.529Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-25T00:20:26.529Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-25T00:20:26.530Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.914.1771978826530
+2026-02-25T00:20:26.530Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T00:20:26.531Z [DEBUG] Temp file written successfully, size: 8730 bytes
+2026-02-25T00:20:26.531Z [DEBUG] Applied original permissions to temp file
+2026-02-25T00:20:26.531Z [DEBUG] Renaming /data/.claude.json.tmp.914.1771978826530 to /data/.claude.json
+2026-02-25T00:20:26.531Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T00:20:26.532Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-25T00:20:26.532Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-25T00:20:26.533Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-25T00:20:26.546Z [DEBUG] [FileIndex] background untracked fetch: 1 files
+2026-02-25T00:20:26.547Z [DEBUG] [FileIndex] rebuilt Rust index with 40 tracked + 1 untracked files
+2026-02-25T00:20:26.547Z [DEBUG] Ripgrep first use test: PASSED (mode=builtin, path=/data/.local/share/claude/versions/2.1.52)
+2026-02-25T00:20:26.551Z [DEBUG] Security messages saved successfully
+2026-02-25T00:20:27.927Z [DEBUG] Successfully refreshed marketplace: claude-plugins-official
+2026-02-25T00:20:27.927Z [DEBUG] Plugin autoupdate: checking installed plugins
+2026-02-25T00:20:28.340Z [DEBUG] Stream started - received first chunk
+2026-02-25T00:20:41.559Z [DEBUG] executePreToolHooks called for tool: Skill
+2026-02-25T00:20:41.559Z [DEBUG] Getting matching hook commands for PreToolUse with query: Skill
+2026-02-25T00:20:41.559Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T00:20:41.559Z [DEBUG] Matched 0 unique hooks for query "Skill" (0 before deduplication)
+2026-02-25T00:20:41.561Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.914.1771978841561
+2026-02-25T00:20:41.561Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T00:20:41.564Z [DEBUG] Temp file written successfully, size: 8851 bytes
+2026-02-25T00:20:41.564Z [DEBUG] Applied original permissions to temp file
+2026-02-25T00:20:41.564Z [DEBUG] Renaming /data/.claude.json.tmp.914.1771978841561 to /data/.claude.json
+2026-02-25T00:20:41.564Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T00:20:41.566Z [DEBUG] Metadata string for brainstorming:
+2026-02-25T00:20:41.566Z [DEBUG] <command-message>superpowers:brainstorming</command-message>
+<command-name>/superpowers:brainstorming</command-name>
+2026-02-25T00:20:41.567Z [DEBUG] command-message tags in metadata: 1
+2026-02-25T00:20:41.568Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-02-25T00:20:41.568Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-02-25T00:20:41.568Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-02-25T00:20:41.568Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-02-25T00:20:41.569Z [DEBUG] processPromptSlashCommand creating 3 messages for brainstorming
+2026-02-25T00:20:41.569Z [DEBUG] Message 1: <command-message>superpowers:brainstorming</command-message>
+<command-name>/superpowers:brainstorming</command-name>
+2026-02-25T00:20:41.569Z [DEBUG] Message 2 [META]: [{"type":"text","text":"Base directory for this skill: /data/.claude/plugins/cache/superpowers-marketplace/superpowers/4.3.1/skills/brainstorming\n\n# Brainstorming Ideas Into Designs\n\n## Overview\n
+2026-02-25T00:20:41.569Z [DEBUG] Message 3: [ATTACHMENT]
+2026-02-25T00:20:41.569Z [DEBUG] SkillTool returning 2 newMessages for skill superpowers:brainstorming
+2026-02-25T00:20:41.569Z [DEBUG] newMessage 1: [{"type":"text","text":"Base directory for this skill: /data/.claude/plugins/cache/superpowers-marketplace/superpowers/4.3.1/skills/brainstorming\n\n#...
+2026-02-25T00:20:41.571Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.914.1771978841571
+2026-02-25T00:20:41.571Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T00:20:41.572Z [DEBUG] Temp file written successfully, size: 8951 bytes
+2026-02-25T00:20:41.572Z [DEBUG] Applied original permissions to temp file
+2026-02-25T00:20:41.572Z [DEBUG] Renaming /data/.claude.json.tmp.914.1771978841571 to /data/.claude.json
+2026-02-25T00:20:41.572Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T00:20:41.574Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.914.1771978841574
+2026-02-25T00:20:41.574Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T00:20:41.575Z [DEBUG] Temp file written successfully, size: 8984 bytes
+2026-02-25T00:20:41.575Z [DEBUG] Applied original permissions to temp file
+2026-02-25T00:20:41.575Z [DEBUG] Renaming /data/.claude.json.tmp.914.1771978841574 to /data/.claude.json
+2026-02-25T00:20:41.575Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T00:20:41.576Z [DEBUG] Getting matching hook commands for PostToolUse with query: Skill
+2026-02-25T00:20:41.576Z [DEBUG] Found 5 hook matchers in settings
+2026-02-25T00:20:41.576Z [DEBUG] Matched 0 unique hooks for query "Skill" (0 before deduplication)
+2026-02-25T00:20:41.679Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-02-25T00:20:41.679Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-02-25T00:20:41.679Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-02-25T00:20:41.679Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-02-25T00:20:41.680Z [DEBUG] autocompact: tokens=24379 threshold=167000 effectiveWindow=180000
+2026-02-25T00:20:41.685Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.914.1771978841685
+2026-02-25T00:20:41.685Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T00:20:41.687Z [DEBUG] Temp file written successfully, size: 8984 bytes
+2026-02-25T00:20:41.687Z [DEBUG] Applied original permissions to temp file
+2026-02-25T00:20:41.687Z [DEBUG] Renaming /data/.claude.json.tmp.914.1771978841685 to /data/.claude.json
+2026-02-25T00:20:41.687Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T00:20:41.688Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-25T00:20:41.688Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-25T00:20:41.688Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-25T00:20:41.688Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-25T00:20:41.688Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-25T00:20:41.689Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-25T00:20:43.149Z [DEBUG] Stream started - received first chunk
+2026-02-25T00:20:56.189Z [DEBUG] executePreToolHooks called for tool: TodoWrite
+2026-02-25T00:20:56.189Z [DEBUG] Getting matching hook commands for PreToolUse with query: TodoWrite
+2026-02-25T00:20:56.189Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T00:20:56.189Z [DEBUG] Matched 0 unique hooks for query "TodoWrite" (0 before deduplication)
+2026-02-25T00:20:56.191Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.914.1771978856191
+2026-02-25T00:20:56.191Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T00:20:56.192Z [DEBUG] Temp file written successfully, size: 9067 bytes
+2026-02-25T00:20:56.192Z [DEBUG] Applied original permissions to temp file
+2026-02-25T00:20:56.192Z [DEBUG] Renaming /data/.claude.json.tmp.914.1771978856191 to /data/.claude.json
+2026-02-25T00:20:56.192Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T00:20:56.194Z [DEBUG] Getting matching hook commands for PostToolUse with query: TodoWrite
+2026-02-25T00:20:56.194Z [DEBUG] Found 5 hook matchers in settings
+2026-02-25T00:20:56.194Z [DEBUG] Matched 0 unique hooks for query "TodoWrite" (0 before deduplication)
+2026-02-25T00:20:56.201Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-02-25T00:20:56.201Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-02-25T00:20:56.201Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-02-25T00:20:56.201Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-02-25T00:20:56.202Z [DEBUG] autocompact: tokens=25326 threshold=167000 effectiveWindow=180000
+2026-02-25T00:20:56.206Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.914.1771978856206
+2026-02-25T00:20:56.206Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T00:20:56.208Z [DEBUG] Temp file written successfully, size: 9067 bytes
+2026-02-25T00:20:56.208Z [DEBUG] Applied original permissions to temp file
+2026-02-25T00:20:56.208Z [DEBUG] Renaming /data/.claude.json.tmp.914.1771978856206 to /data/.claude.json
+2026-02-25T00:20:56.208Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T00:20:56.210Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-25T00:20:56.210Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-25T00:20:56.210Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-25T00:20:56.210Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-25T00:20:56.210Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-25T00:20:56.210Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-25T00:20:57.894Z [DEBUG] Stream started - received first chunk
+2026-02-25T00:21:00.464Z [DEBUG] executePreToolHooks called for tool: Read
+2026-02-25T00:21:00.464Z [DEBUG] Getting matching hook commands for PreToolUse with query: Read
+2026-02-25T00:21:00.464Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T00:21:00.464Z [DEBUG] Matched 0 unique hooks for query "Read" (0 before deduplication)
+2026-02-25T00:21:00.471Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.914.1771978860471
+2026-02-25T00:21:00.471Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T00:21:00.475Z [DEBUG] Temp file written successfully, size: 9145 bytes
+2026-02-25T00:21:00.475Z [DEBUG] Applied original permissions to temp file
+2026-02-25T00:21:00.475Z [DEBUG] Renaming /data/.claude.json.tmp.914.1771978860471 to /data/.claude.json
+2026-02-25T00:21:00.475Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T00:21:00.476Z [DEBUG] Getting matching hook commands for PostToolUse with query: Read
+2026-02-25T00:21:00.476Z [DEBUG] Found 5 hook matchers in settings
+2026-02-25T00:21:00.476Z [DEBUG] Matched 1 unique hooks for query "Read" (1 before deduplication)
+2026-02-25T00:21:00.514Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-02-25T00:21:00.514Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-02-25T00:21:00.514Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-02-25T00:21:00.514Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-02-25T00:21:00.516Z [DEBUG] autocompact: tokens=32547 threshold=167000 effectiveWindow=180000
+2026-02-25T00:21:00.525Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.914.1771978860525
+2026-02-25T00:21:00.525Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T00:21:00.529Z [DEBUG] Temp file written successfully, size: 9145 bytes
+2026-02-25T00:21:00.529Z [DEBUG] Applied original permissions to temp file
+2026-02-25T00:21:00.529Z [DEBUG] Renaming /data/.claude.json.tmp.914.1771978860525 to /data/.claude.json
+2026-02-25T00:21:00.529Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T00:21:00.530Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-25T00:21:00.531Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-25T00:21:00.531Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-25T00:21:00.531Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-25T00:21:00.531Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-25T00:21:00.531Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-25T00:21:01.879Z [DEBUG] Stream started - received first chunk
+2026-02-25T00:21:03.749Z [DEBUG] executePreToolHooks called for tool: Glob
+2026-02-25T00:21:03.750Z [DEBUG] Getting matching hook commands for PreToolUse with query: Glob
+2026-02-25T00:21:03.750Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T00:21:03.750Z [DEBUG] Matched 0 unique hooks for query "Glob" (0 before deduplication)
+2026-02-25T00:21:03.939Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.914.1771978863938
+2026-02-25T00:21:03.939Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T00:21:03.940Z [DEBUG] Temp file written successfully, size: 9223 bytes
+2026-02-25T00:21:03.940Z [DEBUG] Applied original permissions to temp file
+2026-02-25T00:21:03.940Z [DEBUG] Renaming /data/.claude.json.tmp.914.1771978863938 to /data/.claude.json
+2026-02-25T00:21:03.940Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T00:21:03.942Z [DEBUG] Getting matching hook commands for PostToolUse with query: Glob
+2026-02-25T00:21:03.942Z [DEBUG] Found 5 hook matchers in settings
+2026-02-25T00:21:03.942Z [DEBUG] Matched 1 unique hooks for query "Glob" (1 before deduplication)
+2026-02-25T00:21:04.086Z [DEBUG] executePreToolHooks called for tool: Glob
+2026-02-25T00:21:04.087Z [DEBUG] Getting matching hook commands for PreToolUse with query: Glob
+2026-02-25T00:21:04.087Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T00:21:04.087Z [DEBUG] Matched 0 unique hooks for query "Glob" (0 before deduplication)
+2026-02-25T00:21:04.275Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.914.1771978864275
+2026-02-25T00:21:04.275Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T00:21:04.278Z [DEBUG] Temp file written successfully, size: 9223 bytes
+2026-02-25T00:21:04.278Z [DEBUG] Applied original permissions to temp file
+2026-02-25T00:21:04.278Z [DEBUG] Renaming /data/.claude.json.tmp.914.1771978864275 to /data/.claude.json
+2026-02-25T00:21:04.278Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T00:21:04.279Z [DEBUG] Getting matching hook commands for PostToolUse with query: Glob
+2026-02-25T00:21:04.279Z [DEBUG] Found 5 hook matchers in settings
+2026-02-25T00:21:04.279Z [DEBUG] Matched 1 unique hooks for query "Glob" (1 before deduplication)
+2026-02-25T00:21:04.527Z [DEBUG] executePreToolHooks called for tool: Glob
+2026-02-25T00:21:04.528Z [DEBUG] Getting matching hook commands for PreToolUse with query: Glob
+2026-02-25T00:21:04.528Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T00:21:04.528Z [DEBUG] Matched 0 unique hooks for query "Glob" (0 before deduplication)
+2026-02-25T00:21:04.713Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.914.1771978864713
+2026-02-25T00:21:04.713Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T00:21:04.714Z [DEBUG] Temp file written successfully, size: 9223 bytes
+2026-02-25T00:21:04.714Z [DEBUG] Applied original permissions to temp file
+2026-02-25T00:21:04.714Z [DEBUG] Renaming /data/.claude.json.tmp.914.1771978864713 to /data/.claude.json
+2026-02-25T00:21:04.714Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T00:21:04.715Z [DEBUG] Getting matching hook commands for PostToolUse with query: Glob
+2026-02-25T00:21:04.715Z [DEBUG] Found 5 hook matchers in settings
+2026-02-25T00:21:04.715Z [DEBUG] Matched 1 unique hooks for query "Glob" (1 before deduplication)
+2026-02-25T00:21:05.363Z [DEBUG] executePreToolHooks called for tool: Read
+2026-02-25T00:21:05.363Z [DEBUG] Getting matching hook commands for PreToolUse with query: Read
+2026-02-25T00:21:05.363Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T00:21:05.363Z [DEBUG] Matched 0 unique hooks for query "Read" (0 before deduplication)
+2026-02-25T00:21:05.373Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.914.1771978865373
+2026-02-25T00:21:05.373Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T00:21:05.375Z [DEBUG] Temp file written successfully, size: 9223 bytes
+2026-02-25T00:21:05.375Z [DEBUG] Applied original permissions to temp file
+2026-02-25T00:21:05.375Z [DEBUG] Renaming /data/.claude.json.tmp.914.1771978865373 to /data/.claude.json
+2026-02-25T00:21:05.375Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T00:21:05.376Z [DEBUG] Getting matching hook commands for PostToolUse with query: Read
+2026-02-25T00:21:05.376Z [DEBUG] Found 5 hook matchers in settings
+2026-02-25T00:21:05.376Z [DEBUG] Matched 1 unique hooks for query "Read" (1 before deduplication)
+2026-02-25T00:21:05.430Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-02-25T00:21:05.430Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-02-25T00:21:05.430Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-02-25T00:21:05.430Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-02-25T00:21:05.431Z [DEBUG] autocompact: tokens=37725 threshold=167000 effectiveWindow=180000
+2026-02-25T00:21:05.435Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.914.1771978865435
+2026-02-25T00:21:05.435Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T00:21:05.437Z [DEBUG] Temp file written successfully, size: 9223 bytes
+2026-02-25T00:21:05.437Z [DEBUG] Applied original permissions to temp file
+2026-02-25T00:21:05.437Z [DEBUG] Renaming /data/.claude.json.tmp.914.1771978865435 to /data/.claude.json
+2026-02-25T00:21:05.437Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T00:21:05.440Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-25T00:21:05.440Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-25T00:21:05.440Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-25T00:21:05.441Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-25T00:21:05.441Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-25T00:21:05.442Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-25T00:21:06.913Z [DEBUG] Stream started - received first chunk
+2026-02-25T00:21:08.597Z [DEBUG] executePreToolHooks called for tool: Read
+2026-02-25T00:21:08.598Z [DEBUG] Getting matching hook commands for PreToolUse with query: Read
+2026-02-25T00:21:08.598Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T00:21:08.598Z [DEBUG] Matched 0 unique hooks for query "Read" (0 before deduplication)
+2026-02-25T00:21:08.601Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.914.1771978868601
+2026-02-25T00:21:08.601Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T00:21:08.602Z [DEBUG] Temp file written successfully, size: 9223 bytes
+2026-02-25T00:21:08.602Z [DEBUG] Applied original permissions to temp file
+2026-02-25T00:21:08.602Z [DEBUG] Renaming /data/.claude.json.tmp.914.1771978868601 to /data/.claude.json
+2026-02-25T00:21:08.602Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T00:21:08.603Z [DEBUG] Getting matching hook commands for PostToolUse with query: Read
+2026-02-25T00:21:08.603Z [DEBUG] Found 5 hook matchers in settings
+2026-02-25T00:21:08.603Z [DEBUG] Matched 1 unique hooks for query "Read" (1 before deduplication)
+2026-02-25T00:21:08.941Z [DEBUG] executePreToolHooks called for tool: Read
+2026-02-25T00:21:08.941Z [DEBUG] Getting matching hook commands for PreToolUse with query: Read
+2026-02-25T00:21:08.941Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T00:21:08.941Z [DEBUG] Matched 0 unique hooks for query "Read" (0 before deduplication)
+2026-02-25T00:21:08.943Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.914.1771978868943
+2026-02-25T00:21:08.943Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T00:21:08.945Z [DEBUG] Temp file written successfully, size: 9223 bytes
+2026-02-25T00:21:08.945Z [DEBUG] Applied original permissions to temp file
+2026-02-25T00:21:08.945Z [DEBUG] Renaming /data/.claude.json.tmp.914.1771978868943 to /data/.claude.json
+2026-02-25T00:21:08.945Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T00:21:08.945Z [DEBUG] Getting matching hook commands for PostToolUse with query: Read
+2026-02-25T00:21:08.945Z [DEBUG] Found 5 hook matchers in settings
+2026-02-25T00:21:08.945Z [DEBUG] Matched 1 unique hooks for query "Read" (1 before deduplication)
+2026-02-25T00:21:09.603Z [DEBUG] executePreToolHooks called for tool: Read
+2026-02-25T00:21:09.603Z [DEBUG] Getting matching hook commands for PreToolUse with query: Read
+2026-02-25T00:21:09.603Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T00:21:09.603Z [DEBUG] Matched 0 unique hooks for query "Read" (0 before deduplication)
+2026-02-25T00:21:09.606Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.914.1771978869606
+2026-02-25T00:21:09.606Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T00:21:09.608Z [DEBUG] Temp file written successfully, size: 9223 bytes
+2026-02-25T00:21:09.608Z [DEBUG] Applied original permissions to temp file
+2026-02-25T00:21:09.608Z [DEBUG] Renaming /data/.claude.json.tmp.914.1771978869606 to /data/.claude.json
+2026-02-25T00:21:09.608Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T00:21:09.609Z [DEBUG] Getting matching hook commands for PostToolUse with query: Read
+2026-02-25T00:21:09.609Z [DEBUG] Found 5 hook matchers in settings
+2026-02-25T00:21:09.609Z [DEBUG] Matched 1 unique hooks for query "Read" (1 before deduplication)
+2026-02-25T00:21:09.676Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-02-25T00:21:09.676Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-02-25T00:21:09.676Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-02-25T00:21:09.676Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-02-25T00:21:09.677Z [DEBUG] autocompact: tokens=42466 threshold=167000 effectiveWindow=180000
+2026-02-25T00:21:09.681Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.914.1771978869681
+2026-02-25T00:21:09.681Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T00:21:09.682Z [DEBUG] Temp file written successfully, size: 9223 bytes
+2026-02-25T00:21:09.682Z [DEBUG] Applied original permissions to temp file
+2026-02-25T00:21:09.682Z [DEBUG] Renaming /data/.claude.json.tmp.914.1771978869681 to /data/.claude.json
+2026-02-25T00:21:09.682Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T00:21:09.684Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-25T00:21:09.684Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-25T00:21:09.684Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-25T00:21:09.684Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-25T00:21:09.684Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-25T00:21:09.684Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-25T00:21:11.228Z [DEBUG] Stream started - received first chunk
+2026-02-25T00:21:30.447Z [DEBUG] executePreToolHooks called for tool: TodoWrite
+2026-02-25T00:21:30.448Z [DEBUG] Getting matching hook commands for PreToolUse with query: TodoWrite
+2026-02-25T00:21:30.448Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T00:21:30.448Z [DEBUG] Matched 0 unique hooks for query "TodoWrite" (0 before deduplication)
+2026-02-25T00:21:30.451Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.914.1771978890451
+2026-02-25T00:21:30.451Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T00:21:30.454Z [DEBUG] Temp file written successfully, size: 9223 bytes
+2026-02-25T00:21:30.454Z [DEBUG] Applied original permissions to temp file
+2026-02-25T00:21:30.454Z [DEBUG] Renaming /data/.claude.json.tmp.914.1771978890451 to /data/.claude.json
+2026-02-25T00:21:30.454Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T00:21:30.455Z [DEBUG] Getting matching hook commands for PostToolUse with query: TodoWrite
+2026-02-25T00:21:30.455Z [DEBUG] Found 5 hook matchers in settings
+2026-02-25T00:21:30.455Z [DEBUG] Matched 0 unique hooks for query "TodoWrite" (0 before deduplication)
+2026-02-25T00:21:30.464Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-02-25T00:21:30.464Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-02-25T00:21:30.464Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-02-25T00:21:30.464Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-02-25T00:21:30.466Z [DEBUG] autocompact: tokens=44349 threshold=167000 effectiveWindow=180000
+2026-02-25T00:21:30.471Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.914.1771978890471
+2026-02-25T00:21:30.471Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T00:21:30.473Z [DEBUG] Temp file written successfully, size: 9223 bytes
+2026-02-25T00:21:30.473Z [DEBUG] Applied original permissions to temp file
+2026-02-25T00:21:30.473Z [DEBUG] Renaming /data/.claude.json.tmp.914.1771978890471 to /data/.claude.json
+2026-02-25T00:21:30.473Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T00:21:30.476Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-25T00:21:30.476Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-25T00:21:30.476Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-25T00:21:30.476Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-25T00:21:30.476Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-25T00:21:30.477Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-25T00:21:31.542Z [DEBUG] Stream started - received first chunk
+2026-02-25T00:21:41.897Z [DEBUG] executePreToolHooks called for tool: TodoWrite
+2026-02-25T00:21:41.897Z [DEBUG] Getting matching hook commands for PreToolUse with query: TodoWrite
+2026-02-25T00:21:41.897Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T00:21:41.897Z [DEBUG] Matched 0 unique hooks for query "TodoWrite" (0 before deduplication)
+2026-02-25T00:21:41.900Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.914.1771978901900
+2026-02-25T00:21:41.900Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T00:21:41.902Z [DEBUG] Temp file written successfully, size: 9223 bytes
+2026-02-25T00:21:41.902Z [DEBUG] Applied original permissions to temp file
+2026-02-25T00:21:41.902Z [DEBUG] Renaming /data/.claude.json.tmp.914.1771978901900 to /data/.claude.json
+2026-02-25T00:21:41.902Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T00:21:41.903Z [DEBUG] Getting matching hook commands for PostToolUse with query: TodoWrite
+2026-02-25T00:21:41.903Z [DEBUG] Found 5 hook matchers in settings
+2026-02-25T00:21:41.903Z [DEBUG] Matched 0 unique hooks for query "TodoWrite" (0 before deduplication)
+2026-02-25T00:21:41.914Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-02-25T00:21:41.914Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-02-25T00:21:41.914Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-02-25T00:21:41.914Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-02-25T00:21:41.915Z [DEBUG] autocompact: tokens=45001 threshold=167000 effectiveWindow=180000
+2026-02-25T00:21:41.920Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.914.1771978901920
+2026-02-25T00:21:41.920Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T00:21:41.921Z [DEBUG] Temp file written successfully, size: 9223 bytes
+2026-02-25T00:21:41.921Z [DEBUG] Applied original permissions to temp file
+2026-02-25T00:21:41.921Z [DEBUG] Renaming /data/.claude.json.tmp.914.1771978901920 to /data/.claude.json
+2026-02-25T00:21:41.921Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T00:21:41.924Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-25T00:21:41.924Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-25T00:21:41.924Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-25T00:21:41.924Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-25T00:21:41.924Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-25T00:21:41.925Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-25T00:21:49.621Z [DEBUG] Stream started - received first chunk
+2026-02-25T00:22:06.404Z [DEBUG] executePreToolHooks called for tool: TodoWrite
+2026-02-25T00:22:06.404Z [DEBUG] Getting matching hook commands for PreToolUse with query: TodoWrite
+2026-02-25T00:22:06.404Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T00:22:06.404Z [DEBUG] Matched 0 unique hooks for query "TodoWrite" (0 before deduplication)
+2026-02-25T00:22:06.407Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.914.1771978926407
+2026-02-25T00:22:06.407Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T00:22:06.408Z [DEBUG] Temp file written successfully, size: 9223 bytes
+2026-02-25T00:22:06.408Z [DEBUG] Applied original permissions to temp file
+2026-02-25T00:22:06.408Z [DEBUG] Renaming /data/.claude.json.tmp.914.1771978926407 to /data/.claude.json
+2026-02-25T00:22:06.409Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T00:22:06.410Z [DEBUG] Getting matching hook commands for PostToolUse with query: TodoWrite
+2026-02-25T00:22:06.410Z [DEBUG] Found 5 hook matchers in settings
+2026-02-25T00:22:06.410Z [DEBUG] Matched 0 unique hooks for query "TodoWrite" (0 before deduplication)
+2026-02-25T00:22:06.428Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-02-25T00:22:06.428Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-02-25T00:22:06.428Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-02-25T00:22:06.428Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-02-25T00:22:06.429Z [DEBUG] autocompact: tokens=45876 threshold=167000 effectiveWindow=180000
+2026-02-25T00:22:06.433Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.914.1771978926433
+2026-02-25T00:22:06.433Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T00:22:06.435Z [DEBUG] Temp file written successfully, size: 9223 bytes
+2026-02-25T00:22:06.435Z [DEBUG] Applied original permissions to temp file
+2026-02-25T00:22:06.435Z [DEBUG] Renaming /data/.claude.json.tmp.914.1771978926433 to /data/.claude.json
+2026-02-25T00:22:06.435Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T00:22:06.436Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-25T00:22:06.436Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-25T00:22:06.436Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-25T00:22:06.436Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-25T00:22:06.437Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-25T00:22:06.437Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-25T00:22:09.490Z [DEBUG] Stream started - received first chunk
+2026-02-25T00:22:17.364Z [DEBUG] Getting matching hook commands for Stop with query: undefined
+2026-02-25T00:22:17.364Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T00:22:17.364Z [DEBUG] Matched 0 unique hooks for query "no match query" (0 before deduplication)

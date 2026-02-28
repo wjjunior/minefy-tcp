@@ -1,10 +1,10 @@
-import * as DataLoader from 'dataloader';
+import DataLoader from 'dataloader';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, In } from 'typeorm';
-import { Vehicle } from '../entities/vehicle.entity';
-import { Telemetry } from '../entities/telemetry.entity';
-import { Tenant } from '../entities/tenant.entity';
+import { Vehicle } from '../../entities/vehicle.entity';
+import { Telemetry } from '../../entities/telemetry.entity';
+import { Tenant } from '../../entities/tenant.entity';
 
 /**
  * DataLoader Service for GraphQL N+1 query optimization

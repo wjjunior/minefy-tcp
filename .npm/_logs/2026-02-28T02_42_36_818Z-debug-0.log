@@ -1,0 +1,1561 @@
+0 verbose cli /usr/local/bin/node /usr/local/bin/npm
+1 info using npm@10.9.4
+2 info using node@v22.22.0
+3 silly config load:file:/usr/local/lib/node_modules/npm/npmrc
+4 silly config load:file:/data/projects/minefy-tcp-techlead/platform/.npmrc
+5 silly config load:file:/data/projects/minefy-tcp-techlead/.npmrc
+6 silly config load:file:/data/.npm-global/etc/npmrc
+7 verbose title npm install
+8 verbose argv "install" "--legacy-peer-deps"
+9 verbose logfile logs-max:10 dir:/data/projects/minefy-tcp-techlead/.npm/_logs/2026-02-28T02_42_36_818Z-
+10 verbose logfile /data/projects/minefy-tcp-techlead/.npm/_logs/2026-02-28T02_42_36_818Z-debug-0.log
+11 silly logfile start cleaning logs, removing 1 files
+12 silly packumentCache heap:4345298944 maxSize:1086324736 maxEntrySize:543162368
+13 silly logfile done cleaning log files
+14 silly idealTree buildDeps
+15 verbose shrinkwrap failed to load node_modules/.package-lock.json out of date, updated: node_modules
+16 silly reify mark retired [
+16 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/eslint',
+16 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/.bin/eslint'
+16 silly reify ]
+17 silly reify mark retired [ '/data/projects/minefy-tcp-techlead/platform/node_modules/express' ]
+18 silly reify mark retired [
+18 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/class-validator'
+18 silly reify ]
+19 silly reify mark retired [
+19 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/graphql-subscriptions'
+19 silly reify ]
+20 silly reify mark retired [ '/data/projects/minefy-tcp-techlead/platform/node_modules/graphql' ]
+21 silly reify mark retired [
+21 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/graphql-query-complexity'
+21 silly reify ]
+22 silly reify mark retired [
+22 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/class-transformer'
+22 silly reify ]
+23 silly reify mark retired [ '/data/projects/minefy-tcp-techlead/platform/node_modules/ioredis' ]
+24 silly reify mark retired [
+24 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/jest',
+24 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/.bin/jest'
+24 silly reify ]
+25 silly reify mark retired [
+25 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/ioredis-mock'
+25 silly reify ]
+26 silly reify mark retired [ '/data/projects/minefy-tcp-techlead/platform/node_modules/passport' ]
+27 silly reify mark retired [ '/data/projects/minefy-tcp-techlead/platform/node_modules/pg' ]
+28 silly reify mark retired [ '/data/projects/minefy-tcp-techlead/platform/node_modules/redis' ]
+29 silly reify mark retired [
+29 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/reflect-metadata'
+29 silly reify ]
+30 silly reify mark retired [ '/data/projects/minefy-tcp-techlead/platform/node_modules/rxjs' ]
+31 silly reify mark retired [
+31 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/passport-jwt'
+31 silly reify ]
+32 silly reify mark retired [
+32 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/socket.io-client'
+32 silly reify ]
+33 silly reify mark retired [
+33 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/ts-jest',
+33 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/.bin/ts-jest'
+33 silly reify ]
+34 silly reify mark retired [
+34 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/socket.io'
+34 silly reify ]
+35 silly reify mark retired [
+35 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/tsconfig-paths'
+35 silly reify ]
+36 silly reify mark retired [
+36 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/typescript',
+36 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/.bin/tsc',
+36 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/.bin/tsserver'
+36 silly reify ]
+37 silly reify mark retired [
+37 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/ts-node',
+37 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/.bin/ts-node',
+37 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/.bin/ts-node-cwd',
+37 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/.bin/ts-node-esm',
+37 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/.bin/ts-node-script',
+37 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/.bin/ts-node-transpile-only',
+37 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/.bin/ts-script'
+37 silly reify ]
+38 silly reify mark retired [
+38 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/typeorm',
+38 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/.bin/typeorm',
+38 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/.bin/typeorm-ts-node-commonjs',
+38 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/.bin/typeorm-ts-node-esm'
+38 silly reify ]
+39 silly reify mark retired [ '/data/projects/minefy-tcp-techlead/platform/node_modules/bcrypt' ]
+40 silly reify mark retired [
+40 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@nestjs/common'
+40 silly reify ]
+41 silly reify mark retired [
+41 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@apollo/server'
+41 silly reify ]
+42 silly reify mark retired [
+42 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@nestjs/core'
+42 silly reify ]
+43 silly reify mark retired [
+43 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@nestjs/apollo'
+43 silly reify ]
+44 silly reify mark retired [
+44 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@nestjs/config'
+44 silly reify ]
+45 silly reify mark retired [
+45 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@nestjs/graphql'
+45 silly reify ]
+46 silly reify mark retired [
+46 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@nestjs/mapped-types'
+46 silly reify ]
+47 silly reify mark retired [
+47 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@nestjs/jwt'
+47 silly reify ]
+48 silly reify mark retired [
+48 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@nestjs/platform-express'
+48 silly reify ]
+49 silly reify mark retired [
+49 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@nestjs/testing'
+49 silly reify ]
+50 silly reify mark retired [
+50 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@nestjs/passport'
+50 silly reify ]
+51 silly reify mark retired [
+51 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@nestjs/throttler'
+51 silly reify ]
+52 silly reify mark retired [
+52 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@nestjs/platform-socket.io'
+52 silly reify ]
+53 silly reify mark retired [
+53 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@nestjs/typeorm'
+53 silly reify ]
+54 silly reify mark retired [
+54 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@nestjs/websockets'
+54 silly reify ]
+55 silly reify mark retired [
+55 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@types/express'
+55 silly reify ]
+56 silly reify mark retired [
+56 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@types/jest'
+56 silly reify ]
+57 silly reify mark retired [
+57 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@types/node'
+57 silly reify ]
+58 silly reify mark retired [
+58 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@types/bcrypt'
+58 silly reify ]
+59 silly reify mark retired [
+59 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@types/passport-jwt'
+59 silly reify ]
+60 silly reify mark retired [
+60 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@types/pg'
+60 silly reify ]
+61 silly reify mark retired [
+61 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@typescript-eslint/eslint-plugin'
+61 silly reify ]
+62 silly reify mark retired [
+62 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@types/ws'
+62 silly reify ]
+63 silly reify mark retired [
+63 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@typescript-eslint/parser'
+63 silly reify ]
+64 silly reify moves {
+64 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/eslint': '/data/projects/minefy-tcp-techlead/platform/node_modules/.eslint-C35W5GaF',
+64 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/.bin/eslint': '/data/projects/minefy-tcp-techlead/platform/node_modules/.bin/.eslint-wkxkXwqD',
+64 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/express': '/data/projects/minefy-tcp-techlead/platform/node_modules/.express-KgiQDZtt',
+64 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/class-validator': '/data/projects/minefy-tcp-techlead/platform/node_modules/.class-validator-axBUJvG0',
+64 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/graphql-subscriptions': '/data/projects/minefy-tcp-techlead/platform/node_modules/.graphql-subscriptions-6YFxjmCs',
+64 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/graphql': '/data/projects/minefy-tcp-techlead/platform/node_modules/.graphql-b7fLvjuO',
+64 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/graphql-query-complexity': '/data/projects/minefy-tcp-techlead/platform/node_modules/.graphql-query-complexity-Sn4lAJDj',
+64 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/class-transformer': '/data/projects/minefy-tcp-techlead/platform/node_modules/.class-transformer-U9c4YEyk',
+64 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/ioredis': '/data/projects/minefy-tcp-techlead/platform/node_modules/.ioredis-8nVZNxxp',
+64 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/jest': '/data/projects/minefy-tcp-techlead/platform/node_modules/.jest-CySXBez4',
+64 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/.bin/jest': '/data/projects/minefy-tcp-techlead/platform/node_modules/.bin/.jest-oUDBuQ9a',
+64 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/ioredis-mock': '/data/projects/minefy-tcp-techlead/platform/node_modules/.ioredis-mock-p9V1FqRT',
+64 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/passport': '/data/projects/minefy-tcp-techlead/platform/node_modules/.passport-98uukPNa',
+64 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/pg': '/data/projects/minefy-tcp-techlead/platform/node_modules/.pg-0WQcyfpA',
+64 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/redis': '/data/projects/minefy-tcp-techlead/platform/node_modules/.redis-BhoWaTRC',
+64 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/reflect-metadata': '/data/projects/minefy-tcp-techlead/platform/node_modules/.reflect-metadata-xQw6CcBP',
+64 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/rxjs': '/data/projects/minefy-tcp-techlead/platform/node_modules/.rxjs-qe8ZKw0W',
+64 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/passport-jwt': '/data/projects/minefy-tcp-techlead/platform/node_modules/.passport-jwt-vO5XCPaY',
+64 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/socket.io-client': '/data/projects/minefy-tcp-techlead/platform/node_modules/.socket.io-client-mP6DCvfA',
+64 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/ts-jest': '/data/projects/minefy-tcp-techlead/platform/node_modules/.ts-jest-kyX4SsjZ',
+64 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/.bin/ts-jest': '/data/projects/minefy-tcp-techlead/platform/node_modules/.bin/.ts-jest-JdQqbEO4',
+64 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/socket.io': '/data/projects/minefy-tcp-techlead/platform/node_modules/.socket.io-IFrUPcfd',
+64 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/tsconfig-paths': '/data/projects/minefy-tcp-techlead/platform/node_modules/.tsconfig-paths-k9maSjUm',
+64 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/typescript': '/data/projects/minefy-tcp-techlead/platform/node_modules/.typescript-RquRX37V',
+64 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/.bin/tsc': '/data/projects/minefy-tcp-techlead/platform/node_modules/.bin/.tsc-WGG9LcPl',
+64 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/.bin/tsserver': '/data/projects/minefy-tcp-techlead/platform/node_modules/.bin/.tsserver-B8WhQZLC',
+64 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/ts-node': '/data/projects/minefy-tcp-techlead/platform/node_modules/.ts-node-VsvUo7Dr',
+64 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/.bin/ts-node': '/data/projects/minefy-tcp-techlead/platform/node_modules/.bin/.ts-node-T6IT5Yfo',
+64 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/.bin/ts-node-cwd': '/data/projects/minefy-tcp-techlead/platform/node_modules/.bin/.ts-node-cwd-P2tZUsfz',
+64 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/.bin/ts-node-esm': '/data/projects/minefy-tcp-techlead/platform/node_modules/.bin/.ts-node-esm-mzerQgn1',
+64 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/.bin/ts-node-script': '/data/projects/minefy-tcp-techlead/platform/node_modules/.bin/.ts-node-script-RceCusEH',
+64 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/.bin/ts-node-transpile-only': '/data/projects/minefy-tcp-techlead/platform/node_modules/.bin/.ts-node-transpile-only-k9ax4ANY',
+64 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/.bin/ts-script': '/data/projects/minefy-tcp-techlead/platform/node_modules/.bin/.ts-script-bzCMlbw8',
+64 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/typeorm': '/data/projects/minefy-tcp-techlead/platform/node_modules/.typeorm-FL4LfNLU',
+64 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/.bin/typeorm': '/data/projects/minefy-tcp-techlead/platform/node_modules/.bin/.typeorm-EnIcTWI1',
+64 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/.bin/typeorm-ts-node-commonjs': '/data/projects/minefy-tcp-techlead/platform/node_modules/.bin/.typeorm-ts-node-commonjs-3Qy57sjJ',
+64 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/.bin/typeorm-ts-node-esm': '/data/projects/minefy-tcp-techlead/platform/node_modules/.bin/.typeorm-ts-node-esm-HVIx8JF3',
+64 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/bcrypt': '/data/projects/minefy-tcp-techlead/platform/node_modules/.bcrypt-MWwEd0UA',
+64 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@nestjs/common': '/data/projects/minefy-tcp-techlead/platform/node_modules/@nestjs/.common-8LJgeTxF',
+64 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@apollo/server': '/data/projects/minefy-tcp-techlead/platform/node_modules/@apollo/.server-YSFbVOsy',
+64 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@nestjs/core': '/data/projects/minefy-tcp-techlead/platform/node_modules/@nestjs/.core-mVMm0u2K',
+64 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@nestjs/apollo': '/data/projects/minefy-tcp-techlead/platform/node_modules/@nestjs/.apollo-xTGvbmZl',
+64 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@nestjs/config': '/data/projects/minefy-tcp-techlead/platform/node_modules/@nestjs/.config-FyVdgZgJ',
+64 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@nestjs/graphql': '/data/projects/minefy-tcp-techlead/platform/node_modules/@nestjs/.graphql-WdEvs6Ut',
+64 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@nestjs/mapped-types': '/data/projects/minefy-tcp-techlead/platform/node_modules/@nestjs/.mapped-types-7NRDOmJm',
+64 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@nestjs/jwt': '/data/projects/minefy-tcp-techlead/platform/node_modules/@nestjs/.jwt-qZiIWOXY',
+64 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@nestjs/platform-express': '/data/projects/minefy-tcp-techlead/platform/node_modules/@nestjs/.platform-express-TCNjndev',
+64 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@nestjs/testing': '/data/projects/minefy-tcp-techlead/platform/node_modules/@nestjs/.testing-SLl4IraC',
+64 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@nestjs/passport': '/data/projects/minefy-tcp-techlead/platform/node_modules/@nestjs/.passport-YGU5jKGu',
+64 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@nestjs/throttler': '/data/projects/minefy-tcp-techlead/platform/node_modules/@nestjs/.throttler-Tdcd24y5',
+64 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@nestjs/platform-socket.io': '/data/projects/minefy-tcp-techlead/platform/node_modules/@nestjs/.platform-socket.io-SsDUrhFQ',
+64 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@nestjs/typeorm': '/data/projects/minefy-tcp-techlead/platform/node_modules/@nestjs/.typeorm-vw3M0lZR',
+64 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@nestjs/websockets': '/data/projects/minefy-tcp-techlead/platform/node_modules/@nestjs/.websockets-4XQ6Czvd',
+64 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@types/express': '/data/projects/minefy-tcp-techlead/platform/node_modules/@types/.express-NcyiJYXW',
+64 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@types/jest': '/data/projects/minefy-tcp-techlead/platform/node_modules/@types/.jest-lJb8H0jc',
+64 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@types/node': '/data/projects/minefy-tcp-techlead/platform/node_modules/@types/.node-1wfwrEw2',
+64 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@types/bcrypt': '/data/projects/minefy-tcp-techlead/platform/node_modules/@types/.bcrypt-FV11VgsW',
+64 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@types/passport-jwt': '/data/projects/minefy-tcp-techlead/platform/node_modules/@types/.passport-jwt-2SnSoD1H',
+64 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@types/pg': '/data/projects/minefy-tcp-techlead/platform/node_modules/@types/.pg-cKfkHlPs',
+64 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@typescript-eslint/eslint-plugin': '/data/projects/minefy-tcp-techlead/platform/node_modules/@typescript-eslint/.eslint-plugin-O0aIbCb1',
+64 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@types/ws': '/data/projects/minefy-tcp-techlead/platform/node_modules/@types/.ws-AgQBoyMu',
+64 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@typescript-eslint/parser': '/data/projects/minefy-tcp-techlead/platform/node_modules/@typescript-eslint/.parser-KWIioiqB'
+64 silly reify }
+65 silly audit bulk request {
+65 silly audit   '@apollo/cache-control-types': [ '1.0.3' ],
+65 silly audit   '@apollo/protobufjs': [ '1.2.7' ],
+65 silly audit   '@apollo/server': [ '4.13.0' ],
+65 silly audit   '@apollo/server-gateway-interface': [ '1.1.1' ],
+65 silly audit   '@apollo/server-plugin-landing-page-graphql-playground': [ '4.0.0' ],
+65 silly audit   '@graphql-tools/merge': [ '8.4.2', '9.0.11' ],
+65 silly audit   '@graphql-tools/schema': [ '9.0.19', '10.0.10' ],
+65 silly audit   '@graphql-tools/utils': [ '9.2.1', '10.6.1' ],
+65 silly audit   'content-disposition': [ '0.5.4', '1.0.1' ],
+65 silly audit   'cookie-signature': [ '1.0.7', '1.2.2' ],
+65 silly audit   express: [ '4.22.1', '5.2.1' ],
+65 silly audit   finalhandler: [ '1.3.2', '2.1.1' ],
+65 silly audit   fresh: [ '0.5.2', '2.0.0' ],
+65 silly audit   'lru-cache': [ '7.18.3', '5.1.1', '10.4.3' ],
+65 silly audit   'merge-descriptors': [ '1.0.3', '2.0.0' ],
+65 silly audit   ms: [ '2.1.3', '2.0.0' ],
+65 silly audit   'path-to-regexp': [ '0.1.12', '3.3.0', '8.3.0' ],
+65 silly audit   send: [ '0.19.2', '1.2.1' ],
+65 silly audit   'serve-static': [ '1.16.3', '2.2.1' ],
+65 silly audit   '@apollo/usage-reporting-protobuf': [ '4.1.1' ],
+65 silly audit   '@apollo/utils.createhash': [ '2.0.2' ],
+65 silly audit   '@apollo/utils.dropunuseddefinitions': [ '2.0.1' ],
+65 silly audit   '@apollo/utils.fetcher': [ '2.0.1' ],
+65 silly audit   '@apollo/utils.isnodelike': [ '2.0.1' ],
+65 silly audit   '@apollo/utils.keyvaluecache': [ '2.1.1' ],
+65 silly audit   '@apollo/utils.logger': [ '2.0.1' ],
+65 silly audit   '@apollo/utils.printwithreducedwhitespace': [ '2.0.1' ],
+65 silly audit   '@apollo/utils.removealiases': [ '2.0.1' ],
+65 silly audit   '@apollo/utils.sortast': [ '2.0.1' ],
+65 silly audit   '@apollo/utils.stripsensitiveliterals': [ '2.0.1' ],
+65 silly audit   '@apollo/utils.usagereporting': [ '2.1.0' ],
+65 silly audit   '@apollo/utils.withrequired': [ '2.0.1' ],
+65 silly audit   '@apollographql/graphql-playground-html': [ '1.6.29' ],
+65 silly audit   '@babel/code-frame': [ '7.29.0' ],
+65 silly audit   '@babel/compat-data': [ '7.29.0' ],
+65 silly audit   '@babel/core': [ '7.29.0' ],
+65 silly audit   debug: [ '4.4.3', '2.6.9' ],
+65 silly audit   semver: [ '6.3.1', '7.7.4' ],
+65 silly audit   '@babel/generator': [ '7.29.1' ],
+65 silly audit   '@jridgewell/trace-mapping': [ '0.3.31', '0.3.9' ],
+65 silly audit   '@babel/helper-compilation-targets': [ '7.28.6' ],
+65 silly audit   '@babel/helper-globals': [ '7.28.0' ],
+65 silly audit   '@babel/helper-module-imports': [ '7.28.6' ],
+65 silly audit   '@babel/helper-module-transforms': [ '7.28.6' ],
+65 silly audit   '@babel/helper-plugin-utils': [ '7.28.6' ],
+65 silly audit   '@babel/helper-string-parser': [ '7.27.1' ],
+65 silly audit   '@babel/helper-validator-identifier': [ '7.28.5' ],
+65 silly audit   '@babel/helper-validator-option': [ '7.27.1' ],
+65 silly audit   '@babel/helpers': [ '7.28.6' ],
+65 silly audit   '@babel/parser': [ '7.29.0' ],
+65 silly audit   '@babel/plugin-syntax-async-generators': [ '7.8.4' ],
+65 silly audit   '@babel/plugin-syntax-bigint': [ '7.8.3' ],
+65 silly audit   '@babel/plugin-syntax-class-properties': [ '7.12.13' ],
+65 silly audit   '@babel/plugin-syntax-class-static-block': [ '7.14.5' ],
+65 silly audit   '@babel/plugin-syntax-import-attributes': [ '7.28.6' ],
+65 silly audit   '@babel/plugin-syntax-import-meta': [ '7.10.4' ],
+65 silly audit   '@babel/plugin-syntax-json-strings': [ '7.8.3' ],
+65 silly audit   '@babel/plugin-syntax-jsx': [ '7.28.6' ],
+65 silly audit   '@babel/plugin-syntax-logical-assignment-operators': [ '7.10.4' ],
+65 silly audit   '@babel/plugin-syntax-nullish-coalescing-operator': [ '7.8.3' ],
+65 silly audit   '@babel/plugin-syntax-numeric-separator': [ '7.10.4' ],
+65 silly audit   '@babel/plugin-syntax-object-rest-spread': [ '7.8.3' ],
+65 silly audit   '@babel/plugin-syntax-optional-catch-binding': [ '7.8.3' ],
+65 silly audit   '@babel/plugin-syntax-optional-chaining': [ '7.8.3' ],
+65 silly audit   '@babel/plugin-syntax-private-property-in-object': [ '7.14.5' ],
+65 silly audit   '@babel/plugin-syntax-top-level-await': [ '7.14.5' ],
+65 silly audit   '@babel/plugin-syntax-typescript': [ '7.28.6' ],
+65 silly audit   '@babel/template': [ '7.28.6' ],
+65 silly audit   '@babel/traverse': [ '7.29.0' ],
+65 silly audit   '@babel/types': [ '7.29.0' ],
+65 silly audit   '@bcoe/v8-coverage': [ '0.2.3' ],
+65 silly audit   '@borewit/text-codec': [ '0.2.1' ],
+65 silly audit   '@cspotcode/source-map-support': [ '0.8.1' ],
+65 silly audit   '@emnapi/core': [ '1.8.1' ],
+65 silly audit   '@emnapi/runtime': [ '1.8.1' ],
+65 silly audit   '@emnapi/wasi-threads': [ '1.1.0' ],
+65 silly audit   '@eslint-community/eslint-utils': [ '4.9.1' ],
+65 silly audit   '@eslint-community/regexpp': [ '4.12.2' ],
+65 silly audit   '@eslint/eslintrc': [ '2.1.4' ],
+65 silly audit   'balanced-match': [ '1.0.2', '4.0.4' ],
+65 silly audit   'brace-expansion': [ '1.1.12', '2.0.2', '5.0.3' ],
+65 silly audit   minimatch: [ '3.1.5', '9.0.3', '9.0.7' ],
+65 silly audit   '@eslint/js': [ '8.57.1' ],
+65 silly audit   '@graphql-typed-document-node/core': [ '3.2.0' ],
+65 silly audit   '@humanwhocodes/config-array': [ '0.13.0' ],
+65 silly audit   '@humanwhocodes/module-importer': [ '1.0.1' ],
+65 silly audit   '@humanwhocodes/object-schema': [ '2.0.3' ],
+65 silly audit   '@ioredis/commands': [ '1.5.0' ],
+65 silly audit   '@isaacs/cliui': [ '8.0.2' ],
+65 silly audit   '@istanbuljs/load-nyc-config': [ '1.1.0' ],
+65 silly audit   argparse: [ '1.0.10', '2.0.1' ],
+65 silly audit   'find-up': [ '4.1.0', '5.0.0' ],
+65 silly audit   'js-yaml': [ '3.14.2', '4.1.1' ],
+65 silly audit   'locate-path': [ '5.0.0', '6.0.0' ],
+65 silly audit   'p-limit': [ '2.3.0', '3.1.0' ],
+65 silly audit   'p-locate': [ '4.1.0', '5.0.0' ],
+65 silly audit   'resolve-from': [ '5.0.0', '4.0.0' ],
+65 silly audit   '@istanbuljs/schema': [ '0.1.3' ],
+65 silly audit   '@jest/console': [ '30.2.0' ],
+65 silly audit   '@jest/core': [ '30.2.0' ],
+65 silly audit   '@jest/diff-sequences': [ '30.0.1' ],
+65 silly audit   '@jest/environment': [ '30.2.0' ],
+65 silly audit   '@jest/expect': [ '30.2.0' ],
+65 silly audit   '@jest/expect-utils': [ '30.2.0' ],
+65 silly audit   '@jest/fake-timers': [ '30.2.0' ],
+65 silly audit   '@jest/get-type': [ '30.1.0' ],
+65 silly audit   '@jest/globals': [ '30.2.0' ],
+65 silly audit   '@jest/pattern': [ '30.0.1' ],
+65 silly audit   '@jest/reporters': [ '30.2.0' ],
+65 silly audit   '@jest/schemas': [ '30.0.5' ],
+65 silly audit   '@jest/snapshot-utils': [ '30.2.0' ],
+65 silly audit   '@jest/source-map': [ '30.0.1' ],
+65 silly audit   '@jest/test-result': [ '30.2.0' ],
+65 silly audit   '@jest/test-sequencer': [ '30.2.0' ],
+65 silly audit   '@jest/transform': [ '30.2.0' ],
+65 silly audit   '@jest/types': [ '30.2.0' ],
+65 silly audit   '@jridgewell/gen-mapping': [ '0.3.13' ],
+65 silly audit   '@jridgewell/remapping': [ '2.3.5' ],
+65 silly audit   '@jridgewell/resolve-uri': [ '3.1.2' ],
+65 silly audit   '@jridgewell/sourcemap-codec': [ '1.5.5' ],
+65 silly audit   '@lukeed/csprng': [ '1.1.0' ],
+65 silly audit   '@napi-rs/wasm-runtime': [ '0.2.12' ],
+65 silly audit   '@nestjs/apollo': [ '12.2.2' ],
+65 silly audit   '@nestjs/common': [ '10.4.22' ],
+65 silly audit   '@nestjs/config': [ '3.3.0' ],
+65 silly audit   '@nestjs/core': [ '10.4.22' ],
+65 silly audit   '@nestjs/graphql': [ '12.2.2' ],
+65 silly audit   '@nestjs/mapped-types': [ '2.0.6', '2.1.0' ],
+65 silly audit   'fast-glob': [ '3.3.2', '3.3.3' ],
+65 silly audit   'glob-parent': [ '5.1.2', '6.0.2' ],
+65 silly audit   uuid: [ '11.0.3', '11.1.0', '9.0.1' ],
+65 silly audit   ws: [ '8.18.0', '7.5.10', '8.18.3' ],
+65 silly audit   '@nestjs/jwt': [ '11.0.2' ],
+65 silly audit   '@nestjs/passport': [ '11.0.5' ],
+65 silly audit   '@nestjs/platform-express': [ '10.4.22' ],
+65 silly audit   '@nestjs/platform-socket.io': [ '11.1.14' ],
+65 silly audit   '@nestjs/testing': [ '11.1.14' ],
+65 silly audit   '@nestjs/throttler': [ '6.5.0' ],
+65 silly audit   '@nestjs/typeorm': [ '10.0.2' ],
+65 silly audit   '@nestjs/websockets': [ '11.1.14' ],
+65 silly audit   '@nodelib/fs.scandir': [ '2.1.5' ],
+65 silly audit   '@nodelib/fs.stat': [ '2.0.5' ],
+65 silly audit   '@nodelib/fs.walk': [ '1.2.8' ],
+65 silly audit   '@nuxtjs/opencollective': [ '0.3.2' ],
+65 silly audit   '@pkgjs/parseargs': [ '0.11.0' ],
+65 silly audit   '@pkgr/core': [ '0.2.9' ],
+65 silly audit   '@protobufjs/aspromise': [ '1.1.2' ],
+65 silly audit   '@protobufjs/base64': [ '1.1.2' ],
+65 silly audit   '@protobufjs/codegen': [ '2.0.4' ],
+65 silly audit   '@protobufjs/eventemitter': [ '1.1.0' ],
+65 silly audit   '@protobufjs/fetch': [ '1.1.0' ],
+65 silly audit   '@protobufjs/float': [ '1.0.2' ],
+65 silly audit   '@protobufjs/inquire': [ '1.1.0' ],
+65 silly audit   '@protobufjs/path': [ '1.1.2' ],
+65 silly audit   '@protobufjs/pool': [ '1.1.0' ],
+65 silly audit   '@protobufjs/utf8': [ '1.1.0' ],
+65 silly audit   '@redis/bloom': [ '5.11.0' ],
+65 silly audit   '@redis/client': [ '5.11.0' ],
+65 silly audit   '@redis/json': [ '5.11.0' ],
+65 silly audit   '@redis/search': [ '5.11.0' ],
+65 silly audit   '@redis/time-series': [ '5.11.0' ],
+65 silly audit   '@sinclair/typebox': [ '0.34.48' ],
+65 silly audit   '@sinonjs/commons': [ '3.0.1' ],
+65 silly audit   '@sinonjs/fake-timers': [ '13.0.5' ],
+65 silly audit   '@socket.io/component-emitter': [ '3.1.2' ],
+65 silly audit   '@sqltools/formatter': [ '1.2.5' ],
+65 silly audit   '@tokenizer/inflate': [ '0.2.7' ],
+65 silly audit   '@tokenizer/token': [ '0.3.0' ],
+65 silly audit   '@tsconfig/node10': [ '1.0.12' ],
+65 silly audit   '@tsconfig/node12': [ '1.0.11' ],
+65 silly audit   '@tsconfig/node14': [ '1.0.3' ],
+65 silly audit   '@tsconfig/node16': [ '1.0.4' ],
+65 silly audit   '@tybys/wasm-util': [ '0.10.1' ],
+65 silly audit   '@types/babel__core': [ '7.20.5' ],
+65 silly audit   '@types/babel__generator': [ '7.27.0' ],
+65 silly audit   '@types/babel__template': [ '7.4.4' ],
+65 silly audit   '@types/babel__traverse': [ '7.28.0' ],
+65 silly audit   '@types/bcrypt': [ '6.0.0' ],
+65 silly audit   '@types/body-parser': [ '1.19.6' ],
+65 silly audit   '@types/connect': [ '3.4.38' ],
+65 silly audit   '@types/cors': [ '2.8.19' ],
+65 silly audit   '@types/express': [ '4.17.25' ],
+65 silly audit   '@types/express-serve-static-core': [ '4.19.8' ],
+65 silly audit   '@types/http-errors': [ '2.0.5' ],
+65 silly audit   '@types/istanbul-lib-coverage': [ '2.0.6' ],
+65 silly audit   '@types/istanbul-lib-report': [ '3.0.3' ],
+65 silly audit   '@types/istanbul-reports': [ '3.0.4' ],
+65 silly audit   '@types/jest': [ '30.0.0' ],
+65 silly audit   '@types/json-schema': [ '7.0.15' ],
+65 silly audit   '@types/jsonwebtoken': [ '9.0.10' ],
+65 silly audit   '@types/long': [ '4.0.2' ],
+65 silly audit   '@types/mime': [ '1.3.5' ],
+65 silly audit   '@types/ms': [ '2.1.0' ],
+65 silly audit   '@types/node': [ '22.19.11' ],
+65 silly audit   '@types/node-fetch': [ '2.6.13' ],
+65 silly audit   '@types/passport': [ '1.0.17' ],
+65 silly audit   '@types/passport-jwt': [ '4.0.1' ],
+65 silly audit   '@types/passport-strategy': [ '0.2.38' ],
+65 silly audit   '@types/pg': [ '8.16.0' ],
+65 silly audit   '@types/qs': [ '6.14.0' ],
+65 silly audit   '@types/range-parser': [ '1.2.7' ],
+65 silly audit   '@types/semver': [ '7.7.1' ],
+65 silly audit   '@types/send': [ '1.2.1', '0.17.6' ],
+65 silly audit   '@types/serve-static': [ '1.15.10' ],
+65 silly audit   '@types/stack-utils': [ '2.0.3' ],
+65 silly audit   '@types/validator': [ '13.15.10' ],
+65 silly audit   '@types/ws': [ '8.18.1' ],
+65 silly audit   '@types/yargs': [ '17.0.35' ],
+65 silly audit   '@types/yargs-parser': [ '21.0.3' ],
+65 silly audit   '@typescript-eslint/eslint-plugin': [ '6.21.0' ],
+65 silly audit   '@typescript-eslint/parser': [ '6.21.0' ],
+65 silly audit   '@typescript-eslint/scope-manager': [ '6.21.0' ],
+65 silly audit   '@typescript-eslint/type-utils': [ '6.21.0' ],
+65 silly audit   '@typescript-eslint/types': [ '6.21.0' ],
+65 silly audit   '@typescript-eslint/typescript-estree': [ '6.21.0' ],
+65 silly audit   '@typescript-eslint/utils': [ '6.21.0' ],
+65 silly audit   '@typescript-eslint/visitor-keys': [ '6.21.0' ],
+65 silly audit   '@ungap/structured-clone': [ '1.3.0' ],
+65 silly audit   '@unrs/resolver-binding-android-arm-eabi': [ '1.11.1' ],
+65 silly audit   '@unrs/resolver-binding-android-arm64': [ '1.11.1' ],
+65 silly audit   '@unrs/resolver-binding-darwin-arm64': [ '1.11.1' ],
+65 silly audit   '@unrs/resolver-binding-darwin-x64': [ '1.11.1' ],
+65 silly audit   '@unrs/resolver-binding-freebsd-x64': [ '1.11.1' ],
+65 silly audit   '@unrs/resolver-binding-linux-arm-gnueabihf': [ '1.11.1' ],
+65 silly audit   '@unrs/resolver-binding-linux-arm-musleabihf': [ '1.11.1' ],
+65 silly audit   '@unrs/resolver-binding-linux-arm64-gnu': [ '1.11.1' ],
+65 silly audit   '@unrs/resolver-binding-linux-arm64-musl': [ '1.11.1' ],
+65 silly audit   '@unrs/resolver-binding-linux-ppc64-gnu': [ '1.11.1' ],
+65 silly audit   '@unrs/resolver-binding-linux-riscv64-gnu': [ '1.11.1' ],
+65 silly audit   '@unrs/resolver-binding-linux-riscv64-musl': [ '1.11.1' ],
+65 silly audit   '@unrs/resolver-binding-linux-s390x-gnu': [ '1.11.1' ],
+65 silly audit   '@unrs/resolver-binding-linux-x64-gnu': [ '1.11.1' ],
+65 silly audit   '@unrs/resolver-binding-linux-x64-musl': [ '1.11.1' ],
+65 silly audit   '@unrs/resolver-binding-wasm32-wasi': [ '1.11.1' ],
+65 silly audit   '@unrs/resolver-binding-win32-arm64-msvc': [ '1.11.1' ],
+65 silly audit   '@unrs/resolver-binding-win32-ia32-msvc': [ '1.11.1' ],
+65 silly audit   '@unrs/resolver-binding-win32-x64-msvc': [ '1.11.1' ],
+65 silly audit   accepts: [ '1.3.8', '2.0.0' ],
+65 silly audit   acorn: [ '8.16.0' ],
+65 silly audit   'acorn-jsx': [ '5.3.2' ],
+65 silly audit   'acorn-walk': [ '8.3.5' ],
+65 silly audit   ajv: [ '6.14.0' ],
+65 silly audit   'ansi-escapes': [ '4.3.2' ],
+65 silly audit   'type-fest': [ '0.21.3', '4.41.0', '0.20.2' ],
+65 silly audit   'ansi-regex': [ '6.2.2', '5.0.1' ],
+65 silly audit   'ansi-styles': [ '4.3.0', '5.2.0', '6.2.3' ],
+65 silly audit   ansis: [ '4.2.0' ],
+65 silly audit   anymatch: [ '3.1.3' ],
+65 silly audit   'app-root-path': [ '3.1.0' ],
+65 silly audit   'append-field': [ '1.0.0' ],
+65 silly audit   arg: [ '4.1.3' ],
+65 silly audit   'array-flatten': [ '1.1.1' ],
+65 silly audit   'array-union': [ '2.1.0' ],
+65 silly audit   'async-retry': [ '1.3.3' ],
+65 silly audit   asynckit: [ '0.4.0' ],
+65 silly audit   'available-typed-arrays': [ '1.0.7' ],
+65 silly audit   'babel-jest': [ '30.2.0' ],
+65 silly audit   'babel-plugin-istanbul': [ '7.0.1' ],
+65 silly audit   'babel-plugin-jest-hoist': [ '30.2.0' ],
+65 silly audit   'babel-preset-current-node-syntax': [ '1.2.0' ],
+65 silly audit   'babel-preset-jest': [ '30.2.0' ],
+65 silly audit   backo2: [ '1.0.2' ],
+65 silly audit   'base64-js': [ '1.5.1' ],
+65 silly audit   base64id: [ '2.0.0' ],
+65 silly audit   'baseline-browser-mapping': [ '2.10.0' ],
+65 silly audit   bcrypt: [ '6.0.0' ],
+65 silly audit   'body-parser': [ '1.20.4', '2.2.2' ],
+65 silly audit   braces: [ '3.0.3' ],
+65 silly audit   browserslist: [ '4.28.1' ],
+65 silly audit   'bs-logger': [ '0.2.6' ],
+65 silly audit   bser: [ '2.1.1' ],
+65 silly audit   buffer: [ '6.0.3' ],
+65 silly audit   'buffer-equal-constant-time': [ '1.0.1' ],
+65 silly audit   'buffer-from': [ '1.1.2' ],
+65 silly audit   busboy: [ '1.6.0' ],
+65 silly audit   bytes: [ '3.1.2' ],
+65 silly audit   'call-bind': [ '1.0.8' ],
+65 silly audit   'call-bind-apply-helpers': [ '1.0.2' ],
+65 silly audit   'call-bound': [ '1.0.4' ],
+65 silly audit   callsites: [ '3.1.0' ],
+65 silly audit   camelcase: [ '5.3.1', '6.3.0' ],
+65 silly audit   'caniuse-lite': [ '1.0.30001774' ],
+65 silly audit   chalk: [ '4.1.2' ],
+65 silly audit   'char-regex': [ '1.0.2' ],
+65 silly audit   chokidar: [ '4.0.1' ],
+65 silly audit   'ci-info': [ '4.4.0' ],
+65 silly audit   'cjs-module-lexer': [ '2.2.0' ],
+65 silly audit   'class-transformer': [ '0.5.1' ],
+65 silly audit   'class-validator': [ '0.14.3' ],
+65 silly audit   cliui: [ '8.0.1' ],
+65 silly audit   'emoji-regex': [ '8.0.0', '9.2.2' ],
+65 silly audit   'string-width': [ '4.2.3', '5.1.2' ],
+65 silly audit   'strip-ansi': [ '6.0.1', '7.1.2' ],
+65 silly audit   'wrap-ansi': [ '7.0.0', '8.1.0' ],
+65 silly audit   'cluster-key-slot': [ '1.1.2' ],
+65 silly audit   co: [ '4.6.0' ],
+65 silly audit   'collect-v8-coverage': [ '1.0.3' ],
+65 silly audit   'color-convert': [ '2.0.1' ],
+65 silly audit   'color-name': [ '1.1.4' ],
+65 silly audit   'combined-stream': [ '1.0.8' ],
+65 silly audit   commander: [ '2.20.3' ],
+65 silly audit   'concat-map': [ '0.0.1' ],
+65 silly audit   'concat-stream': [ '2.0.0' ],
+65 silly audit   consola: [ '2.15.3' ],
+65 silly audit   'content-type': [ '1.0.5' ],
+65 silly audit   'convert-source-map': [ '2.0.0' ],
+65 silly audit   cookie: [ '0.7.2' ],
+65 silly audit   cors: [ '2.8.5' ],
+65 silly audit   'create-require': [ '1.1.1' ],
+65 silly audit   'cross-inspect': [ '1.0.1' ],
+65 silly audit   'cross-spawn': [ '7.0.6' ],
+65 silly audit   cssfilter: [ '0.0.10' ],
+65 silly audit   dataloader: [ '2.2.3' ],
+65 silly audit   dayjs: [ '1.11.19' ],
+65 silly audit   dedent: [ '1.7.1' ],
+65 silly audit   'deep-is': [ '0.1.4' ],
+65 silly audit   deepmerge: [ '4.3.1' ],
+65 silly audit   'define-data-property': [ '1.1.4' ],
+65 silly audit   'delayed-stream': [ '1.0.0' ],
+65 silly audit   denque: [ '2.1.0' ],
+65 silly audit   depd: [ '2.0.0' ],
+65 silly audit   destroy: [ '1.2.0' ],
+65 silly audit   'detect-newline': [ '3.1.0' ],
+65 silly audit   diff: [ '4.0.4' ],
+65 silly audit   'dir-glob': [ '3.0.1' ],
+65 silly audit   doctrine: [ '3.0.0' ],
+65 silly audit   dotenv: [ '16.4.5', '16.6.1' ],
+65 silly audit   'dotenv-expand': [ '10.0.0' ],
+65 silly audit   dset: [ '3.1.4' ],
+65 silly audit   'dunder-proto': [ '1.0.1' ],
+65 silly audit   eastasianwidth: [ '0.2.0' ],
+65 silly audit   'ecdsa-sig-formatter': [ '1.0.11' ],
+65 silly audit   'ee-first': [ '1.1.1' ],
+65 silly audit   'electron-to-chromium': [ '1.5.302' ],
+65 silly audit   emittery: [ '0.13.1' ],
+65 silly audit   encodeurl: [ '2.0.0' ],
+65 silly audit   'engine.io': [ '6.6.5' ],
+65 silly audit   'engine.io-client': [ '6.6.4' ],
+65 silly audit   'engine.io-parser': [ '5.2.3' ],
+65 silly audit   'error-ex': [ '1.3.4' ],
+65 silly audit   'es-define-property': [ '1.0.1' ],
+65 silly audit   'es-errors': [ '1.3.0' ],
+65 silly audit   'es-object-atoms': [ '1.1.1' ],
+65 silly audit   'es-set-tostringtag': [ '2.1.0' ],
+65 silly audit   escalade: [ '3.2.0' ],
+65 silly audit   'escape-html': [ '1.0.3' ],
+65 silly audit   'escape-string-regexp': [ '4.0.0', '2.0.0' ],
+65 silly audit   eslint: [ '8.57.1' ],
+65 silly audit   'eslint-scope': [ '7.2.2' ],
+65 silly audit   'eslint-visitor-keys': [ '3.4.3' ],
+65 silly audit   espree: [ '9.6.1' ],
+65 silly audit   esprima: [ '4.0.1' ],
+65 silly audit   esquery: [ '1.7.0' ],
+65 silly audit   esrecurse: [ '4.3.0' ],
+65 silly audit   estraverse: [ '5.3.0' ],
+65 silly audit   esutils: [ '2.0.3' ],
+65 silly audit   etag: [ '1.8.1' ],
+65 silly audit   eventemitter3: [ '3.1.2' ],
+65 silly audit   execa: [ '5.1.1' ],
+65 silly audit   'signal-exit': [ '3.0.7', '4.1.0' ],
+65 silly audit   'exit-x': [ '0.2.2' ],
+65 silly audit   expect: [ '30.2.0' ],
+65 silly audit   'iconv-lite': [ '0.7.2', '0.4.24' ],
+65 silly audit   'media-typer': [ '1.1.0', '0.3.0' ],
+65 silly audit   'mime-db': [ '1.54.0', '1.52.0' ],
+65 silly audit   'mime-types': [ '3.0.2', '2.1.35' ],
+65 silly audit   negotiator: [ '1.0.0', '0.6.3' ],
+65 silly audit   'raw-body': [ '3.0.2', '2.5.3' ],
+65 silly audit   'type-is': [ '2.0.1', '1.6.18' ],
+65 silly audit   'fast-deep-equal': [ '3.1.3' ],
+65 silly audit   'fast-json-stable-stringify': [ '2.1.0' ],
+65 silly audit   'fast-levenshtein': [ '2.0.6' ],
+65 silly audit   'fast-safe-stringify': [ '2.1.1' ],
+65 silly audit   fastq: [ '1.20.1' ],
+65 silly audit   'fb-watchman': [ '2.0.2' ],
+65 silly audit   fengari: [ '0.1.5' ],
+65 silly audit   'fengari-interop': [ '0.1.4' ],
+65 silly audit   'sprintf-js': [ '1.1.3', '1.0.3' ],
+65 silly audit   fflate: [ '0.8.2' ],
+65 silly audit   'file-entry-cache': [ '6.0.1' ],
+65 silly audit   'file-type': [ '20.4.1' ],
+65 silly audit   'fill-range': [ '7.1.1' ],
+65 silly audit   'flat-cache': [ '3.2.0' ],
+65 silly audit   flatted: [ '3.3.3' ],
+65 silly audit   'for-each': [ '0.3.5' ],
+65 silly audit   'foreground-child': [ '3.3.1' ],
+65 silly audit   'form-data': [ '4.0.5' ],
+65 silly audit   forwarded: [ '0.2.0' ],
+65 silly audit   'fs.realpath': [ '1.0.0' ],
+65 silly audit   fsevents: [ '2.3.3' ],
+65 silly audit   'function-bind': [ '1.1.2' ],
+65 silly audit   gensync: [ '1.0.0-beta.2' ],
+65 silly audit   'get-caller-file': [ '2.0.5' ],
+65 silly audit   'get-intrinsic': [ '1.3.0' ],
+65 silly audit   'get-package-type': [ '0.1.0' ],
+65 silly audit   'get-proto': [ '1.0.1' ],
+65 silly audit   'get-stream': [ '6.0.1' ],
+65 silly audit   glob: [ '10.5.0', '7.2.3' ],
+65 silly audit   globals: [ '13.24.0' ],
+65 silly audit   globby: [ '11.1.0' ],
+65 silly audit   gopd: [ '1.2.0' ],
+65 silly audit   'graceful-fs': [ '4.2.11' ],
+65 silly audit   graphemer: [ '1.4.0' ],
+65 silly audit   graphql: [ '16.13.0' ],
+65 silly audit   'graphql-query-complexity': [ '1.1.0' ],
+65 silly audit   'graphql-subscriptions': [ '3.0.0' ],
+65 silly audit   'graphql-tag': [ '2.12.6' ],
+65 silly audit   'graphql-ws': [ '5.16.0' ],
+65 silly audit   handlebars: [ '4.7.8' ],
+65 silly audit   'has-flag': [ '4.0.0' ],
+65 silly audit   'has-property-descriptors': [ '1.0.2' ],
+65 silly audit   'has-symbols': [ '1.1.0' ],
+65 silly audit   'has-tostringtag': [ '1.0.2' ],
+65 silly audit   hasown: [ '2.0.2' ],
+65 silly audit   'html-escaper': [ '2.0.2' ],
+65 silly audit   'http-errors': [ '2.0.1' ],
+65 silly audit   'human-signals': [ '2.1.0' ],
+65 silly audit   ieee754: [ '1.2.1' ],
+65 silly audit   ignore: [ '5.3.2' ],
+65 silly audit   'import-fresh': [ '3.3.1' ],
+65 silly audit   'import-local': [ '3.2.0' ],
+65 silly audit   imurmurhash: [ '0.1.4' ],
+65 silly audit   inflight: [ '1.0.6' ],
+65 silly audit   inherits: [ '2.0.4' ],
+65 silly audit   ioredis: [ '5.9.3' ],
+65 silly audit   'ioredis-mock': [ '5.9.1' ],
+65 silly audit   'ipaddr.js': [ '1.9.1' ],
+65 silly audit   'is-arrayish': [ '0.2.1' ],
+65 silly audit   'is-callable': [ '1.2.7' ],
+65 silly audit   'is-extglob': [ '2.1.1' ],
+65 silly audit   'is-fullwidth-code-point': [ '3.0.0' ],
+65 silly audit   'is-generator-fn': [ '2.1.0' ],
+65 silly audit   'is-glob': [ '4.0.3' ],
+65 silly audit   'is-number': [ '7.0.0' ],
+65 silly audit   'is-path-inside': [ '3.0.3' ],
+65 silly audit   'is-promise': [ '4.0.0' ],
+65 silly audit   'is-stream': [ '2.0.1' ],
+65 silly audit   'is-typed-array': [ '1.1.15' ],
+65 silly audit   isarray: [ '2.0.5' ],
+65 silly audit   isexe: [ '2.0.0' ],
+65 silly audit   'istanbul-lib-coverage': [ '3.2.2' ],
+65 silly audit   'istanbul-lib-instrument': [ '6.0.3' ],
+65 silly audit   'istanbul-lib-report': [ '3.0.1' ],
+65 silly audit   'istanbul-lib-source-maps': [ '5.0.6' ],
+65 silly audit   'istanbul-reports': [ '3.2.0' ],
+65 silly audit   iterall: [ '1.3.0' ],
+65 silly audit   iterare: [ '1.2.1' ],
+65 silly audit   jackspeak: [ '3.4.3' ],
+65 silly audit   jest: [ '30.2.0' ],
+65 silly audit   'jest-changed-files': [ '30.2.0' ],
+65 silly audit   'jest-circus': [ '30.2.0' ],
+65 silly audit   'jest-cli': [ '30.2.0' ],
+65 silly audit   'jest-config': [ '30.2.0' ],
+65 silly audit   'jest-diff': [ '30.2.0' ],
+65 silly audit   'jest-docblock': [ '30.2.0' ],
+65 silly audit   'jest-each': [ '30.2.0' ],
+65 silly audit   'jest-environment-node': [ '30.2.0' ],
+65 silly audit   'jest-haste-map': [ '30.2.0' ],
+65 silly audit   'jest-leak-detector': [ '30.2.0' ],
+65 silly audit   'jest-matcher-utils': [ '30.2.0' ],
+65 silly audit   'jest-message-util': [ '30.2.0' ],
+65 silly audit   'jest-mock': [ '30.2.0' ],
+65 silly audit   'jest-pnp-resolver': [ '1.2.3' ],
+65 silly audit   'jest-regex-util': [ '30.0.1' ],
+65 silly audit   'jest-resolve': [ '30.2.0' ],
+65 silly audit   'jest-resolve-dependencies': [ '30.2.0' ],
+65 silly audit   'jest-runner': [ '30.2.0' ],
+65 silly audit   'jest-runtime': [ '30.2.0' ],
+65 silly audit   'strip-bom': [ '4.0.0', '3.0.0' ],
+65 silly audit   'jest-snapshot': [ '30.2.0' ],
+65 silly audit   'jest-util': [ '30.2.0' ],
+65 silly audit   picomatch: [ '4.0.3', '2.3.1' ],
+65 silly audit   'jest-validate': [ '30.2.0' ],
+65 silly audit   'jest-watcher': [ '30.2.0' ],
+65 silly audit   'jest-worker': [ '30.2.0' ],
+65 silly audit   'supports-color': [ '8.1.1', '7.2.0' ],
+65 silly audit   'js-tokens': [ '4.0.0' ],
+65 silly audit   jsesc: [ '3.1.0' ],
+65 silly audit   'json-buffer': [ '3.0.1' ],
+65 silly audit   'json-parse-even-better-errors': [ '2.3.1' ],
+65 silly audit   'json-schema-traverse': [ '0.4.1' ],
+65 silly audit   'json-stable-stringify-without-jsonify': [ '1.0.1' ],
+65 silly audit   json5: [ '2.2.3' ],
+65 silly audit   jsonwebtoken: [ '9.0.3' ],
+65 silly audit   jwa: [ '2.0.1' ],
+65 silly audit   jws: [ '4.0.1' ],
+65 silly audit   keyv: [ '4.5.4' ],
+65 silly audit   leven: [ '3.1.0' ],
+65 silly audit   levn: [ '0.4.1' ],
+65 silly audit   'libphonenumber-js': [ '1.12.37' ],
+65 silly audit   'lines-and-columns': [ '1.2.4' ],
+65 silly audit   lodash: [ '4.17.21' ],
+65 silly audit   'lodash.defaults': [ '4.2.0' ],
+65 silly audit   'lodash.get': [ '4.4.2' ],
+65 silly audit   'lodash.includes': [ '4.3.0' ],
+65 silly audit   'lodash.isarguments': [ '3.1.0' ],
+65 silly audit   'lodash.isboolean': [ '3.0.3' ],
+65 silly audit   'lodash.isinteger': [ '4.0.4' ],
+65 silly audit   'lodash.isnumber': [ '3.0.3' ],
+65 silly audit   'lodash.isplainobject': [ '4.0.6' ],
+65 silly audit   'lodash.isstring': [ '4.0.1' ],
+65 silly audit   'lodash.memoize': [ '4.1.2' ],
+65 silly audit   'lodash.merge': [ '4.6.2' ],
+65 silly audit   'lodash.omit': [ '4.5.0' ],
+65 silly audit   'lodash.once': [ '4.1.1' ],
+65 silly audit   'lodash.sortby': [ '4.7.0' ],
+65 silly audit   loglevel: [ '1.9.2' ],
+65 silly audit   long: [ '4.0.0' ],
+65 silly audit   'make-dir': [ '4.0.0' ],
+65 silly audit   'make-error': [ '1.3.6' ],
+65 silly audit   makeerror: [ '1.0.12' ],
+65 silly audit   'math-intrinsics': [ '1.1.0' ],
+65 silly audit   'merge-stream': [ '2.0.0' ],
+65 silly audit   merge2: [ '1.4.1' ],
+65 silly audit   methods: [ '1.1.2' ],
+65 silly audit   micromatch: [ '4.0.8' ],
+65 silly audit   mime: [ '1.6.0' ],
+65 silly audit   'mimic-fn': [ '2.1.0' ],
+65 silly audit   minimist: [ '1.2.8' ],
+65 silly audit   minipass: [ '7.1.3' ],
+65 silly audit   mkdirp: [ '0.5.6' ],
+65 silly audit   multer: [ '2.0.2' ],
+65 silly audit   'napi-postinstall': [ '0.3.4' ],
+65 silly audit   'natural-compare': [ '1.4.0' ],
+65 silly audit   'neo-async': [ '2.6.2' ],
+65 silly audit   'node-abort-controller': [ '3.1.1' ],
+65 silly audit   'node-addon-api': [ '8.5.0' ],
+65 silly audit   'node-fetch': [ '2.7.0' ],
+65 silly audit   'node-gyp-build': [ '4.8.4' ],
+65 silly audit   'node-int64': [ '0.4.0' ],
+65 silly audit   'node-releases': [ '2.0.27' ],
+65 silly audit   'normalize-path': [ '3.0.0' ],
+65 silly audit   'npm-run-path': [ '4.0.1' ],
+65 silly audit   'object-assign': [ '4.1.1' ],
+65 silly audit   'object-hash': [ '3.0.0' ],
+65 silly audit   'object-inspect': [ '1.13.4' ],
+65 silly audit   'on-finished': [ '2.4.1' ],
+65 silly audit   once: [ '1.4.0' ],
+65 silly audit   onetime: [ '5.1.2' ],
+65 silly audit   optionator: [ '0.9.4' ],
+65 silly audit   'p-try': [ '2.2.0' ],
+65 silly audit   'package-json-from-dist': [ '1.0.1' ],
+65 silly audit   'parent-module': [ '1.0.1' ],
+65 silly audit   'parse-json': [ '5.2.0' ],
+65 silly audit   parseurl: [ '1.3.3' ],
+65 silly audit   passport: [ '0.7.0' ],
+65 silly audit   'passport-jwt': [ '4.0.1' ],
+65 silly audit   'passport-strategy': [ '1.0.0' ],
+65 silly audit   'path-exists': [ '4.0.0' ],
+65 silly audit   'path-is-absolute': [ '1.0.1' ],
+65 silly audit   'path-key': [ '3.1.1' ],
+65 silly audit   'path-scurry': [ '1.11.1' ],
+65 silly audit   'path-type': [ '4.0.0' ],
+65 silly audit   pause: [ '0.0.1' ],
+65 silly audit   pg: [ '8.18.0' ],
+65 silly audit   'pg-cloudflare': [ '1.3.0' ],
+65 silly audit   'pg-connection-string': [ '2.11.0' ],
+65 silly audit   'pg-int8': [ '1.0.1' ],
+65 silly audit   'pg-pool': [ '3.11.0' ],
+65 silly audit   'pg-protocol': [ '1.11.0' ],
+65 silly audit   'pg-types': [ '2.2.0' ],
+65 silly audit   pgpass: [ '1.0.5' ],
+65 silly audit   picocolors: [ '1.1.1' ],
+65 silly audit   pirates: [ '4.0.7' ],
+65 silly audit   'pkg-dir': [ '4.2.0' ],
+65 silly audit   'possible-typed-array-names': [ '1.1.0' ],
+65 silly audit   'postgres-array': [ '2.0.0' ],
+65 silly audit   'postgres-bytea': [ '1.0.1' ],
+65 silly audit   'postgres-date': [ '1.0.7' ],
+65 silly audit   'postgres-interval': [ '1.2.0' ],
+65 silly audit   'prelude-ls': [ '1.2.1' ],
+65 silly audit   'pretty-format': [ '30.2.0' ],
+65 silly audit   'proxy-addr': [ '2.0.7' ],
+65 silly audit   punycode: [ '2.3.1' ],
+65 silly audit   'pure-rand': [ '7.0.1' ],
+65 silly audit   qs: [ '6.14.2' ],
+65 silly audit   'queue-microtask': [ '1.2.3' ],
+65 silly audit   'range-parser': [ '1.2.1' ],
+65 silly audit   'react-is': [ '18.3.1' ],
+65 silly audit   'readable-stream': [ '3.6.2' ],
+65 silly audit   readdirp: [ '4.1.2' ],
+65 silly audit   'readline-sync': [ '1.4.10' ],
+65 silly audit   redis: [ '5.11.0' ],
+65 silly audit   'redis-errors': [ '1.2.0' ],
+65 silly audit   'redis-parser': [ '3.0.0' ],
+65 silly audit   'reflect-metadata': [ '0.2.2' ],
+65 silly audit   'require-directory': [ '2.1.1' ],
+65 silly audit   'resolve-cwd': [ '3.0.0' ],
+65 silly audit   retry: [ '0.13.1' ],
+65 silly audit   reusify: [ '1.1.0' ],
+65 silly audit   rimraf: [ '3.0.2' ],
+65 silly audit   router: [ '2.2.0' ],
+65 silly audit   'run-parallel': [ '1.2.0' ],
+65 silly audit   rxjs: [ '7.8.2' ],
+65 silly audit   'safe-buffer': [ '5.2.1' ],
+65 silly audit   'safer-buffer': [ '2.1.2' ],
+65 silly audit   'set-function-length': [ '1.2.2' ],
+65 silly audit   setprototypeof: [ '1.2.0' ],
+65 silly audit   'sha.js': [ '2.4.12' ],
+65 silly audit   'shebang-command': [ '2.0.0' ],
+65 silly audit   'shebang-regex': [ '3.0.0' ],
+65 silly audit   'side-channel': [ '1.1.0' ],
+65 silly audit   'side-channel-list': [ '1.0.0' ],
+65 silly audit   'side-channel-map': [ '1.0.1' ],
+65 silly audit   'side-channel-weakmap': [ '1.0.2' ],
+65 silly audit   slash: [ '3.0.0' ],
+65 silly audit   'socket.io': [ '4.8.3' ],
+65 silly audit   'socket.io-adapter': [ '2.5.6' ],
+65 silly audit   'socket.io-client': [ '4.8.3' ],
+65 silly audit   'socket.io-parser': [ '4.2.5' ],
+65 silly audit   'source-map': [ '0.6.1' ],
+65 silly audit   'source-map-support': [ '0.5.13' ],
+65 silly audit   split2: [ '4.2.0' ],
+65 silly audit   'sql-highlight': [ '6.1.0' ],
+65 silly audit   'stack-utils': [ '2.0.6' ],
+65 silly audit   'standard-as-callback': [ '2.1.0' ],
+65 silly audit   statuses: [ '2.0.2' ],
+65 silly audit   streamsearch: [ '1.1.0' ],
+65 silly audit   string_decoder: [ '1.3.0' ],
+65 silly audit   'string-length': [ '4.0.2' ],
+65 silly audit   'strip-final-newline': [ '2.0.0' ],
+65 silly audit   'strip-json-comments': [ '3.1.1' ],
+65 silly audit   strtok3: [ '10.3.4' ],
+65 silly audit   'subscriptions-transport-ws': [ '0.11.0' ],
+65 silly audit   'symbol-observable': [ '1.2.0' ],
+65 silly audit   synckit: [ '0.11.12' ],
+65 silly audit   'test-exclude': [ '6.0.0' ],
+65 silly audit   'text-table': [ '0.2.0' ],
+65 silly audit   tmp: [ '0.2.5' ],
+65 silly audit   tmpl: [ '1.0.5' ],
+65 silly audit   'to-buffer': [ '1.2.2' ],
+65 silly audit   'to-regex-range': [ '5.0.1' ],
+65 silly audit   toidentifier: [ '1.0.1' ],
+65 silly audit   'token-types': [ '6.1.2' ],
+65 silly audit   tr46: [ '0.0.3' ],
+65 silly audit   'ts-api-utils': [ '1.4.3' ],
+65 silly audit   'ts-jest': [ '29.4.6' ],
+65 silly audit   'ts-node': [ '10.9.2' ],
+65 silly audit   'tsconfig-paths': [ '4.2.0' ],
+65 silly audit   tslib: [ '2.8.1' ],
+65 silly audit   'type-check': [ '0.4.0' ],
+65 silly audit   'type-detect': [ '4.0.8' ],
+65 silly audit   'typed-array-buffer': [ '1.0.3' ],
+65 silly audit   typedarray: [ '0.0.6' ],
+65 silly audit   typeorm: [ '0.3.28' ],
+65 silly audit   typescript: [ '5.9.3' ],
+65 silly audit   'uglify-js': [ '3.19.3' ],
+65 silly audit   uid: [ '2.0.2' ],
+65 silly audit   'uint8array-extras': [ '1.5.0' ],
+65 silly audit   'undici-types': [ '6.21.0' ],
+65 silly audit   unpipe: [ '1.0.0' ],
+65 silly audit   'unrs-resolver': [ '1.11.1' ],
+65 silly audit   'update-browserslist-db': [ '1.2.3' ],
+65 silly audit   'uri-js': [ '4.4.1' ],
+65 silly audit   'util-deprecate': [ '1.0.2' ],
+65 silly audit   'utils-merge': [ '1.0.1' ],
+65 silly audit   'v8-compile-cache-lib': [ '3.0.1' ],
+65 silly audit   'v8-to-istanbul': [ '9.3.0' ],
+65 silly audit   validator: [ '13.15.26' ],
+65 silly audit   'value-or-promise': [ '1.0.12' ],
+65 silly audit   vary: [ '1.1.2' ],
+65 silly audit   walker: [ '1.0.8' ],
+65 silly audit   'webidl-conversions': [ '3.0.1' ],
+65 silly audit   'whatwg-mimetype': [ '3.0.0' ],
+65 silly audit   'whatwg-url': [ '5.0.0' ],
+65 silly audit   which: [ '2.0.2' ],
+65 silly audit   'which-typed-array': [ '1.1.20' ],
+65 silly audit   'word-wrap': [ '1.2.5' ],
+65 silly audit   wordwrap: [ '1.0.0' ],
+65 silly audit   wrappy: [ '1.0.2' ],
+65 silly audit   'write-file-atomic': [ '5.0.1' ],
+65 silly audit   'xmlhttprequest-ssl': [ '2.1.2' ],
+65 silly audit   xss: [ '1.0.15' ],
+65 silly audit   xtend: [ '4.0.2' ],
+65 silly audit   y18n: [ '5.0.8' ],
+65 silly audit   yallist: [ '3.1.1' ],
+65 silly audit   yargs: [ '17.7.2' ],
+65 silly audit   'yargs-parser': [ '21.1.1' ],
+65 silly audit   yn: [ '3.1.1' ],
+65 silly audit   'yocto-queue': [ '0.1.0' ]
+65 silly audit }
+66 verbose reify failed optional dependency /data/projects/minefy-tcp-techlead/platform/node_modules/fsevents
+67 silly reify mark deleted [ '/data/projects/minefy-tcp-techlead/platform/node_modules/fsevents' ]
+68 verbose reify failed optional dependency /data/projects/minefy-tcp-techlead/platform/node_modules/@unrs/resolver-binding-win32-x64-msvc
+69 silly reify mark deleted [
+69 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@unrs/resolver-binding-win32-x64-msvc'
+69 silly reify ]
+70 verbose reify failed optional dependency /data/projects/minefy-tcp-techlead/platform/node_modules/@unrs/resolver-binding-win32-ia32-msvc
+71 silly reify mark deleted [
+71 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@unrs/resolver-binding-win32-ia32-msvc'
+71 silly reify ]
+72 verbose reify failed optional dependency /data/projects/minefy-tcp-techlead/platform/node_modules/@unrs/resolver-binding-win32-arm64-msvc
+73 silly reify mark deleted [
+73 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@unrs/resolver-binding-win32-arm64-msvc'
+73 silly reify ]
+74 verbose reify failed optional dependency /data/projects/minefy-tcp-techlead/platform/node_modules/@unrs/resolver-binding-wasm32-wasi
+75 silly reify mark deleted [
+75 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@unrs/resolver-binding-wasm32-wasi'
+75 silly reify ]
+76 verbose reify failed optional dependency /data/projects/minefy-tcp-techlead/platform/node_modules/@napi-rs/wasm-runtime
+77 silly reify mark deleted [
+77 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@napi-rs/wasm-runtime'
+77 silly reify ]
+78 verbose reify failed optional dependency /data/projects/minefy-tcp-techlead/platform/node_modules/@emnapi/core
+79 silly reify mark deleted [
+79 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@emnapi/core'
+79 silly reify ]
+80 verbose reify failed optional dependency /data/projects/minefy-tcp-techlead/platform/node_modules/@emnapi/runtime
+81 silly reify mark deleted [
+81 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@emnapi/runtime'
+81 silly reify ]
+82 verbose reify failed optional dependency /data/projects/minefy-tcp-techlead/platform/node_modules/@tybys/wasm-util
+83 silly reify mark deleted [
+83 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@tybys/wasm-util'
+83 silly reify ]
+84 verbose reify failed optional dependency /data/projects/minefy-tcp-techlead/platform/node_modules/@emnapi/wasi-threads
+85 silly reify mark deleted [
+85 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@emnapi/wasi-threads'
+85 silly reify ]
+86 verbose reify failed optional dependency /data/projects/minefy-tcp-techlead/platform/node_modules/@unrs/resolver-binding-linux-s390x-gnu
+87 silly reify mark deleted [
+87 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@unrs/resolver-binding-linux-s390x-gnu'
+87 silly reify ]
+88 verbose reify failed optional dependency /data/projects/minefy-tcp-techlead/platform/node_modules/@unrs/resolver-binding-linux-riscv64-musl
+89 silly reify mark deleted [
+89 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@unrs/resolver-binding-linux-riscv64-musl'
+89 silly reify ]
+90 verbose reify failed optional dependency /data/projects/minefy-tcp-techlead/platform/node_modules/@unrs/resolver-binding-linux-riscv64-gnu
+91 silly reify mark deleted [
+91 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@unrs/resolver-binding-linux-riscv64-gnu'
+91 silly reify ]
+92 verbose reify failed optional dependency /data/projects/minefy-tcp-techlead/platform/node_modules/@unrs/resolver-binding-linux-ppc64-gnu
+93 silly reify mark deleted [
+93 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@unrs/resolver-binding-linux-ppc64-gnu'
+93 silly reify ]
+94 verbose reify failed optional dependency /data/projects/minefy-tcp-techlead/platform/node_modules/@unrs/resolver-binding-linux-arm64-musl
+95 silly reify mark deleted [
+95 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@unrs/resolver-binding-linux-arm64-musl'
+95 silly reify ]
+96 verbose reify failed optional dependency /data/projects/minefy-tcp-techlead/platform/node_modules/@unrs/resolver-binding-linux-arm64-gnu
+97 silly reify mark deleted [
+97 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@unrs/resolver-binding-linux-arm64-gnu'
+97 silly reify ]
+98 verbose reify failed optional dependency /data/projects/minefy-tcp-techlead/platform/node_modules/@unrs/resolver-binding-linux-arm-musleabihf
+99 silly reify mark deleted [
+99 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@unrs/resolver-binding-linux-arm-musleabihf'
+99 silly reify ]
+100 verbose reify failed optional dependency /data/projects/minefy-tcp-techlead/platform/node_modules/@unrs/resolver-binding-linux-arm-gnueabihf
+101 silly reify mark deleted [
+101 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@unrs/resolver-binding-linux-arm-gnueabihf'
+101 silly reify ]
+102 verbose reify failed optional dependency /data/projects/minefy-tcp-techlead/platform/node_modules/@unrs/resolver-binding-freebsd-x64
+103 silly reify mark deleted [
+103 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@unrs/resolver-binding-freebsd-x64'
+103 silly reify ]
+104 verbose reify failed optional dependency /data/projects/minefy-tcp-techlead/platform/node_modules/@unrs/resolver-binding-darwin-x64
+105 silly reify mark deleted [
+105 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@unrs/resolver-binding-darwin-x64'
+105 silly reify ]
+106 verbose reify failed optional dependency /data/projects/minefy-tcp-techlead/platform/node_modules/@unrs/resolver-binding-darwin-arm64
+107 silly reify mark deleted [
+107 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@unrs/resolver-binding-darwin-arm64'
+107 silly reify ]
+108 verbose reify failed optional dependency /data/projects/minefy-tcp-techlead/platform/node_modules/@unrs/resolver-binding-android-arm64
+109 silly reify mark deleted [
+109 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@unrs/resolver-binding-android-arm64'
+109 silly reify ]
+110 verbose reify failed optional dependency /data/projects/minefy-tcp-techlead/platform/node_modules/@unrs/resolver-binding-android-arm-eabi
+111 silly reify mark deleted [
+111 silly reify   '/data/projects/minefy-tcp-techlead/platform/node_modules/@unrs/resolver-binding-android-arm-eabi'
+111 silly reify ]
+112 http cache dataloader@https://registry.npmjs.org/dataloader/-/dataloader-2.2.3.tgz 0ms (cache hit)
+113 http cache @napi-rs/wasm-runtime@https://registry.npmjs.org/@napi-rs/wasm-runtime/-/wasm-runtime-0.2.12.tgz 0ms (cache hit)
+114 http cache @tybys/wasm-util@https://registry.npmjs.org/@tybys/wasm-util/-/wasm-util-0.10.1.tgz 0ms (cache hit)
+115 http cache @emnapi/core@https://registry.npmjs.org/@emnapi/core/-/core-1.8.1.tgz 0ms (cache hit)
+116 http cache @emnapi/runtime@https://registry.npmjs.org/@emnapi/runtime/-/runtime-1.8.1.tgz 0ms (cache hit)
+117 http cache @emnapi/wasi-threads@https://registry.npmjs.org/@emnapi/wasi-threads/-/wasi-threads-1.1.0.tgz 0ms (cache hit)
+118 http cache @types/ws@https://registry.npmjs.org/@types/ws/-/ws-8.18.1.tgz 0ms (cache hit)
+119 http cache @typescript-eslint/parser@https://registry.npmjs.org/@typescript-eslint/parser/-/parser-6.21.0.tgz 0ms (cache hit)
+120 http cache @typescript-eslint/eslint-plugin@https://registry.npmjs.org/@typescript-eslint/eslint-plugin/-/eslint-plugin-6.21.0.tgz 0ms (cache hit)
+121 http cache @types/pg@https://registry.npmjs.org/@types/pg/-/pg-8.16.0.tgz 0ms (cache hit)
+122 http cache @types/passport-jwt@https://registry.npmjs.org/@types/passport-jwt/-/passport-jwt-4.0.1.tgz 0ms (cache hit)
+123 http cache @types/node@https://registry.npmjs.org/@types/node/-/node-22.19.11.tgz 0ms (cache hit)
+124 http cache @types/bcrypt@https://registry.npmjs.org/@types/bcrypt/-/bcrypt-6.0.0.tgz 0ms (cache hit)
+125 http cache @types/jest@https://registry.npmjs.org/@types/jest/-/jest-30.0.0.tgz 0ms (cache hit)
+126 http cache @types/express@https://registry.npmjs.org/@types/express/-/express-4.17.25.tgz 0ms (cache hit)
+127 http cache @nestjs/websockets@https://registry.npmjs.org/@nestjs/websockets/-/websockets-11.1.14.tgz 0ms (cache hit)
+128 http cache @nestjs/platform-socket.io@https://registry.npmjs.org/@nestjs/platform-socket.io/-/platform-socket.io-11.1.14.tgz 0ms (cache hit)
+129 http cache @nestjs/throttler@https://registry.npmjs.org/@nestjs/throttler/-/throttler-6.5.0.tgz 0ms (cache hit)
+130 http cache @nestjs/testing@https://registry.npmjs.org/@nestjs/testing/-/testing-11.1.14.tgz 0ms (cache hit)
+131 http cache @nestjs/passport@https://registry.npmjs.org/@nestjs/passport/-/passport-11.0.5.tgz 0ms (cache hit)
+132 http cache @nestjs/typeorm@https://registry.npmjs.org/@nestjs/typeorm/-/typeorm-10.0.2.tgz 0ms (cache hit)
+133 http cache @nestjs/jwt@https://registry.npmjs.org/@nestjs/jwt/-/jwt-11.0.2.tgz 0ms (cache hit)
+134 http cache @nestjs/mapped-types@https://registry.npmjs.org/@nestjs/mapped-types/-/mapped-types-2.1.0.tgz 0ms (cache hit)
+135 http cache @nestjs/config@https://registry.npmjs.org/@nestjs/config/-/config-3.3.0.tgz 0ms (cache hit)
+136 http cache @nestjs/graphql@https://registry.npmjs.org/@nestjs/graphql/-/graphql-12.2.2.tgz 0ms (cache hit)
+137 http cache @nestjs/apollo@https://registry.npmjs.org/@nestjs/apollo/-/apollo-12.2.2.tgz 0ms (cache hit)
+138 http cache @nestjs/core@https://registry.npmjs.org/@nestjs/core/-/core-10.4.22.tgz 0ms (cache hit)
+139 http cache @apollo/server@https://registry.npmjs.org/@apollo/server/-/server-4.13.0.tgz 0ms (cache hit)
+140 http cache @nestjs/common@https://registry.npmjs.org/@nestjs/common/-/common-10.4.22.tgz 0ms (cache hit)
+141 http cache bcrypt@https://registry.npmjs.org/bcrypt/-/bcrypt-6.0.0.tgz 0ms (cache hit)
+142 http cache typeorm@https://registry.npmjs.org/typeorm/-/typeorm-0.3.28.tgz 0ms (cache hit)
+143 http cache ts-node@https://registry.npmjs.org/ts-node/-/ts-node-10.9.2.tgz 0ms (cache hit)
+144 http cache @nestjs/platform-express@https://registry.npmjs.org/@nestjs/platform-express/-/platform-express-10.4.22.tgz 0ms (cache hit)
+145 http cache tsconfig-paths@https://registry.npmjs.org/tsconfig-paths/-/tsconfig-paths-4.2.0.tgz 0ms (cache hit)
+146 http cache typescript@https://registry.npmjs.org/typescript/-/typescript-5.9.3.tgz 0ms (cache hit)
+147 http cache socket.io@https://registry.npmjs.org/socket.io/-/socket.io-4.8.3.tgz 0ms (cache hit)
+148 http cache ts-jest@https://registry.npmjs.org/ts-jest/-/ts-jest-29.4.6.tgz 0ms (cache hit)
+149 http cache passport-jwt@https://registry.npmjs.org/passport-jwt/-/passport-jwt-4.0.1.tgz 0ms (cache hit)
+150 http cache rxjs@https://registry.npmjs.org/rxjs/-/rxjs-7.8.2.tgz 0ms (cache hit)
+151 http cache socket.io-client@https://registry.npmjs.org/socket.io-client/-/socket.io-client-4.8.3.tgz 0ms (cache hit)
+152 http cache reflect-metadata@https://registry.npmjs.org/reflect-metadata/-/reflect-metadata-0.2.2.tgz 0ms (cache hit)
+153 http cache redis@https://registry.npmjs.org/redis/-/redis-5.11.0.tgz 0ms (cache hit)
+154 http cache ioredis-mock@https://registry.npmjs.org/ioredis-mock/-/ioredis-mock-5.9.1.tgz 0ms (cache hit)
+155 http cache pg@https://registry.npmjs.org/pg/-/pg-8.18.0.tgz 0ms (cache hit)
+156 http cache passport@https://registry.npmjs.org/passport/-/passport-0.7.0.tgz 0ms (cache hit)
+157 http cache jest@https://registry.npmjs.org/jest/-/jest-30.2.0.tgz 0ms (cache hit)
+158 http cache class-transformer@https://registry.npmjs.org/class-transformer/-/class-transformer-0.5.1.tgz 0ms (cache hit)
+159 http cache graphql-query-complexity@https://registry.npmjs.org/graphql-query-complexity/-/graphql-query-complexity-1.1.0.tgz 0ms (cache hit)
+160 http cache ioredis@https://registry.npmjs.org/ioredis/-/ioredis-5.9.3.tgz 0ms (cache hit)
+161 http cache graphql@https://registry.npmjs.org/graphql/-/graphql-16.13.0.tgz 0ms (cache hit)
+162 http cache graphql-subscriptions@https://registry.npmjs.org/graphql-subscriptions/-/graphql-subscriptions-3.0.0.tgz 0ms (cache hit)
+163 http cache class-validator@https://registry.npmjs.org/class-validator/-/class-validator-0.14.3.tgz 0ms (cache hit)
+164 http cache express@https://registry.npmjs.org/express/-/express-5.2.1.tgz 0ms (cache hit)
+165 http cache eslint@https://registry.npmjs.org/eslint/-/eslint-8.57.1.tgz 1ms (cache hit)
+166 http cache ms@https://registry.npmjs.org/ms/-/ms-2.1.3.tgz 0ms (cache hit)
+167 http cache debug@https://registry.npmjs.org/debug/-/debug-4.4.3.tgz 0ms (cache hit)
+168 http cache ms@https://registry.npmjs.org/ms/-/ms-2.1.3.tgz 0ms (cache hit)
+169 http cache serve-static@https://registry.npmjs.org/serve-static/-/serve-static-1.16.3.tgz 0ms (cache hit)
+170 http cache send@https://registry.npmjs.org/send/-/send-0.19.2.tgz 0ms (cache hit)
+171 http cache debug@https://registry.npmjs.org/debug/-/debug-4.4.3.tgz 0ms (cache hit)
+172 http cache path-to-regexp@https://registry.npmjs.org/path-to-regexp/-/path-to-regexp-0.1.12.tgz 0ms (cache hit)
+173 http cache merge-descriptors@https://registry.npmjs.org/merge-descriptors/-/merge-descriptors-1.0.3.tgz 0ms (cache hit)
+174 http cache ms@https://registry.npmjs.org/ms/-/ms-2.1.3.tgz 0ms (cache hit)
+175 http cache fresh@https://registry.npmjs.org/fresh/-/fresh-0.5.2.tgz 0ms (cache hit)
+176 http cache cookie-signature@https://registry.npmjs.org/cookie-signature/-/cookie-signature-1.0.7.tgz 0ms (cache hit)
+177 http cache express@https://registry.npmjs.org/express/-/express-4.22.1.tgz 0ms (cache hit)
+178 http cache finalhandler@https://registry.npmjs.org/finalhandler/-/finalhandler-1.3.2.tgz 0ms (cache hit)
+179 http cache content-disposition@https://registry.npmjs.org/content-disposition/-/content-disposition-0.5.4.tgz 0ms (cache hit)
+180 http cache ws@https://registry.npmjs.org/ws/-/ws-8.18.0.tgz 0ms (cache hit)
+181 http cache glob-parent@https://registry.npmjs.org/glob-parent/-/glob-parent-5.1.2.tgz 0ms (cache hit)
+182 http cache fast-glob@https://registry.npmjs.org/fast-glob/-/fast-glob-3.3.2.tgz 0ms (cache hit)
+183 http cache @nestjs/mapped-types@https://registry.npmjs.org/@nestjs/mapped-types/-/mapped-types-2.0.6.tgz 0ms (cache hit)
+184 http cache serve-static@https://registry.npmjs.org/serve-static/-/serve-static-1.16.3.tgz 0ms (cache hit)
+185 http cache send@https://registry.npmjs.org/send/-/send-0.19.2.tgz 0ms (cache hit)
+186 http cache path-to-regexp@https://registry.npmjs.org/path-to-regexp/-/path-to-regexp-0.1.12.tgz 0ms (cache hit)
+187 http cache uuid@https://registry.npmjs.org/uuid/-/uuid-11.0.3.tgz 0ms (cache hit)
+188 http cache merge-descriptors@https://registry.npmjs.org/merge-descriptors/-/merge-descriptors-1.0.3.tgz 0ms (cache hit)
+189 http cache lru-cache@https://registry.npmjs.org/lru-cache/-/lru-cache-7.18.3.tgz 0ms (cache hit)
+190 http cache ms@https://registry.npmjs.org/ms/-/ms-2.1.3.tgz 0ms (cache hit)
+191 http cache fresh@https://registry.npmjs.org/fresh/-/fresh-0.5.2.tgz 0ms (cache hit)
+192 http cache finalhandler@https://registry.npmjs.org/finalhandler/-/finalhandler-1.3.2.tgz 0ms (cache hit)
+193 http cache express@https://registry.npmjs.org/express/-/express-4.22.1.tgz 0ms (cache hit)
+194 http cache cookie-signature@https://registry.npmjs.org/cookie-signature/-/cookie-signature-1.0.7.tgz 0ms (cache hit)
+195 http cache content-disposition@https://registry.npmjs.org/content-disposition/-/content-disposition-0.5.4.tgz 0ms (cache hit)
+196 http cache @graphql-tools/utils@https://registry.npmjs.org/@graphql-tools/utils/-/utils-9.2.1.tgz 0ms (cache hit)
+197 http cache @graphql-tools/schema@https://registry.npmjs.org/@graphql-tools/schema/-/schema-9.0.19.tgz 0ms (cache hit)
+198 http cache @graphql-tools/merge@https://registry.npmjs.org/@graphql-tools/merge/-/merge-8.4.2.tgz 0ms (cache hit)
+199 http cache uuid@https://registry.npmjs.org/uuid/-/uuid-11.1.0.tgz 0ms (cache hit)
+200 http cache dotenv@https://registry.npmjs.org/dotenv/-/dotenv-16.6.1.tgz 0ms (cache hit)
+201 http cache ms@https://registry.npmjs.org/ms/-/ms-2.1.3.tgz 0ms (cache hit)
+202 http cache debug@https://registry.npmjs.org/debug/-/debug-4.4.3.tgz 0ms (cache hit)
+203 http cache ms@https://registry.npmjs.org/ms/-/ms-2.1.3.tgz 0ms (cache hit)
+204 http cache debug@https://registry.npmjs.org/debug/-/debug-4.4.3.tgz 0ms (cache hit)
+205 http cache type-fest@https://registry.npmjs.org/type-fest/-/type-fest-4.41.0.tgz 0ms (cache hit)
+206 http cache debug@https://registry.npmjs.org/debug/-/debug-4.4.3.tgz 0ms (cache hit)
+207 http cache type-is@https://registry.npmjs.org/type-is/-/type-is-2.0.1.tgz 0ms (cache hit)
+208 http cache ms@https://registry.npmjs.org/ms/-/ms-2.1.3.tgz 0ms (cache hit)
+209 http cache raw-body@https://registry.npmjs.org/raw-body/-/raw-body-3.0.2.tgz 0ms (cache hit)
+210 http cache debug@https://registry.npmjs.org/debug/-/debug-4.4.3.tgz 0ms (cache hit)
+211 http cache negotiator@https://registry.npmjs.org/negotiator/-/negotiator-1.0.0.tgz 0ms (cache hit)
+212 http cache mime-types@https://registry.npmjs.org/mime-types/-/mime-types-3.0.2.tgz 0ms (cache hit)
+213 http cache ms@https://registry.npmjs.org/ms/-/ms-2.1.3.tgz 0ms (cache hit)
+214 http cache ms@https://registry.npmjs.org/ms/-/ms-2.1.3.tgz 0ms (cache hit)
+215 http cache media-typer@https://registry.npmjs.org/media-typer/-/media-typer-1.1.0.tgz 0ms (cache hit)
+216 http cache iconv-lite@https://registry.npmjs.org/iconv-lite/-/iconv-lite-0.7.2.tgz 0ms (cache hit)
+217 http cache mime-db@https://registry.npmjs.org/mime-db/-/mime-db-1.54.0.tgz 0ms (cache hit)
+218 http cache body-parser@https://registry.npmjs.org/body-parser/-/body-parser-2.2.2.tgz 0ms (cache hit)
+219 http cache accepts@https://registry.npmjs.org/accepts/-/accepts-2.0.0.tgz 0ms (cache hit)
+220 http cache strip-ansi@https://registry.npmjs.org/strip-ansi/-/strip-ansi-6.0.1.tgz 0ms (cache hit)
+221 http cache debug@https://registry.npmjs.org/debug/-/debug-4.4.3.tgz 0ms (cache hit)
+222 http cache minimatch@https://registry.npmjs.org/minimatch/-/minimatch-3.1.5.tgz 0ms (cache hit)
+223 http cache debug@https://registry.npmjs.org/debug/-/debug-4.4.3.tgz 0ms (cache hit)
+224 http cache ansi-regex@https://registry.npmjs.org/ansi-regex/-/ansi-regex-5.0.1.tgz 0ms (cache hit)
+225 http cache balanced-match@https://registry.npmjs.org/balanced-match/-/balanced-match-1.0.2.tgz 0ms (cache hit)
+226 http cache ms@https://registry.npmjs.org/ms/-/ms-2.1.3.tgz 0ms (cache hit)
+227 http cache brace-expansion@https://registry.npmjs.org/brace-expansion/-/brace-expansion-1.1.12.tgz 0ms (cache hit)
+228 silly tarball no local data for dataloader@https://registry.npmjs.org/dataloader/-/dataloader-2.2.3.tgz. Extracting by manifest.
+229 silly tarball no local data for @napi-rs/wasm-runtime@https://registry.npmjs.org/@napi-rs/wasm-runtime/-/wasm-runtime-0.2.12.tgz. Extracting by manifest.
+230 silly tarball no local data for @tybys/wasm-util@https://registry.npmjs.org/@tybys/wasm-util/-/wasm-util-0.10.1.tgz. Extracting by manifest.
+231 silly tarball no local data for @emnapi/core@https://registry.npmjs.org/@emnapi/core/-/core-1.8.1.tgz. Extracting by manifest.
+232 silly tarball no local data for @emnapi/runtime@https://registry.npmjs.org/@emnapi/runtime/-/runtime-1.8.1.tgz. Extracting by manifest.
+233 silly tarball no local data for @emnapi/wasi-threads@https://registry.npmjs.org/@emnapi/wasi-threads/-/wasi-threads-1.1.0.tgz. Extracting by manifest.
+234 silly tarball no local data for @types/ws@https://registry.npmjs.org/@types/ws/-/ws-8.18.1.tgz. Extracting by manifest.
+235 silly tarball no local data for @typescript-eslint/parser@https://registry.npmjs.org/@typescript-eslint/parser/-/parser-6.21.0.tgz. Extracting by manifest.
+236 silly tarball no local data for @types/pg@https://registry.npmjs.org/@types/pg/-/pg-8.16.0.tgz. Extracting by manifest.
+237 silly tarball no local data for @typescript-eslint/eslint-plugin@https://registry.npmjs.org/@typescript-eslint/eslint-plugin/-/eslint-plugin-6.21.0.tgz. Extracting by manifest.
+238 silly tarball no local data for @types/passport-jwt@https://registry.npmjs.org/@types/passport-jwt/-/passport-jwt-4.0.1.tgz. Extracting by manifest.
+239 silly tarball no local data for @types/node@https://registry.npmjs.org/@types/node/-/node-22.19.11.tgz. Extracting by manifest.
+240 silly tarball no local data for @types/bcrypt@https://registry.npmjs.org/@types/bcrypt/-/bcrypt-6.0.0.tgz. Extracting by manifest.
+241 silly tarball no local data for @types/jest@https://registry.npmjs.org/@types/jest/-/jest-30.0.0.tgz. Extracting by manifest.
+242 silly tarball no local data for @types/express@https://registry.npmjs.org/@types/express/-/express-4.17.25.tgz. Extracting by manifest.
+243 silly tarball no local data for @nestjs/platform-socket.io@https://registry.npmjs.org/@nestjs/platform-socket.io/-/platform-socket.io-11.1.14.tgz. Extracting by manifest.
+244 silly tarball no local data for @nestjs/websockets@https://registry.npmjs.org/@nestjs/websockets/-/websockets-11.1.14.tgz. Extracting by manifest.
+245 silly tarball no local data for @nestjs/throttler@https://registry.npmjs.org/@nestjs/throttler/-/throttler-6.5.0.tgz. Extracting by manifest.
+246 silly tarball no local data for @nestjs/testing@https://registry.npmjs.org/@nestjs/testing/-/testing-11.1.14.tgz. Extracting by manifest.
+247 silly tarball no local data for @nestjs/passport@https://registry.npmjs.org/@nestjs/passport/-/passport-11.0.5.tgz. Extracting by manifest.
+248 silly tarball no local data for @nestjs/typeorm@https://registry.npmjs.org/@nestjs/typeorm/-/typeorm-10.0.2.tgz. Extracting by manifest.
+249 silly tarball no local data for @nestjs/jwt@https://registry.npmjs.org/@nestjs/jwt/-/jwt-11.0.2.tgz. Extracting by manifest.
+250 silly tarball no local data for @nestjs/mapped-types@https://registry.npmjs.org/@nestjs/mapped-types/-/mapped-types-2.1.0.tgz. Extracting by manifest.
+251 silly tarball no local data for @nestjs/config@https://registry.npmjs.org/@nestjs/config/-/config-3.3.0.tgz. Extracting by manifest.
+252 silly tarball no local data for @nestjs/graphql@https://registry.npmjs.org/@nestjs/graphql/-/graphql-12.2.2.tgz. Extracting by manifest.
+253 silly tarball no local data for @nestjs/apollo@https://registry.npmjs.org/@nestjs/apollo/-/apollo-12.2.2.tgz. Extracting by manifest.
+254 silly tarball no local data for @nestjs/core@https://registry.npmjs.org/@nestjs/core/-/core-10.4.22.tgz. Extracting by manifest.
+255 silly tarball no local data for @apollo/server@https://registry.npmjs.org/@apollo/server/-/server-4.13.0.tgz. Extracting by manifest.
+256 silly tarball no local data for @nestjs/common@https://registry.npmjs.org/@nestjs/common/-/common-10.4.22.tgz. Extracting by manifest.
+257 silly tarball no local data for bcrypt@https://registry.npmjs.org/bcrypt/-/bcrypt-6.0.0.tgz. Extracting by manifest.
+258 silly tarball no local data for typeorm@https://registry.npmjs.org/typeorm/-/typeorm-0.3.28.tgz. Extracting by manifest.
+259 silly tarball no local data for ts-node@https://registry.npmjs.org/ts-node/-/ts-node-10.9.2.tgz. Extracting by manifest.
+260 silly tarball no local data for @nestjs/platform-express@https://registry.npmjs.org/@nestjs/platform-express/-/platform-express-10.4.22.tgz. Extracting by manifest.
+261 silly tarball no local data for tsconfig-paths@https://registry.npmjs.org/tsconfig-paths/-/tsconfig-paths-4.2.0.tgz. Extracting by manifest.
+262 silly tarball no local data for socket.io@https://registry.npmjs.org/socket.io/-/socket.io-4.8.3.tgz. Extracting by manifest.
+263 silly tarball no local data for ts-jest@https://registry.npmjs.org/ts-jest/-/ts-jest-29.4.6.tgz. Extracting by manifest.
+264 silly tarball no local data for passport-jwt@https://registry.npmjs.org/passport-jwt/-/passport-jwt-4.0.1.tgz. Extracting by manifest.
+265 silly tarball no local data for typescript@https://registry.npmjs.org/typescript/-/typescript-5.9.3.tgz. Extracting by manifest.
+266 silly tarball no local data for rxjs@https://registry.npmjs.org/rxjs/-/rxjs-7.8.2.tgz. Extracting by manifest.
+267 silly tarball no local data for socket.io-client@https://registry.npmjs.org/socket.io-client/-/socket.io-client-4.8.3.tgz. Extracting by manifest.
+268 silly tarball no local data for reflect-metadata@https://registry.npmjs.org/reflect-metadata/-/reflect-metadata-0.2.2.tgz. Extracting by manifest.
+269 silly tarball no local data for redis@https://registry.npmjs.org/redis/-/redis-5.11.0.tgz. Extracting by manifest.
+270 silly tarball no local data for ioredis-mock@https://registry.npmjs.org/ioredis-mock/-/ioredis-mock-5.9.1.tgz. Extracting by manifest.
+271 silly tarball no local data for pg@https://registry.npmjs.org/pg/-/pg-8.18.0.tgz. Extracting by manifest.
+272 silly tarball no local data for jest@https://registry.npmjs.org/jest/-/jest-30.2.0.tgz. Extracting by manifest.
+273 silly tarball no local data for class-transformer@https://registry.npmjs.org/class-transformer/-/class-transformer-0.5.1.tgz. Extracting by manifest.
+274 silly tarball no local data for graphql-query-complexity@https://registry.npmjs.org/graphql-query-complexity/-/graphql-query-complexity-1.1.0.tgz. Extracting by manifest.
+275 silly tarball no local data for passport@https://registry.npmjs.org/passport/-/passport-0.7.0.tgz. Extracting by manifest.
+276 silly tarball no local data for ioredis@https://registry.npmjs.org/ioredis/-/ioredis-5.9.3.tgz. Extracting by manifest.
+277 silly tarball no local data for graphql@https://registry.npmjs.org/graphql/-/graphql-16.13.0.tgz. Extracting by manifest.
+278 silly tarball no local data for class-validator@https://registry.npmjs.org/class-validator/-/class-validator-0.14.3.tgz. Extracting by manifest.
+279 silly tarball no local data for express@https://registry.npmjs.org/express/-/express-5.2.1.tgz. Extracting by manifest.
+280 silly tarball no local data for eslint@https://registry.npmjs.org/eslint/-/eslint-8.57.1.tgz. Extracting by manifest.
+281 silly tarball no local data for graphql-subscriptions@https://registry.npmjs.org/graphql-subscriptions/-/graphql-subscriptions-3.0.0.tgz. Extracting by manifest.
+282 silly tarball no local data for ms@https://registry.npmjs.org/ms/-/ms-2.1.3.tgz. Extracting by manifest.
+283 silly tarball no local data for debug@https://registry.npmjs.org/debug/-/debug-4.4.3.tgz. Extracting by manifest.
+284 silly tarball no local data for ms@https://registry.npmjs.org/ms/-/ms-2.1.3.tgz. Extracting by manifest.
+285 silly tarball no local data for serve-static@https://registry.npmjs.org/serve-static/-/serve-static-1.16.3.tgz. Extracting by manifest.
+286 silly tarball no local data for send@https://registry.npmjs.org/send/-/send-0.19.2.tgz. Extracting by manifest.
+287 silly tarball no local data for debug@https://registry.npmjs.org/debug/-/debug-4.4.3.tgz. Extracting by manifest.
+288 silly tarball no local data for path-to-regexp@https://registry.npmjs.org/path-to-regexp/-/path-to-regexp-0.1.12.tgz. Extracting by manifest.
+289 silly tarball no local data for merge-descriptors@https://registry.npmjs.org/merge-descriptors/-/merge-descriptors-1.0.3.tgz. Extracting by manifest.
+290 silly tarball no local data for ms@https://registry.npmjs.org/ms/-/ms-2.1.3.tgz. Extracting by manifest.
+291 silly tarball no local data for fresh@https://registry.npmjs.org/fresh/-/fresh-0.5.2.tgz. Extracting by manifest.
+292 silly tarball no local data for cookie-signature@https://registry.npmjs.org/cookie-signature/-/cookie-signature-1.0.7.tgz. Extracting by manifest.
+293 silly tarball no local data for express@https://registry.npmjs.org/express/-/express-4.22.1.tgz. Extracting by manifest.
+294 silly tarball no local data for finalhandler@https://registry.npmjs.org/finalhandler/-/finalhandler-1.3.2.tgz. Extracting by manifest.
+295 silly tarball no local data for content-disposition@https://registry.npmjs.org/content-disposition/-/content-disposition-0.5.4.tgz. Extracting by manifest.
+296 silly tarball no local data for ws@https://registry.npmjs.org/ws/-/ws-8.18.0.tgz. Extracting by manifest.
+297 silly tarball no local data for glob-parent@https://registry.npmjs.org/glob-parent/-/glob-parent-5.1.2.tgz. Extracting by manifest.
+298 silly tarball no local data for fast-glob@https://registry.npmjs.org/fast-glob/-/fast-glob-3.3.2.tgz. Extracting by manifest.
+299 silly tarball no local data for @nestjs/mapped-types@https://registry.npmjs.org/@nestjs/mapped-types/-/mapped-types-2.0.6.tgz. Extracting by manifest.
+300 silly tarball no local data for serve-static@https://registry.npmjs.org/serve-static/-/serve-static-1.16.3.tgz. Extracting by manifest.
+301 silly tarball no local data for send@https://registry.npmjs.org/send/-/send-0.19.2.tgz. Extracting by manifest.
+302 silly tarball no local data for path-to-regexp@https://registry.npmjs.org/path-to-regexp/-/path-to-regexp-0.1.12.tgz. Extracting by manifest.
+303 silly tarball no local data for uuid@https://registry.npmjs.org/uuid/-/uuid-11.0.3.tgz. Extracting by manifest.
+304 silly tarball no local data for merge-descriptors@https://registry.npmjs.org/merge-descriptors/-/merge-descriptors-1.0.3.tgz. Extracting by manifest.
+305 silly tarball no local data for lru-cache@https://registry.npmjs.org/lru-cache/-/lru-cache-7.18.3.tgz. Extracting by manifest.
+306 silly tarball no local data for ms@https://registry.npmjs.org/ms/-/ms-2.1.3.tgz. Extracting by manifest.
+307 silly tarball no local data for fresh@https://registry.npmjs.org/fresh/-/fresh-0.5.2.tgz. Extracting by manifest.
+308 silly tarball no local data for finalhandler@https://registry.npmjs.org/finalhandler/-/finalhandler-1.3.2.tgz. Extracting by manifest.
+309 silly tarball no local data for express@https://registry.npmjs.org/express/-/express-4.22.1.tgz. Extracting by manifest.
+310 silly tarball no local data for cookie-signature@https://registry.npmjs.org/cookie-signature/-/cookie-signature-1.0.7.tgz. Extracting by manifest.
+311 silly tarball no local data for content-disposition@https://registry.npmjs.org/content-disposition/-/content-disposition-0.5.4.tgz. Extracting by manifest.
+312 silly tarball no local data for @graphql-tools/utils@https://registry.npmjs.org/@graphql-tools/utils/-/utils-9.2.1.tgz. Extracting by manifest.
+313 silly tarball no local data for @graphql-tools/schema@https://registry.npmjs.org/@graphql-tools/schema/-/schema-9.0.19.tgz. Extracting by manifest.
+314 silly tarball no local data for @graphql-tools/merge@https://registry.npmjs.org/@graphql-tools/merge/-/merge-8.4.2.tgz. Extracting by manifest.
+315 silly tarball no local data for uuid@https://registry.npmjs.org/uuid/-/uuid-11.1.0.tgz. Extracting by manifest.
+316 silly tarball no local data for dotenv@https://registry.npmjs.org/dotenv/-/dotenv-16.6.1.tgz. Extracting by manifest.
+317 silly tarball no local data for ms@https://registry.npmjs.org/ms/-/ms-2.1.3.tgz. Extracting by manifest.
+318 silly tarball no local data for debug@https://registry.npmjs.org/debug/-/debug-4.4.3.tgz. Extracting by manifest.
+319 silly tarball no local data for ms@https://registry.npmjs.org/ms/-/ms-2.1.3.tgz. Extracting by manifest.
+320 silly tarball no local data for debug@https://registry.npmjs.org/debug/-/debug-4.4.3.tgz. Extracting by manifest.
+321 silly tarball no local data for type-fest@https://registry.npmjs.org/type-fest/-/type-fest-4.41.0.tgz. Extracting by manifest.
+322 silly tarball no local data for debug@https://registry.npmjs.org/debug/-/debug-4.4.3.tgz. Extracting by manifest.
+323 silly tarball no local data for type-is@https://registry.npmjs.org/type-is/-/type-is-2.0.1.tgz. Extracting by manifest.
+324 silly tarball no local data for ms@https://registry.npmjs.org/ms/-/ms-2.1.3.tgz. Extracting by manifest.
+325 silly tarball no local data for raw-body@https://registry.npmjs.org/raw-body/-/raw-body-3.0.2.tgz. Extracting by manifest.
+326 silly tarball no local data for debug@https://registry.npmjs.org/debug/-/debug-4.4.3.tgz. Extracting by manifest.
+327 silly tarball no local data for mime-types@https://registry.npmjs.org/mime-types/-/mime-types-3.0.2.tgz. Extracting by manifest.
+328 silly tarball no local data for ms@https://registry.npmjs.org/ms/-/ms-2.1.3.tgz. Extracting by manifest.
+329 silly tarball no local data for negotiator@https://registry.npmjs.org/negotiator/-/negotiator-1.0.0.tgz. Extracting by manifest.
+330 silly tarball no local data for ms@https://registry.npmjs.org/ms/-/ms-2.1.3.tgz. Extracting by manifest.
+331 silly tarball no local data for media-typer@https://registry.npmjs.org/media-typer/-/media-typer-1.1.0.tgz. Extracting by manifest.
+332 silly tarball no local data for iconv-lite@https://registry.npmjs.org/iconv-lite/-/iconv-lite-0.7.2.tgz. Extracting by manifest.
+333 silly tarball no local data for body-parser@https://registry.npmjs.org/body-parser/-/body-parser-2.2.2.tgz. Extracting by manifest.
+334 silly tarball no local data for accepts@https://registry.npmjs.org/accepts/-/accepts-2.0.0.tgz. Extracting by manifest.
+335 silly tarball no local data for strip-ansi@https://registry.npmjs.org/strip-ansi/-/strip-ansi-6.0.1.tgz. Extracting by manifest.
+336 silly tarball no local data for mime-db@https://registry.npmjs.org/mime-db/-/mime-db-1.54.0.tgz. Extracting by manifest.
+337 silly tarball no local data for debug@https://registry.npmjs.org/debug/-/debug-4.4.3.tgz. Extracting by manifest.
+338 silly tarball no local data for minimatch@https://registry.npmjs.org/minimatch/-/minimatch-3.1.5.tgz. Extracting by manifest.
+339 silly tarball no local data for debug@https://registry.npmjs.org/debug/-/debug-4.4.3.tgz. Extracting by manifest.
+340 silly tarball no local data for ansi-regex@https://registry.npmjs.org/ansi-regex/-/ansi-regex-5.0.1.tgz. Extracting by manifest.
+341 silly tarball no local data for balanced-match@https://registry.npmjs.org/balanced-match/-/balanced-match-1.0.2.tgz. Extracting by manifest.
+342 silly tarball no local data for ms@https://registry.npmjs.org/ms/-/ms-2.1.3.tgz. Extracting by manifest.
+343 silly tarball no local data for brace-expansion@https://registry.npmjs.org/brace-expansion/-/brace-expansion-1.1.12.tgz. Extracting by manifest.
+344 http fetch GET 200 https://registry.npmjs.org/@types/bcrypt/-/bcrypt-6.0.0.tgz 195ms (cache miss)
+345 http fetch GET 200 https://registry.npmjs.org/@types/pg/-/pg-8.16.0.tgz 203ms (cache miss)
+346 http fetch GET 200 https://registry.npmjs.org/@types/express/-/express-4.17.25.tgz 202ms (cache miss)
+347 http fetch GET 200 https://registry.npmjs.org/@typescript-eslint/parser/-/parser-6.21.0.tgz 207ms (cache miss)
+348 http fetch GET 200 https://registry.npmjs.org/@types/jest/-/jest-30.0.0.tgz 212ms (cache miss)
+349 http fetch GET 200 https://registry.npmjs.org/dataloader/-/dataloader-2.2.3.tgz 226ms (cache miss)
+350 http fetch GET 200 https://registry.npmjs.org/@nestjs/testing/-/testing-11.1.14.tgz 247ms (cache miss)
+351 http fetch GET 200 https://registry.npmjs.org/@emnapi/wasi-threads/-/wasi-threads-1.1.0.tgz 257ms (cache miss)
+352 http fetch GET 200 https://registry.npmjs.org/@emnapi/runtime/-/runtime-1.8.1.tgz 267ms (cache miss)
+353 http fetch POST 200 https://registry.npmjs.org/-/npm/v1/security/advisories/bulk 341ms
+354 silly audit report {
+354 silly audit report   minimatch: [
+354 silly audit report     {
+354 silly audit report       id: 1113465,
+354 silly audit report       url: 'https://github.com/advisories/GHSA-3ppc-4f35-3m26',
+354 silly audit report       title: 'minimatch has a ReDoS via repeated wildcards with non-matching literal in pattern',
+354 silly audit report       severity: 'high',
+354 silly audit report       vulnerable_versions: '>=9.0.0 <9.0.6',
+354 silly audit report       cwe: [Array],
+354 silly audit report       cvss: [Object]
+354 silly audit report     },
+354 silly audit report     {
+354 silly audit report       id: 1113544,
+354 silly audit report       url: 'https://github.com/advisories/GHSA-7r86-cg39-jmmj',
+354 silly audit report       title: 'minimatch has ReDoS: matchOne() combinatorial backtracking via multiple non-adjacent GLOBSTAR segments',
+354 silly audit report       severity: 'high',
+354 silly audit report       vulnerable_versions: '>=9.0.0 <9.0.7',
+354 silly audit report       cwe: [Array],
+354 silly audit report       cvss: [Object]
+354 silly audit report     },
+354 silly audit report     {
+354 silly audit report       id: 1113552,
+354 silly audit report       url: 'https://github.com/advisories/GHSA-23c5-xmqv-rm74',
+354 silly audit report       title: 'minimatch ReDoS: nested *() extglobs generate catastrophically backtracking regular expressions',
+354 silly audit report       severity: 'high',
+354 silly audit report       vulnerable_versions: '>=9.0.0 <9.0.7',
+354 silly audit report       cwe: [Array],
+354 silly audit report       cvss: [Object]
+354 silly audit report     }
+354 silly audit report   ],
+354 silly audit report   lodash: [
+354 silly audit report     {
+354 silly audit report       id: 1112455,
+354 silly audit report       url: 'https://github.com/advisories/GHSA-xxjr-mmjv-4gpg',
+354 silly audit report       title: 'Lodash has Prototype Pollution Vulnerability in `_.unset` and `_.omit` functions',
+354 silly audit report       severity: 'moderate',
+354 silly audit report       vulnerable_versions: '>=4.0.0 <=4.17.22',
+354 silly audit report       cwe: [Array],
+354 silly audit report       cvss: [Object]
+354 silly audit report     }
+354 silly audit report   ]
+354 silly audit report }
+355 silly packumentCache corgi:https://registry.npmjs.org/minimatch cache-miss
+356 silly packumentCache corgi:https://registry.npmjs.org/lodash cache-miss
+357 http fetch GET 200 https://registry.npmjs.org/@nestjs/throttler/-/throttler-6.5.0.tgz 341ms (cache miss)
+358 http fetch GET 200 https://registry.npmjs.org/@types/passport-jwt/-/passport-jwt-4.0.1.tgz 378ms (cache miss)
+359 http fetch GET 200 https://registry.npmjs.org/@nestjs/platform-express/-/platform-express-10.4.22.tgz 373ms (cache miss)
+360 http fetch GET 200 https://registry.npmjs.org/@types/ws/-/ws-8.18.1.tgz 423ms (cache miss)
+361 http fetch GET 200 https://registry.npmjs.org/@tybys/wasm-util/-/wasm-util-0.10.1.tgz 451ms (cache miss)
+362 http fetch GET 200 https://registry.npmjs.org/@nestjs/platform-socket.io/-/platform-socket.io-11.1.14.tgz 470ms (cache miss)
+363 http fetch GET 200 https://registry.npmjs.org/jest/-/jest-30.2.0.tgz 489ms (cache miss)
+364 http fetch GET 200 https://registry.npmjs.org/ms/-/ms-2.1.3.tgz 506ms (cache miss)
+365 http fetch GET 200 https://registry.npmjs.org/express/-/express-5.2.1.tgz 510ms (cache miss)
+366 http fetch GET 200 https://registry.npmjs.org/ms/-/ms-2.1.3.tgz 511ms (cache miss)
+367 http fetch GET 200 https://registry.npmjs.org/passport-jwt/-/passport-jwt-4.0.1.tgz 517ms (cache miss)
+368 http fetch GET 200 https://registry.npmjs.org/debug/-/debug-4.4.3.tgz 534ms (cache miss)
+369 http fetch GET 200 https://registry.npmjs.org/ms/-/ms-2.1.3.tgz 536ms (cache miss)
+370 http fetch GET 200 https://registry.npmjs.org/serve-static/-/serve-static-1.16.3.tgz 540ms (cache miss)
+371 http fetch GET 200 https://registry.npmjs.org/path-to-regexp/-/path-to-regexp-0.1.12.tgz 537ms (cache miss)
+372 http fetch GET 200 https://registry.npmjs.org/debug/-/debug-4.4.3.tgz 540ms (cache miss)
+373 http fetch GET 200 https://registry.npmjs.org/reflect-metadata/-/reflect-metadata-0.2.2.tgz 547ms (cache miss)
+374 http fetch GET 200 https://registry.npmjs.org/redis/-/redis-5.11.0.tgz 549ms (cache miss)
+375 http fetch GET 200 https://registry.npmjs.org/pg/-/pg-8.18.0.tgz 555ms (cache miss)
+376 http fetch GET 200 https://registry.npmjs.org/merge-descriptors/-/merge-descriptors-1.0.3.tgz 555ms (cache miss)
+377 http fetch GET 200 https://registry.npmjs.org/send/-/send-0.19.2.tgz 556ms (cache miss)
+378 http fetch GET 200 https://registry.npmjs.org/@nestjs/jwt/-/jwt-11.0.2.tgz 570ms (cache miss)
+379 http fetch GET 200 https://registry.npmjs.org/@emnapi/core/-/core-1.8.1.tgz 586ms (cache miss)
+380 http fetch GET 200 https://registry.npmjs.org/cookie-signature/-/cookie-signature-1.0.7.tgz 574ms (cache miss)
+381 http fetch GET 200 https://registry.npmjs.org/finalhandler/-/finalhandler-1.3.2.tgz 583ms (cache miss)
+382 http fetch GET 200 https://registry.npmjs.org/@nestjs/typeorm/-/typeorm-10.0.2.tgz 595ms (cache miss)
+383 http fetch GET 200 https://registry.npmjs.org/fresh/-/fresh-0.5.2.tgz 588ms (cache miss)
+384 http fetch GET 200 https://registry.npmjs.org/content-disposition/-/content-disposition-0.5.4.tgz 590ms (cache miss)
+385 http fetch GET 200 https://registry.npmjs.org/glob-parent/-/glob-parent-5.1.2.tgz 595ms (cache miss)
+386 http fetch GET 200 https://registry.npmjs.org/send/-/send-0.19.2.tgz 613ms (cache miss)
+387 http fetch GET 200 https://registry.npmjs.org/merge-descriptors/-/merge-descriptors-1.0.3.tgz 613ms (cache miss)
+388 http fetch GET 200 https://registry.npmjs.org/path-to-regexp/-/path-to-regexp-0.1.12.tgz 614ms (cache miss)
+389 http fetch GET 200 https://registry.npmjs.org/serve-static/-/serve-static-1.16.3.tgz 629ms (cache miss)
+390 http fetch GET 200 https://registry.npmjs.org/ms/-/ms-2.1.3.tgz 642ms (cache miss)
+391 http fetch GET 200 https://registry.npmjs.org/fresh/-/fresh-0.5.2.tgz 645ms (cache miss)
+392 http fetch GET 200 https://registry.npmjs.org/finalhandler/-/finalhandler-1.3.2.tgz 645ms (cache miss)
+393 http fetch GET 200 https://registry.npmjs.org/cookie-signature/-/cookie-signature-1.0.7.tgz 645ms (cache miss)
+394 http fetch GET 200 https://registry.npmjs.org/graphql-subscriptions/-/graphql-subscriptions-3.0.0.tgz 653ms (cache miss)
+395 http fetch GET 200 https://registry.npmjs.org/content-disposition/-/content-disposition-0.5.4.tgz 651ms (cache miss)
+396 http fetch GET 200 https://registry.npmjs.org/ms/-/ms-2.1.3.tgz 653ms (cache miss)
+397 http fetch GET 200 https://registry.npmjs.org/ws/-/ws-8.18.0.tgz 672ms (cache miss)
+398 http fetch GET 200 https://registry.npmjs.org/ms/-/ms-2.1.3.tgz 669ms (cache miss)
+399 http fetch GET 200 https://registry.npmjs.org/debug/-/debug-4.4.3.tgz 679ms (cache miss)
+400 http fetch GET 200 https://registry.npmjs.org/debug/-/debug-4.4.3.tgz 679ms (cache miss)
+401 http fetch GET 200 https://registry.npmjs.org/type-is/-/type-is-2.0.1.tgz 689ms (cache miss)
+402 http fetch GET 200 https://registry.npmjs.org/ms/-/ms-2.1.3.tgz 688ms (cache miss)
+403 http fetch GET 200 https://registry.npmjs.org/ms/-/ms-2.1.3.tgz 689ms (cache miss)
+404 http fetch GET 200 https://registry.npmjs.org/debug/-/debug-4.4.3.tgz 693ms (cache miss)
+405 http fetch GET 200 https://registry.npmjs.org/dotenv/-/dotenv-16.6.1.tgz 704ms (cache miss)
+406 http fetch GET 200 https://registry.npmjs.org/ms/-/ms-2.1.3.tgz 704ms (cache miss)
+407 http fetch GET 200 https://registry.npmjs.org/raw-body/-/raw-body-3.0.2.tgz 710ms (cache miss)
+408 http fetch GET 200 https://registry.npmjs.org/@nestjs/passport/-/passport-11.0.5.tgz 730ms (cache miss)
+409 http fetch GET 200 https://registry.npmjs.org/lru-cache/-/lru-cache-7.18.3.tgz 718ms (cache miss)
+410 http fetch GET 200 https://registry.npmjs.org/body-parser/-/body-parser-2.2.2.tgz 717ms (cache miss)
+411 http fetch GET 200 https://registry.npmjs.org/media-typer/-/media-typer-1.1.0.tgz 721ms (cache miss)
+412 http fetch GET 200 https://registry.npmjs.org/negotiator/-/negotiator-1.0.0.tgz 724ms (cache miss)
+413 http fetch GET 200 https://registry.npmjs.org/accepts/-/accepts-2.0.0.tgz 723ms (cache miss)
+414 http fetch GET 200 https://registry.npmjs.org/mime-types/-/mime-types-3.0.2.tgz 725ms (cache miss)
+415 http fetch GET 200 https://registry.npmjs.org/express/-/express-4.22.1.tgz 732ms (cache miss)
+416 http fetch GET 200 https://registry.npmjs.org/strip-ansi/-/strip-ansi-6.0.1.tgz 725ms (cache miss)
+417 http fetch GET 200 https://registry.npmjs.org/debug/-/debug-4.4.3.tgz 724ms (cache miss)
+418 http fetch GET 200 https://registry.npmjs.org/debug/-/debug-4.4.3.tgz 725ms (cache miss)
+419 http fetch GET 200 https://registry.npmjs.org/passport/-/passport-0.7.0.tgz 743ms (cache miss)
+420 http fetch GET 200 https://registry.npmjs.org/minimatch/-/minimatch-3.1.5.tgz 738ms (cache miss)
+421 http fetch GET 200 https://registry.npmjs.org/ms/-/ms-2.1.3.tgz 737ms (cache miss)
+422 http fetch GET 200 https://registry.npmjs.org/balanced-match/-/balanced-match-1.0.2.tgz 738ms (cache miss)
+423 http fetch GET 200 https://registry.npmjs.org/debug/-/debug-4.4.3.tgz 745ms (cache miss)
+424 http fetch GET 200 https://registry.npmjs.org/mime-db/-/mime-db-1.54.0.tgz 743ms (cache miss)
+425 http fetch GET 200 https://registry.npmjs.org/ansi-regex/-/ansi-regex-5.0.1.tgz 741ms (cache miss)
+426 http fetch GET 200 https://registry.npmjs.org/graphql-query-complexity/-/graphql-query-complexity-1.1.0.tgz 758ms (cache miss)
+427 http fetch GET 200 https://registry.npmjs.org/brace-expansion/-/brace-expansion-1.1.12.tgz 744ms (cache miss)
+428 http fetch GET 200 https://registry.npmjs.org/bcrypt/-/bcrypt-6.0.0.tgz 766ms (cache miss)
+429 http fetch GET 200 https://registry.npmjs.org/express/-/express-4.22.1.tgz 764ms (cache miss)
+430 http fetch GET 200 https://registry.npmjs.org/lodash 481ms (cache miss)
+431 silly packumentCache corgi:https://registry.npmjs.org/lodash set size:undefined disposed:false
+432 http fetch GET 200 https://registry.npmjs.org/minimatch 504ms (cache miss)
+433 silly packumentCache corgi:https://registry.npmjs.org/minimatch set size:undefined disposed:false
+434 silly packumentCache corgi:https://registry.npmjs.org/@typescript-eslint%2ftypescript-estree cache-miss
+435 http fetch GET 200 https://registry.npmjs.org/tsconfig-paths/-/tsconfig-paths-4.2.0.tgz 872ms (cache miss)
+436 http fetch GET 200 https://registry.npmjs.org/@graphql-tools/schema/-/schema-9.0.19.tgz 870ms (cache miss)
+437 http fetch GET 200 https://registry.npmjs.org/fast-glob/-/fast-glob-3.3.2.tgz 877ms (cache miss)
+438 http fetch GET 200 https://registry.npmjs.org/iconv-lite/-/iconv-lite-0.7.2.tgz 888ms (cache miss)
+439 http fetch GET 200 https://registry.npmjs.org/@nestjs/mapped-types/-/mapped-types-2.0.6.tgz 906ms (cache miss)
+440 http fetch GET 200 https://registry.npmjs.org/@nestjs/config/-/config-3.3.0.tgz 937ms (cache miss)
+441 http fetch GET 200 https://registry.npmjs.org/ts-node/-/ts-node-10.9.2.tgz 938ms (cache miss)
+442 http fetch GET 200 https://registry.npmjs.org/@nestjs/mapped-types/-/mapped-types-2.1.0.tgz 942ms (cache miss)
+443 http fetch GET 200 https://registry.npmjs.org/socket.io/-/socket.io-4.8.3.tgz 996ms (cache miss)
+444 http fetch GET 200 https://registry.npmjs.org/ts-jest/-/ts-jest-29.4.6.tgz 1001ms (cache miss)
+445 http fetch GET 200 https://registry.npmjs.org/ioredis/-/ioredis-5.9.3.tgz 1004ms (cache miss)
+446 http fetch GET 200 https://registry.npmjs.org/@types/node/-/node-22.19.11.tgz 1020ms (cache miss)
+447 http fetch GET 200 https://registry.npmjs.org/@nestjs/websockets/-/websockets-11.1.14.tgz 1034ms (cache miss)
+448 http fetch GET 200 https://registry.npmjs.org/socket.io-client/-/socket.io-client-4.8.3.tgz 1039ms (cache miss)
+449 http fetch GET 200 https://registry.npmjs.org/ioredis-mock/-/ioredis-mock-5.9.1.tgz 1070ms (cache miss)
+450 http fetch GET 200 https://registry.npmjs.org/@nestjs/apollo/-/apollo-12.2.2.tgz 1098ms (cache miss)
+451 http fetch GET 200 https://registry.npmjs.org/@graphql-tools/merge/-/merge-8.4.2.tgz 1094ms (cache miss)
+452 http fetch GET 200 https://registry.npmjs.org/type-fest/-/type-fest-4.41.0.tgz 1149ms (cache miss)
+453 http fetch GET 200 https://registry.npmjs.org/uuid/-/uuid-11.1.0.tgz 1153ms (cache miss)
+454 http fetch GET 200 https://registry.npmjs.org/@graphql-tools/utils/-/utils-9.2.1.tgz 1210ms (cache miss)
+455 http fetch GET 200 https://registry.npmjs.org/class-transformer/-/class-transformer-0.5.1.tgz 1241ms (cache miss)
+456 http fetch GET 200 https://registry.npmjs.org/uuid/-/uuid-11.0.3.tgz 1238ms (cache miss)
+457 http fetch GET 200 https://registry.npmjs.org/@nestjs/core/-/core-10.4.22.tgz 1269ms (cache miss)
+458 http fetch GET 200 https://registry.npmjs.org/@napi-rs/wasm-runtime/-/wasm-runtime-0.2.12.tgz 1311ms (cache miss)
+459 http fetch GET 200 https://registry.npmjs.org/@nestjs/common/-/common-10.4.22.tgz 1307ms (cache miss)
+460 http fetch GET 200 https://registry.npmjs.org/graphql/-/graphql-16.13.0.tgz 1425ms (cache miss)
+461 http fetch GET 200 https://registry.npmjs.org/@nestjs/graphql/-/graphql-12.2.2.tgz 1497ms (cache miss)
+462 http fetch GET 200 https://registry.npmjs.org/@typescript-eslint%2ftypescript-estree 655ms (cache miss)
+463 silly packumentCache corgi:https://registry.npmjs.org/@typescript-eslint%2ftypescript-estree set size:undefined disposed:false
+464 silly packumentCache corgi:https://registry.npmjs.org/@nestjs%2fconfig cache-miss
+465 silly packumentCache corgi:https://registry.npmjs.org/@nestjs%2fgraphql cache-miss
+466 silly packumentCache corgi:https://registry.npmjs.org/ioredis-mock cache-miss
+467 http fetch GET 200 https://registry.npmjs.org/@typescript-eslint/eslint-plugin/-/eslint-plugin-6.21.0.tgz 1677ms (cache miss)
+468 http fetch GET 200 https://registry.npmjs.org/eslint/-/eslint-8.57.1.tgz 1674ms (cache miss)
+469 warn deprecated eslint@8.57.1: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+470 http fetch GET 200 https://registry.npmjs.org/@nestjs%2fgraphql 65ms (cache miss)
+471 silly packumentCache corgi:https://registry.npmjs.org/@nestjs%2fgraphql set size:undefined disposed:false
+472 http fetch GET 200 https://registry.npmjs.org/@nestjs%2fconfig 83ms (cache miss)
+473 silly packumentCache corgi:https://registry.npmjs.org/@nestjs%2fconfig set size:undefined disposed:false
+474 http fetch GET 200 https://registry.npmjs.org/@apollo/server/-/server-4.13.0.tgz 1774ms (cache miss)
+475 warn deprecated @apollo/server@4.13.0: Apollo Server v4 is end-of-life since January 26, 2026. As long as you are already using a non-EOL version of Node.js, upgrading to v5 should take only a few minutes. See https://www.apollographql.com/docs/apollo-server/previous-versions for details.
+476 http fetch GET 200 https://registry.npmjs.org/ioredis-mock 221ms (cache miss)
+477 silly packumentCache corgi:https://registry.npmjs.org/ioredis-mock set size:undefined disposed:false
+478 silly packumentCache corgi:https://registry.npmjs.org/@typescript-eslint%2fparser cache-miss
+479 silly packumentCache corgi:https://registry.npmjs.org/@typescript-eslint%2ftype-utils cache-miss
+480 silly packumentCache corgi:https://registry.npmjs.org/@typescript-eslint%2futils cache-miss
+481 http fetch GET 200 https://registry.npmjs.org/class-validator/-/class-validator-0.14.3.tgz 1920ms (cache miss)
+482 http fetch GET 200 https://registry.npmjs.org/typescript/-/typescript-5.9.3.tgz 2086ms (cache miss)
+483 http fetch GET 200 https://registry.npmjs.org/@typescript-eslint%2ftype-utils 217ms (cache miss)
+484 silly packumentCache corgi:https://registry.npmjs.org/@typescript-eslint%2ftype-utils set size:undefined disposed:false
+485 http fetch GET 200 https://registry.npmjs.org/@typescript-eslint%2futils 15156ms (cache miss)
+486 silly packumentCache corgi:https://registry.npmjs.org/@typescript-eslint%2futils set size:undefined disposed:false
+487 http fetch GET 200 https://registry.npmjs.org/@typescript-eslint%2fparser 17171ms (cache miss)
+488 silly packumentCache corgi:https://registry.npmjs.org/@typescript-eslint%2fparser set size:undefined disposed:false
+489 silly packumentCache corgi:https://registry.npmjs.org/@typescript-eslint%2feslint-plugin cache-miss
+490 http fetch GET 200 https://registry.npmjs.org/rxjs/-/rxjs-7.8.2.tgz 21876ms (cache miss)
+491 http fetch GET 200 https://registry.npmjs.org/@typescript-eslint%2feslint-plugin 347ms (cache miss)
+492 silly packumentCache corgi:https://registry.npmjs.org/@typescript-eslint%2feslint-plugin set size:undefined disposed:false
+493 http fetch GET 200 https://registry.npmjs.org/typeorm/-/typeorm-0.3.28.tgz 37485ms (cache miss)
+494 info run bcrypt@6.0.0 install node_modules/bcrypt node-gyp-build
+495 info run bcrypt@6.0.0 install { code: 0, signal: null }
+496 info run @nestjs/core@10.4.22 postinstall node_modules/@nestjs/core opencollective || exit 0
+497 info run @nestjs/core@10.4.22 postinstall { code: 0, signal: null }
+498 silly ADD
+499 silly ADD node_modules/dataloader
+500 silly ADD
+501 silly ADD
+502 silly ADD
+503 silly ADD
+504 silly ADD
+505 silly ADD
+506 silly ADD
+507 silly ADD
+508 silly ADD
+509 silly ADD
+510 silly ADD
+511 silly ADD
+512 silly ADD
+513 silly ADD
+514 silly ADD
+515 silly ADD
+516 silly ADD
+517 silly ADD
+518 silly ADD
+519 silly ADD
+520 silly ADD
+521 silly ADD
+522 silly CHANGE node_modules/@typescript-eslint/parser
+523 silly ADD node_modules/@typescript-eslint/parser/node_modules/ms
+524 silly ADD node_modules/@typescript-eslint/parser/node_modules/debug
+525 silly CHANGE node_modules/@types/ws
+526 silly CHANGE node_modules/@typescript-eslint/eslint-plugin
+527 silly ADD node_modules/@typescript-eslint/eslint-plugin/node_modules/ms
+528 silly ADD node_modules/@typescript-eslint/eslint-plugin/node_modules/debug
+529 silly CHANGE node_modules/@types/pg
+530 silly CHANGE node_modules/@types/passport-jwt
+531 silly CHANGE node_modules/@types/bcrypt
+532 silly CHANGE node_modules/@types/node
+533 silly CHANGE node_modules/@types/jest
+534 silly CHANGE node_modules/@types/express
+535 silly CHANGE node_modules/@nestjs/websockets
+536 silly CHANGE node_modules/@nestjs/typeorm
+537 silly CHANGE node_modules/@nestjs/platform-socket.io
+538 silly CHANGE node_modules/@nestjs/throttler
+539 silly CHANGE node_modules/@nestjs/passport
+540 silly CHANGE node_modules/@nestjs/testing
+541 silly CHANGE node_modules/@nestjs/platform-express
+542 silly ADD node_modules/@nestjs/platform-express/node_modules/serve-static
+543 silly ADD node_modules/@nestjs/platform-express/node_modules/send
+544 silly ADD node_modules/@nestjs/platform-express/node_modules/path-to-regexp
+545 silly ADD node_modules/@nestjs/platform-express/node_modules/ms
+546 silly ADD node_modules/@nestjs/platform-express/node_modules/merge-descriptors
+547 silly ADD node_modules/@nestjs/platform-express/node_modules/fresh
+548 silly ADD node_modules/@nestjs/platform-express/node_modules/finalhandler
+549 silly ADD node_modules/@nestjs/platform-express/node_modules/express
+550 silly ADD node_modules/@nestjs/platform-express/node_modules/cookie-signature
+551 silly ADD node_modules/@nestjs/platform-express/node_modules/content-disposition
+552 silly CHANGE node_modules/@nestjs/jwt
+553 silly CHANGE node_modules/@nestjs/mapped-types
+554 silly CHANGE node_modules/@nestjs/graphql
+555 silly ADD node_modules/@nestjs/graphql/node_modules/ws
+556 silly ADD node_modules/@nestjs/graphql/node_modules/uuid
+557 silly ADD node_modules/@nestjs/graphql/node_modules/glob-parent
+558 silly ADD node_modules/@nestjs/graphql/node_modules/fast-glob
+559 silly ADD node_modules/@nestjs/graphql/node_modules/@nestjs/mapped-types
+560 silly CHANGE node_modules/@nestjs/config
+561 silly CHANGE node_modules/@nestjs/apollo
+562 silly CHANGE node_modules/@nestjs/core
+563 silly CHANGE node_modules/@apollo/server
+564 silly ADD node_modules/@apollo/server/node_modules/serve-static
+565 silly ADD node_modules/@apollo/server/node_modules/send
+566 silly ADD node_modules/@apollo/server/node_modules/path-to-regexp
+567 silly ADD node_modules/@apollo/server/node_modules/ms
+568 silly ADD node_modules/@apollo/server/node_modules/merge-descriptors
+569 silly ADD node_modules/@apollo/server/node_modules/lru-cache
+570 silly ADD node_modules/@apollo/server/node_modules/fresh
+571 silly ADD node_modules/@apollo/server/node_modules/finalhandler
+572 silly ADD node_modules/@apollo/server/node_modules/express
+573 silly ADD node_modules/@apollo/server/node_modules/cookie-signature
+574 silly ADD node_modules/@apollo/server/node_modules/content-disposition
+575 silly ADD node_modules/@apollo/server/node_modules/@graphql-tools/utils
+576 silly ADD node_modules/@apollo/server/node_modules/@graphql-tools/schema
+577 silly ADD node_modules/@apollo/server/node_modules/@graphql-tools/merge
+578 silly CHANGE node_modules/@nestjs/common
+579 silly CHANGE node_modules/bcrypt
+580 silly CHANGE node_modules/typeorm
+581 silly ADD node_modules/typeorm/node_modules/uuid
+582 silly ADD node_modules/typeorm/node_modules/ms
+583 silly ADD node_modules/typeorm/node_modules/dotenv
+584 silly ADD node_modules/typeorm/node_modules/debug
+585 silly CHANGE node_modules/ts-node
+586 silly CHANGE node_modules/typescript
+587 silly CHANGE node_modules/tsconfig-paths
+588 silly CHANGE node_modules/socket.io
+589 silly ADD node_modules/socket.io/node_modules/ms
+590 silly ADD node_modules/socket.io/node_modules/debug
+591 silly CHANGE node_modules/ts-jest
+592 silly ADD node_modules/ts-jest/node_modules/type-fest
+593 silly CHANGE node_modules/socket.io-client
+594 silly ADD node_modules/socket.io-client/node_modules/ms
+595 silly ADD node_modules/socket.io-client/node_modules/debug
+596 silly CHANGE node_modules/passport-jwt
+597 silly CHANGE node_modules/rxjs
+598 silly CHANGE node_modules/reflect-metadata
+599 silly CHANGE node_modules/redis
+600 silly CHANGE node_modules/pg
+601 silly CHANGE node_modules/passport
+602 silly CHANGE node_modules/ioredis-mock
+603 silly CHANGE node_modules/jest
+604 silly CHANGE node_modules/ioredis
+605 silly ADD node_modules/ioredis/node_modules/ms
+606 silly ADD node_modules/ioredis/node_modules/debug
+607 silly CHANGE node_modules/class-transformer
+608 silly CHANGE node_modules/graphql-query-complexity
+609 silly CHANGE node_modules/graphql
+610 silly CHANGE node_modules/graphql-subscriptions
+611 silly CHANGE node_modules/class-validator
+612 silly CHANGE node_modules/express
+613 silly ADD node_modules/express/node_modules/type-is
+614 silly ADD node_modules/express/node_modules/raw-body
+615 silly ADD node_modules/express/node_modules/negotiator
+616 silly ADD node_modules/express/node_modules/ms
+617 silly ADD node_modules/express/node_modules/mime-types
+618 silly ADD node_modules/express/node_modules/mime-db
+619 silly ADD node_modules/express/node_modules/media-typer
+620 silly ADD node_modules/express/node_modules/iconv-lite
+621 silly ADD node_modules/express/node_modules/debug
+622 silly ADD node_modules/express/node_modules/body-parser
+623 silly ADD node_modules/express/node_modules/accepts
+624 silly CHANGE node_modules/eslint
+625 silly ADD node_modules/eslint/node_modules/strip-ansi
+626 silly ADD node_modules/eslint/node_modules/ms
+627 silly ADD node_modules/eslint/node_modules/minimatch
+628 silly ADD node_modules/eslint/node_modules/debug
+629 silly ADD node_modules/eslint/node_modules/brace-expansion
+630 silly ADD node_modules/eslint/node_modules/balanced-match
+631 silly ADD node_modules/eslint/node_modules/ansi-regex
+632 verbose cwd /data/projects/minefy-tcp-techlead/platform
+633 verbose os Linux 6.12.63+deb13-amd64
+634 verbose node v22.22.0
+635 verbose npm  v10.9.4
+636 verbose exit 0
+637 info ok

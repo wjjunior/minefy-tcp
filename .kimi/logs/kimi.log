@@ -1,0 +1,140 @@
+2026-02-27 22:00:07.010 | INFO     | kimi_cli.cli:_run:500 - Created new session: fa204e8e-a699-4caa-8b54-05f286547033
+2026-02-27 22:00:07.013 | INFO     | kimi_cli.app:create:114 - Loaded config: is_from_default_location=True source_file=PosixPath('/data/projects/minefy-tcp-developer/.kimi/config.toml') default_model='' default_thinking=False default_yolo=False default_editor='' models={} providers={} loop_control=LoopControl(max_steps_per_turn=100, max_retries_per_step=3, max_ralph_iterations=0, reserved_context_size=50000) services=Services(moonshot_search=None, moonshot_fetch=None) mcp=MCPConfig(client=MCPClientConfig(tool_call_timeout_ms=60000))
+2026-02-27 22:00:07.015 | INFO     | kimi_cli.soul.agent:load_agents_md:61 - No AGENTS.md found in /data/projects/minefy-tcp-developer
+2026-02-27 22:00:07.021 | INFO     | kimi_cli.soul.agent:create:100 - Discovered 2 skill(s)
+2026-02-27 22:00:07.022 | INFO     | kimi_cli.soul.agent:load_agent:266 - Loading agent: /data/.local/share/uv/tools/kimi-cli/lib/python3.13/site-packages/kimi_cli/agents/default/agent.yaml
+2026-02-27 22:00:07.024 | INFO     | kimi_cli.soul.agent:_load_system_prompt:345 - Loading system prompt: /data/.local/share/uv/tools/kimi-cli/lib/python3.13/site-packages/kimi_cli/agents/default/system.md
+2026-02-27 22:00:07.026 | INFO     | kimi_cli.soul.agent:load_agent:266 - Loading agent: /data/.local/share/uv/tools/kimi-cli/lib/python3.13/site-packages/kimi_cli/agents/default/sub.yaml
+2026-02-27 22:00:07.028 | INFO     | kimi_cli.soul.agent:_load_system_prompt:345 - Loading system prompt: /data/.local/share/uv/tools/kimi-cli/lib/python3.13/site-packages/kimi_cli/agents/default/system.md
+2026-02-27 22:00:07.310 | INFO     | kimi_cli.soul.toolset:load_tools:181 - Skipping tool: kimi_cli.tools.file:ReadMediaFile
+2026-02-27 22:00:07.438 | INFO     | kimi_cli.soul.toolset:load_tools:181 - Skipping tool: kimi_cli.tools.web:SearchWeb
+2026-02-27 22:00:07.441 | INFO     | kimi_cli.soul.toolset:load_tools:188 - Loaded tools: ['kimi_cli.tools.ask_user:AskUserQuestion', 'kimi_cli.tools.shell:Shell', 'kimi_cli.tools.file:ReadFile', 'kimi_cli.tools.file:Glob', 'kimi_cli.tools.file:Grep', 'kimi_cli.tools.file:WriteFile', 'kimi_cli.tools.file:StrReplaceFile', 'kimi_cli.tools.web:FetchURL']
+2026-02-27 22:00:07.467 | INFO     | kimi_cli.soul.toolset:load_tools:181 - Skipping tool: kimi_cli.tools.file:ReadMediaFile
+2026-02-27 22:00:07.489 | INFO     | kimi_cli.soul.toolset:load_tools:181 - Skipping tool: kimi_cli.tools.web:SearchWeb
+2026-02-27 22:00:07.493 | INFO     | kimi_cli.soul.toolset:load_tools:188 - Loaded tools: ['kimi_cli.tools.multiagent:Task', 'kimi_cli.tools.ask_user:AskUserQuestion', 'kimi_cli.tools.todo:SetTodoList', 'kimi_cli.tools.shell:Shell', 'kimi_cli.tools.file:ReadFile', 'kimi_cli.tools.file:Glob', 'kimi_cli.tools.file:Grep', 'kimi_cli.tools.file:WriteFile', 'kimi_cli.tools.file:StrReplaceFile', 'kimi_cli.tools.web:FetchURL']
+2026-02-27 22:00:07.497 | INFO     | kimi_cli.ui.print:run:81 - Running agent with command: Review PR #26 MNY-112:
+Verifique implementação de filtros e paginação GraphQL.
+Código em: platform/src/common/graphql/ e platform/src/vehicles/
+
+REPORTE:
+- ✅ Pontos positivos
+- ❌ Deficiências encontradas  
+- 🔧 Sugestões de melhoria
+
+Se aprovado: comente 'APROVADO' na PR.
+Se ressalvas: comente o que precisa corrigir.
+2026-02-27 22:00:07.498 | ERROR    | kimi_cli.ui.print:run:96 - LLM not set:
+Traceback (most recent call last):
+
+  File "/data/.local/bin/kimi", line 10, in <module>
+    sys.exit(cli())
+    │   │    └ <typer.main.Typer object at 0x7fac476eb820>
+    │   └ <built-in function exit>
+    └ <module 'sys' (built-in)>
+  File "/data/.local/share/uv/tools/kimi-cli/lib/python3.13/site-packages/typer/main.py", line 319, in __call__
+    return get_command(self)(*args, **kwargs)
+           │           │      │       └ {}
+           │           │      └ ()
+           │           └ <typer.main.Typer object at 0x7fac476eb820>
+           └ <function get_command at 0x7fac477f4ae0>
+  File "/data/.local/share/uv/tools/kimi-cli/lib/python3.13/site-packages/click/core.py", line 1485, in __call__
+    return self.main(*args, **kwargs)
+           │    │     │       └ {}
+           │    │     └ ()
+           │    └ <function TyperGroup.main at 0x7fac477e0b80>
+           └ <TyperGroup >
+  File "/data/.local/share/uv/tools/kimi-cli/lib/python3.13/site-packages/typer/core.py", line 814, in main
+    return _main(
+           └ <function _main at 0x7fac477bb6a0>
+  File "/data/.local/share/uv/tools/kimi-cli/lib/python3.13/site-packages/typer/core.py", line 190, in _main
+    rv = self.invoke(ctx)
+         │    │      └ <click.core.Context object at 0x7fac476af8c0>
+         │    └ <function Group.invoke at 0x7fac47760ea0>
+         └ <TyperGroup >
+  File "/data/.local/share/uv/tools/kimi-cli/lib/python3.13/site-packages/click/core.py", line 1851, in invoke
+    rv = super().invoke(ctx)
+                        └ <click.core.Context object at 0x7fac476af8c0>
+  File "/data/.local/share/uv/tools/kimi-cli/lib/python3.13/site-packages/click/core.py", line 1269, in invoke
+    return ctx.invoke(self.callback, **ctx.params)
+           │   │      │    │           │   └ {'version': None, 'print_mode': True, 'final_message_only': True, 'prompt': "Review PR #26 MNY-112:\nVerifique implementação ...
+           │   │      │    │           └ <click.core.Context object at 0x7fac476af8c0>
+           │   │      │    └ <function kimi at 0x7fac475ae8e0>
+           │   │      └ <TyperGroup >
+           │   └ <function Context.invoke at 0x7fac4775ae80>
+           └ <click.core.Context object at 0x7fac476af8c0>
+  File "/data/.local/share/uv/tools/kimi-cli/lib/python3.13/site-packages/click/core.py", line 824, in invoke
+    return callback(*args, **kwargs)
+           │         │       └ {'version': None, 'print_mode': True, 'final_message_only': True, 'prompt': "Review PR #26 MNY-112:\nVerifique implementação ...
+           │         └ ()
+           └ <function kimi at 0x7fac475ae8e0>
+  File "/data/.local/share/uv/tools/kimi-cli/lib/python3.13/site-packages/typer/main.py", line 706, in wrapper
+    return callback(**use_params)
+           │          └ {'ctx': <click.core.Context object at 0x7fac476af8c0>, 'version': None, 'verbose': False, 'debug': False, 'local_work_dir': N...
+           └ <function kimi at 0x7fac47561c60>
+  File "/data/.local/share/uv/tools/kimi-cli/lib/python3.13/site-packages/kimi_cli/cli/__init__.py", line 619, in kimi
+    switch_to_web = asyncio.run(_reload_loop(session_id))
+                    │       │   │            └ None
+                    │       │   └ <function kimi.<locals>._reload_loop at 0x7fac45293100>
+                    │       └ <function run at 0x7fac47b140e0>
+                    └ <module 'asyncio' from '/usr/lib/python3.13/asyncio/__init__.py'>
+  File "/usr/lib/python3.13/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           │      │   └ <coroutine object kimi.<locals>._reload_loop at 0x7fac453e3560>
+           │      └ <function Runner.run at 0x7fac479da7a0>
+           └ <asyncio.runners.Runner object at 0x7fac47a6aa50>
+  File "/usr/lib/python3.13/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           │    │     │                  └ <Task pending name='Task-1' coro=<kimi.<locals>._reload_loop() running at /data/.local/share/uv/tools/kimi-cli/lib/python3.13...
+           │    │     └ <function BaseEventLoop.run_until_complete at 0x7fac479d8360>
+           │    └ <_UnixSelectorEventLoop running=True closed=False debug=False>
+           └ <asyncio.runners.Runner object at 0x7fac47a6aa50>
+  File "/usr/lib/python3.13/asyncio/base_events.py", line 712, in run_until_complete
+    self.run_forever()
+    │    └ <function BaseEventLoop.run_forever at 0x7fac479d82c0>
+    └ <_UnixSelectorEventLoop running=True closed=False debug=False>
+  File "/usr/lib/python3.13/asyncio/base_events.py", line 683, in run_forever
+    self._run_once()
+    │    └ <function BaseEventLoop._run_once at 0x7fac479da0c0>
+    └ <_UnixSelectorEventLoop running=True closed=False debug=False>
+  File "/usr/lib/python3.13/asyncio/base_events.py", line 2042, in _run_once
+    handle._run()
+    │      └ <function Handle._run at 0x7fac47b15080>
+    └ <Handle Task.task_wakeup()>
+  File "/usr/lib/python3.13/asyncio/events.py", line 89, in _run
+    self._context.run(self._callback, *self._args)
+    │    │            │    │           │    └ <member '_args' of 'Handle' objects>
+    │    │            │    │           └ <Handle Task.task_wakeup()>
+    │    │            │    └ <member '_callback' of 'Handle' objects>
+    │    │            └ <Handle Task.task_wakeup()>
+    │    └ <member '_context' of 'Handle' objects>
+    └ <Handle Task.task_wakeup()>
+  File "/data/.local/share/uv/tools/kimi-cli/lib/python3.13/site-packages/kimi_cli/cli/__init__.py", line 604, in _reload_loop
+    last_session, succeeded = await _run(session_id)
+                                    │    └ None
+                                    └ <function kimi.<locals>._run at 0x7fac45292e80>
+  File "/data/.local/share/uv/tools/kimi-cli/lib/python3.13/site-packages/kimi_cli/cli/__init__.py", line 545, in _run
+    succeeded = await instance.run_print(
+                      │        └ <function KimiCLI.run_print at 0x7fac45291f80>
+                      └ <kimi_cli.app.KimiCLI object at 0x7fac3e359400>
+  File "/data/.local/share/uv/tools/kimi-cli/lib/python3.13/site-packages/kimi_cli/app.py", line 348, in run_print
+    return await print_.run(command)
+                 │      │   └ "Review PR #26 MNY-112:\nVerifique implementação de filtros e paginação GraphQL.\nCódigo em: platform/src/common/graphql/ e p...
+                 │      └ <function Print.run at 0x7fac3e39e840>
+                 └ <kimi_cli.ui.print.Print object at 0x7fac3e359550>
+> File "/data/.local/share/uv/tools/kimi-cli/lib/python3.13/site-packages/kimi_cli/ui/print/__init__.py", line 84, in run
+    await run_soul(
+          └ <function run_soul at 0x7fac46042e80>
+  File "/data/.local/share/uv/tools/kimi-cli/lib/python3.13/site-packages/kimi_cli/soul/__init__.py", line 169, in run_soul
+    soul_task.result()  # this will raise if any exception was raised in the run task
+    │         └ <method 'result' of '_asyncio.Task' objects>
+    └ <Task finished name='Task-8' coro=<KimiSoul.run() done, defined at /data/.local/share/uv/tools/kimi-cli/lib/python3.13/site-p...
+  File "/data/.local/share/uv/tools/kimi-cli/lib/python3.13/site-packages/kimi_cli/soul/kimisoul.py", line 255, in run
+    await self._turn(user_message)
+          │    │     └ Message(role='user', name=None, content=[TextPart(type='text', text="Review PR #26 MNY-112:\nVerifique implementação de filtr...
+          │    └ <function KimiSoul._turn at 0x7fac45290ea0>
+          └ <kimi_cli.soul.kimisoul.KimiSoul object at 0x7fac3e359010>
+  File "/data/.local/share/uv/tools/kimi-cli/lib/python3.13/site-packages/kimi_cli/soul/kimisoul.py", line 261, in _turn
+    raise LLMNotSet()
+          └ <class 'kimi_cli.soul.LLMNotSet'>
+
+kimi_cli.soul.LLMNotSet: LLM not set

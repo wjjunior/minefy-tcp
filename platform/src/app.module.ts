@@ -23,6 +23,8 @@ import { ConnectionLog } from './entities/connection-log.entity';
 import { OperationsModule } from './operations/operations.module';
 import { VehiclesModule } from './vehicles/vehicles.module';
 import { GeofencesModule } from './geofences/geofences.module';
+import { DashboardModule } from './dashboard/dashboard.module';
+import { TenantsModule } from './tenants/tenants.module';
 import { DevicesModule } from './devices/devices.module';
 import { GraphqlModule } from './graphql/graphql.module';
 
@@ -75,6 +77,8 @@ import { GraphqlModule } from './graphql/graphql.module';
     OperationsModule,
     VehiclesModule,
     GeofencesModule,
+    DashboardModule,
+    TenantsModule,
     DevicesModule,
   ],
   providers: [

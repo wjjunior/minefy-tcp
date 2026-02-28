@@ -1,0 +1,32 @@
+[
+  {
+    "content": "Explore project context (files, structure, existing entities)",
+    "status": "completed",
+    "activeForm": "Exploring project context"
+  },
+  {
+    "content": "Ask clarifying questions based on spec",
+    "status": "completed",
+    "activeForm": "Asking clarifying questions"
+  },
+  {
+    "content": "Propose 2-3 implementation approaches with trade-offs",
+    "status": "in_progress",
+    "activeForm": "Proposing approaches"
+  },
+  {
+    "content": "Present design and get user approval",
+    "status": "pending",
+    "activeForm": "Presenting design"
+  },
+  {
+    "content": "Write design doc to docs/plans/",
+    "status": "pending",
+    "activeForm": "Writing design doc"
+  },
+  {
+    "content": "Invoke writing-plans skill",
+    "status": "pending",
+    "activeForm": "Invoking writing-plans"
+  }
+]
