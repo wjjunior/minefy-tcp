@@ -16,11 +16,11 @@ export class RedisPubSubService {
     const port = this.configService.get<number>('REDIS_PORT', 6379);
     const password = this.configService.get<string>('REDIS_PASSWORD');
 
-    const options: Redis.RedisOptions = {
+    const options = {
       host,
       port,
       password,
-      retryStrategy: (times) => {
+      retryStrategy: (times: number) => {
         const delay = Math.min(times * 50, 2000);
         return delay;
       },

@@ -36,6 +36,16 @@ interface GraphQLContext {
 }
 
 /**
+ * Telemetry Update Payload interface
+ */
+interface TelemetryUpdatePayload {
+  telemetryUpdate: {
+    tenantId: number;
+    operationId: number;
+  };
+}
+
+/**
  * Telemetry GraphQL Resolver
  *
  * Queries:
@@ -122,12 +132,11 @@ export class TelemetryResolver {
    */
   @Subscription(() => Telemetry, {
     name: 'telemetryUpdate',
-    filter: (payload, variables, context: GraphQLContext) => {
+    filter: (payload: TelemetryUpdatePayload, variables: { operationId: string }, context: GraphQLContext) => {
       // Get user from context (set by JWT auth)
       const user: JwtPayload | undefined = context.req?.user;
 
       if (!user) {
-        this.logger.warn('Subscription rejected: no user in context');
         return false;
       }
 
@@ -139,15 +148,20 @@ export class TelemetryResolver {
       // SECURITY FIX: Verify user has access to the requested operation's tenant
       // This prevents cross-tenant data leakage
       const userTenantId = user.tenantId;
-      const payloadTenantId = payload.telemetryUpdate?.tenantId;
+
+      // Early return if no telemetry update in payload
+      if (!payload.telemetryUpdate) {
+        return false;
+      }
+
+      const payloadTenantId = payload.telemetryUpdate.tenantId;
 
       if (payloadTenantId && payloadTenantId !== userTenantId) {
-        this.logger.warn(`Cross-tenant subscription blocked: user tenant ${userTenantId}, payload tenant ${payloadTenantId}`);
         return false;
       }
 
       // Filter by operation ID
-      const payloadOperationId = payload.telemetryUpdate?.operationId;
+      const payloadOperationId = payload.telemetryUpdate.operationId;
       const requestedOperationId = Number(variables.operationId);
 
       if (payloadOperationId && payloadOperationId !== requestedOperationId) {

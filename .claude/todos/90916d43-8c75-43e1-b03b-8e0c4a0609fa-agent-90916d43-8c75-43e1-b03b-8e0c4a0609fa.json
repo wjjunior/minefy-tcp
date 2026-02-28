@@ -1,0 +1,22 @@
+[
+  {
+    "content": "Story 1 MNY-39: Setup Platform NestJS + TypeORM (fix entity IDs, commit)",
+    "status": "in_progress",
+    "activeForm": "Executing Story 1 MNY-39: Setup Platform NestJS + TypeORM"
+  },
+  {
+    "content": "Story 2 MNY-43: Auth Module (JWT + Passport)",
+    "status": "pending",
+    "activeForm": "Executing Story 2 MNY-43: Auth Module (JWT + Passport)"
+  },
+  {
+    "content": "Story 3 MNY-50: RLS + Tenant Isolation",
+    "status": "pending",
+    "activeForm": "Executing Story 3 MNY-50: RLS + Tenant Isolation"
+  },
+  {
+    "content": "Story 4 MNY-55: RBAC Roles + Permissions",
+    "status": "pending",
+    "activeForm": "Executing Story 4 MNY-55: RBAC Roles + Permissions"
+  }
+]
