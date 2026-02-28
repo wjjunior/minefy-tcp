@@ -7,8 +7,6 @@ import { User, UserRole, UserStatus } from '../../entities/user.entity';
 import { Tenant } from '../../entities/tenant.entity';
 import { Operation } from '../../entities/operation.entity';
 import { JwtPayload } from '../../auth/jwt.strategy';
-import { TenantLoader } from '../../graphql/loaders/tenant.loader';
-import { OperationLoader } from '../../graphql/loaders/operation.loader';
 
 // Mock decorators and guards
 jest.mock('../../common/rbac/roles.decorator', () => ({
@@ -26,8 +24,6 @@ describe('UsersResolver', () => {
   let resolver: UsersResolver;
   let service: UsersService;
   let userRepo: Repository<User>;
-  let tenantLoader: TenantLoader;
-  let operationLoader: OperationLoader;
 
   const mockUser: User = {
     id: 1,
@@ -50,12 +46,12 @@ describe('UsersResolver', () => {
   const mockTenant: Tenant = {
     id: 1,
     name: 'Test Tenant',
-    cnpj: '12345678901234',
+    cnpj: '12345678000195',
     email: 'tenant@test.com',
-    phone: '1234567890',
+    phone: '+5511999999999',
     logo: null,
     status: 'active' as any,
-    settings: null,
+    settings: {},
     createdAt: new Date(),
     updatedAt: new Date(),
     contracts: [],
@@ -79,7 +75,7 @@ describe('UsersResolver', () => {
     createdAt: new Date(),
     updatedAt: new Date(),
     deletedAt: null,
-    tenant: null as any,
+    tenant: mockTenant,
     contract: null,
     users: [],
     vehicles: [],
@@ -117,28 +113,12 @@ describe('UsersResolver', () => {
             save: jest.fn().mockResolvedValue(mockUser),
           },
         },
-        {
-          provide: TenantLoader,
-          useValue: {
-            load: jest.fn().mockResolvedValue(mockTenant),
-            loadMany: jest.fn().mockResolvedValue([mockTenant]),
-          },
-        },
-        {
-          provide: OperationLoader,
-          useValue: {
-            load: jest.fn().mockResolvedValue(mockOperation),
-            loadMany: jest.fn().mockResolvedValue([mockOperation]),
-          },
-        },
       ],
     }).compile();
 
     resolver = module.get<UsersResolver>(UsersResolver);
     service = module.get<UsersService>(UsersService);
     userRepo = module.get<Repository<User>>(getRepositoryToken(User));
-    tenantLoader = module.get<TenantLoader>(TenantLoader);
-    operationLoader = module.get<OperationLoader>(OperationLoader);
   });
 
   afterEach(() => {
@@ -216,17 +196,16 @@ describe('UsersResolver', () => {
     it('should assign operations and return user', async () => {
       const result = await resolver.assignOperationsToUser(assignInput, mockCaller);
       expect(result).toEqual(mockUser);
-      expect(operationLoader.loadMany).toHaveBeenCalledWith([1, 2]);
       expect(userRepo.save).toHaveBeenCalled();
     });
   });
 
   describe('field resolvers', () => {
     describe('tenant', () => {
-      it('should return tenant using DataLoader', async () => {
-        const result = await resolver.tenant(mockUser);
+      it('should return tenant', async () => {
+        const user = { ...mockUser, tenant: mockTenant };
+        const result = await resolver.tenant(user);
         expect(result).toEqual(mockTenant);
-        expect(tenantLoader.load).toHaveBeenCalledWith(1);
       });
 
       it('should return null when no tenantId', async () => {

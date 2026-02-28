@@ -1,0 +1,394 @@
+2026-02-27T22:02:50.369Z [DEBUG] detectFileEncoding failed for expected reason: ENOENT
+2026-02-27T22:02:50.369Z [DEBUG] MDM settings load completed in 0ms
+2026-02-27T22:02:50.377Z [DEBUG] [init] configureGlobalMTLS starting
+2026-02-27T22:02:50.377Z [DEBUG] [init] configureGlobalMTLS complete
+2026-02-27T22:02:50.377Z [DEBUG] [init] configureGlobalAgents starting
+2026-02-27T22:02:50.377Z [DEBUG] [init] configureGlobalAgents complete
+2026-02-27T22:02:50.382Z [DEBUG] Applying permission update: Adding 6 allow rule(s) to destination 'userSettings': ["Bash","Read","Write","Edit","WebFetch","mcp__*"]
+2026-02-27T22:02:50.382Z [DEBUG] Applying permission update: Adding 6 allow rule(s) to destination 'projectSettings': ["Bash","Read","Write","Edit","WebFetch","mcp__*"]
+2026-02-27T22:02:50.384Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.2122.1772229770384
+2026-02-27T22:02:50.384Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:02:50.385Z [DEBUG] Temp file written successfully, size: 205 bytes
+2026-02-27T22:02:50.385Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:02:50.385Z [DEBUG] Renaming /data/.claude.json.tmp.2122.1772229770384 to /data/.claude.json
+2026-02-27T22:02:50.385Z [DEBUG] File /data/.claude.json written atomically
+2026-02-27T22:02:50.386Z [DEBUG] [STARTUP] Loading MCP configs...
+2026-02-27T22:02:50.393Z [DEBUG] [ToolSearch:optimistic] mode=tst-auto, ENABLE_TOOL_SEARCH=undefined, result=true
+2026-02-27T22:02:50.393Z [DEBUG] [STARTUP] Running setup()...
+2026-02-27T22:02:50.396Z [DEBUG] Loading skills from: managed=/etc/claude-code/.claude/skills, user=/data/.claude/skills, project=[]
+2026-02-27T22:02:50.397Z [DEBUG] Error log sink initialized
+2026-02-27T22:02:50.402Z [DEBUG] Git remote URL: null
+2026-02-27T22:02:50.402Z [DEBUG] No git remote URL found
+2026-02-27T22:02:50.404Z [DEBUG] Loaded 0 unique skills (0 unconditional, 0 conditional, managed: 0, user: 0, project: 0, additional: 0, legacy commands: 0)
+2026-02-27T22:02:50.408Z [DEBUG] Loaded 1 installed plugins from /data/.claude/plugins/installed_plugins.json
+2026-02-27T22:02:50.408Z [DEBUG] Found 0 plugins (0 enabled, 0 disabled)
+2026-02-27T22:02:50.408Z [DEBUG] getPluginSkills: Processing 0 enabled plugins
+2026-02-27T22:02:50.408Z [DEBUG] Total plugin skills loaded: 0
+2026-02-27T22:02:50.408Z [DEBUG] Total plugin commands loaded: 0
+2026-02-27T22:02:50.408Z [DEBUG] Registered 0 hooks from 0 plugins
+2026-02-27T22:02:50.408Z [DEBUG] getSkills returning: 0 skill dir commands, 0 plugin skills, 3 bundled skills
+2026-02-27T22:02:50.429Z [ERROR] Error: Error: NON-FATAL: Lock acquisition failed for /data/.local/share/claude/versions/2.1.62 (expected in multi-process scenarios)
+    at IN$ (/$bunfs/root/claude:2440:2098)
+    at IyA (/$bunfs/root/claude:2440:1818)
+    at processTicksAndRejections (native:7:39)
+2026-02-27T22:02:50.431Z [DEBUG] [Claude in Chrome] Extension not found in any browser
+2026-02-27T22:02:50.432Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.2122.1772229770432
+2026-02-27T22:02:50.432Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:02:50.434Z [DEBUG] Temp file written successfully, size: 248 bytes
+2026-02-27T22:02:50.434Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:02:50.434Z [DEBUG] Renaming /data/.claude.json.tmp.2122.1772229770432 to /data/.claude.json
+2026-02-27T22:02:50.434Z [DEBUG] File /data/.claude.json written atomically
+2026-02-27T22:02:50.470Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.2122.1772229770470
+2026-02-27T22:02:50.471Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:02:50.472Z [DEBUG] Temp file written successfully, size: 289 bytes
+2026-02-27T22:02:50.472Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:02:50.472Z [DEBUG] Renaming /data/.claude.json.tmp.2122.1772229770470 to /data/.claude.json
+2026-02-27T22:02:50.472Z [DEBUG] File /data/.claude.json written atomically
+2026-02-27T22:02:50.475Z [DEBUG] [STARTUP] setup() completed in 82ms
+2026-02-27T22:02:50.475Z [DEBUG] [STARTUP] Loading commands and agents...
+2026-02-27T22:02:50.475Z [DEBUG] Total plugin agents loaded: 0
+2026-02-27T22:02:50.476Z [DEBUG] [STARTUP] Commands and agents loaded in 1ms
+2026-02-27T22:02:50.479Z [DEBUG] [STARTUP] Running showSetupScreens()...
+2026-02-27T22:02:50.484Z [DEBUG] [keybindings] KeybindingSetup initialized with 102 bindings, 0 warnings
+2026-02-27T22:02:50.500Z [DEBUG] [keybindings] Skipping file watcher - user customization disabled
+2026-02-27T22:02:50.605Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.2122.1772229770605
+2026-02-27T22:02:50.605Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:02:50.607Z [DEBUG] Temp file written successfully, size: 364 bytes
+2026-02-27T22:02:50.607Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:02:50.607Z [DEBUG] Renaming /data/.claude.json.tmp.2122.1772229770605 to /data/.claude.json
+2026-02-27T22:02:50.607Z [DEBUG] File /data/.claude.json written atomically
+2026-02-27T22:02:50.622Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.2122.1772229770622
+2026-02-27T22:02:50.622Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:02:50.623Z [DEBUG] Temp file written successfully, size: 780 bytes
+2026-02-27T22:02:50.623Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:02:50.623Z [DEBUG] Renaming /data/.claude.json.tmp.2122.1772229770622 to /data/.claude.json
+2026-02-27T22:02:50.624Z [DEBUG] File /data/.claude.json written atomically
+2026-02-27T22:02:50.712Z [DEBUG] High write ratio: blit=0, write=2097 (100.0% writes), screen=36x212
+2026-02-27T22:02:50.732Z [DEBUG] High write ratio: blit=0, write=2097 (100.0% writes), screen=36x212
+2026-02-27T22:02:51.506Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.2122.1772229771506
+2026-02-27T22:02:51.506Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:02:51.508Z [DEBUG] Temp file written successfully, size: 780 bytes
+2026-02-27T22:02:51.508Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:02:51.508Z [DEBUG] Renaming /data/.claude.json.tmp.2122.1772229771506 to /data/.claude.json
+2026-02-27T22:02:51.509Z [DEBUG] File /data/.claude.json written atomically
+2026-02-27T22:02:51.510Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.2122.1772229771510
+2026-02-27T22:02:51.510Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:02:51.511Z [DEBUG] Temp file written successfully, size: 780 bytes
+2026-02-27T22:02:51.511Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:02:51.511Z [DEBUG] Renaming /data/.claude.json.tmp.2122.1772229771510 to /data/.claude.json
+2026-02-27T22:02:51.511Z [DEBUG] File /data/.claude.json written atomically
+2026-02-27T22:02:51.523Z [DEBUG] High write ratio: blit=0, write=1222 (100.0% writes), screen=28x212
+2026-02-27T22:03:13.738Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.2122.1772229793738
+2026-02-27T22:03:13.738Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:03:13.739Z [DEBUG] Temp file written successfully, size: 780 bytes
+2026-02-27T22:03:13.739Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:03:13.739Z [DEBUG] Renaming /data/.claude.json.tmp.2122.1772229793738 to /data/.claude.json
+2026-02-27T22:03:13.739Z [DEBUG] File /data/.claude.json written atomically
+2026-02-27T22:03:13.741Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.2122.1772229793741
+2026-02-27T22:03:13.741Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:03:13.745Z [DEBUG] Temp file written successfully, size: 364 bytes
+2026-02-27T22:03:13.745Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:03:13.745Z [DEBUG] Renaming /data/.claude.json.tmp.2122.1772229793741 to /data/.claude.json
+2026-02-27T22:03:13.745Z [DEBUG] File /data/.claude.json written atomically
+2026-02-27T22:03:13.746Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.2122.1772229793746
+2026-02-27T22:03:13.746Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:03:13.748Z [DEBUG] Temp file written successfully, size: 780 bytes
+2026-02-27T22:03:13.748Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:03:13.748Z [DEBUG] Renaming /data/.claude.json.tmp.2122.1772229793746 to /data/.claude.json
+2026-02-27T22:03:13.748Z [DEBUG] File /data/.claude.json written atomically
+2026-02-27T22:03:14.018Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.2122.1772229794018
+2026-02-27T22:03:14.018Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:03:14.020Z [DEBUG] Temp file written successfully, size: 908 bytes
+2026-02-27T22:03:14.020Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:03:14.020Z [DEBUG] Renaming /data/.claude.json.tmp.2122.1772229794018 to /data/.claude.json
+2026-02-27T22:03:14.020Z [DEBUG] File /data/.claude.json written atomically
+2026-02-27T22:03:14.254Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.2122.1772229794254
+2026-02-27T22:03:14.254Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:03:14.256Z [DEBUG] Temp file written successfully, size: 969 bytes
+2026-02-27T22:03:14.256Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:03:14.256Z [DEBUG] Renaming /data/.claude.json.tmp.2122.1772229794254 to /data/.claude.json
+2026-02-27T22:03:14.256Z [DEBUG] File /data/.claude.json written atomically
+2026-02-27T22:03:14.257Z [DEBUG] Skipping Notification:auth_success hook execution - workspace trust not accepted
+2026-02-27T22:03:15.864Z [DEBUG] High write ratio: blit=0, write=1160 (100.0% writes), screen=28x212
+2026-02-27T22:03:17.515Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.2122.1772229797515
+2026-02-27T22:03:17.515Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:03:17.518Z [DEBUG] Temp file written successfully, size: 1040 bytes
+2026-02-27T22:03:17.518Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:03:17.518Z [DEBUG] Renaming /data/.claude.json.tmp.2122.1772229797515 to /data/.claude.json
+2026-02-27T22:03:17.518Z [DEBUG] File /data/.claude.json written atomically
+2026-02-27T22:03:18.209Z [DEBUG] Grove: No cache, fetching config in background (dialog skipped this session)
+2026-02-27T22:03:18.210Z [DEBUG] Not in a GitHub repository, skipping path mapping update
+2026-02-27T22:03:18.211Z [DEBUG] [Perfetto] initializePerfettoTracing called, env value: undefined
+2026-02-27T22:03:18.211Z [DEBUG] [3P telemetry] isTelemetryEnabled=false (CLAUDE_CODE_ENABLE_TELEMETRY=undefined)
+2026-02-27T22:03:18.212Z [DEBUG] [STARTUP] showSetupScreens() completed in 27733ms
+2026-02-27T22:03:18.212Z [DEBUG] Programmatic settings change notification for policySettings
+2026-02-27T22:03:18.213Z [DEBUG] Plugin hooks: skipping reload, enabledPlugins unchanged
+2026-02-27T22:03:18.214Z [DEBUG] Settings changed from policySettings, updating app state
+2026-02-27T22:03:18.214Z [DEBUG] Replacing all allow rules for destination 'userSettings' with 0 rule(s): []
+2026-02-27T22:03:18.214Z [DEBUG] Replacing all deny rules for destination 'userSettings' with 0 rule(s): []
+2026-02-27T22:03:18.214Z [DEBUG] Replacing all ask rules for destination 'userSettings' with 0 rule(s): []
+2026-02-27T22:03:18.214Z [DEBUG] Replacing all allow rules for destination 'projectSettings' with 0 rule(s): []
+2026-02-27T22:03:18.214Z [DEBUG] Replacing all deny rules for destination 'projectSettings' with 0 rule(s): []
+2026-02-27T22:03:18.214Z [DEBUG] Replacing all ask rules for destination 'projectSettings' with 0 rule(s): []
+2026-02-27T22:03:18.214Z [DEBUG] Replacing all allow rules for destination 'localSettings' with 0 rule(s): []
+2026-02-27T22:03:18.214Z [DEBUG] Replacing all deny rules for destination 'localSettings' with 0 rule(s): []
+2026-02-27T22:03:18.214Z [DEBUG] Replacing all ask rules for destination 'localSettings' with 0 rule(s): []
+2026-02-27T22:03:18.214Z [DEBUG] Replacing all allow rules for destination 'userSettings' with 6 rule(s): ["Bash","Read","Write","Edit","WebFetch","mcp__*"]
+2026-02-27T22:03:18.214Z [DEBUG] Replacing all allow rules for destination 'projectSettings' with 6 rule(s): ["Bash","Read","Write","Edit","WebFetch","mcp__*"]
+2026-02-27T22:03:18.215Z [DEBUG] [LSP MANAGER] initializeLspServerManager() called
+2026-02-27T22:03:18.215Z [DEBUG] [LSP MANAGER] Created manager instance, state=pending
+2026-02-27T22:03:18.215Z [DEBUG] [LSP MANAGER] Starting async initialization (generation 1)
+2026-02-27T22:03:18.215Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-27T22:03:18.215Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-27T22:03:18.215Z [DEBUG] Passes: No cache, fetching eligibility in background (command unavailable this session)
+2026-02-27T22:03:18.217Z [DEBUG] Total LSP servers loaded: 0
+2026-02-27T22:03:18.217Z [DEBUG] [STARTUP] MCP configs loaded in 27831ms
+2026-02-27T22:03:18.222Z [DEBUG] [LSP SERVER MANAGER] getAllLspServers returned 0 server(s)
+2026-02-27T22:03:18.222Z [DEBUG] LSP manager initialized with 0 servers
+2026-02-27T22:03:18.222Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-27T22:03:18.225Z [DEBUG] Getting matching hook commands for SessionStart with query: startup
+2026-02-27T22:03:18.225Z [DEBUG] Found 0 hook matchers in settings
+2026-02-27T22:03:18.225Z [DEBUG] Matched 0 unique hooks for query "startup" (0 before deduplication)
+2026-02-27T22:03:18.225Z [DEBUG] Initialized versioned plugins system with 1 plugins
+2026-02-27T22:03:18.225Z [DEBUG] LSP server manager initialized successfully
+2026-02-27T22:03:18.225Z [DEBUG] LSP notification handlers registered successfully for all 0 server(s)
+2026-02-27T22:03:18.226Z [DEBUG] [Reconnection] computeInitialTeamContext: No teammate context set (not a teammate)
+2026-02-27T22:03:18.227Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.2122.1772229798227
+2026-02-27T22:03:18.227Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:03:18.229Z [DEBUG] Temp file written successfully, size: 1060 bytes
+2026-02-27T22:03:18.229Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:03:18.229Z [DEBUG] Renaming /data/.claude.json.tmp.2122.1772229798227 to /data/.claude.json
+2026-02-27T22:03:18.229Z [DEBUG] File /data/.claude.json written atomically
+2026-02-27T22:03:18.331Z [DEBUG] [keybindings] KeybindingSetup initialized with 102 bindings, 0 warnings
+2026-02-27T22:03:18.346Z [DEBUG] High write ratio: blit=0, write=1685 (100.0% writes), screen=27x212
+2026-02-27T22:03:18.350Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.2122.1772229798350
+2026-02-27T22:03:18.350Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:03:18.351Z [DEBUG] Temp file written successfully, size: 1096 bytes
+2026-02-27T22:03:18.351Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:03:18.351Z [DEBUG] Renaming /data/.claude.json.tmp.2122.1772229798350 to /data/.claude.json
+2026-02-27T22:03:18.351Z [DEBUG] File /data/.claude.json written atomically
+2026-02-27T22:03:18.352Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.2122.1772229798352
+2026-02-27T22:03:18.352Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:03:18.353Z [DEBUG] Temp file written successfully, size: 1498 bytes
+2026-02-27T22:03:18.353Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:03:18.353Z [DEBUG] Renaming /data/.claude.json.tmp.2122.1772229798352 to /data/.claude.json
+2026-02-27T22:03:18.353Z [DEBUG] File /data/.claude.json written atomically
+2026-02-27T22:03:18.354Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.2122.1772229798354
+2026-02-27T22:03:18.354Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:03:18.355Z [DEBUG] Temp file written successfully, size: 1580 bytes
+2026-02-27T22:03:18.355Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:03:18.355Z [DEBUG] Renaming /data/.claude.json.tmp.2122.1772229798354 to /data/.claude.json
+2026-02-27T22:03:18.355Z [DEBUG] File /data/.claude.json written atomically
+2026-02-27T22:03:18.356Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.2122.1772229798356
+2026-02-27T22:03:18.356Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:03:18.357Z [DEBUG] Temp file written successfully, size: 1614 bytes
+2026-02-27T22:03:18.357Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:03:18.357Z [DEBUG] Renaming /data/.claude.json.tmp.2122.1772229798356 to /data/.claude.json
+2026-02-27T22:03:18.357Z [DEBUG] File /data/.claude.json written atomically
+2026-02-27T22:03:18.358Z [DEBUG] [keybindings] Skipping file watcher - user customization disabled
+2026-02-27T22:03:18.358Z [DEBUG] [REPL:mount] REPL mounted, disabled=false
+2026-02-27T22:03:18.360Z [DEBUG] performStartupChecks called
+2026-02-27T22:03:18.361Z [DEBUG] Starting background plugin installations
+2026-02-27T22:03:18.362Z [DEBUG] performBackgroundPluginInstallations called
+2026-02-27T22:03:18.364Z [DEBUG] No CLAUDE.md/rules files found
+2026-02-27T22:03:18.374Z [DEBUG] High write ratio: blit=0, write=1685 (100.0% writes), screen=27x212
+2026-02-27T22:03:18.376Z [DEBUG] Watching for changes in setting files /data/.claude/settings.json, /data/.claude/settings.local.json...
+2026-02-27T22:03:18.385Z [DEBUG] [claudeai-mcp] Checking gate (cached)...
+2026-02-27T22:03:18.385Z [DEBUG] [claudeai-mcp] Gate returned: false
+2026-02-27T22:03:18.385Z [DEBUG] [claudeai-mcp] Disabled via gate
+2026-02-27T22:03:18.389Z [DEBUG] Official marketplace 'claude-plugins-official' already installed, skipping
+2026-02-27T22:03:18.389Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.2122.1772229798389
+2026-02-27T22:03:18.389Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:03:18.391Z [DEBUG] Temp file written successfully, size: 1709 bytes
+2026-02-27T22:03:18.391Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:03:18.391Z [DEBUG] Renaming /data/.claude.json.tmp.2122.1772229798389 to /data/.claude.json
+2026-02-27T22:03:18.391Z [DEBUG] File /data/.claude.json written atomically
+2026-02-27T22:03:18.391Z [DEBUG] Setting installation status: 0 marketplaces, 0 installable plugins, 0 uninstallable plugins
+2026-02-27T22:03:18.395Z [DEBUG] Security messages are fresh (<1h old), skipping fetch
+2026-02-27T22:03:18.420Z [DEBUG] Loaded plugins - Enabled: 0, Disabled: 0, Commands: 0, Agents: 0, Errors: 0
+2026-02-27T22:03:18.422Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.2122.1772229798422
+2026-02-27T22:03:18.422Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:03:18.423Z [DEBUG] Temp file written successfully, size: 1852 bytes
+2026-02-27T22:03:18.423Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:03:18.423Z [DEBUG] Renaming /data/.claude.json.tmp.2122.1772229798422 to /data/.claude.json
+2026-02-27T22:03:18.423Z [DEBUG] File /data/.claude.json written atomically
+2026-02-27T22:03:18.425Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.2122.1772229798425
+2026-02-27T22:03:18.425Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:03:18.427Z [DEBUG] Temp file written successfully, size: 1927 bytes
+2026-02-27T22:03:18.427Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:03:18.427Z [DEBUG] Renaming /data/.claude.json.tmp.2122.1772229798425 to /data/.claude.json
+2026-02-27T22:03:18.427Z [DEBUG] File /data/.claude.json written atomically
+2026-02-27T22:03:18.428Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.2122.1772229798428
+2026-02-27T22:03:18.428Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:03:18.429Z [DEBUG] Temp file written successfully, size: 1966 bytes
+2026-02-27T22:03:18.429Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:03:18.429Z [DEBUG] Renaming /data/.claude.json.tmp.2122.1772229798428 to /data/.claude.json
+2026-02-27T22:03:18.429Z [DEBUG] File /data/.claude.json written atomically
+2026-02-27T22:03:18.430Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.2122.1772229798430
+2026-02-27T22:03:18.430Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:03:18.431Z [DEBUG] Temp file written successfully, size: 2004 bytes
+2026-02-27T22:03:18.431Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:03:18.431Z [DEBUG] Renaming /data/.claude.json.tmp.2122.1772229798430 to /data/.claude.json
+2026-02-27T22:03:18.431Z [DEBUG] File /data/.claude.json written atomically
+2026-02-27T22:03:18.432Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.2122.1772229798432
+2026-02-27T22:03:18.432Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:03:18.433Z [DEBUG] Temp file written successfully, size: 2040 bytes
+2026-02-27T22:03:18.433Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:03:18.433Z [DEBUG] Renaming /data/.claude.json.tmp.2122.1772229798432 to /data/.claude.json
+2026-02-27T22:03:18.433Z [DEBUG] File /data/.claude.json written atomically
+2026-02-27T22:03:18.435Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.2122.1772229798435
+2026-02-27T22:03:18.435Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:03:18.436Z [DEBUG] Temp file written successfully, size: 2075 bytes
+2026-02-27T22:03:18.436Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:03:18.436Z [DEBUG] Renaming /data/.claude.json.tmp.2122.1772229798435 to /data/.claude.json
+2026-02-27T22:03:18.436Z [DEBUG] File /data/.claude.json written atomically
+2026-02-27T22:03:18.437Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.2122.1772229798437
+2026-02-27T22:03:18.437Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:03:18.438Z [DEBUG] Temp file written successfully, size: 2107 bytes
+2026-02-27T22:03:18.438Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:03:18.438Z [DEBUG] Renaming /data/.claude.json.tmp.2122.1772229798437 to /data/.claude.json
+2026-02-27T22:03:18.438Z [DEBUG] File /data/.claude.json written atomically
+2026-02-27T22:03:18.439Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.2122.1772229798439
+2026-02-27T22:03:18.439Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:03:18.441Z [DEBUG] Temp file written successfully, size: 2137 bytes
+2026-02-27T22:03:18.441Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:03:18.441Z [DEBUG] Renaming /data/.claude.json.tmp.2122.1772229798439 to /data/.claude.json
+2026-02-27T22:03:18.441Z [DEBUG] File /data/.claude.json written atomically
+2026-02-27T22:03:18.442Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.2122.1772229798442
+2026-02-27T22:03:18.442Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:03:18.443Z [DEBUG] Temp file written successfully, size: 2170 bytes
+2026-02-27T22:03:18.443Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:03:18.443Z [DEBUG] Renaming /data/.claude.json.tmp.2122.1772229798442 to /data/.claude.json
+2026-02-27T22:03:18.443Z [DEBUG] File /data/.claude.json written atomically
+2026-02-27T22:03:18.444Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.2122.1772229798444
+2026-02-27T22:03:18.444Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:03:18.445Z [DEBUG] Temp file written successfully, size: 2206 bytes
+2026-02-27T22:03:18.445Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:03:18.445Z [DEBUG] Renaming /data/.claude.json.tmp.2122.1772229798444 to /data/.claude.json
+2026-02-27T22:03:18.445Z [DEBUG] File /data/.claude.json written atomically
+2026-02-27T22:03:18.445Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.2122.1772229798445
+2026-02-27T22:03:18.445Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:03:18.446Z [DEBUG] Temp file written successfully, size: 2243 bytes
+2026-02-27T22:03:18.446Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:03:18.446Z [DEBUG] Renaming /data/.claude.json.tmp.2122.1772229798445 to /data/.claude.json
+2026-02-27T22:03:18.446Z [DEBUG] File /data/.claude.json written atomically
+2026-02-27T22:03:18.447Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.2122.1772229798447
+2026-02-27T22:03:18.447Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:03:18.448Z [DEBUG] Temp file written successfully, size: 2275 bytes
+2026-02-27T22:03:18.448Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:03:18.448Z [DEBUG] Renaming /data/.claude.json.tmp.2122.1772229798447 to /data/.claude.json
+2026-02-27T22:03:18.448Z [DEBUG] File /data/.claude.json written atomically
+2026-02-27T22:03:18.449Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.2122.1772229798449
+2026-02-27T22:03:18.449Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:03:18.450Z [DEBUG] Temp file written successfully, size: 2310 bytes
+2026-02-27T22:03:18.450Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:03:18.450Z [DEBUG] Renaming /data/.claude.json.tmp.2122.1772229798449 to /data/.claude.json
+2026-02-27T22:03:18.450Z [DEBUG] File /data/.claude.json written atomically
+2026-02-27T22:03:18.451Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.2122.1772229798451
+2026-02-27T22:03:18.451Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:03:18.452Z [DEBUG] Temp file written successfully, size: 2345 bytes
+2026-02-27T22:03:18.452Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:03:18.452Z [DEBUG] Renaming /data/.claude.json.tmp.2122.1772229798451 to /data/.claude.json
+2026-02-27T22:03:18.452Z [DEBUG] File /data/.claude.json written atomically
+2026-02-27T22:03:18.454Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.2122.1772229798454
+2026-02-27T22:03:18.454Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:03:18.455Z [DEBUG] Temp file written successfully, size: 2418 bytes
+2026-02-27T22:03:18.455Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:03:18.455Z [DEBUG] Renaming /data/.claude.json.tmp.2122.1772229798454 to /data/.claude.json
+2026-02-27T22:03:18.455Z [DEBUG] File /data/.claude.json written atomically
+2026-02-27T22:03:18.455Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.2122.1772229798455
+2026-02-27T22:03:18.455Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:03:18.456Z [DEBUG] Temp file written successfully, size: 2454 bytes
+2026-02-27T22:03:18.456Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:03:18.456Z [DEBUG] Renaming /data/.claude.json.tmp.2122.1772229798455 to /data/.claude.json
+2026-02-27T22:03:18.456Z [DEBUG] File /data/.claude.json written atomically
+2026-02-27T22:03:18.457Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.2122.1772229798457
+2026-02-27T22:03:18.457Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:03:18.458Z [DEBUG] Temp file written successfully, size: 2506 bytes
+2026-02-27T22:03:18.458Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:03:18.458Z [DEBUG] Renaming /data/.claude.json.tmp.2122.1772229798457 to /data/.claude.json
+2026-02-27T22:03:18.458Z [DEBUG] File /data/.claude.json written atomically
+2026-02-27T22:03:18.459Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.2122.1772229798459
+2026-02-27T22:03:18.459Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:03:18.460Z [DEBUG] Temp file written successfully, size: 2546 bytes
+2026-02-27T22:03:18.460Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:03:18.460Z [DEBUG] Renaming /data/.claude.json.tmp.2122.1772229798459 to /data/.claude.json
+2026-02-27T22:03:18.460Z [DEBUG] File /data/.claude.json written atomically
+2026-02-27T22:03:18.461Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.2122.1772229798461
+2026-02-27T22:03:18.461Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:03:18.462Z [DEBUG] Temp file written successfully, size: 2581 bytes
+2026-02-27T22:03:18.462Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:03:18.462Z [DEBUG] Renaming /data/.claude.json.tmp.2122.1772229798461 to /data/.claude.json
+2026-02-27T22:03:18.462Z [DEBUG] File /data/.claude.json written atomically
+2026-02-27T22:03:18.463Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.2122.1772229798463
+2026-02-27T22:03:18.463Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:03:18.464Z [DEBUG] Temp file written successfully, size: 2624 bytes
+2026-02-27T22:03:18.464Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:03:18.464Z [DEBUG] Renaming /data/.claude.json.tmp.2122.1772229798463 to /data/.claude.json
+2026-02-27T22:03:18.464Z [DEBUG] File /data/.claude.json written atomically
+2026-02-27T22:03:18.465Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.2122.1772229798465
+2026-02-27T22:03:18.465Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:03:18.466Z [DEBUG] Temp file written successfully, size: 2662 bytes
+2026-02-27T22:03:18.466Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:03:18.466Z [DEBUG] Renaming /data/.claude.json.tmp.2122.1772229798465 to /data/.claude.json
+2026-02-27T22:03:18.466Z [DEBUG] File /data/.claude.json written atomically
+2026-02-27T22:03:18.474Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.2122.1772229798474
+2026-02-27T22:03:18.474Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:03:18.477Z [DEBUG] Temp file written successfully, size: 2662 bytes
+2026-02-27T22:03:18.477Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:03:18.477Z [DEBUG] Renaming /data/.claude.json.tmp.2122.1772229798474 to /data/.claude.json
+2026-02-27T22:03:18.477Z [DEBUG] File /data/.claude.json written atomically
+2026-02-27T22:03:18.487Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.2122.1772229798487
+2026-02-27T22:03:18.487Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:03:18.489Z [DEBUG] Temp file written successfully, size: 2695 bytes
+2026-02-27T22:03:18.489Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:03:18.489Z [DEBUG] Renaming /data/.claude.json.tmp.2122.1772229798487 to /data/.claude.json
+2026-02-27T22:03:18.489Z [DEBUG] File /data/.claude.json written atomically
+2026-02-27T22:03:18.489Z [DEBUG] Org fast mode: enabled
+2026-02-27T22:03:18.720Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.2122.1772229798720
+2026-02-27T22:03:18.720Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:03:18.722Z [DEBUG] Temp file written successfully, size: 3154 bytes
+2026-02-27T22:03:18.722Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:03:18.722Z [DEBUG] Renaming /data/.claude.json.tmp.2122.1772229798720 to /data/.claude.json
+2026-02-27T22:03:18.722Z [DEBUG] File /data/.claude.json written atomically
+2026-02-27T22:03:18.722Z [DEBUG] Passes eligibility cached for org ac68d3c0-b2cf-47da-b7bf-d5b14ae4b0dd: true
+2026-02-27T22:03:18.974Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.2122.1772229798974
+2026-02-27T22:03:18.974Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:03:18.975Z [DEBUG] Temp file written successfully, size: 3196 bytes
+2026-02-27T22:03:18.975Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:03:18.975Z [DEBUG] Renaming /data/.claude.json.tmp.2122.1772229798974 to /data/.claude.json
+2026-02-27T22:03:18.975Z [DEBUG] File /data/.claude.json written atomically
+2026-02-27T22:03:19.357Z [DEBUG] Writing to temp file: /data/.claude/settings.json.tmp.2122.1772229799357
+2026-02-27T22:03:19.357Z [DEBUG] Preserving file permissions: 100644
+2026-02-27T22:03:19.358Z [DEBUG] Temp file written successfully, size: 169 bytes
+2026-02-27T22:03:19.358Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:03:19.358Z [DEBUG] Renaming /data/.claude/settings.json.tmp.2122.1772229799357 to /data/.claude/settings.json
+2026-02-27T22:03:19.358Z [DEBUG] File /data/.claude/settings.json written atomically
+2026-02-27T22:03:19.374Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.2122.1772229799374
+2026-02-27T22:03:19.374Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:03:19.375Z [DEBUG] Temp file written successfully, size: 3229 bytes
+2026-02-27T22:03:19.375Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:03:19.375Z [DEBUG] Renaming /data/.claude.json.tmp.2122.1772229799374 to /data/.claude.json
+2026-02-27T22:03:19.375Z [DEBUG] File /data/.claude.json written atomically
+2026-02-27T22:03:19.376Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.2122.1772229799376
+2026-02-27T22:03:19.376Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:03:19.377Z [DEBUG] Temp file written successfully, size: 3259 bytes
+2026-02-27T22:03:19.377Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:03:19.377Z [DEBUG] Renaming /data/.claude.json.tmp.2122.1772229799376 to /data/.claude.json
+2026-02-27T22:03:19.377Z [DEBUG] File /data/.claude.json written atomically
+2026-02-27T22:03:19.377Z [DEBUG] AutoUpdaterWrapper: Installation type: native
+2026-02-27T22:03:20.435Z [DEBUG] Checking for native installer update to version 2.1.62
+2026-02-27T22:03:20.436Z [DEBUG] Found 2.1.62 at /data/.local/bin/claude, skipping install
+2026-02-27T22:03:20.437Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.2122.1772229800437
+2026-02-27T22:03:20.437Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:03:20.439Z [DEBUG] Temp file written successfully, size: 3353 bytes
+2026-02-27T22:03:20.439Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:03:20.439Z [DEBUG] Renaming /data/.claude.json.tmp.2122.1772229800437 to /data/.claude.json
+2026-02-27T22:03:20.439Z [DEBUG] File /data/.claude.json written atomically
+2026-02-27T22:03:20.439Z [DEBUG] Native installer: Set installMethod to "native" and disabled legacy auto-updater for protection
+2026-02-27T22:03:20.445Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.2122.1772229800445
+2026-02-27T22:03:20.445Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:03:20.449Z [DEBUG] Temp file written successfully, size: 3398 bytes
+2026-02-27T22:03:20.449Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:03:20.449Z [DEBUG] Renaming /data/.claude.json.tmp.2122.1772229800445 to /data/.claude.json
+2026-02-27T22:03:20.449Z [DEBUG] File /data/.claude.json written atomically

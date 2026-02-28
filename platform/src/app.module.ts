@@ -20,11 +20,12 @@ import { Geofence } from './entities/geofence.entity';
 import { AlertRule } from './entities/alert-rule.entity';
 import { AlertEvent } from './entities/alert-event.entity';
 import { ConnectionLog } from './entities/connection-log.entity';
-import { PasswordResetToken } from './entities/password-reset-token.entity';
 import { OperationsModule } from './operations/operations.module';
 import { VehiclesModule } from './vehicles/vehicles.module';
 import { GeofencesModule } from './geofences/geofences.module';
 import { DashboardModule } from './dashboard/dashboard.module';
+import { TenantsModule } from './tenants/tenants.module';
+import { DevicesModule } from './devices/devices.module';
 import { GraphqlModule } from './graphql/graphql.module';
 
 @Module({
@@ -57,7 +58,6 @@ import { GraphqlModule } from './graphql/graphql.module';
           AlertRule,
           AlertEvent,
           ConnectionLog,
-          PasswordResetToken,
         ],
       }),
     }),
@@ -78,6 +78,8 @@ import { GraphqlModule } from './graphql/graphql.module';
     VehiclesModule,
     GeofencesModule,
     DashboardModule,
+    TenantsModule,
+    DevicesModule,
   ],
   providers: [
     {

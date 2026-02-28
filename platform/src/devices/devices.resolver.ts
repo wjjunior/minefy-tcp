@@ -11,136 +11,124 @@ import { UseGuards } from '@nestjs/common';
 import { DevicesService } from './devices.service';
 import { Device, Vehicle, Telemetry, Tenant } from './types/device.types';
 import { CreateDeviceInput, UpdateDeviceInput, DeviceFilter } from './types/device.inputs';
-import { PermissionGuard, ReadPermissionGuard, RequirePermissions } from '../operations/guards/permission.guard';
+import { PermissionGuard, RequirePermissions } from '../operations/guards/permission.guard';
 import { Permission } from '../common/rbac/permissions';
-import { Device as DeviceEntity } from '../entities/device.entity';
+import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { JwtPayload } from '../auth/jwt.strategy';
-import { Logger } from '@nestjs/common';
-import { VehicleLoader, TenantLoader, TelemetryLoader } from '../graphql/loaders';
+import { Loaders, DataloaderContext } from '../graphql/loaders';
+import { Device as DeviceEntity } from '../entities/device.entity';
 
 @Resolver(() => Device)
 export class DevicesResolver {
-  private readonly logger = new Logger(DevicesResolver.name);
-
   constructor(
     private readonly devicesService: DevicesService,
-    private readonly vehicleLoader: VehicleLoader,
-    private readonly tenantLoader: TenantLoader,
-    private readonly telemetryLoader: TelemetryLoader,
   ) {}
 
-  /**
-   * Query: Get all devices for the current tenant
-   * Accessible by: viewer, operator, admin, owner
-   */
+  // ==================== QUERIES ====================
+
   @Query(() => [Device], { name: 'devices' })
-  @UseGuards(ReadPermissionGuard)
+  @UseGuards(PermissionGuard)
+  @RequirePermissions(Permission.DEVICE_READ)
   async getDevices(
-    @Args('filter', { type: () => DeviceFilter, nullable: true }) filter?: DeviceFilter,
-  ): Promise<DeviceEntity[]> {
-    // TODO: extract caller from context
-    return this.devicesService.findAll(filter);
+    @Args('filter', { nullable: true }) filter?: DeviceFilter,
+    @CurrentUser() user?: JwtPayload,
+  ): Promise<Device[]> {
+    const devices = await this.devicesService.findAll(filter, user);
+    if (!Array.isArray(devices)) return [];
+    return devices.map(device => this.toGraphQLDevice(device));
   }
 
-  /**
-   * Query: Get a single device by ID
-   * Accessible by: viewer, operator, admin, owner
-   */
-  @Query(() => Device, { name: 'device', nullable: true })
-  @UseGuards(ReadPermissionGuard)
+  @Query(() => Device, { name: 'device' })
+  @UseGuards(PermissionGuard)
+  @RequirePermissions(Permission.DEVICE_READ)
   async getDevice(
     @Args('id', { type: () => ID }) id: number,
-  ): Promise<DeviceEntity> {
-    return this.devicesService.findOne(id);
+  ): Promise<Device> {
+    const device = await this.devicesService.findOne(id);
+    return this.toGraphQLDevice(device);
   }
 
-  /**
-   * Query: Get device associated with a vehicle
-   * Accessible by: viewer, operator, admin, owner
-   */
-  @Query(() => Device, { name: 'devicesByVehicle', nullable: true })
-  @UseGuards(ReadPermissionGuard)
-  async getDevicesByVehicle(
+  @Query(() => Device, { name: 'deviceByVehicle', nullable: true })
+  @UseGuards(PermissionGuard)
+  @RequirePermissions(Permission.DEVICE_READ)
+  async getDeviceByVehicle(
     @Args('vehicleId', { type: () => ID }) vehicleId: number,
-  ): Promise<DeviceEntity | null> {
-    // TODO: extract caller from context
-    return this.devicesService.findByVehicle(vehicleId);
+    @CurrentUser() user?: JwtPayload,
+  ): Promise<Device | null> {
+    const device = await this.devicesService.findByVehicle(vehicleId, user);
+    if (!device) return null;
+    return this.toGraphQLDevice(device);
   }
 
-  /**
-   * Mutation: Create a new device
-   * Accessible by: admin, owner
-   */
+  // ==================== MUTATIONS ====================
+
   @Mutation(() => Device, { name: 'createDevice' })
   @UseGuards(PermissionGuard)
-  @RequirePermissions(Permission.DEVICE_CREATE)
+  @RequirePermissions(Permission.DEVICE_ACTIVATE)
   async createDevice(
     @Args('input') input: CreateDeviceInput,
-  ): Promise<DeviceEntity> {
-    // TODO: extract caller from context
-    const caller = {} as JwtPayload; // placeholder
-    return this.devicesService.create(input, caller);
+    @CurrentUser() user: JwtPayload,
+  ): Promise<Device> {
+    const device = await this.devicesService.create(input, user);
+    return this.toGraphQLDevice(device);
   }
 
-  /**
-   * Mutation: Update an existing device
-   * Accessible by: admin, owner
-   */
   @Mutation(() => Device, { name: 'updateDevice' })
   @UseGuards(PermissionGuard)
-  @RequirePermissions(Permission.DEVICE_UPDATE)
+  @RequirePermissions(Permission.DEVICE_ACTIVATE)
   async updateDevice(
     @Args('id', { type: () => ID }) id: number,
     @Args('input') input: UpdateDeviceInput,
-  ): Promise<DeviceEntity> {
-    // TODO: extract caller from context
-    const caller = {} as JwtPayload; // placeholder
-    return this.devicesService.update(id, input, caller);
+    @CurrentUser() user: JwtPayload,
+  ): Promise<Device> {
+    const device = await this.devicesService.update(id, input, user);
+    return this.toGraphQLDevice(device);
   }
 
-  /**
-   * Mutation: Delete a device
-   * Accessible by: admin, owner
-   */
   @Mutation(() => Boolean, { name: 'deleteDevice' })
   @UseGuards(PermissionGuard)
-  @RequirePermissions(Permission.DEVICE_DELETE)
+  @RequirePermissions(Permission.DEVICE_SUSPEND)
   async deleteDevice(
     @Args('id', { type: () => ID }) id: number,
+    @CurrentUser() user: JwtPayload,
   ): Promise<boolean> {
-    // TODO: extract caller from context
-    const caller = {} as JwtPayload; // placeholder
-    return this.devicesService.delete(id, caller);
+    return this.devicesService.softDelete(id, user);
   }
 
-  /**
-   * Field Resolver: Get vehicle for a device
-   * Uses DataLoader to batch and cache queries
-   */
-  @ResolveField(() => Vehicle, { name: 'vehicle', nullable: true })
-  async vehicle(@Parent() device: DeviceEntity) {
-    this.logger.debug(`Resolving vehicle for device ${device.id} using DataLoader`);
-    return this.vehicleLoader.loadByCurrentDeviceId(device.id);
+  // ==================== FIELD RESOLVERS (com DataLoader) ====================
+
+  @ResolveField(() => Vehicle, { nullable: true })
+  async vehicle(
+    @Parent() device: DeviceEntity,
+    @Loaders() loaders: DataloaderContext,
+  ): Promise<Vehicle | null> {
+    return loaders.vehicleByDeviceId.load(device.id);
   }
 
-  /**
-   * Field Resolver: Get tenant for a device
-   * Uses DataLoader to batch and cache queries
-   */
-  @ResolveField(() => Tenant, { name: 'tenant', nullable: true })
-  async tenant(@Parent() device: DeviceEntity) {
-    if (!device.tenantId) return null;
-    
-    this.logger.debug(`Resolving tenant for device ${device.id} using DataLoader`);
-    return this.tenantLoader.load(device.tenantId);
+  @ResolveField(() => Telemetry, { nullable: true })
+  async latestTelemetry(
+    @Parent() device: DeviceEntity,
+    @Loaders() loaders: DataloaderContext,
+  ): Promise<Telemetry | null> {
+    return loaders.latestTelemetryByDeviceId.load(device.id);
   }
 
-  /**
-   * Field Resolver: Get latest telemetry for a device
-   */
-  @ResolveField(() => Telemetry, { name: 'latestTelemetry', nullable: true })
-  async latestTelemetry(@Parent() device: DeviceEntity) {
-    this.logger.debug(`Resolving latest telemetry for device ${device.id} using DataLoader`);
-    return this.telemetryLoader.loadLatestByDeviceId(device.id);
+  @ResolveField(() => Tenant, { nullable: true })
+  async tenant(
+    @Parent() device: DeviceEntity,
+    @Loaders() loaders: DataloaderContext,
+  ): Promise<Tenant | null> {
+    if (!device.tenantId) {
+      return null;
+    }
+    return loaders.tenantById.load(device.tenantId);
+  }
+
+  // ==================== HELPER METHODS ====================
+
+  private toGraphQLDevice(device: DeviceEntity): Device {
+    return {
+      ...device,
+    } as Device;
   }
 }

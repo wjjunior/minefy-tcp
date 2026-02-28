@@ -229,6 +229,17 @@ export class OperationsResolver {
   ) {}
 
   /**
+   * Safely parse JSON string with error handling
+   */
+  private safeJsonParse<T>(jsonString: string, fieldName: string): T {
+    try {
+      return JSON.parse(jsonString) as T;
+    } catch (error) {
+      throw new Error(`Invalid JSON in ${fieldName}: ${(error as Error).message}`);
+    }
+  }
+
+  /**
    * Query: Get all operations for the current tenant
    * Accessible by: viewer, operator, admin, owner
    */
@@ -356,7 +367,7 @@ export class OperationsResolver {
       status: input.status,
       centerPoint: input.centerPoint as unknown as { type: 'Point'; coordinates: [number, number] } | undefined,
       area: input.area as unknown as { type: 'Polygon'; coordinates: number[][][] } | undefined,
-      settings: input.settings ? JSON.parse(input.settings) : undefined,
+      settings: input.settings ? this.safeJsonParse<Record<string, unknown>>(input.settings, 'settings') : undefined,
     };
 
     // Create a minimal JwtPayload for the service
@@ -399,7 +410,7 @@ export class OperationsResolver {
       dto.area = input.area as unknown as { type: 'Polygon'; coordinates: number[][][] } | null;
     }
     if (input.settings !== undefined) {
-      dto.settings = input.settings ? JSON.parse(input.settings) : null;
+      dto.settings = input.settings ? this.safeJsonParse<Record<string, unknown>>(input.settings, 'settings') : null;
     }
 
     return this.operationsService.update(id, dto);

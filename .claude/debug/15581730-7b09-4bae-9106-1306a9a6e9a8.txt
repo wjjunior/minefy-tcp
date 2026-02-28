@@ -1,0 +1,319 @@
+2026-02-27T22:22:05.236Z [DEBUG] detectFileEncoding failed for expected reason: ENOENT
+2026-02-27T22:22:05.237Z [DEBUG] MDM settings load completed in 1ms
+2026-02-27T22:22:05.245Z [DEBUG] [init] configureGlobalMTLS starting
+2026-02-27T22:22:05.245Z [DEBUG] [init] configureGlobalMTLS complete
+2026-02-27T22:22:05.245Z [DEBUG] [init] configureGlobalAgents starting
+2026-02-27T22:22:05.245Z [DEBUG] [init] configureGlobalAgents complete
+2026-02-27T22:22:05.250Z [DEBUG] Applying permission update: Adding 6 allow rule(s) to destination 'userSettings': ["Bash","Read","Write","Edit","WebFetch","mcp__*"]
+2026-02-27T22:22:05.250Z [DEBUG] Applying permission update: Adding 6 allow rule(s) to destination 'projectSettings': ["Bash","Read","Write","Edit","WebFetch","mcp__*"]
+2026-02-27T22:22:05.251Z [DEBUG] [STARTUP] Loading MCP configs...
+2026-02-27T22:22:05.264Z [DEBUG] Loaded 1 installed plugins from /data/projects/minefy-tcp-techlead/.claude/plugins/installed_plugins.json
+2026-02-27T22:22:05.264Z [DEBUG] Found 0 plugins (0 enabled, 0 disabled)
+2026-02-27T22:22:05.264Z [DEBUG] [claudeai-mcp] Checking gate (cached)...
+2026-02-27T22:22:05.264Z [DEBUG] [claudeai-mcp] Gate returned: false
+2026-02-27T22:22:05.264Z [DEBUG] [claudeai-mcp] Disabled via gate
+2026-02-27T22:22:05.289Z [DEBUG] Git remote URL: git@github.com:wjjunior/minefy-tcp.git
+2026-02-27T22:22:05.289Z [DEBUG] Parsed repository: github.com/wjjunior/minefy-tcp from URL: git@github.com:wjjunior/minefy-tcp.git
+2026-02-27T22:22:05.291Z [DEBUG] [ToolSearch:optimistic] mode=tst-auto, ENABLE_TOOL_SEARCH=undefined, result=true
+2026-02-27T22:22:05.292Z [DEBUG] [STARTUP] Running setup()...
+2026-02-27T22:22:05.295Z [DEBUG] Loading skills from: managed=/etc/claude-code/.claude/skills, user=/data/projects/minefy-tcp-techlead/.claude/skills, project=[]
+2026-02-27T22:22:05.295Z [DEBUG] Error log sink initialized
+2026-02-27T22:22:05.299Z [DEBUG] getPluginSkills: Processing 0 enabled plugins
+2026-02-27T22:22:05.299Z [DEBUG] Total plugin skills loaded: 0
+2026-02-27T22:22:05.299Z [DEBUG] Total plugin commands loaded: 0
+2026-02-27T22:22:05.302Z [DEBUG] Registered 0 hooks from 0 plugins
+2026-02-27T22:22:05.304Z [DEBUG] Loaded 0 unique skills (0 unconditional, 0 conditional, managed: 0, user: 0, project: 0, additional: 0, legacy commands: 0)
+2026-02-27T22:22:05.304Z [DEBUG] getSkills returning: 0 skill dir commands, 0 plugin skills, 3 bundled skills
+2026-02-27T22:22:05.316Z [DEBUG] [STARTUP] setup() completed in 24ms
+2026-02-27T22:22:05.316Z [DEBUG] [STARTUP] Loading commands and agents...
+2026-02-27T22:22:05.317Z [DEBUG] Total plugin agents loaded: 0
+2026-02-27T22:22:05.318Z [DEBUG] [STARTUP] Commands and agents loaded in 2ms
+2026-02-27T22:22:05.318Z [DEBUG] [LSP MANAGER] initializeLspServerManager() called
+2026-02-27T22:22:05.318Z [DEBUG] [LSP MANAGER] Created manager instance, state=pending
+2026-02-27T22:22:05.318Z [DEBUG] [LSP MANAGER] Starting async initialization (generation 1)
+2026-02-27T22:22:05.320Z [DEBUG] Total LSP servers loaded: 0
+2026-02-27T22:22:05.320Z [DEBUG] [STARTUP] MCP configs loaded in 69ms
+2026-02-27T22:22:05.320Z [DEBUG] [LSP SERVER MANAGER] getAllLspServers returned 0 server(s)
+2026-02-27T22:22:05.320Z [DEBUG] LSP manager initialized with 0 servers
+2026-02-27T22:22:05.320Z [DEBUG] LSP server manager initialized successfully
+2026-02-27T22:22:05.320Z [DEBUG] LSP notification handlers registered successfully for all 0 server(s)
+2026-02-27T22:22:05.332Z [DEBUG] Initialized versioned plugins system with 1 plugins
+2026-02-27T22:22:05.334Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-27T22:22:05.335Z [DEBUG] Watching for changes in setting files /data/projects/minefy-tcp-techlead/.claude/settings.json, /data/projects/minefy-tcp-techlead/.claude/settings.local.json...
+2026-02-27T22:22:05.350Z [DEBUG] [Perfetto] initializePerfettoTracing called, env value: undefined
+2026-02-27T22:22:05.350Z [DEBUG] [3P telemetry] isTelemetryEnabled=false (CLAUDE_CODE_ENABLE_TELEMETRY=undefined)
+2026-02-27T22:22:05.460Z [DEBUG] Getting matching hook commands for SessionStart with query: startup
+2026-02-27T22:22:05.460Z [DEBUG] Found 0 hook matchers in settings
+2026-02-27T22:22:05.460Z [DEBUG] Matched 0 unique hooks for query "startup" (0 before deduplication)
+2026-02-27T22:22:05.462Z [DEBUG] installPluginsForHeadless: starting
+2026-02-27T22:22:05.462Z [DEBUG] Found 1 installed plugins
+2026-02-27T22:22:05.462Z [DEBUG] installPluginsForHeadless: no missing plugins or marketplaces configured
+2026-02-27T22:22:05.469Z [DEBUG] Total plugin output styles loaded: 0
+2026-02-27T22:22:05.471Z [DEBUG] Security messages are fresh (<1h old), skipping fetch
+2026-02-27T22:22:05.471Z [DEBUG] git pull: cwd=/data/.claude/plugins/marketplaces/claude-plugins-official ref=default
+2026-02-27T22:22:05.487Z [WARN] git pull failed, will re-clone: fatal: detected dubious ownership in repository at '/data/.claude/plugins/marketplaces/claude-plugins-official'
+To add an exception for this directory, call:
+
+	git config --global --add safe.directory /data/.claude/plugins/marketplaces/claude-plugins-official
+2026-02-27T22:22:05.489Z [ERROR] Failed to refresh marketplace claude-plugins-official: Failed to clean up existing marketplace directory. Please manually delete the directory at /data/.claude/plugins/marketplaces/claude-plugins-official and try again.
+
+Technical details: EACCES: permission denied, rm '/data/.claude/plugins/marketplaces/claude-plugins-official'
+2026-02-27T22:22:05.489Z [WARN] Plugin autoupdate: failed to refresh marketplace claude-plugins-official: Failed to refresh marketplace 'claude-plugins-official': Failed to clean up existing marketplace directory. Please manually delete the directory at /data/.claude/plugins/marketplaces/claude-plugins-official and try again.
+
+Technical details: EACCES: permission denied, rm '/data/.claude/plugins/marketplaces/claude-plugins-official'
+2026-02-27T22:22:05.489Z [DEBUG] Plugin autoupdate: checking installed plugins
+2026-02-27T22:22:05.501Z [DEBUG] Writing to temp file: /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925501
+2026-02-27T22:22:05.501Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:22:05.502Z [DEBUG] Temp file written successfully, size: 782 bytes
+2026-02-27T22:22:05.503Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:22:05.503Z [DEBUG] Renaming /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925501 to /data/projects/minefy-tcp-techlead/.claude.json
+2026-02-27T22:22:05.503Z [DEBUG] File /data/projects/minefy-tcp-techlead/.claude.json written atomically
+2026-02-27T22:22:05.513Z [DEBUG] Writing to temp file: /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925513
+2026-02-27T22:22:05.513Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:22:05.514Z [DEBUG] Temp file written successfully, size: 958 bytes
+2026-02-27T22:22:05.514Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:22:05.514Z [DEBUG] Renaming /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925513 to /data/projects/minefy-tcp-techlead/.claude.json
+2026-02-27T22:22:05.515Z [DEBUG] File /data/projects/minefy-tcp-techlead/.claude.json written atomically
+2026-02-27T22:22:05.516Z [DEBUG] Writing to temp file: /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925516
+2026-02-27T22:22:05.516Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:22:05.517Z [DEBUG] Temp file written successfully, size: 1001 bytes
+2026-02-27T22:22:05.517Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:22:05.517Z [DEBUG] Renaming /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925516 to /data/projects/minefy-tcp-techlead/.claude.json
+2026-02-27T22:22:05.517Z [DEBUG] File /data/projects/minefy-tcp-techlead/.claude.json written atomically
+2026-02-27T22:22:05.518Z [DEBUG] Writing to temp file: /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925518
+2026-02-27T22:22:05.518Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:22:05.519Z [DEBUG] Temp file written successfully, size: 1037 bytes
+2026-02-27T22:22:05.519Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:22:05.519Z [DEBUG] Renaming /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925518 to /data/projects/minefy-tcp-techlead/.claude.json
+2026-02-27T22:22:05.519Z [DEBUG] File /data/projects/minefy-tcp-techlead/.claude.json written atomically
+2026-02-27T22:22:05.520Z [DEBUG] Writing to temp file: /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925520
+2026-02-27T22:22:05.520Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:22:05.521Z [DEBUG] Temp file written successfully, size: 1076 bytes
+2026-02-27T22:22:05.521Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:22:05.521Z [DEBUG] Renaming /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925520 to /data/projects/minefy-tcp-techlead/.claude.json
+2026-02-27T22:22:05.522Z [DEBUG] File /data/projects/minefy-tcp-techlead/.claude.json written atomically
+2026-02-27T22:22:05.522Z [DEBUG] Writing to temp file: /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925522
+2026-02-27T22:22:05.522Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:22:05.524Z [DEBUG] Temp file written successfully, size: 1115 bytes
+2026-02-27T22:22:05.524Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:22:05.524Z [DEBUG] Renaming /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925522 to /data/projects/minefy-tcp-techlead/.claude.json
+2026-02-27T22:22:05.524Z [DEBUG] File /data/projects/minefy-tcp-techlead/.claude.json written atomically
+2026-02-27T22:22:05.524Z [DEBUG] Writing to temp file: /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925524
+2026-02-27T22:22:05.524Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:22:05.526Z [DEBUG] Temp file written successfully, size: 1153 bytes
+2026-02-27T22:22:05.526Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:22:05.526Z [DEBUG] Renaming /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925524 to /data/projects/minefy-tcp-techlead/.claude.json
+2026-02-27T22:22:05.526Z [DEBUG] File /data/projects/minefy-tcp-techlead/.claude.json written atomically
+2026-02-27T22:22:05.526Z [DEBUG] Writing to temp file: /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925526
+2026-02-27T22:22:05.527Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:22:05.529Z [DEBUG] Temp file written successfully, size: 1185 bytes
+2026-02-27T22:22:05.529Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:22:05.529Z [DEBUG] Renaming /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925526 to /data/projects/minefy-tcp-techlead/.claude.json
+2026-02-27T22:22:05.529Z [DEBUG] File /data/projects/minefy-tcp-techlead/.claude.json written atomically
+2026-02-27T22:22:05.529Z [DEBUG] Writing to temp file: /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925529
+2026-02-27T22:22:05.529Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:22:05.530Z [DEBUG] Temp file written successfully, size: 1215 bytes
+2026-02-27T22:22:05.530Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:22:05.530Z [DEBUG] Renaming /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925529 to /data/projects/minefy-tcp-techlead/.claude.json
+2026-02-27T22:22:05.530Z [DEBUG] File /data/projects/minefy-tcp-techlead/.claude.json written atomically
+2026-02-27T22:22:05.531Z [DEBUG] Writing to temp file: /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925531
+2026-02-27T22:22:05.531Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:22:05.532Z [DEBUG] Temp file written successfully, size: 1248 bytes
+2026-02-27T22:22:05.532Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:22:05.532Z [DEBUG] Renaming /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925531 to /data/projects/minefy-tcp-techlead/.claude.json
+2026-02-27T22:22:05.532Z [DEBUG] File /data/projects/minefy-tcp-techlead/.claude.json written atomically
+2026-02-27T22:22:05.533Z [DEBUG] Writing to temp file: /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925533
+2026-02-27T22:22:05.533Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:22:05.534Z [DEBUG] Temp file written successfully, size: 1300 bytes
+2026-02-27T22:22:05.534Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:22:05.534Z [DEBUG] Renaming /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925533 to /data/projects/minefy-tcp-techlead/.claude.json
+2026-02-27T22:22:05.534Z [DEBUG] File /data/projects/minefy-tcp-techlead/.claude.json written atomically
+2026-02-27T22:22:05.535Z [DEBUG] Writing to temp file: /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925535
+2026-02-27T22:22:05.535Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:22:05.536Z [DEBUG] Temp file written successfully, size: 1332 bytes
+2026-02-27T22:22:05.536Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:22:05.536Z [DEBUG] Renaming /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925535 to /data/projects/minefy-tcp-techlead/.claude.json
+2026-02-27T22:22:05.536Z [DEBUG] File /data/projects/minefy-tcp-techlead/.claude.json written atomically
+2026-02-27T22:22:05.537Z [DEBUG] Writing to temp file: /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925537
+2026-02-27T22:22:05.537Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:22:05.538Z [DEBUG] Temp file written successfully, size: 1368 bytes
+2026-02-27T22:22:05.538Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:22:05.538Z [DEBUG] Renaming /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925537 to /data/projects/minefy-tcp-techlead/.claude.json
+2026-02-27T22:22:05.538Z [DEBUG] File /data/projects/minefy-tcp-techlead/.claude.json written atomically
+2026-02-27T22:22:05.539Z [DEBUG] Writing to temp file: /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925539
+2026-02-27T22:22:05.539Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:22:05.540Z [DEBUG] Temp file written successfully, size: 1401 bytes
+2026-02-27T22:22:05.541Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:22:05.541Z [DEBUG] Renaming /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925539 to /data/projects/minefy-tcp-techlead/.claude.json
+2026-02-27T22:22:05.541Z [DEBUG] File /data/projects/minefy-tcp-techlead/.claude.json written atomically
+2026-02-27T22:22:05.541Z [DEBUG] Writing to temp file: /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925541
+2026-02-27T22:22:05.541Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:22:05.542Z [DEBUG] Temp file written successfully, size: 1431 bytes
+2026-02-27T22:22:05.542Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:22:05.542Z [DEBUG] Renaming /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925541 to /data/projects/minefy-tcp-techlead/.claude.json
+2026-02-27T22:22:05.543Z [DEBUG] File /data/projects/minefy-tcp-techlead/.claude.json written atomically
+2026-02-27T22:22:05.543Z [DEBUG] Writing to temp file: /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925543
+2026-02-27T22:22:05.543Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:22:05.544Z [DEBUG] Temp file written successfully, size: 1467 bytes
+2026-02-27T22:22:05.544Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:22:05.544Z [DEBUG] Renaming /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925543 to /data/projects/minefy-tcp-techlead/.claude.json
+2026-02-27T22:22:05.545Z [DEBUG] File /data/projects/minefy-tcp-techlead/.claude.json written atomically
+2026-02-27T22:22:05.545Z [DEBUG] Writing to temp file: /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925545
+2026-02-27T22:22:05.545Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:22:05.546Z [DEBUG] Temp file written successfully, size: 1504 bytes
+2026-02-27T22:22:05.546Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:22:05.546Z [DEBUG] Renaming /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925545 to /data/projects/minefy-tcp-techlead/.claude.json
+2026-02-27T22:22:05.547Z [DEBUG] File /data/projects/minefy-tcp-techlead/.claude.json written atomically
+2026-02-27T22:22:05.547Z [DEBUG] Writing to temp file: /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925547
+2026-02-27T22:22:05.547Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:22:05.549Z [DEBUG] Temp file written successfully, size: 1536 bytes
+2026-02-27T22:22:05.549Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:22:05.549Z [DEBUG] Renaming /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925547 to /data/projects/minefy-tcp-techlead/.claude.json
+2026-02-27T22:22:05.549Z [DEBUG] File /data/projects/minefy-tcp-techlead/.claude.json written atomically
+2026-02-27T22:22:05.550Z [DEBUG] Writing to temp file: /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925550
+2026-02-27T22:22:05.550Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:22:05.551Z [DEBUG] Temp file written successfully, size: 1571 bytes
+2026-02-27T22:22:05.551Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:22:05.551Z [DEBUG] Renaming /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925550 to /data/projects/minefy-tcp-techlead/.claude.json
+2026-02-27T22:22:05.551Z [DEBUG] File /data/projects/minefy-tcp-techlead/.claude.json written atomically
+2026-02-27T22:22:05.552Z [DEBUG] Writing to temp file: /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925552
+2026-02-27T22:22:05.552Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:22:05.553Z [DEBUG] Temp file written successfully, size: 1615 bytes
+2026-02-27T22:22:05.553Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:22:05.553Z [DEBUG] Renaming /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925552 to /data/projects/minefy-tcp-techlead/.claude.json
+2026-02-27T22:22:05.553Z [DEBUG] File /data/projects/minefy-tcp-techlead/.claude.json written atomically
+2026-02-27T22:22:05.554Z [DEBUG] Writing to temp file: /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925554
+2026-02-27T22:22:05.554Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:22:05.555Z [DEBUG] Temp file written successfully, size: 1653 bytes
+2026-02-27T22:22:05.555Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:22:05.555Z [DEBUG] Renaming /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925554 to /data/projects/minefy-tcp-techlead/.claude.json
+2026-02-27T22:22:05.555Z [DEBUG] File /data/projects/minefy-tcp-techlead/.claude.json written atomically
+2026-02-27T22:22:05.556Z [DEBUG] Writing to temp file: /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925556
+2026-02-27T22:22:05.556Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:22:05.557Z [DEBUG] Temp file written successfully, size: 1686 bytes
+2026-02-27T22:22:05.557Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:22:05.557Z [DEBUG] Renaming /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925556 to /data/projects/minefy-tcp-techlead/.claude.json
+2026-02-27T22:22:05.557Z [DEBUG] File /data/projects/minefy-tcp-techlead/.claude.json written atomically
+2026-02-27T22:22:05.558Z [DEBUG] Writing to temp file: /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925558
+2026-02-27T22:22:05.558Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:22:05.559Z [DEBUG] Temp file written successfully, size: 1717 bytes
+2026-02-27T22:22:05.559Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:22:05.559Z [DEBUG] Renaming /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925558 to /data/projects/minefy-tcp-techlead/.claude.json
+2026-02-27T22:22:05.559Z [DEBUG] File /data/projects/minefy-tcp-techlead/.claude.json written atomically
+2026-02-27T22:22:05.560Z [DEBUG] Writing to temp file: /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925560
+2026-02-27T22:22:05.560Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:22:05.560Z [DEBUG] Temp file written successfully, size: 1754 bytes
+2026-02-27T22:22:05.560Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:22:05.560Z [DEBUG] Renaming /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925560 to /data/projects/minefy-tcp-techlead/.claude.json
+2026-02-27T22:22:05.561Z [DEBUG] File /data/projects/minefy-tcp-techlead/.claude.json written atomically
+2026-02-27T22:22:05.561Z [DEBUG] Writing to temp file: /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925561
+2026-02-27T22:22:05.561Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:22:05.562Z [DEBUG] Temp file written successfully, size: 1792 bytes
+2026-02-27T22:22:05.562Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:22:05.562Z [DEBUG] Renaming /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925561 to /data/projects/minefy-tcp-techlead/.claude.json
+2026-02-27T22:22:05.562Z [DEBUG] File /data/projects/minefy-tcp-techlead/.claude.json written atomically
+2026-02-27T22:22:05.563Z [DEBUG] Writing to temp file: /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925563
+2026-02-27T22:22:05.563Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:22:05.564Z [DEBUG] Temp file written successfully, size: 1839 bytes
+2026-02-27T22:22:05.564Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:22:05.564Z [DEBUG] Renaming /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925563 to /data/projects/minefy-tcp-techlead/.claude.json
+2026-02-27T22:22:05.564Z [DEBUG] File /data/projects/minefy-tcp-techlead/.claude.json written atomically
+2026-02-27T22:22:05.566Z [DEBUG] Writing to temp file: /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925566
+2026-02-27T22:22:05.566Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:22:05.568Z [DEBUG] Temp file written successfully, size: 1872 bytes
+2026-02-27T22:22:05.568Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:22:05.568Z [DEBUG] Renaming /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925566 to /data/projects/minefy-tcp-techlead/.claude.json
+2026-02-27T22:22:05.568Z [DEBUG] File /data/projects/minefy-tcp-techlead/.claude.json written atomically
+2026-02-27T22:22:05.568Z [DEBUG] Org fast mode: enabled
+2026-02-27T22:22:05.571Z [DEBUG] Writing to temp file: /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925571
+2026-02-27T22:22:05.571Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:22:05.572Z [DEBUG] Temp file written successfully, size: 1870 bytes
+2026-02-27T22:22:05.572Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:22:05.572Z [DEBUG] Renaming /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925571 to /data/projects/minefy-tcp-techlead/.claude.json
+2026-02-27T22:22:05.572Z [DEBUG] File /data/projects/minefy-tcp-techlead/.claude.json written atomically
+2026-02-27T22:22:05.583Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-02-27T22:22:05.583Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-02-27T22:22:05.583Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-02-27T22:22:05.583Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-02-27T22:22:05.584Z [WARN] [3P telemetry] Event dropped (no event logger initialized): user_prompt
+2026-02-27T22:22:05.585Z [DEBUG] Writing to temp file: /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925585
+2026-02-27T22:22:05.585Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:22:05.587Z [DEBUG] Temp file written successfully, size: 1908 bytes
+2026-02-27T22:22:05.587Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:22:05.587Z [DEBUG] Renaming /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925585 to /data/projects/minefy-tcp-techlead/.claude.json
+2026-02-27T22:22:05.587Z [DEBUG] File /data/projects/minefy-tcp-techlead/.claude.json written atomically
+2026-02-27T22:22:05.587Z [DEBUG] Getting matching hook commands for UserPromptSubmit with query: undefined
+2026-02-27T22:22:05.587Z [DEBUG] Found 0 hook matchers in settings
+2026-02-27T22:22:05.587Z [DEBUG] Matched 0 unique hooks for query "no match query" (0 before deduplication)
+2026-02-27T22:22:05.589Z [DEBUG] Writing to temp file: /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925589
+2026-02-27T22:22:05.589Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:22:05.590Z [DEBUG] Temp file written successfully, size: 1939 bytes
+2026-02-27T22:22:05.590Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:22:05.590Z [DEBUG] Renaming /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925589 to /data/projects/minefy-tcp-techlead/.claude.json
+2026-02-27T22:22:05.591Z [DEBUG] File /data/projects/minefy-tcp-techlead/.claude.json written atomically
+2026-02-27T22:22:05.591Z [DEBUG] autocompact: tokens=3 threshold=167000 effectiveWindow=180000
+2026-02-27T22:22:05.592Z [DEBUG] Writing to temp file: /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925592
+2026-02-27T22:22:05.592Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:22:05.593Z [DEBUG] Temp file written successfully, size: 1977 bytes
+2026-02-27T22:22:05.593Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:22:05.593Z [DEBUG] Renaming /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925592 to /data/projects/minefy-tcp-techlead/.claude.json
+2026-02-27T22:22:05.593Z [DEBUG] File /data/projects/minefy-tcp-techlead/.claude.json written atomically
+2026-02-27T22:22:05.595Z [DEBUG] Writing to temp file: /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925595
+2026-02-27T22:22:05.595Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:22:05.596Z [DEBUG] Temp file written successfully, size: 2022 bytes
+2026-02-27T22:22:05.596Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:22:05.596Z [DEBUG] Renaming /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925595 to /data/projects/minefy-tcp-techlead/.claude.json
+2026-02-27T22:22:05.596Z [DEBUG] File /data/projects/minefy-tcp-techlead/.claude.json written atomically
+2026-02-27T22:22:05.608Z [DEBUG] Writing to temp file: /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925608
+2026-02-27T22:22:05.608Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:22:05.610Z [DEBUG] Temp file written successfully, size: 2089 bytes
+2026-02-27T22:22:05.610Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:22:05.610Z [DEBUG] Renaming /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925608 to /data/projects/minefy-tcp-techlead/.claude.json
+2026-02-27T22:22:05.610Z [DEBUG] File /data/projects/minefy-tcp-techlead/.claude.json written atomically
+2026-02-27T22:22:05.611Z [DEBUG] Writing to temp file: /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925611
+2026-02-27T22:22:05.611Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:22:05.613Z [DEBUG] Temp file written successfully, size: 2114 bytes
+2026-02-27T22:22:05.613Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:22:05.613Z [DEBUG] Renaming /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925611 to /data/projects/minefy-tcp-techlead/.claude.json
+2026-02-27T22:22:05.613Z [DEBUG] File /data/projects/minefy-tcp-techlead/.claude.json written atomically
+2026-02-27T22:22:05.614Z [DEBUG] Writing to temp file: /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925614
+2026-02-27T22:22:05.614Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:22:05.615Z [DEBUG] Temp file written successfully, size: 2160 bytes
+2026-02-27T22:22:05.615Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:22:05.615Z [DEBUG] Renaming /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925614 to /data/projects/minefy-tcp-techlead/.claude.json
+2026-02-27T22:22:05.615Z [DEBUG] File /data/projects/minefy-tcp-techlead/.claude.json written atomically
+2026-02-27T22:22:05.616Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.62.68f; cc_entrypoint=sdk-cli; cch=00000;
+2026-02-27T22:22:05.616Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-27T22:22:05.617Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-27T22:22:05.617Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-27T22:22:05.617Z [DEBUG] Writing to temp file: /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925617
+2026-02-27T22:22:05.617Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:22:05.618Z [DEBUG] Temp file written successfully, size: 2199 bytes
+2026-02-27T22:22:05.618Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:22:05.618Z [DEBUG] Renaming /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925617 to /data/projects/minefy-tcp-techlead/.claude.json
+2026-02-27T22:22:05.618Z [DEBUG] File /data/projects/minefy-tcp-techlead/.claude.json written atomically
+2026-02-27T22:22:05.619Z [DEBUG] Writing to temp file: /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925619
+2026-02-27T22:22:05.619Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:22:05.620Z [DEBUG] Temp file written successfully, size: 2316 bytes
+2026-02-27T22:22:05.620Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:22:05.620Z [DEBUG] Renaming /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925619 to /data/projects/minefy-tcp-techlead/.claude.json
+2026-02-27T22:22:05.620Z [DEBUG] File /data/projects/minefy-tcp-techlead/.claude.json written atomically
+2026-02-27T22:22:05.621Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-27T22:22:05.621Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-27T22:22:05.622Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-27T22:22:05.623Z [DEBUG] Writing to temp file: /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925623
+2026-02-27T22:22:05.623Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:22:05.624Z [DEBUG] Temp file written successfully, size: 2375 bytes
+2026-02-27T22:22:05.624Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:22:05.624Z [DEBUG] Renaming /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230925623 to /data/projects/minefy-tcp-techlead/.claude.json
+2026-02-27T22:22:05.624Z [DEBUG] File /data/projects/minefy-tcp-techlead/.claude.json written atomically
+2026-02-27T22:22:07.744Z [DEBUG] Stream started - received first chunk
+2026-02-27T22:22:09.064Z [DEBUG] Writing to temp file: /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230929064
+2026-02-27T22:22:09.064Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:22:09.065Z [DEBUG] Temp file written successfully, size: 2417 bytes
+2026-02-27T22:22:09.065Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:22:09.065Z [DEBUG] Renaming /data/projects/minefy-tcp-techlead/.claude.json.tmp.3384.1772230929064 to /data/projects/minefy-tcp-techlead/.claude.json
+2026-02-27T22:22:09.065Z [DEBUG] File /data/projects/minefy-tcp-techlead/.claude.json written atomically
+2026-02-27T22:22:09.068Z [DEBUG] Getting matching hook commands for Stop with query: undefined
+2026-02-27T22:22:09.068Z [DEBUG] Found 0 hook matchers in settings
+2026-02-27T22:22:09.068Z [DEBUG] Matched 0 unique hooks for query "no match query" (0 before deduplication)

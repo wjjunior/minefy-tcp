@@ -1,0 +1,152 @@
+0 verbose cli /usr/local/bin/node /usr/local/bin/npm
+1 info using npm@10.9.4
+2 info using node@v22.22.0
+3 silly config load:file:/usr/local/lib/node_modules/npm/npmrc
+4 silly config load:file:/data/projects/minefy-tcp-techlead/platform/.npmrc
+5 silly config load:file:/data/projects/minefy-tcp-techlead/.npmrc
+6 silly config load:file:/data/.npm-global/etc/npmrc
+7 verbose title npm install
+8 verbose argv "install"
+9 verbose logfile logs-max:10 dir:/data/projects/minefy-tcp-techlead/.npm/_logs/2026-02-28T02_42_27_289Z-
+10 verbose logfile /data/projects/minefy-tcp-techlead/.npm/_logs/2026-02-28T02_42_27_289Z-debug-0.log
+11 silly logfile done cleaning log files
+12 silly packumentCache heap:4345298944 maxSize:1086324736 maxEntrySize:543162368
+13 silly idealTree buildDeps
+14 silly fetch manifest @nestjs/websockets@^10.0.0
+15 silly packumentCache full:https://registry.npmjs.org/@nestjs%2fwebsockets cache-miss
+16 verbose shrinkwrap failed to load node_modules/.package-lock.json out of date, updated: node_modules
+17 http fetch GET 200 https://registry.npmjs.org/npm 311ms
+18 http fetch GET 200 https://registry.npmjs.org/@nestjs%2fwebsockets 313ms (cache miss)
+19 silly packumentCache full:https://registry.npmjs.org/@nestjs%2fwebsockets set size:undefined disposed:false
+20 silly fetch manifest @nestjs/common@^10.0.0
+21 silly packumentCache full:https://registry.npmjs.org/@nestjs%2fcommon cache-miss
+22 http fetch GET 200 https://registry.npmjs.org/@nestjs%2fcommon 204ms (cache miss)
+23 silly packumentCache full:https://registry.npmjs.org/@nestjs%2fcommon set size:undefined disposed:false
+24 silly fetch manifest class-transformer@*
+25 silly packumentCache full:https://registry.npmjs.org/class-transformer cache-miss
+26 http fetch GET 200 https://registry.npmjs.org/class-transformer 28ms (cache miss)
+27 silly packumentCache full:https://registry.npmjs.org/class-transformer set size:undefined disposed:false
+28 silly fetch manifest class-validator@*
+29 silly packumentCache full:https://registry.npmjs.org/class-validator cache-miss
+30 http fetch GET 200 https://registry.npmjs.org/class-validator 34ms (cache miss)
+31 silly packumentCache full:https://registry.npmjs.org/class-validator set size:undefined disposed:false
+32 silly fetch manifest reflect-metadata@^0.1.12 || ^0.2.0
+33 silly packumentCache full:https://registry.npmjs.org/reflect-metadata cache-miss
+34 http fetch GET 200 https://registry.npmjs.org/reflect-metadata 25ms (cache miss)
+35 silly packumentCache full:https://registry.npmjs.org/reflect-metadata set size:undefined disposed:false
+36 silly fetch manifest rxjs@^7.1.0
+37 silly packumentCache full:https://registry.npmjs.org/rxjs cache-miss
+38 http fetch GET 200 https://registry.npmjs.org/rxjs 45ms (cache miss)
+39 silly packumentCache full:https://registry.npmjs.org/rxjs set size:undefined disposed:false
+40 silly fetch manifest @nestjs/core@^10.0.0
+41 silly packumentCache full:https://registry.npmjs.org/@nestjs%2fcore cache-miss
+42 http fetch GET 200 https://registry.npmjs.org/@nestjs%2fcore 377ms (cache miss)
+43 silly packumentCache full:https://registry.npmjs.org/@nestjs%2fcore set size:undefined disposed:false
+44 silly fetch manifest @nestjs/microservices@^10.0.0
+45 silly packumentCache full:https://registry.npmjs.org/@nestjs%2fmicroservices cache-miss
+46 http fetch GET 200 https://registry.npmjs.org/@nestjs%2fmicroservices 69ms (cache miss)
+47 silly packumentCache full:https://registry.npmjs.org/@nestjs%2fmicroservices set size:undefined disposed:false
+48 silly fetch manifest @grpc/grpc-js@*
+49 silly packumentCache full:https://registry.npmjs.org/@grpc%2fgrpc-js cache-miss
+50 http fetch GET 200 https://registry.npmjs.org/@grpc%2fgrpc-js 60ms (cache miss)
+51 silly packumentCache full:https://registry.npmjs.org/@grpc%2fgrpc-js set size:undefined disposed:false
+52 silly fetch manifest amqp-connection-manager@*
+53 silly packumentCache full:https://registry.npmjs.org/amqp-connection-manager cache-miss
+54 http fetch GET 200 https://registry.npmjs.org/amqp-connection-manager 31ms (cache miss)
+55 silly packumentCache full:https://registry.npmjs.org/amqp-connection-manager set size:undefined disposed:false
+56 silly fetch manifest amqplib@*
+57 silly packumentCache full:https://registry.npmjs.org/amqplib cache-miss
+58 http fetch GET 200 https://registry.npmjs.org/amqplib 24ms (cache miss)
+59 silly packumentCache full:https://registry.npmjs.org/amqplib set size:undefined disposed:false
+60 silly fetch manifest cache-manager@*
+61 silly packumentCache full:https://registry.npmjs.org/cache-manager cache-miss
+62 http fetch GET 200 https://registry.npmjs.org/cache-manager 31ms (cache miss)
+63 silly packumentCache full:https://registry.npmjs.org/cache-manager set size:undefined disposed:false
+64 silly fetch manifest ioredis@*
+65 silly packumentCache full:https://registry.npmjs.org/ioredis cache-miss
+66 http fetch GET 200 https://registry.npmjs.org/ioredis 38ms (cache miss)
+67 silly packumentCache full:https://registry.npmjs.org/ioredis set size:undefined disposed:false
+68 silly fetch manifest kafkajs@*
+69 silly packumentCache full:https://registry.npmjs.org/kafkajs cache-miss
+70 http fetch GET 200 https://registry.npmjs.org/kafkajs 60ms (cache miss)
+71 silly packumentCache full:https://registry.npmjs.org/kafkajs set size:undefined disposed:false
+72 silly fetch manifest mqtt@*
+73 silly packumentCache full:https://registry.npmjs.org/mqtt cache-miss
+74 http fetch GET 200 https://registry.npmjs.org/mqtt 37ms (cache miss)
+75 silly packumentCache full:https://registry.npmjs.org/mqtt set size:undefined disposed:false
+76 silly fetch manifest nats@*
+77 silly packumentCache full:https://registry.npmjs.org/nats cache-miss
+78 http fetch GET 200 https://registry.npmjs.org/nats 45ms (cache miss)
+79 silly packumentCache full:https://registry.npmjs.org/nats set size:undefined disposed:false
+80 silly fetch manifest @nestjs/platform-express@^10.0.0
+81 silly packumentCache full:https://registry.npmjs.org/@nestjs%2fplatform-express cache-miss
+82 http fetch GET 200 https://registry.npmjs.org/@nestjs%2fplatform-express 417ms (cache miss)
+83 silly packumentCache full:https://registry.npmjs.org/@nestjs%2fplatform-express set size:undefined disposed:false
+84 silly fetch manifest @nestjs/platform-socket.io@^10.0.0
+85 silly packumentCache full:https://registry.npmjs.org/@nestjs%2fplatform-socket.io cache-miss
+86 http fetch GET 200 https://registry.npmjs.org/@nestjs%2fplatform-socket.io 362ms (cache miss)
+87 silly packumentCache full:https://registry.npmjs.org/@nestjs%2fplatform-socket.io set size:undefined disposed:false
+88 verbose stack Error: could not resolve
+88 verbose stack     at PlaceDep.failPeerConflict (/usr/local/lib/node_modules/npm/node_modules/@npmcli/arborist/lib/place-dep.js:503:25)
+88 verbose stack     at new PlaceDep (/usr/local/lib/node_modules/npm/node_modules/@npmcli/arborist/lib/place-dep.js:157:21)
+88 verbose stack     at #buildDepStep (/usr/local/lib/node_modules/npm/node_modules/@npmcli/arborist/lib/arborist/build-ideal-tree.js:920:18)
+88 verbose stack     at async Arborist.buildIdealTree (/usr/local/lib/node_modules/npm/node_modules/@npmcli/arborist/lib/arborist/build-ideal-tree.js:181:7)
+88 verbose stack     at async Promise.all (index 1)
+88 verbose stack     at async Arborist.reify (/usr/local/lib/node_modules/npm/node_modules/@npmcli/arborist/lib/arborist/reify.js:131:5)
+88 verbose stack     at async Install.exec (/usr/local/lib/node_modules/npm/lib/commands/install.js:150:5)
+88 verbose stack     at async Npm.exec (/usr/local/lib/node_modules/npm/lib/npm.js:207:9)
+88 verbose stack     at async module.exports (/usr/local/lib/node_modules/npm/lib/cli/entry.js:74:5)
+89 error code ERESOLVE
+90 error ERESOLVE could not resolve
+91 error
+92 error While resolving: @nestjs/core@10.4.22
+92 error Found: @nestjs/websockets@11.1.14
+92 error node_modules/@nestjs/websockets
+92 error   @nestjs/websockets@"^11.1.14" from the root project
+92 error   peer @nestjs/websockets@"^11.0.0" from @nestjs/platform-socket.io@11.1.14
+92 error   node_modules/@nestjs/platform-socket.io
+92 error     @nestjs/platform-socket.io@"^11.1.14" from the root project
+92 error     peerOptional @nestjs/platform-socket.io@"^11.0.0" from @nestjs/websockets@11.1.14
+92 error
+92 error Could not resolve dependency:
+92 error peerOptional @nestjs/websockets@"^10.0.0" from @nestjs/core@10.4.22
+92 error node_modules/@nestjs/core
+92 error   @nestjs/core@"^10.4.0" from the root project
+92 error   peer @nestjs/core@"^9.3.8 || ^10.0.0" from @nestjs/apollo@12.2.2
+92 error   node_modules/@nestjs/apollo
+92 error     @nestjs/apollo@"^12.2.2" from the root project
+92 error   4 more (@nestjs/graphql, @nestjs/platform-express, ...)
+92 error
+92 error Conflicting peer dependency: @nestjs/websockets@10.4.22
+92 error node_modules/@nestjs/websockets
+92 error   peerOptional @nestjs/websockets@"^10.0.0" from @nestjs/core@10.4.22
+92 error   node_modules/@nestjs/core
+92 error     @nestjs/core@"^10.4.0" from the root project
+92 error     peer @nestjs/core@"^9.3.8 || ^10.0.0" from @nestjs/apollo@12.2.2
+92 error     node_modules/@nestjs/apollo
+92 error       @nestjs/apollo@"^12.2.2" from the root project
+92 error     4 more (@nestjs/graphql, @nestjs/platform-express, ...)
+92 error
+92 error Fix the upstream dependency conflict, or retry
+92 error this command with --force or --legacy-peer-deps
+92 error to accept an incorrect (and potentially broken) dependency resolution.
+93 error
+93 error
+93 error For a full report see:
+93 error /data/projects/minefy-tcp-techlead/.npm/_logs/2026-02-28T02_42_27_289Z-eresolve-report.txt
+94 silly unfinished npm timer reify 1772246547538
+95 silly unfinished npm timer reify:loadTrees 1772246547539
+96 silly unfinished npm timer idealTree:buildDeps 1772246547742
+97 silly unfinished npm timer idealTree:node_modules/@nestjs/core 1772246547743
+98 verbose cwd /data/projects/minefy-tcp-techlead/platform
+99 verbose os Linux 6.12.63+deb13-amd64
+100 verbose node v22.22.0
+101 verbose npm  v10.9.4
+102 notice
+102 notice New major version of npm available! 10.9.4 -> 11.11.0
+102 notice Changelog: https://github.com/npm/cli/releases/tag/v11.11.0
+102 notice To update run: npm install -g npm@11.11.0
+102 notice  { force: true, [Symbol(proc-log.meta)]: true }
+103 verbose exit 1
+104 verbose code 1
+105 error A complete log of this run can be found in: /data/projects/minefy-tcp-techlead/.npm/_logs/2026-02-28T02_42_27_289Z-debug-0.log
