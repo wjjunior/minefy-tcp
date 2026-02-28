@@ -59,7 +59,7 @@ describe('DevicesResolver', () => {
             findByVehicle: jest.fn().mockResolvedValue(mockDevice),
             create: jest.fn().mockResolvedValue(mockDevice),
             update: jest.fn().mockResolvedValue({ ...mockDevice, imei: '987654321098765' }),
-            delete: jest.fn().mockResolvedValue(true),
+            softDelete: jest.fn().mockResolvedValue(true),
             getLatestTelemetry: jest.fn().mockResolvedValue(null),
           },
         },
@@ -162,28 +162,37 @@ describe('DevicesResolver', () => {
     it('should delete a device and return true', async () => {
       const result = await resolver.deleteDevice(1, mockCaller);
       expect(result).toBe(true);
-      expect(service.delete).toHaveBeenCalledWith(1, mockCaller);
+      expect(service.softDelete).toHaveBeenCalledWith(1, mockCaller);
     });
   });
 
   describe('field resolvers', () => {
     describe('vehicle field resolver', () => {
       it('should return vehicle for a device', async () => {
-        const result = await resolver.vehicle(mockDevice as any);
+        const mockLoaders = {
+          vehicleByDeviceId: { load: jest.fn().mockResolvedValue(null) },
+        };
+        const result = await resolver.vehicle(mockDevice as any, mockLoaders as any);
         expect(result).toBeNull(); // Default mock returns null
       });
     });
 
     describe('tenant field resolver', () => {
       it('should return tenant for a device', async () => {
-        const result = await resolver.tenant(mockDevice as any);
+        const mockLoaders = {
+          tenantById: { load: jest.fn().mockResolvedValue(null) },
+        };
+        const result = await resolver.tenant(mockDevice as any, mockLoaders as any);
         expect(result).toBeNull(); // Default mock returns null
       });
     });
 
     describe('latestTelemetry field resolver', () => {
       it('should return latest telemetry for a device', async () => {
-        const result = await resolver.latestTelemetry(mockDevice as any);
+        const mockLoaders = {
+          latestTelemetryByDeviceId: { load: jest.fn().mockResolvedValue(null) },
+        };
+        const result = await resolver.latestTelemetry(mockDevice as any, mockLoaders as any);
         expect(result).toBeNull(); // Default mock returns null
       });
     });
