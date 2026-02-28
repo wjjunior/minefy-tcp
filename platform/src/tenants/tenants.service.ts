@@ -33,7 +33,7 @@ export class TenantsService {
     tenant.email = input.email;
     tenant.phone = input.phone ?? null;
     tenant.logo = input.logo ?? null;
-    tenant.settings = input.settings as Record<string, unknown> ?? null;
+    tenant.settings = (input.settings as Record<string, unknown> | undefined) ?? null;
     tenant.status = TenantStatus.ACTIVE;
 
     return this.tenantRepo.save(tenant);
@@ -112,7 +112,7 @@ export class TenantsService {
     if (input.email !== undefined) tenant.email = input.email;
     if (input.phone !== undefined) tenant.phone = input.phone;
     if (input.logo !== undefined) tenant.logo = input.logo;
-    if (input.settings !== undefined) tenant.settings = input.settings as Record<string, unknown> ?? null;
+    if (input.settings !== undefined) tenant.settings = (input.settings as Record<string, unknown> | undefined) ?? null;
     if (input.status !== undefined) tenant.status = input.status;
 
     return this.tenantRepo.save(tenant);

@@ -1,0 +1,232 @@
+"""GalileoSky tag value parsers.
+
+Each function takes raw bytes and returns a dict of parsed values.
+These are pure functions with no I/O.
+"""
+import struct
+from datetime import datetime, timezone
+from typing import Any, Callable, Optional
+
+
+# --- Limits for value validation ---
+LIMITS = {
+    "coolant_temp": (-30, 150),
+    "engine_speed": (0, 6999),
+    "fuel_level": (-5, 105),
+    "speed": (0, 250),
+}
+
+
+def _clamp(value: float, limits: tuple[float, float]) -> float:
+    return max(limits[0], min(limits[1], value))
+
+
+# --- Device info parsers ---
+
+def parse_hardware_version(data: bytes) -> dict:
+    return {"hardwareVersion": data[0]}
+
+
+def parse_firmware_version(data: bytes) -> dict:
+    return {"firmwareVersion": data[0]}
+
+
+def parse_imei(data: bytes) -> dict:
+    return {"imei": data.decode("ascii").strip("\x00")}
+
+
+def parse_device_identifier(data: bytes) -> dict:
+    return {"deviceIdentifier": struct.unpack_from("<H", data)[0]}
+
+
+def parse_archive_record_number(data: bytes) -> dict:
+    return {"archiveRecordNumber": struct.unpack_from("<I", data)[0]}
+
+
+# --- Core telemetry parsers ---
+
+def parse_datetime(data: bytes) -> dict:
+    seconds = struct.unpack_from("<I", data)[0]
+    dt = datetime.fromtimestamp(seconds, tz=timezone.utc)
+    return {"dateTime": dt}
+
+
+def parse_coordinates(data: bytes) -> dict:
+    satellites = data[0] & 0x0F
+    correctness = (data[0] >> 4) & 0x0F
+    latitude = struct.unpack_from("<i", data, 1)[0] / 1_000_000
+    longitude = struct.unpack_from("<i", data, 5)[0] / 1_000_000
+    return {
+        "satellites": satellites,
+        "gps_valid": correctness == 0,
+        "latitude": latitude,
+        "longitude": longitude,
+    }
+
+
+def parse_speed_direction(data: bytes) -> dict:
+    speed_raw, direction_raw = struct.unpack_from("<HH", data)
+    return {
+        "speed": round(speed_raw / 10, 1),
+        "direction": round(direction_raw / 10, 1),
+    }
+
+
+def parse_elevation(data: bytes) -> dict:
+    return {"elevation": struct.unpack_from("<H", data)[0]}
+
+
+def parse_hdop(data: bytes) -> dict:
+    return {"hdop": round(data[0] / 10, 1)}
+
+
+# --- CAN bus parsers ---
+
+def parse_can_a0(data: bytes) -> dict:
+    """CAN_A0: Fuel used since manufacturing (liters, divide by 2)."""
+    value = struct.unpack_from("<I", data)[0]
+    return {"fuelUsed": round(value / 2, 1)}
+
+
+def parse_can_a1(data: bytes) -> dict:
+    """CAN_A1: Fuel level %, coolant temp C, engine RPM.
+    Byte order is Big Endian per GalileoSky docs.
+    """
+    fuel_level = round(data[0] * 100 / 250, 1)
+    coolant_temp = data[1] - 40
+    engine_rpm = round((data[2] << 8 | data[3]) / 4)
+    return {
+        "fuelLevel": fuel_level,
+        "coolantTemperature": coolant_temp,
+        "engineSpeed": engine_rpm,
+    }
+
+
+def parse_can_b0(data: bytes) -> dict:
+    """CAN_B0: Vehicle mileage (multiply by 5, then /1000 for km)."""
+    value = struct.unpack_from("<I", data)[0]
+    mileage_km = round(value * 5 / 1000, 2)
+    return {"mileage": mileage_km}
+
+
+# --- Sensor parsers ---
+
+def parse_eco_drive(data: bytes) -> dict:
+    """EcoDrive: acceleration, braking, cornering (each byte / 100 = g)."""
+    return {
+        "eco_accel": round(data[0] / 100, 2),
+        "eco_brake": round(data[1] / 100, 2),
+        "eco_cornering": round(data[2] / 100, 2),
+    }
+
+
+def parse_acceleration(data: bytes) -> dict:
+    """Acceleration X/Y/Z from 4 bytes (30 bits: 3 groups of 10 bits)."""
+    value = struct.unpack_from("<I", data)[0]
+    # Remove top 2 bits, split remaining 30 bits into 3 groups of 10
+    z_raw = (value >> 20) & 0x3FF
+    y_raw = (value >> 10) & 0x3FF
+    x_raw = value & 0x3FF
+    scale = 186
+    zero = 512
+    return {
+        "accelerometer": {
+            "x": round((x_raw - zero) / scale, 2),
+            "y": round((y_raw - zero) / scale, 2),
+            "z": round((z_raw - zero) / scale, 2),
+        }
+    }
+
+
+def parse_default_le(data: bytes) -> dict:
+    """Generic LE unsigned int parser. Returns raw int value."""
+    if len(data) == 1:
+        return {"value": data[0]}
+    elif len(data) == 2:
+        return {"value": struct.unpack_from("<H", data)[0]}
+    elif len(data) == 4:
+        return {"value": struct.unpack_from("<I", data)[0]}
+    return {"value": int.from_bytes(data, "little")}
+
+
+def parse_main_status(data: bytes) -> dict:
+    """Digital I/O status as binary string."""
+    value = struct.unpack_from("<H", data)[0]
+    return {"value": format(value, "016b")}
+
+
+def parse_gps_total_mileage(data: bytes) -> dict:
+    value = struct.unpack_from("<I", data)[0]
+    return {"gpsMileage": round(value / 1000, 2)}
+
+
+def parse_gps_satellite_info(data: bytes) -> dict:
+    return {
+        "numberOfVisible": data[0],
+        "numberOfUsed": data[1],
+        "snrSignalNoiseAverage": data[2],
+        "snrMax": data[3],
+    }
+
+
+def parse_device_status(data: bytes) -> dict:
+    return {"deviceStatus": format(data[0], "08b")}
+
+
+def parse_milliseconds(data: bytes) -> dict:
+    return {"milliseconds": struct.unpack_from("<H", data)[0]}
+
+
+def parse_input_voltage(data: bytes) -> dict:
+    return {"voltage_mV": struct.unpack_from("<H", data)[0]}
+
+
+def parse_thermometer(data: bytes) -> dict:
+    identifier = data[0]
+    temp_raw = data[1]
+    temperature = temp_raw if temp_raw < 128 else temp_raw - 256
+    disconnected = identifier == 127 and temperature == -128
+    return {
+        "identifier": identifier,
+        "temperature": None if disconnected else temperature,
+    }
+
+
+def parse_generic_fallback(data: bytes) -> dict:
+    """Fallback for unknown tags: return raw hex."""
+    return {"raw_hex": data.hex()}
+
+
+# --- Dispatcher ---
+
+_PARSER_MAP: dict[str, Callable[[bytes], dict]] = {
+    "hardware_version": parse_hardware_version,
+    "firmware_version": parse_firmware_version,
+    "imei": parse_imei,
+    "device_identifier": parse_device_identifier,
+    "archive_record_number": parse_archive_record_number,
+    "datetime": parse_datetime,
+    "coordinates": parse_coordinates,
+    "speed_direction": parse_speed_direction,
+    "elevation": parse_elevation,
+    "hdop": parse_hdop,
+    "can_a0": parse_can_a0,
+    "can_a1": parse_can_a1,
+    "can_b0": parse_can_b0,
+    "eco_drive": parse_eco_drive,
+    "acceleration": parse_acceleration,
+    "default_le": parse_default_le,
+    "main_status": parse_main_status,
+    "gps_total_mileage": parse_gps_total_mileage,
+    "gps_satellite_info": parse_gps_satellite_info,
+    "device_status": parse_device_status,
+    "milliseconds": parse_milliseconds,
+    "input_voltage": parse_input_voltage,
+    "thermometer": parse_thermometer,
+}
+
+
+def dispatch_tag(parser_name: str, data: bytes, tag_meta: dict) -> dict:
+    """Dispatch to the appropriate parser function by name."""
+    parser = _PARSER_MAP.get(parser_name, parse_generic_fallback)
+    return parser(data)

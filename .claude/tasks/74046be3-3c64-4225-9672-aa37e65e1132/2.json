@@ -1,0 +1,9 @@
+{
+  "id": "2",
+  "subject": "MNY-79: Optimize flush with bulk_insert_mappings",
+  "description": "Replace session.add() loop in DatabaseWriter.flush() with session.bulk_insert_mappings(Telemetry, mappings). Add flush timing log.",
+  "activeForm": "Optimizing bulk insert",
+  "status": "pending",
+  "blocks": [],
+  "blockedBy": []
+}

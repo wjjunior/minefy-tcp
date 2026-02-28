@@ -368,7 +368,7 @@ export class OperationsResolver {
       status: input.status,
       centerPoint: input.centerPoint as unknown as { type: 'Point'; coordinates: [number, number] } | undefined,
       area: input.area as unknown as { type: 'Polygon'; coordinates: number[][][] } | undefined,
-      settings: input.settings ? this.safeJsonParse(input.settings, 'settings') as Record<string, unknown> : undefined,
+      settings: input.settings ? this.safeJsonParse<Record<string, unknown>>(input.settings, 'settings') : undefined,
     };
 
     // Create a minimal JwtPayload for the service
@@ -411,7 +411,7 @@ export class OperationsResolver {
       dto.area = input.area as unknown as { type: 'Polygon'; coordinates: number[][][] } | null;
     }
     if (input.settings !== undefined) {
-      dto.settings = input.settings ? this.safeJsonParse(input.settings, 'settings') : null;
+      dto.settings = input.settings ? this.safeJsonParse<Record<string, unknown>>(input.settings, 'settings') : null;
     }
 
     return this.operationsService.update(id, dto);

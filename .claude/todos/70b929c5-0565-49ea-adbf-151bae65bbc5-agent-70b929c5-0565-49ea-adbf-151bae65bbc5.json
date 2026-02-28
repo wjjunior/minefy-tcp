@@ -1,0 +1,52 @@
+[
+  {
+    "content": "Create generic pagination types (ConnectionType, Edge, PageInfo, ConnectionInput)",
+    "status": "completed",
+    "activeForm": "Creating generic pagination types"
+  },
+  {
+    "content": "Create generic filter types (FilterInput with AND/OR/NOT, comparators)",
+    "status": "completed",
+    "activeForm": "Creating generic filter types"
+  },
+  {
+    "content": "Create pagination and filter utility functions (buildFilterQuery, buildPaginatedQuery)",
+    "status": "completed",
+    "activeForm": "Creating pagination and filter utility functions"
+  },
+  {
+    "content": "Apply pagination and filters to UsersResolver/Service",
+    "status": "in_progress",
+    "activeForm": "Applying pagination and filters to UsersResolver/Service"
+  },
+  {
+    "content": "Apply pagination and filters to OperationsResolver/Service",
+    "status": "pending",
+    "activeForm": "Applying pagination and filters to OperationsResolver/Service"
+  },
+  {
+    "content": "Apply pagination and filters to GeofencesResolver/Service",
+    "status": "pending",
+    "activeForm": "Applying pagination and filters to GeofencesResolver/Service"
+  },
+  {
+    "content": "Apply pagination and filters to VehiclesResolver (create if needed)",
+    "status": "pending",
+    "activeForm": "Applying pagination and filters to VehiclesResolver"
+  },
+  {
+    "content": "Write comprehensive tests",
+    "status": "pending",
+    "activeForm": "Writing comprehensive tests"
+  },
+  {
+    "content": "Build, test, and fix any issues",
+    "status": "pending",
+    "activeForm": "Building, testing, and fixing issues"
+  },
+  {
+    "content": "Commit, push, and create PR",
+    "status": "pending",
+    "activeForm": "Committing, pushing, and creating PR"
+  }
+]
