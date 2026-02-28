@@ -1,8 +1,10 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { ConfigService } from '@nestjs/config';
+import { RedisSubscriberService } from '../../websocket/redis-subscriber.service';
 import { DataSource, Repository } from 'typeorm';
 import { getRepositoryToken } from '@nestjs/typeorm';
-import Redis from 'ioredis-mock';
+// @ts-ignore
+const Redis = require('ioredis-mock');
 import { GeofenceDetectionService } from './geofence-detection.service';
 import { Geofence, GeofenceStatus, GeofenceTriggerOn, GeofenceType } from '../../entities/geofence.entity';
 import { TelemetryReceivedEvent } from '../../websocket/dto/telemetry-events.dto';
@@ -93,6 +95,14 @@ describe('GeofenceDetectionService', () => {
               };
               return config[key] ?? defaultValue;
             }),
+          },
+        },
+        {
+          provide: RedisSubscriberService,
+          useValue: {
+            subscribe: jest.fn(),
+            unsubscribe: jest.fn(),
+            publish: jest.fn(),
           },
         },
         {

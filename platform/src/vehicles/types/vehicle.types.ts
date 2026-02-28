@@ -1,67 +1,19 @@
 import { ObjectType, Field, ID, registerEnumType } from '@nestjs/graphql';
 import { VehicleType, VehicleStatus } from '../../entities/vehicle.entity';
+import { Operation } from '../../operations/types/operation.types';
+import { Device } from '../../devices/types/device.types';
+import { PageInfo } from '../../common/graphql/pagination.types';
 
 // Register enums for GraphQL
 registerEnumType(VehicleType, {
   name: 'VehicleType',
-  description: 'Tipo de veículo (truck, car, motorcycle, machine, other)',
+  description: 'Tipo do veículo (truck, car, motorcycle, machine, other)',
 });
 
 registerEnumType(VehicleStatus, {
   name: 'VehicleStatus',
   description: 'Status do veículo (active, maintenance, inactive)',
 });
-
-/**
- * Device GraphQL Type (simplified)
- */
-@ObjectType()
-export class Device {
-  @Field(() => ID)
-  id!: number;
-
-  @Field(() => String)
-  imei!: string;
-
-  @Field(() => String)
-  status!: string;
-}
-
-/**
- * Telemetry GraphQL Type (simplified)
- */
-@ObjectType()
-export class Telemetry {
-  @Field(() => ID)
-  id!: string;
-
-  @Field(() => ID)
-  deviceId!: number;
-
-  @Field(() => Date)
-  recordedAt!: Date;
-
-  @Field(() => Number, { nullable: true })
-  latitude?: number | null;
-
-  @Field(() => Number, { nullable: true })
-  longitude?: number | null;
-
-  @Field(() => Number, { nullable: true })
-  speed?: number | null;
-}
-
-/**
- * Operation GraphQL Type (simplified for relations)
- */
-@ObjectType()
-export class Operation {
-  @Field(() => ID)
-  id!: number;
-
-  @Field(() => String)
-  name!: string;
-}
 
 /**
  * Vehicle GraphQL Type
@@ -92,6 +44,12 @@ export class Vehicle {
   @Field(() => String, { nullable: true })
   chassis!: string | null;
 
+  @Field(() => ID, { nullable: true })
+  currentDriverId!: number | null;
+
+  @Field(() => ID, { nullable: true })
+  currentDeviceId!: number | null;
+
   @Field(() => VehicleStatus)
   status!: VehicleStatus;
 
@@ -101,13 +59,33 @@ export class Vehicle {
   @Field(() => Date)
   updatedAt!: Date;
 
-  // Field resolvers
   @Field(() => Operation, { nullable: true })
   operation?: Operation;
 
   @Field(() => Device, { nullable: true })
   currentDevice?: Device | null;
+}
 
-  @Field(() => Telemetry, { nullable: true })
-  latestTelemetry?: Telemetry | null;
+/**
+ * Vehicle Edge Type (for pagination)
+ */
+@ObjectType()
+export class VehicleEdge {
+  @Field(() => Vehicle)
+  node!: Vehicle;
+
+  @Field(() => String)
+  cursor!: string;
+}
+
+/**
+ * Vehicle Connection Type (for pagination)
+ */
+@ObjectType()
+export class VehicleConnection {
+  @Field(() => [VehicleEdge])
+  edges!: VehicleEdge[];
+
+  @Field(() => PageInfo)
+  pageInfo!: PageInfo;
 }

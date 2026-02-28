@@ -7,70 +7,114 @@ import {
   ResolveField,
   Parent,
 } from '@nestjs/graphql';
-import { UseGuards } from '@nestjs/common';
+import { UseGuards, BadRequestException, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { VehiclesService } from './vehicles.service';
-import { Vehicle, Device, Telemetry, Operation } from './types/vehicle.types';
-import {
-  CreateVehicleInput,
-  UpdateVehicleInput,
-  VehicleFilter,
-  AssignDeviceToVehicleInput,
-} from './types/vehicle.inputs';
-import { Vehicle as VehicleEntity, VehicleStatus } from '../entities/vehicle.entity';
+import { Vehicle, VehicleConnection } from './types/vehicle.types';
+import { ListVehiclesInput } from './types/vehicle.inputs';
+import { Vehicle as VehicleEntity, VehicleStatus, VehicleType } from '../entities/vehicle.entity';
 import { Operation as OperationEntity } from '../entities/operation.entity';
 import { Device as DeviceEntity } from '../entities/device.entity';
-import { Telemetry as TelemetryEntity } from '../entities/telemetry.entity';
 import { Roles } from '../common/rbac/roles.decorator';
 import { UserRole } from '../entities/user.entity';
-import { Logger } from '@nestjs/common';
+import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import {
+  applyFilters,
+  applySorting,
+  buildPaginatedResponse,
+} from '../common/graphql/query.builder';
+
+const VEHICLE_FILTER_FIELDS = {
+  plate: { column: 'plate', type: 'string' as const },
+  model: { column: 'model', type: 'string' as const },
+  year: { column: 'year', type: 'number' as const },
+  type: { column: 'type', type: 'enum' as const },
+  color: { column: 'color', type: 'string' as const },
+  status: { column: 'status', type: 'enum' as const },
+  operationId: { column: 'operation_id', type: 'number' as const },
+  currentDeviceId: { column: 'current_device_id', type: 'number' as const },
+};
+
+interface CallerInfo {
+  sub: number;
+  tenantId: number;
+  role: UserRole;
+  email: string;
+}
 
 /**
  * Vehicles GraphQL Resolver
  *
  * Queries:
- * - vehicles(operationId: ID!, filter: VehicleFilter): [Vehicle!]!
+ * - vehicles(input: ListVehiclesInput): VehicleConnection!
  * - vehicle(id: ID!): Vehicle
  *
  * Mutations:
  * - createVehicle(input: CreateVehicleInput!): Vehicle!
  * - updateVehicle(id: ID!, input: UpdateVehicleInput!): Vehicle!
- * - deleteVehicle(id: ID!): Boolean!
- * - assignDeviceToVehicle(input: AssignDeviceToVehicleInput!): Vehicle!
+ * - deleteVehicle(id: ID!): Vehicle!
  */
+@UseGuards(JwtAuthGuard)
 @Resolver(() => Vehicle)
 export class VehiclesResolver {
   private readonly logger = new Logger(VehiclesResolver.name);
 
   constructor(
-    private readonly vehiclesService: VehiclesService,
+    @InjectRepository(VehicleEntity)
+    private readonly vehicleRepo: Repository<VehicleEntity>,
     @InjectRepository(OperationEntity)
     private readonly operationRepo: Repository<OperationEntity>,
     @InjectRepository(DeviceEntity)
     private readonly deviceRepo: Repository<DeviceEntity>,
-    @InjectRepository(TelemetryEntity)
-    private readonly telemetryRepo: Repository<TelemetryEntity>,
   ) {}
 
+  private buildBaseQuery(caller?: CallerInfo) {
+    const qb = this.vehicleRepo.createQueryBuilder('v');
+    if (caller && caller.role !== UserRole.SUPER_ADMIN) {
+      qb.innerJoin('v.operation', 'op', 'op.tenant_id = :tenantId', {
+        tenantId: caller.tenantId,
+      });
+    }
+    return qb;
+  }
+
   /**
-   * Query: Get vehicles for an operation with optional filtering
+   * Query: Get vehicles with filtering and pagination
    * Accessible by: viewer, operator, admin, owner
    */
-  @Query(() => [Vehicle], { name: 'vehicles' })
-  @Roles(UserRole.VIEWER, UserRole.OPERATOR, UserRole.ADMIN, UserRole.OWNER)
+  @Query(() => VehicleConnection, { name: 'vehicles' })
+  @Roles(UserRole.OWNER, UserRole.ADMIN, UserRole.OPERATOR, UserRole.VIEWER)
   async getVehicles(
-    @Args('operationId', { type: () => ID }) operationId: number,
-    @Args('filter', { type: () => VehicleFilter, nullable: true }) filter?: VehicleFilter,
-  ): Promise<VehicleEntity[]> {
-    // Convert GraphQL filter to ListVehicleDto
-    const dto: any = { operationId };
-    if (filter) {
-      if (filter.status) dto.status = filter.status;
-      if (filter.type) dto.type = filter.type;
-      if (filter.search) dto.plate = filter.search;
+    @Args('input', { type: () => ListVehiclesInput, nullable: true })
+    input?: ListVehiclesInput,
+    @CurrentUser() caller?: CallerInfo,
+  ): Promise<VehicleConnection> {
+    const qb = this.buildBaseQuery(caller);
+
+    if (input?.filter) {
+      if (input.filter.search) {
+        qb.andWhere('(v.plate ILIKE :search OR v.model ILIKE :search)', {
+          search: `%${input.filter.search}%`,
+        });
+        const { search, ...restFilter } = input.filter;
+        applyFilters(qb, 'v', restFilter as Record<string, unknown>, VEHICLE_FILTER_FIELDS);
+      } else {
+        applyFilters(qb, 'v', input.filter as Record<string, unknown>, VEHICLE_FILTER_FIELDS);
+      }
     }
-    return this.vehiclesService.findAll(dto);
+
+    applySorting(qb, 'v', input?.sort, VEHICLE_FILTER_FIELDS, { field: 'id', direction: 'ASC' });
+
+    const result = await buildPaginatedResponse(qb, 'v', input?.pagination);
+
+    return {
+      edges: result.edges.map((edge) => ({
+        node: this.mapToGraphQL(edge.node),
+        cursor: edge.cursor,
+      })),
+      pageInfo: result.pageInfo,
+    };
   }
 
   /**
@@ -78,11 +122,20 @@ export class VehiclesResolver {
    * Accessible by: viewer, operator, admin, owner
    */
   @Query(() => Vehicle, { name: 'vehicle', nullable: true })
-  @Roles(UserRole.VIEWER, UserRole.OPERATOR, UserRole.ADMIN, UserRole.OWNER)
+  @Roles(UserRole.OWNER, UserRole.ADMIN, UserRole.OPERATOR, UserRole.VIEWER)
   async getVehicle(
     @Args('id', { type: () => ID }) id: number,
-  ): Promise<VehicleEntity> {
-    return this.vehiclesService.findOne(id);
+    @CurrentUser() caller?: CallerInfo,
+  ): Promise<Vehicle | null> {
+    const qb = this.buildBaseQuery(caller);
+    qb.andWhere('v.id = :id', { id });
+    qb.leftJoinAndSelect('v.operation', 'operation');
+    qb.leftJoinAndSelect('v.currentDevice', 'device');
+
+    const vehicle = await qb.getOne();
+    if (!vehicle) return null;
+
+    return this.mapToGraphQL(vehicle);
   }
 
   /**
@@ -92,21 +145,25 @@ export class VehiclesResolver {
   @Mutation(() => Vehicle, { name: 'createVehicle' })
   @Roles(UserRole.OWNER, UserRole.ADMIN)
   async createVehicle(
-    @Args('input') input: CreateVehicleInput,
-  ): Promise<VehicleEntity> {
-    // Convert GraphQL input to CreateVehicleDto
-    const dto: any = {
-      operationId: input.operationId,
-      plate: input.plate,
-      model: input.model,
-      year: input.year,
-      type: input.type,
-      color: input.color,
-      chassis: input.chassis,
-      currentDeviceId: input.currentDeviceId,
-      status: input.status,
-    };
-    return this.vehiclesService.create(dto);
+    @Args('input') input: { operationId: number; plate: string; model?: string; year?: number; type?: VehicleType; color?: string; chassis?: string; currentDeviceId?: number; status?: VehicleStatus },
+    @CurrentUser() caller?: CallerInfo,
+  ): Promise<Vehicle> {
+    if (caller && caller.role !== UserRole.SUPER_ADMIN) {
+      const operation = await this.operationRepo.findOne({
+        where: { id: input.operationId },
+      });
+      if (!operation || operation.tenantId !== caller.tenantId) {
+        throw new BadRequestException('Invalid operation');
+      }
+    }
+
+    const vehicle = this.vehicleRepo.create({
+      ...input,
+      status: input.status || VehicleStatus.ACTIVE,
+    });
+
+    const saved = await this.vehicleRepo.save(vehicle);
+    return this.mapToGraphQL(Array.isArray(saved) ? saved[0] : saved);
   }
 
   /**
@@ -117,78 +174,72 @@ export class VehiclesResolver {
   @Roles(UserRole.OWNER, UserRole.ADMIN)
   async updateVehicle(
     @Args('id', { type: () => ID }) id: number,
-    @Args('input') input: UpdateVehicleInput,
-  ): Promise<VehicleEntity> {
-    const dto: any = {};
-    if (input.plate !== undefined) dto.plate = input.plate;
-    if (input.model !== undefined) dto.model = input.model;
-    if (input.year !== undefined) dto.year = input.year;
-    if (input.type !== undefined) dto.type = input.type;
-    if (input.color !== undefined) dto.color = input.color;
-    if (input.chassis !== undefined) dto.chassis = input.chassis;
-    if (input.currentDeviceId !== undefined) dto.currentDeviceId = input.currentDeviceId;
-    if (input.status !== undefined) dto.status = input.status;
-    return this.vehiclesService.update(id, dto);
+    @Args('input') input: { plate?: string; model?: string; year?: number; type?: VehicleType; color?: string; chassis?: string; currentDeviceId?: number; status?: VehicleStatus },
+    @CurrentUser() caller?: CallerInfo,
+  ): Promise<Vehicle> {
+    const qb = this.buildBaseQuery(caller);
+    qb.andWhere('v.id = :id', { id });
+
+    const vehicle = await qb.getOne();
+    if (!vehicle) {
+      throw new BadRequestException('Vehicle not found');
+    }
+
+    Object.assign(vehicle, input);
+    await this.vehicleRepo.save(vehicle);
+
+    return this.mapToGraphQL(vehicle);
   }
 
   /**
-   * Mutation: Delete a vehicle (hard delete)
+   * Mutation: Delete a vehicle (soft delete - change status to inactive)
    * Accessible by: owner, admin
    */
-  @Mutation(() => Boolean, { name: 'deleteVehicle' })
+  @Mutation(() => Vehicle, { name: 'deleteVehicle' })
   @Roles(UserRole.OWNER, UserRole.ADMIN)
   async deleteVehicle(
     @Args('id', { type: () => ID }) id: number,
-  ): Promise<boolean> {
-    await this.vehiclesService.remove(id);
-    return true;
-  }
+    @CurrentUser() caller?: CallerInfo,
+  ): Promise<Vehicle> {
+    const qb = this.buildBaseQuery(caller);
+    qb.andWhere('v.id = :id', { id });
 
-  /**
-   * Mutation: Assign a device to a vehicle
-   * Accessible by: owner, admin
-   */
-  @Mutation(() => Vehicle, { name: 'assignDeviceToVehicle' })
-  @Roles(UserRole.OWNER, UserRole.ADMIN)
-  async assignDeviceToVehicle(
-    @Args('input') input: AssignDeviceToVehicleInput,
-  ): Promise<VehicleEntity> {
-    return this.vehiclesService.assignDeviceToVehicle(input.vehicleId, input.deviceId);
+    const vehicle = await qb.getOne();
+    if (!vehicle) {
+      throw new BadRequestException('Vehicle not found');
+    }
+
+    vehicle.status = VehicleStatus.INACTIVE;
+    await this.vehicleRepo.save(vehicle);
+
+    return this.mapToGraphQL(vehicle);
   }
 
   /**
    * Field Resolver: operation do veículo
    */
-  @ResolveField(() => Operation)
-  async operation(@Parent() vehicle: VehicleEntity): Promise<OperationEntity> {
-    // Se já carregado, retorna
+  @ResolveField(() => OperationEntity, { nullable: true })
+  async operation(@Parent() vehicle: VehicleEntity): Promise<OperationEntity | null> {
+    if (!vehicle.operationId) return null;
     if (vehicle.operation) return vehicle.operation;
-    const op = await this.operationRepo.findOne({ where: { id: vehicle.operationId } });
-    if (!op) throw new Error(`Operation ${vehicle.operationId} not found`);
-    return op;
+    return this.operationRepo.findOne({ where: { id: vehicle.operationId } });
   }
 
   /**
    * Field Resolver: currentDevice do veículo
    */
-  @ResolveField(() => Device, { nullable: true })
+  @ResolveField(() => DeviceEntity, { nullable: true })
   async currentDevice(@Parent() vehicle: VehicleEntity): Promise<DeviceEntity | null> {
     if (!vehicle.currentDeviceId) return null;
     if (vehicle.currentDevice) return vehicle.currentDevice;
     return this.deviceRepo.findOne({ where: { id: vehicle.currentDeviceId } });
   }
 
-  /**
-   * Field Resolver: latestTelemetry do veículo
-   */
-  @ResolveField(() => Telemetry, { nullable: true })
-  async latestTelemetry(@Parent() vehicle: VehicleEntity): Promise<TelemetryEntity | null> {
-    // Buscar a última telemetria pelo deviceId atual
-    if (!vehicle.currentDeviceId) return null;
-    const latest = await this.telemetryRepo.findOne({
-      where: { deviceId: vehicle.currentDeviceId },
-      order: { recordedAt: 'DESC' },
-    });
-    return latest || null;
+  private mapToGraphQL(vehicle: VehicleEntity): Vehicle {
+    return {
+      ...vehicle,
+      operation: vehicle.operation as any,
+      currentDevice: vehicle.currentDevice as any,
+    };
   }
 }
