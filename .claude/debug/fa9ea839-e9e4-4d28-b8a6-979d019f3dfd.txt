@@ -1,0 +1,1523 @@
+2026-02-25T05:50:26.985Z [DEBUG] detectFileEncoding failed for expected reason: ENOENT
+2026-02-25T05:50:26.985Z [DEBUG] MDM settings load completed in 0ms
+2026-02-25T05:50:26.992Z [DEBUG] [init] configureGlobalMTLS starting
+2026-02-25T05:50:26.993Z [DEBUG] [init] configureGlobalMTLS complete
+2026-02-25T05:50:26.993Z [DEBUG] [init] configureGlobalAgents starting
+2026-02-25T05:50:26.993Z [DEBUG] [init] configureGlobalAgents complete
+2026-02-25T05:50:26.997Z [DEBUG] [STARTUP] Loading MCP configs...
+2026-02-25T05:50:27.000Z [DEBUG] [ToolSearch:optimistic] mode=standard, ENABLE_TOOL_SEARCH=undefined, result=false
+2026-02-25T05:50:27.001Z [DEBUG] [STARTUP] Running setup()...
+2026-02-25T05:50:27.005Z [DEBUG] Loading skills from: managed=/etc/claude-code/.claude/skills, user=/data/.claude/skills, project=[]
+2026-02-25T05:50:27.005Z [DEBUG] Error log sink initialized
+2026-02-25T05:50:27.020Z [DEBUG] Acquired PID lock for 2.1.55 (PID 3949)
+2026-02-25T05:50:27.020Z [DEBUG] Acquired PID lock on running version: /data/.local/share/claude/versions/2.1.55
+2026-02-25T05:50:27.021Z [DEBUG] Loaded 0 unique skills (0 unconditional, 0 conditional, managed: 0, user: 0, project: 0, additional: 0, legacy commands: 0)
+2026-02-25T05:50:27.028Z [DEBUG] Git remote URL: git@github.com:wjjunior/minefy-tcp.git
+2026-02-25T05:50:27.028Z [DEBUG] Parsed repository: github.com/wjjunior/minefy-tcp from URL: git@github.com:wjjunior/minefy-tcp.git
+2026-02-25T05:50:27.055Z [DEBUG] Loading plugin superpowers from source: {"source":"url","url":"https://github.com/obra/superpowers.git"}
+2026-02-25T05:50:27.055Z [DEBUG] Using provided version for superpowers@superpowers-marketplace: 4.3.1
+2026-02-25T05:50:27.057Z [DEBUG] Using versioned cached plugin superpowers from /data/.claude/plugins/cache/superpowers-marketplace/superpowers/4.3.1
+2026-02-25T05:50:27.057Z [DEBUG] [Claude in Chrome] Extension not found in any browser
+2026-02-25T05:50:27.086Z [DEBUG] Loaded hooks from standard location for plugin superpowers: /data/.claude/plugins/cache/superpowers-marketplace/superpowers/4.3.1/hooks/hooks.json
+2026-02-25T05:50:27.088Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.3949.1771998627088
+2026-02-25T05:50:27.088Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T05:50:27.090Z [DEBUG] Temp file written successfully, size: 10560 bytes
+2026-02-25T05:50:27.090Z [DEBUG] Applied original permissions to temp file
+2026-02-25T05:50:27.090Z [DEBUG] Renaming /data/.claude.json.tmp.3949.1771998627088 to /data/.claude.json
+2026-02-25T05:50:27.090Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T05:50:27.090Z [DEBUG] Found 1 plugins (1 enabled, 0 disabled)
+2026-02-25T05:50:27.090Z [DEBUG] getPluginSkills: Processing 1 enabled plugins
+2026-02-25T05:50:27.090Z [DEBUG] Checking plugin superpowers: skillsPath=exists, skillsPaths=0 paths
+2026-02-25T05:50:27.090Z [DEBUG] Attempting to load skills from plugin superpowers default skillsPath: /data/.claude/plugins/cache/superpowers-marketplace/superpowers/4.3.1/skills
+2026-02-25T05:50:27.092Z [DEBUG] Loading hooks from plugin: superpowers
+2026-02-25T05:50:27.092Z [DEBUG] Registered 1 hooks from 1 plugins
+2026-02-25T05:50:27.092Z [DEBUG] Loaded 14 skills from plugin superpowers default directory
+2026-02-25T05:50:27.092Z [DEBUG] Total plugin skills loaded: 14
+2026-02-25T05:50:27.092Z [DEBUG] Loaded 3 commands from plugin superpowers default directory
+2026-02-25T05:50:27.092Z [DEBUG] Total plugin commands loaded: 3
+2026-02-25T05:50:27.092Z [DEBUG] getSkills returning: 0 skill dir commands, 14 plugin skills, 3 bundled skills
+2026-02-25T05:50:27.099Z [DEBUG] [STARTUP] setup() completed in 98ms
+2026-02-25T05:50:27.099Z [DEBUG] [STARTUP] Loading commands and agents...
+2026-02-25T05:50:27.100Z [DEBUG] Loaded 1 agents from plugin superpowers default directory
+2026-02-25T05:50:27.100Z [DEBUG] Total plugin agents loaded: 1
+2026-02-25T05:50:27.102Z [DEBUG] [STARTUP] Commands and agents loaded in 3ms
+2026-02-25T05:50:27.105Z [DEBUG] [STARTUP] Running showSetupScreens()...
+2026-02-25T05:50:27.112Z [DEBUG] Grove: Using fresh cached config
+2026-02-25T05:50:27.118Z [DEBUG] Path /data/projects/minefy-tcp already tracked for repo wjjunior/minefy-tcp
+2026-02-25T05:50:27.119Z [DEBUG] [Perfetto] initializePerfettoTracing called, env value: undefined
+2026-02-25T05:50:27.119Z [DEBUG] [3P telemetry] isTelemetryEnabled=false (CLAUDE_CODE_ENABLE_TELEMETRY=undefined)
+2026-02-25T05:50:27.133Z [DEBUG] [keybindings] KeybindingSetup initialized with 103 bindings, 0 warnings
+2026-02-25T05:50:27.140Z [DEBUG] [keybindings] Watching for changes to /data/.claude/keybindings.json
+2026-02-25T05:50:27.217Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.3949.1771998627217
+2026-02-25T05:50:27.217Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T05:50:27.219Z [DEBUG] Temp file written successfully, size: 10559 bytes
+2026-02-25T05:50:27.219Z [DEBUG] Applied original permissions to temp file
+2026-02-25T05:50:27.219Z [DEBUG] Renaming /data/.claude.json.tmp.3949.1771998627217 to /data/.claude.json
+2026-02-25T05:50:27.219Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T05:50:27.314Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.3949.1771998627314
+2026-02-25T05:50:27.314Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T05:50:27.316Z [DEBUG] Temp file written successfully, size: 10557 bytes
+2026-02-25T05:50:27.316Z [DEBUG] Applied original permissions to temp file
+2026-02-25T05:50:27.316Z [DEBUG] Renaming /data/.claude.json.tmp.3949.1771998627314 to /data/.claude.json
+2026-02-25T05:50:27.316Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T05:50:27.675Z [DEBUG] [STARTUP] showSetupScreens() completed in 570ms
+2026-02-25T05:50:27.675Z [DEBUG] [LSP MANAGER] initializeLspServerManager() called
+2026-02-25T05:50:27.675Z [DEBUG] [LSP MANAGER] Created manager instance, state=pending
+2026-02-25T05:50:27.675Z [DEBUG] [LSP MANAGER] Starting async initialization (generation 1)
+2026-02-25T05:50:27.675Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-25T05:50:27.675Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-25T05:50:27.675Z [DEBUG] Passes: Cache stale, returning cached data and refreshing in background
+2026-02-25T05:50:27.677Z [DEBUG] [STARTUP] MCP configs loaded in 680ms
+2026-02-25T05:50:27.677Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-25T05:50:27.679Z [DEBUG] Getting matching hook commands for SessionStart with query: startup
+2026-02-25T05:50:27.679Z [DEBUG] Found 1 hook matchers in settings
+2026-02-25T05:50:27.679Z [DEBUG] Matched 1 unique hooks for query "startup" (1 before deduplication)
+2026-02-25T05:50:27.682Z [DEBUG] Total LSP servers loaded: 0
+2026-02-25T05:50:27.682Z [DEBUG] [LSP SERVER MANAGER] getAllLspServers returned 0 server(s)
+2026-02-25T05:50:27.682Z [DEBUG] LSP manager initialized with 0 servers
+2026-02-25T05:50:27.682Z [DEBUG] LSP server manager initialized successfully
+2026-02-25T05:50:27.682Z [DEBUG] LSP notification handlers registered successfully for all 0 server(s)
+2026-02-25T05:50:27.694Z [DEBUG] Hooks: Checking initial response for async: {
+  "additional_context": "<EXTREMELY_IMPORTANT>\nYou have superpowers.\n\n**Below is the full content of your 'superpowers:using-superpowers' skill - your introduction to using skills. For all other skills, use the 'Skill' tool:**\n\n---\nname: using-superpowers\ndescription: Use when starting any conversation - establishes how to find and use skills, requiring Skill tool invocation before ANY response including clarifying questions\n---\n\n<EXTREMELY-IMPORTANT>\nIf you think there is even a 1% chance a skill might apply to what you are doing, you ABSOLUTELY MUST invoke the skill.\n\nIF A SKILL APPLIES TO YOUR TASK, YOU DO NOT HAVE A CHOICE. YOU MUST USE IT.\n\nThis is not negotiable. This is not optional. You cannot rationalize your way out of this.\n</EXTREMELY-IMPORTANT>\n\n## How to Access Skills\n\n**In Claude Code:** Use the `Skill` tool. When you invoke a skill, its content is loaded and presented to you—follow it directly. Never use the Read tool on skill files.\n\n**In other environments:** Check your platform's documentation for how skills are loaded.\n\n# Using Skills\n\n## The Rule\n\n**Invoke relevant or requested skills BEFORE any response or action.** Even a 1% chance a skill might apply means that you should invoke the skill to check. If an invoked skill turns out to be wrong for the situation, you don't need to use it.\n\n```dot\ndigraph skill_flow {\n    \"User message received\" [shape=doublecircle];\n    \"About to EnterPlanMode?\" [shape=doublecircle];\n    \"Already brainstormed?\" [shape=diamond];\n    \"Invoke brainstorming skill\" [shape=box];\n    \"Might any skill apply?\" [shape=diamond];\n    \"Invoke Skill tool\" [shape=box];\n    \"Announce: 'Using [skill] to [purpose]'\" [shape=box];\n    \"Has checklist?\" [shape=diamond];\n    \"Create TodoWrite todo per item\" [shape=box];\n    \"Follow skill exactly\" [shape=box];\n    \"Respond (including clarifications)\" [shape=doublecircle];\n\n    \"About to EnterPlanMode?\" -> \"Already brainstormed?\";\n    \"Already brainstormed?\" -> \"Invoke brainstorming skill\" [label=\"no\"];\n    \"Already brainstormed?\" -> \"Might any skill apply?\" [label=\"yes\"];\n    \"Invoke brainstorming skill\" -> \"Might any skill apply?\";\n\n    \"User message received\" -> \"Might any skill apply?\";\n    \"Might any skill apply?\" -> \"Invoke Skill tool\" [label=\"yes, even 1%\"];\n    \"Might any skill apply?\" -> \"Respond (including clarifications)\" [label=\"definitely not\"];\n    \"Invoke Skill tool\" -> \"Announce: 'Using [skill] to [purpose]'\";\n    \"Announce: 'Using [skill] to [purpose]'\" -> \"Has checklist?\";\n    \"Has checklist?\" -> \"Create TodoWrite todo per item\" [label=\"yes\"];\n    \"Has checklist?\" -> \"Follow skill exactly\" [label=\"no\"];\n    \"Create TodoWrite todo per item\" -> \"Follow skill exactly\";\n}\n```\n\n## Red Flags\n\nThese thoughts mean STOP—you're rationalizing:\n\n| Thought | Reality |\n|---------|---------|\n| \"This is just a simple question\" | Questions are tasks. Check for skills. |\n| \"I need more context first\" | Skill check comes BEFORE clarifying questions. |\n| \"Let me explore the codebase first\" | Skills tell you HOW to explore. Check first. |\n| \"I can check git/files quickly\" | Files lack conversation context. Check for skills. |\n| \"Let me gather information first\" | Skills tell you HOW to gather information. |\n| \"This doesn't need a formal skill\" | If a skill exists, use it. |\n| \"I remember this skill\" | Skills evolve. Read current version. |\n| \"This doesn't count as a task\" | Action = task. Check for skills. |\n| \"The skill is overkill\" | Simple things become complex. Use it. |\n| \"I'll just do this one thing first\" | Check BEFORE doing anything. |\n| \"This feels productive\" | Undisciplined action wastes time. Skills prevent this. |\n| \"I know what that means\" | Knowing the concept ≠ using the skill. Invoke it. |\n\n## Skill Priority\n\nWhen multiple skills could apply, use this order:\n\n1. **Process skills first** (brainstorming, debugging) - these determine HOW to approach the task\n2. **Implementation skills second** (frontend-design, mcp-builder) - these guide execution\n\n\"Let's build X\" → brainstorming first, then implementation skills.\n\"Fix this bug\" → debugging first, then domain-specific skills.\n\n## Skill Types\n\n**Rigid** (TDD, debugging): Follow exactly. Don't adapt away discipline.\n\n**Flexible** (patterns): Adapt principles to context.\n\nThe skill itself tells you which.\n\n## User Instructions\n\nInstructions say WHAT, not HOW. \"Add X\" or \"Fix Y\" doesn't mean skip workflows.\n\n\n</EXTREMELY_IMPORTANT>",
+  "hookSpecificOutput": {
+    "hookEventName": "SessionStart",
+    "additionalContext": "<EXTREMELY_IMPORTANT>\nYou have superpowers.\n\n**Below is the full content of your 'superpowers:using-superpowers' skill - your introduction to using skills. For all other skills, use the 'Skill' tool:**\n\n---\nname: using-superpowers\ndescription: Use when starting any conversation - establishes how to find and use skills, requiring Skill tool invocation before ANY response including clarifying questions\n---\n\n<EXTREMELY-IMPORTANT>\nIf you think there is even a 1% chance a skill might apply to what you are doing, you ABSOLUTELY MUST invoke the skill.\n\nIF A SKILL APPLIES TO YOUR TASK, YOU DO NOT HAVE A CHOICE. YOU MUST USE IT.\n\nThis is not negotiable. This is not optional. You cannot rationalize your way out of this.\n</EXTREMELY-IMPORTANT>\n\n## How to Access Skills\n\n**In Claude Code:** Use the `Skill` tool. When you invoke a skill, its content is loaded and presented to you—follow it directly. Never use the Read tool on skill files.\n\n**In other environments:** Check your platform's documentation for how skills are loaded.\n\n# Using Skills\n\n## The Rule\n\n**Invoke relevant or requested skills BEFORE any response or action.** Even a 1% chance a skill might apply means that you should invoke the skill to check. If an invoked skill turns out to be wrong for the situation, you don't need to use it.\n\n```dot\ndigraph skill_flow {\n    \"User message received\" [shape=doublecircle];\n    \"About to EnterPlanMode?\" [shape=doublecircle];\n    \"Already brainstormed?\" [shape=diamond];\n    \"Invoke brainstorming skill\" [shape=box];\n    \"Might any skill apply?\" [shape=diamond];\n    \"Invoke Skill tool\" [shape=box];\n    \"Announce: 'Using [skill] to [purpose]'\" [shape=box];\n    \"Has checklist?\" [shape=diamond];\n    \"Create TodoWrite todo per item\" [shape=box];\n    \"Follow skill exactly\" [shape=box];\n    \"Respond (including clarifications)\" [shape=doublecircle];\n\n    \"About to EnterPlanMode?\" -> \"Already brainstormed?\";\n    \"Already brainstormed?\" -> \"Invoke brainstorming skill\" [label=\"no\"];\n    \"Already brainstormed?\" -> \"Might any skill apply?\" [label=\"yes\"];\n    \"Invoke brainstorming skill\" -> \"Might any skill apply?\";\n\n    \"User message received\" -> \"Might any skill apply?\";\n    \"Might any skill apply?\" -> \"Invoke Skill tool\" [label=\"yes, even 1%\"];\n    \"Might any skill apply?\" -> \"Respond (including clarifications)\" [label=\"definitely not\"];\n    \"Invoke Skill tool\" -> \"Announce: 'Using [skill] to [purpose]'\";\n    \"Announce: 'Using [skill] to [purpose]'\" -> \"Has checklist?\";\n    \"Has checklist?\" -> \"Create TodoWrite todo per item\" [label=\"yes\"];\n    \"Has checklist?\" -> \"Follow skill exactly\" [label=\"no\"];\n    \"Create TodoWrite todo per item\" -> \"Follow skill exactly\";\n}\n```\n\n## Red Flags\n\nThese thoughts mean STOP—you're rationalizing:\n\n| Thought | Reality |\n|---------|---------|\n| \"This is just a simple question\" | Questions are tasks. Check for skills. |\n| \"I need more context first\" | Skill check comes BEFORE clarifying questions. |\n| \"Let me explore the codebase first\" | Skills tell you HOW to explore. Check first. |\n| \"I can check git/files quickly\" | Files lack conversation context. Check for skills. |\n| \"Let me gather information first\" | Skills tell you HOW to gather information. |\n| \"This doesn't need a formal skill\" | If a skill exists, use it. |\n| \"I remember this skill\" | Skills evolve. Read current version. |\n| \"This doesn't count as a task\" | Action = task. Check for skills. |\n| \"The skill is overkill\" | Simple things become complex. Use it. |\n| \"I'll just do this one thing first\" | Check BEFORE doing anything. |\n| \"This feels productive\" | Undisciplined action wastes time. Skills prevent this. |\n| \"I know what that means\" | Knowing the concept ≠ using the skill. Invoke it. |\n\n## Skill Priority\n\nWhen multiple skills could apply, use this order:\n\n1. **Process skills first** (brainstorming, debugging) - these determine HOW to approach the task\n2. **Implementation skills second** (frontend-design, mcp-builder) - these guide execution\n\n\"Let's build X\" → brainstorming first, then implementation skills.\n\"Fix this bug\" → debugging first, then domain-specific skills.\n\n## Skill Types\n\n**Rigid** (TDD, debugging): Follow exactly. Don't adapt away discipline.\n\n**Flexible** (patterns): Adapt principles to context.\n\nThe skill itself tells you which.\n\n## User Instructions\n\nInstructions say WHAT, not HOW. \"Add X\" or \"Fix Y\" doesn't mean skip workflows.\n\n\n</EXTREMELY_IMPORTANT>"
+  }
+}
+2026-02-25T05:50:27.695Z [DEBUG] Hooks: Parsed initial response: {"additional_context":"<EXTREMELY_IMPORTANT>\nYou have superpowers.\n\n**Below is the full content of your 'superpowers:using-superpowers' skill - your introduction to using skills. For all other skills, use the 'Skill' tool:**\n\n---\nname: using-superpowers\ndescription: Use when starting any conversation - establishes how to find and use skills, requiring Skill tool invocation before ANY response including clarifying questions\n---\n\n<EXTREMELY-IMPORTANT>\nIf you think there is even a 1% chance a skill might apply to what you are doing, you ABSOLUTELY MUST invoke the skill.\n\nIF A SKILL APPLIES TO YOUR TASK, YOU DO NOT HAVE A CHOICE. YOU MUST USE IT.\n\nThis is not negotiable. This is not optional. You cannot rationalize your way out of this.\n</EXTREMELY-IMPORTANT>\n\n## How to Access Skills\n\n**In Claude Code:** Use the `Skill` tool. When you invoke a skill, its content is loaded and presented to you—follow it directly. Never use the Read tool on skill files.\n\n**In other environments:** Check your platform's documentation for how skills are loaded.\n\n# Using Skills\n\n## The Rule\n\n**Invoke relevant or requested skills BEFORE any response or action.** Even a 1% chance a skill might apply means that you should invoke the skill to check. If an invoked skill turns out to be wrong for the situation, you don't need to use it.\n\n```dot\ndigraph skill_flow {\n    \"User message received\" [shape=doublecircle];\n    \"About to EnterPlanMode?\" [shape=doublecircle];\n    \"Already brainstormed?\" [shape=diamond];\n    \"Invoke brainstorming skill\" [shape=box];\n    \"Might any skill apply?\" [shape=diamond];\n    \"Invoke Skill tool\" [shape=box];\n    \"Announce: 'Using [skill] to [purpose]'\" [shape=box];\n    \"Has checklist?\" [shape=diamond];\n    \"Create TodoWrite todo per item\" [shape=box];\n    \"Follow skill exactly\" [shape=box];\n    \"Respond (including clarifications)\" [shape=doublecircle];\n\n    \"About to EnterPlanMode?\" -> \"Already brainstormed?\";\n    \"Already brainstormed?\" -> \"Invoke brainstorming skill\" [label=\"no\"];\n    \"Already brainstormed?\" -> \"Might any skill apply?\" [label=\"yes\"];\n    \"Invoke brainstorming skill\" -> \"Might any skill apply?\";\n\n    \"User message received\" -> \"Might any skill apply?\";\n    \"Might any skill apply?\" -> \"Invoke Skill tool\" [label=\"yes, even 1%\"];\n    \"Might any skill apply?\" -> \"Respond (including clarifications)\" [label=\"definitely not\"];\n    \"Invoke Skill tool\" -> \"Announce: 'Using [skill] to [purpose]'\";\n    \"Announce: 'Using [skill] to [purpose]'\" -> \"Has checklist?\";\n    \"Has checklist?\" -> \"Create TodoWrite todo per item\" [label=\"yes\"];\n    \"Has checklist?\" -> \"Follow skill exactly\" [label=\"no\"];\n    \"Create TodoWrite todo per item\" -> \"Follow skill exactly\";\n}\n```\n\n## Red Flags\n\nThese thoughts mean STOP—you're rationalizing:\n\n| Thought | Reality |\n|---------|---------|\n| \"This is just a simple question\" | Questions are tasks. Check for skills. |\n| \"I need more context first\" | Skill check comes BEFORE clarifying questions. |\n| \"Let me explore the codebase first\" | Skills tell you HOW to explore. Check first. |\n| \"I can check git/files quickly\" | Files lack conversation context. Check for skills. |\n| \"Let me gather information first\" | Skills tell you HOW to gather information. |\n| \"This doesn't need a formal skill\" | If a skill exists, use it. |\n| \"I remember this skill\" | Skills evolve. Read current version. |\n| \"This doesn't count as a task\" | Action = task. Check for skills. |\n| \"The skill is overkill\" | Simple things become complex. Use it. |\n| \"I'll just do this one thing first\" | Check BEFORE doing anything. |\n| \"This feels productive\" | Undisciplined action wastes time. Skills prevent this. |\n| \"I know what that means\" | Knowing the concept ≠ using the skill. Invoke it. |\n\n## Skill Priority\n\nWhen multiple skills could apply, use this order:\n\n1. **Process skills first** (brainstorming, debugging) - these determine HOW to approach the task\n2. **Implementation skills second** (frontend-design, mcp-builder) - these guide execution\n\n\"Let's build X\" → brainstorming first, then implementation skills.\n\"Fix this bug\" → debugging first, then domain-specific skills.\n\n## Skill Types\n\n**Rigid** (TDD, debugging): Follow exactly. Don't adapt away discipline.\n\n**Flexible** (patterns): Adapt principles to context.\n\nThe skill itself tells you which.\n\n## User Instructions\n\nInstructions say WHAT, not HOW. \"Add X\" or \"Fix Y\" doesn't mean skip workflows.\n\n\n</EXTREMELY_IMPORTANT>","hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"<EXTREMELY_IMPORTANT>\nYou have superpowers.\n\n**Below is the full content of your 'superpowers:using-superpowers' skill - your introduction to using skills. For all other skills, use the 'Skill' tool:**\n\n---\nname: using-superpowers\ndescription: Use when starting any conversation - establishes how to find and use skills, requiring Skill tool invocation before ANY response including clarifying questions\n---\n\n<EXTREMELY-IMPORTANT>\nIf you think there is even a 1% chance a skill might apply to what you are doing, you ABSOLUTELY MUST invoke the skill.\n\nIF A SKILL APPLIES TO YOUR TASK, YOU DO NOT HAVE A CHOICE. YOU MUST USE IT.\n\nThis is not negotiable. This is not optional. You cannot rationalize your way out of this.\n</EXTREMELY-IMPORTANT>\n\n## How to Access Skills\n\n**In Claude Code:** Use the `Skill` tool. When you invoke a skill, its content is loaded and presented to you—follow it directly. Never use the Read tool on skill files.\n\n**In other environments:** Check your platform's documentation for how skills are loaded.\n\n# Using Skills\n\n## The Rule\n\n**Invoke relevant or requested skills BEFORE any response or action.** Even a 1% chance a skill might apply means that you should invoke the skill to check. If an invoked skill turns out to be wrong for the situation, you don't need to use it.\n\n```dot\ndigraph skill_flow {\n    \"User message received\" [shape=doublecircle];\n    \"About to EnterPlanMode?\" [shape=doublecircle];\n    \"Already brainstormed?\" [shape=diamond];\n    \"Invoke brainstorming skill\" [shape=box];\n    \"Might any skill apply?\" [shape=diamond];\n    \"Invoke Skill tool\" [shape=box];\n    \"Announce: 'Using [skill] to [purpose]'\" [shape=box];\n    \"Has checklist?\" [shape=diamond];\n    \"Create TodoWrite todo per item\" [shape=box];\n    \"Follow skill exactly\" [shape=box];\n    \"Respond (including clarifications)\" [shape=doublecircle];\n\n    \"About to EnterPlanMode?\" -> \"Already brainstormed?\";\n    \"Already brainstormed?\" -> \"Invoke brainstorming skill\" [label=\"no\"];\n    \"Already brainstormed?\" -> \"Might any skill apply?\" [label=\"yes\"];\n    \"Invoke brainstorming skill\" -> \"Might any skill apply?\";\n\n    \"User message received\" -> \"Might any skill apply?\";\n    \"Might any skill apply?\" -> \"Invoke Skill tool\" [label=\"yes, even 1%\"];\n    \"Might any skill apply?\" -> \"Respond (including clarifications)\" [label=\"definitely not\"];\n    \"Invoke Skill tool\" -> \"Announce: 'Using [skill] to [purpose]'\";\n    \"Announce: 'Using [skill] to [purpose]'\" -> \"Has checklist?\";\n    \"Has checklist?\" -> \"Create TodoWrite todo per item\" [label=\"yes\"];\n    \"Has checklist?\" -> \"Follow skill exactly\" [label=\"no\"];\n    \"Create TodoWrite todo per item\" -> \"Follow skill exactly\";\n}\n```\n\n## Red Flags\n\nThese thoughts mean STOP—you're rationalizing:\n\n| Thought | Reality |\n|---------|---------|\n| \"This is just a simple question\" | Questions are tasks. Check for skills. |\n| \"I need more context first\" | Skill check comes BEFORE clarifying questions. |\n| \"Let me explore the codebase first\" | Skills tell you HOW to explore. Check first. |\n| \"I can check git/files quickly\" | Files lack conversation context. Check for skills. |\n| \"Let me gather information first\" | Skills tell you HOW to gather information. |\n| \"This doesn't need a formal skill\" | If a skill exists, use it. |\n| \"I remember this skill\" | Skills evolve. Read current version. |\n| \"This doesn't count as a task\" | Action = task. Check for skills. |\n| \"The skill is overkill\" | Simple things become complex. Use it. |\n| \"I'll just do this one thing first\" | Check BEFORE doing anything. |\n| \"This feels productive\" | Undisciplined action wastes time. Skills prevent this. |\n| \"I know what that means\" | Knowing the concept ≠ using the skill. Invoke it. |\n\n## Skill Priority\n\nWhen multiple skills could apply, use this order:\n\n1. **Process skills first** (brainstorming, debugging) - these determine HOW to approach the task\n2. **Implementation skills second** (frontend-design, mcp-builder) - these guide execution\n\n\"Let's build X\" → brainstorming first, then implementation skills.\n\"Fix this bug\" → debugging first, then domain-specific skills.\n\n## Skill Types\n\n**Rigid** (TDD, debugging): Follow exactly. Don't adapt away discipline.\n\n**Flexible** (patterns): Adapt principles to context.\n\nThe skill itself tells you which.\n\n## User Instructions\n\nInstructions say WHAT, not HOW. \"Add X\" or \"Fix Y\" doesn't mean skip workflows.\n\n\n</EXTREMELY_IMPORTANT>"}}
+2026-02-25T05:50:27.695Z [DEBUG] Hooks: Initial response is not async, continuing normal processing
+2026-02-25T05:50:27.697Z [DEBUG] Successfully parsed and validated hook JSON output
+2026-02-25T05:50:27.697Z [DEBUG] Hook SessionStart:startup (SessionStart) success:
+{
+  "additional_context": "<EXTREMELY_IMPORTANT>\nYou have superpowers.\n\n**Below is the full content of your 'superpowers:using-superpowers' skill - your introduction to using skills. For all other skills, use the 'Skill' tool:**\n\n---\nname: using-superpowers\ndescription: Use when starting any conversation - establishes how to find and use skills, requiring Skill tool invocation before ANY response including clarifying questions\n---\n\n<EXTREMELY-IMPORTANT>\nIf you think there is even a 1% chance a skill might apply to what you are doing, you ABSOLUTELY MUST invoke the skill.\n\nIF A SKILL APPLIES TO YOUR TASK, YOU DO NOT HAVE A CHOICE. YOU MUST USE IT.\n\nThis is not negotiable. This is not optional. You cannot rationalize your way out of this.\n</EXTREMELY-IMPORTANT>\n\n## How to Access Skills\n\n**In Claude Code:** Use the `Skill` tool. When you invoke a skill, its content is loaded and presented to you—follow it directly. Never use the Read tool on skill files.\n\n**In other environments:** Check your platform's documentation for how skills are loaded.\n\n# Using Skills\n\n## The Rule\n\n**Invoke relevant or requested skills BEFORE any response or action.** Even a 1% chance a skill might apply means that you should invoke the skill to check. If an invoked skill turns out to be wrong for the situation, you don't need to use it.\n\n```dot\ndigraph skill_flow {\n    \"User message received\" [shape=doublecircle];\n    \"About to EnterPlanMode?\" [shape=doublecircle];\n    \"Already brainstormed?\" [shape=diamond];\n    \"Invoke brainstorming skill\" [shape=box];\n    \"Might any skill apply?\" [shape=diamond];\n    \"Invoke Skill tool\" [shape=box];\n    \"Announce: 'Using [skill] to [purpose]'\" [shape=box];\n    \"Has checklist?\" [shape=diamond];\n    \"Create TodoWrite todo per item\" [shape=box];\n    \"Follow skill exactly\" [shape=box];\n    \"Respond (including clarifications)\" [shape=doublecircle];\n\n    \"About to EnterPlanMode?\" -> \"Already brainstormed?\";\n    \"Already brainstormed?\" -> \"Invoke brainstorming skill\" [label=\"no\"];\n    \"Already brainstormed?\" -> \"Might any skill apply?\" [label=\"yes\"];\n    \"Invoke brainstorming skill\" -> \"Might any skill apply?\";\n\n    \"User message received\" -> \"Might any skill apply?\";\n    \"Might any skill apply?\" -> \"Invoke Skill tool\" [label=\"yes, even 1%\"];\n    \"Might any skill apply?\" -> \"Respond (including clarifications)\" [label=\"definitely not\"];\n    \"Invoke Skill tool\" -> \"Announce: 'Using [skill] to [purpose]'\";\n    \"Announce: 'Using [skill] to [purpose]'\" -> \"Has checklist?\";\n    \"Has checklist?\" -> \"Create TodoWrite todo per item\" [label=\"yes\"];\n    \"Has checklist?\" -> \"Follow skill exactly\" [label=\"no\"];\n    \"Create TodoWrite todo per item\" -> \"Follow skill exactly\";\n}\n```\n\n## Red Flags\n\nThese thoughts mean STOP—you're rationalizing:\n\n| Thought | Reality |\n|---------|---------|\n| \"This is just a simple question\" | Questions are tasks. Check for skills. |\n| \"I need more context first\" | Skill check comes BEFORE clarifying questions. |\n| \"Let me explore the codebase first\" | Skills tell you HOW to explore. Check first. |\n| \"I can check git/files quickly\" | Files lack conversation context. Check for skills. |\n| \"Let me gather information first\" | Skills tell you HOW to gather information. |\n| \"This doesn't need a formal skill\" | If a skill exists, use it. |\n| \"I remember this skill\" | Skills evolve. Read current version. |\n| \"This doesn't count as a task\" | Action = task. Check for skills. |\n| \"The skill is overkill\" | Simple things become complex. Use it. |\n| \"I'll just do this one thing first\" | Check BEFORE doing anything. |\n| \"This feels productive\" | Undisciplined action wastes time. Skills prevent this. |\n| \"I know what that means\" | Knowing the concept ≠ using the skill. Invoke it. |\n\n## Skill Priority\n\nWhen multiple skills could apply, use this order:\n\n1. **Process skills first** (brainstorming, debugging) - these determine HOW to approach the task\n2. **Implementation skills second** (frontend-design, mcp-builder) - these guide execution\n\n\"Let's build X\" → brainstorming first, then implementation skills.\n\"Fix this bug\" → debugging first, then domain-specific skills.\n\n## Skill Types\n\n**Rigid** (TDD, debugging): Follow exactly. Don't adapt away discipline.\n\n**Flexible** (patterns): Adapt principles to context.\n\nThe skill itself tells you which.\n\n## User Instructions\n\nInstructions say WHAT, not HOW. \"Add X\" or \"Fix Y\" doesn't mean skip workflows.\n\n\n</EXTREMELY_IMPORTANT>",
+  "hookSpecificOutput": {
+    "hookEventName": "SessionStart",
+    "additionalContext": "<EXTREMELY_IMPORTANT>\nYou have superpowers.\n\n**Below is the full content of your 'superpowers:using-superpowers' skill - your introduction to using skills. For all other skills, use the 'Skill' tool:**\n\n---\nname: using-superpowers\ndescription: Use when starting any conversation - establishes how to find and use skills, requiring Skill tool invocation before ANY response including clarifying questions\n---\n\n<EXTREMELY-IMPORTANT>\nIf you think there is even a 1% chance a skill might apply to what you are doing, you ABSOLUTELY MUST invoke the skill.\n\nIF A SKILL APPLIES TO YOUR TASK, YOU DO NOT HAVE A CHOICE. YOU MUST USE IT.\n\nThis is not negotiable. This is not optional. You cannot rationalize your way out of this.\n</EXTREMELY-IMPORTANT>\n\n## How to Access Skills\n\n**In Claude Code:** Use the `Skill` tool. When you invoke a skill, its content is loaded and presented to you—follow it directly. Never use the Read tool on skill files.\n\n**In other environments:** Check your platform's documentation for how skills are loaded.\n\n# Using Skills\n\n## The Rule\n\n**Invoke relevant or requested skills BEFORE any response or action.** Even a 1% chance a skill might apply means that you should invoke the skill to check. If an invoked skill turns out to be wrong for the situation, you don't need to use it.\n\n```dot\ndigraph skill_flow {\n    \"User message received\" [shape=doublecircle];\n    \"About to EnterPlanMode?\" [shape=doublecircle];\n    \"Already brainstormed?\" [shape=diamond];\n    \"Invoke brainstorming skill\" [shape=box];\n    \"Might any skill apply?\" [shape=diamond];\n    \"Invoke Skill tool\" [shape=box];\n    \"Announce: 'Using [skill] to [purpose]'\" [shape=box];\n    \"Has checklist?\" [shape=diamond];\n    \"Create TodoWrite todo per item\" [shape=box];\n    \"Follow skill exactly\" [shape=box];\n    \"Respond (including clarifications)\" [shape=doublecircle];\n\n    \"About to EnterPlanMode?\" -> \"Already brainstormed?\";\n    \"Already brainstormed?\" -> \"Invoke brainstorming skill\" [label=\"no\"];\n    \"Already brainstormed?\" -> \"Might any skill apply?\" [label=\"yes\"];\n    \"Invoke brainstorming skill\" -> \"Might any skill apply?\";\n\n    \"User message received\" -> \"Might any skill apply?\";\n    \"Might any skill apply?\" -> \"Invoke Skill tool\" [label=\"yes, even 1%\"];\n    \"Might any skill apply?\" -> \"Respond (including clarifications)\" [label=\"definitely not\"];\n    \"Invoke Skill tool\" -> \"Announce: 'Using [skill] to [purpose]'\";\n    \"Announce: 'Using [skill] to [purpose]'\" -> \"Has checklist?\";\n    \"Has checklist?\" -> \"Create TodoWrite todo per item\" [label=\"yes\"];\n    \"Has checklist?\" -> \"Follow skill exactly\" [label=\"no\"];\n    \"Create TodoWrite todo per item\" -> \"Follow skill exactly\";\n}\n```\n\n## Red Flags\n\nThese thoughts mean STOP—you're rationalizing:\n\n| Thought | Reality |\n|---------|---------|\n| \"This is just a simple question\" | Questions are tasks. Check for skills. |\n| \"I need more context first\" | Skill check comes BEFORE clarifying questions. |\n| \"Let me explore the codebase first\" | Skills tell you HOW to explore. Check first. |\n| \"I can check git/files quickly\" | Files lack conversation context. Check for skills. |\n| \"Let me gather information first\" | Skills tell you HOW to gather information. |\n| \"This doesn't need a formal skill\" | If a skill exists, use it. |\n| \"I remember this skill\" | Skills evolve. Read current version. |\n| \"This doesn't count as a task\" | Action = task. Check for skills. |\n| \"The skill is overkill\" | Simple things become complex. Use it. |\n| \"I'll just do this one thing first\" | Check BEFORE doing anything. |\n| \"This feels productive\" | Undisciplined action wastes time. Skills prevent this. |\n| \"I know what that means\" | Knowing the concept ≠ using the skill. Invoke it. |\n\n## Skill Priority\n\nWhen multiple skills could apply, use this order:\n\n1. **Process skills first** (brainstorming, debugging) - these determine HOW to approach the task\n2. **Implementation skills second** (frontend-design, mcp-builder) - these guide execution\n\n\"Let's build X\" → brainstorming first, then implementation skills.\n\"Fix this bug\" → debugging first, then domain-specific skills.\n\n## Skill Types\n\n**Rigid** (TDD, debugging): Follow exactly. Don't adapt away discipline.\n\n**Flexible** (patterns): Adapt principles to context.\n\nThe skill itself tells you which.\n\n## User Instructions\n\nInstructions say WHAT, not HOW. \"Add X\" or \"Fix Y\" doesn't mean skip workflows.\n\n\n</EXTREMELY_IMPORTANT>"
+  }
+}
+2026-02-25T05:50:27.697Z [DEBUG] Hook SessionStart ('${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.cmd' session-start) provided additionalContext (4424 chars)
+2026-02-25T05:50:27.698Z [DEBUG] [FileIndex] getProjectFiles called, respectGitignore=true
+2026-02-25T05:50:27.698Z [DEBUG] [FileIndex] getFilesUsingGit called
+2026-02-25T05:50:27.704Z [DEBUG] All plugins already exist, skipping migration
+2026-02-25T05:50:27.705Z [DEBUG] Loaded 1 installed plugins from /data/.claude/plugins/installed_plugins.json
+2026-02-25T05:50:27.705Z [DEBUG] Initialized versioned plugins system with 1 plugins
+2026-02-25T05:50:27.707Z [DEBUG] [Reconnection] computeInitialTeamContext: No teammate context set (not a teammate)
+2026-02-25T05:50:27.709Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.3949.1771998627709
+2026-02-25T05:50:27.709Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T05:50:27.710Z [DEBUG] Temp file written successfully, size: 10557 bytes
+2026-02-25T05:50:27.710Z [DEBUG] Applied original permissions to temp file
+2026-02-25T05:50:27.710Z [DEBUG] Renaming /data/.claude.json.tmp.3949.1771998627709 to /data/.claude.json
+2026-02-25T05:50:27.710Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T05:50:27.809Z [DEBUG] [keybindings] KeybindingSetup initialized with 103 bindings, 0 warnings
+2026-02-25T05:50:27.868Z [DEBUG] High write ratio: blit=0, write=1049 (100.0% writes), screen=18x120
+2026-02-25T05:50:27.878Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.3949.1771998627878
+2026-02-25T05:50:27.879Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T05:50:27.880Z [DEBUG] Temp file written successfully, size: 10557 bytes
+2026-02-25T05:50:27.880Z [DEBUG] Applied original permissions to temp file
+2026-02-25T05:50:27.880Z [DEBUG] Renaming /data/.claude.json.tmp.3949.1771998627878 to /data/.claude.json
+2026-02-25T05:50:27.880Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T05:50:27.881Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.3949.1771998627881
+2026-02-25T05:50:27.881Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T05:50:27.882Z [DEBUG] Temp file written successfully, size: 10557 bytes
+2026-02-25T05:50:27.882Z [DEBUG] Applied original permissions to temp file
+2026-02-25T05:50:27.882Z [DEBUG] Renaming /data/.claude.json.tmp.3949.1771998627881 to /data/.claude.json
+2026-02-25T05:50:27.882Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T05:50:27.884Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.3949.1771998627884
+2026-02-25T05:50:27.884Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T05:50:27.885Z [DEBUG] Temp file written successfully, size: 10528 bytes
+2026-02-25T05:50:27.885Z [DEBUG] Applied original permissions to temp file
+2026-02-25T05:50:27.885Z [DEBUG] Renaming /data/.claude.json.tmp.3949.1771998627884 to /data/.claude.json
+2026-02-25T05:50:27.885Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T05:50:27.888Z [DEBUG] [REPL:mount] REPL mounted, disabled=false
+2026-02-25T05:50:27.889Z [DEBUG] Official marketplace auto-install skipped: already_attempted
+2026-02-25T05:50:27.891Z [DEBUG] performStartupChecks called
+2026-02-25T05:50:27.892Z [DEBUG] Starting background plugin installations
+2026-02-25T05:50:27.892Z [DEBUG] performBackgroundPluginInstallations called
+2026-02-25T05:50:27.895Z [DEBUG] FileHistory: Added snapshot for 124a52ea-0a4e-4d7a-9587-391135b3b2aa, tracking 0 files
+2026-02-25T05:50:27.896Z [DEBUG] No CLAUDE.md/rules files found
+2026-02-25T05:50:27.913Z [DEBUG] High write ratio: blit=0, write=1029 (100.0% writes), screen=18x120
+2026-02-25T05:50:27.917Z [DEBUG] Watching for changes in setting files /data/.claude/settings.json...
+2026-02-25T05:50:27.925Z [DEBUG] [claudeai-mcp] Checking gate (cached)...
+2026-02-25T05:50:27.925Z [DEBUG] [claudeai-mcp] Gate returned: true
+2026-02-25T05:50:27.925Z [DEBUG] [claudeai-mcp] Fetching from https://api.anthropic.com/v1/mcp_servers?limit=1000
+2026-02-25T05:50:27.951Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-02-25T05:50:27.951Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-02-25T05:50:27.951Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-02-25T05:50:27.951Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-02-25T05:50:27.952Z [DEBUG] Sending 15 skills via attachment (initial, 15 total sent)
+2026-02-25T05:50:27.952Z [DEBUG] Skill prompt: showing "superpowers:systematic-debugging" (userFacingName="systematic-debugging")
+2026-02-25T05:50:27.952Z [DEBUG] Skill prompt: showing "superpowers:verification-before-completion" (userFacingName="verification-before-completion")
+2026-02-25T05:50:27.952Z [DEBUG] Skill prompt: showing "superpowers:requesting-code-review" (userFacingName="requesting-code-review")
+2026-02-25T05:50:27.952Z [DEBUG] Skill prompt: showing "superpowers:dispatching-parallel-agents" (userFacingName="dispatching-parallel-agents")
+2026-02-25T05:50:27.952Z [DEBUG] Skill prompt: showing "superpowers:receiving-code-review" (userFacingName="receiving-code-review")
+2026-02-25T05:50:27.952Z [DEBUG] Skill prompt: showing "superpowers:writing-skills" (userFacingName="writing-skills")
+2026-02-25T05:50:27.952Z [DEBUG] Skill prompt: showing "superpowers:subagent-driven-development" (userFacingName="subagent-driven-development")
+2026-02-25T05:50:27.952Z [DEBUG] Skill prompt: showing "superpowers:using-superpowers" (userFacingName="using-superpowers")
+2026-02-25T05:50:27.952Z [DEBUG] Skill prompt: showing "superpowers:brainstorming" (userFacingName="brainstorming")
+2026-02-25T05:50:27.952Z [DEBUG] Skill prompt: showing "superpowers:writing-plans" (userFacingName="writing-plans")
+2026-02-25T05:50:27.952Z [DEBUG] Skill prompt: showing "superpowers:test-driven-development" (userFacingName="test-driven-development")
+2026-02-25T05:50:27.952Z [DEBUG] Skill prompt: showing "superpowers:executing-plans" (userFacingName="executing-plans")
+2026-02-25T05:50:27.952Z [DEBUG] Skill prompt: showing "superpowers:finishing-a-development-branch" (userFacingName="finishing-a-development-branch")
+2026-02-25T05:50:27.952Z [DEBUG] Skill prompt: showing "superpowers:using-git-worktrees" (userFacingName="using-git-worktrees")
+2026-02-25T05:50:27.958Z [DEBUG] Found 1 enabled plugins
+2026-02-25T05:50:27.958Z [DEBUG] All plugins already exist, skipping migration
+2026-02-25T05:50:27.958Z [DEBUG] Found 1 installed plugins (V2 format)
+2026-02-25T05:50:27.958Z [DEBUG] Found 0 missing plugins (not installed):
+2026-02-25T05:50:27.958Z [DEBUG] Setting installation status: 0 marketplaces, 0 installable plugins, 0 uninstallable plugins
+2026-02-25T05:50:27.959Z [DEBUG] git pull: cwd=/data/.claude/plugins/marketplaces/claude-plugins-official ref=default
+2026-02-25T05:50:27.960Z [DEBUG] Security messages are fresh (<1h old), skipping fetch
+2026-02-25T05:50:27.961Z [WARN] [3P telemetry] Event dropped (no event logger initialized): user_prompt
+2026-02-25T05:50:27.962Z [DEBUG] Getting matching hook commands for UserPromptSubmit with query: undefined
+2026-02-25T05:50:27.962Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T05:50:27.962Z [DEBUG] Matched 0 unique hooks for query "no match query" (0 before deduplication)
+2026-02-25T05:50:27.962Z [DEBUG] FileHistory: Making snapshot for message adbc3594-faee-47e2-bcd3-f21e32db7f18
+2026-02-25T05:50:27.962Z [DEBUG] FileHistory: Added snapshot for adbc3594-faee-47e2-bcd3-f21e32db7f18, tracking 0 files
+2026-02-25T05:50:27.965Z [DEBUG] [useDeferredValue] Messages deferred by 2 (3→5)
+2026-02-25T05:50:27.990Z [DEBUG] High write ratio: blit=0, write=1045 (100.0% writes), screen=20x120
+2026-02-25T05:50:27.994Z [DEBUG] Tool search disabled for model 'claude-haiku-4-5-20251001': model does not support tool_reference blocks. This feature is only available on Claude Sonnet 4+, Opus 4+, and newer models.
+2026-02-25T05:50:27.999Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-25T05:50:27.999Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-25T05:50:28.000Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.3949.1771998628000
+2026-02-25T05:50:28.000Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T05:50:28.002Z [DEBUG] Temp file written successfully, size: 10527 bytes
+2026-02-25T05:50:28.002Z [DEBUG] Applied original permissions to temp file
+2026-02-25T05:50:28.002Z [DEBUG] Renaming /data/.claude.json.tmp.3949.1771998628000 to /data/.claude.json
+2026-02-25T05:50:28.002Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T05:50:28.003Z [DEBUG] Total plugin output styles loaded: 0
+2026-02-25T05:50:28.003Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.3949.1771998628003
+2026-02-25T05:50:28.003Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T05:50:28.005Z [DEBUG] Temp file written successfully, size: 10526 bytes
+2026-02-25T05:50:28.005Z [DEBUG] Applied original permissions to temp file
+2026-02-25T05:50:28.005Z [DEBUG] Renaming /data/.claude.json.tmp.3949.1771998628003 to /data/.claude.json
+2026-02-25T05:50:28.006Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T05:50:28.006Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-25T05:50:28.009Z [DEBUG] [FileIndex] git ls-files (tracked) took 310ms
+2026-02-25T05:50:28.013Z [DEBUG] Ripgrep first use test: PASSED (mode=builtin, path=/data/.local/share/claude/versions/2.1.55)
+2026-02-25T05:50:28.015Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.3949.1771998628015
+2026-02-25T05:50:28.015Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T05:50:28.017Z [DEBUG] Temp file written successfully, size: 10525 bytes
+2026-02-25T05:50:28.017Z [DEBUG] Applied original permissions to temp file
+2026-02-25T05:50:28.017Z [DEBUG] Renaming /data/.claude.json.tmp.3949.1771998628015 to /data/.claude.json
+2026-02-25T05:50:28.018Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T05:50:28.030Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.3949.1771998628030
+2026-02-25T05:50:28.030Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T05:50:28.033Z [DEBUG] Temp file written successfully, size: 10525 bytes
+2026-02-25T05:50:28.033Z [DEBUG] Applied original permissions to temp file
+2026-02-25T05:50:28.033Z [DEBUG] Renaming /data/.claude.json.tmp.3949.1771998628030 to /data/.claude.json
+2026-02-25T05:50:28.033Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T05:50:28.035Z [DEBUG] autocompact: tokens=1861 threshold=167000 effectiveWindow=180000
+2026-02-25T05:50:28.035Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.3949.1771998628035
+2026-02-25T05:50:28.035Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T05:50:28.037Z [DEBUG] Temp file written successfully, size: 10524 bytes
+2026-02-25T05:50:28.037Z [DEBUG] Applied original permissions to temp file
+2026-02-25T05:50:28.037Z [DEBUG] Renaming /data/.claude.json.tmp.3949.1771998628035 to /data/.claude.json
+2026-02-25T05:50:28.038Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T05:50:28.046Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-25T05:50:28.046Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-25T05:50:28.046Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-25T05:50:28.061Z [DEBUG] [FileIndex] git ls-files: 110 tracked files in 363ms
+2026-02-25T05:50:28.062Z [DEBUG] [FileIndex] using git ls-files result (110 files)
+2026-02-25T05:50:28.066Z [DEBUG] [FileIndex] cache refresh completed in 368ms (rust index)
+2026-02-25T05:50:28.067Z [DEBUG] Loaded plugins - Enabled: 1, Disabled: 0, Commands: 3, Agents: 1, Errors: 0
+2026-02-25T05:50:28.068Z [DEBUG] Org fast mode: enabled
+2026-02-25T05:50:28.070Z [DEBUG] [useDeferredValue] Messages deferred by 2 (3→5)
+2026-02-25T05:50:28.086Z [DEBUG] High write ratio: blit=0, write=1045 (100.0% writes), screen=20x120
+2026-02-25T05:50:28.087Z [DEBUG] AutoUpdaterWrapper: Installation type: native
+2026-02-25T05:50:28.093Z [DEBUG] [FileIndex] background untracked fetch: 0 files
+2026-02-25T05:50:28.106Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.3949.1771998628106
+2026-02-25T05:50:28.106Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T05:50:28.108Z [DEBUG] Temp file written successfully, size: 10524 bytes
+2026-02-25T05:50:28.108Z [DEBUG] Applied original permissions to temp file
+2026-02-25T05:50:28.108Z [DEBUG] Renaming /data/.claude.json.tmp.3949.1771998628106 to /data/.claude.json
+2026-02-25T05:50:28.108Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T05:50:28.117Z [DEBUG] [claudeai-mcp] Fetched 2 servers
+2026-02-25T05:50:28.118Z [DEBUG] MCP server "claude.ai Google Calendar": Initializing claude.ai proxy transport for server mcpsrv_01UokLam4UyYrx3wezaXBptB
+2026-02-25T05:50:28.118Z [DEBUG] MCP server "claude.ai Google Calendar": Using claude.ai proxy at https://mcp-proxy.anthropic.com/v1/mcp/mcpsrv_01UokLam4UyYrx3wezaXBptB
+2026-02-25T05:50:28.118Z [DEBUG] MCP server "claude.ai Google Calendar": claude.ai proxy transport created successfully
+2026-02-25T05:50:28.121Z [DEBUG] MCP server "claude.ai Google Calendar": Starting connection with timeout of 30000ms
+2026-02-25T05:50:28.121Z [DEBUG] MCP server "claude.ai Gmail": Initializing claude.ai proxy transport for server mcpsrv_01K4DaACFiEygctCLd81E2f1
+2026-02-25T05:50:28.121Z [DEBUG] MCP server "claude.ai Gmail": Using claude.ai proxy at https://mcp-proxy.anthropic.com/v1/mcp/mcpsrv_01K4DaACFiEygctCLd81E2f1
+2026-02-25T05:50:28.121Z [DEBUG] MCP server "claude.ai Gmail": claude.ai proxy transport created successfully
+2026-02-25T05:50:28.122Z [DEBUG] MCP server "claude.ai Gmail": Starting connection with timeout of 30000ms
+2026-02-25T05:50:28.123Z [DEBUG] [useDeferredValue] Messages deferred by 2 (3→5)
+2026-02-25T05:50:28.131Z [DEBUG] [useDeferredValue] Messages deferred by 2 (3→5)
+2026-02-25T05:50:28.153Z [DEBUG] High write ratio: blit=0, write=1058 (100.0% writes), screen=22x120
+2026-02-25T05:50:28.260Z [DEBUG] Tool search disabled via experiment (tengu_tst_kx7): below threshold, deferred tools present [source: query]
+2026-02-25T05:50:28.266Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.3949.1771998628266
+2026-02-25T05:50:28.266Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T05:50:28.268Z [DEBUG] Temp file written successfully, size: 10524 bytes
+2026-02-25T05:50:28.268Z [DEBUG] Applied original permissions to temp file
+2026-02-25T05:50:28.268Z [DEBUG] Renaming /data/.claude.json.tmp.3949.1771998628266 to /data/.claude.json
+2026-02-25T05:50:28.268Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T05:50:28.269Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.55.254; cc_entrypoint=cli; cch=00000;
+2026-02-25T05:50:28.270Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-25T05:50:28.270Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-25T05:50:28.270Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-25T05:50:28.411Z [DEBUG] MCP server "claude.ai Gmail": claude.ai proxy connection failed after 290ms: Streamable HTTP error: Error POSTing to endpoint: {"type":"error","error":{"type":"authentication_error","message":"MCP server requires authentication but no OAuth token is configured."},"request_id":"req_011CYUGGbBQciYNpivmLpsmx"}
+2026-02-25T05:50:28.411Z [ERROR] MCP server "claude.ai Gmail" Error: Streamable HTTP error: Error POSTing to endpoint: {"type":"error","error":{"type":"authentication_error","message":"MCP server requires authentication but no OAuth token is configured."},"request_id":"req_011CYUGGbBQciYNpivmLpsmx"}
+2026-02-25T05:50:28.412Z [DEBUG] MCP server "claude.ai Gmail": Authentication required for claude.ai proxy server
+2026-02-25T05:50:28.457Z [DEBUG] MCP server "claude.ai Google Calendar": claude.ai proxy connection failed after 339ms: Streamable HTTP error: Error POSTing to endpoint: {"type":"error","error":{"type":"authentication_error","message":"MCP server requires authentication but no OAuth token is configured."},"request_id":"req_011CYUGGbBA49KKjZydkbt55"}
+2026-02-25T05:50:28.457Z [ERROR] MCP server "claude.ai Google Calendar" Error: Streamable HTTP error: Error POSTing to endpoint: {"type":"error","error":{"type":"authentication_error","message":"MCP server requires authentication but no OAuth token is configured."},"request_id":"req_011CYUGGbBA49KKjZydkbt55"}
+2026-02-25T05:50:28.458Z [DEBUG] MCP server "claude.ai Google Calendar": Authentication required for claude.ai proxy server
+2026-02-25T05:50:28.522Z [DEBUG] Stream started - received first chunk
+2026-02-25T05:50:28.901Z [DEBUG] Checking for native installer update to version 2.1.55
+2026-02-25T05:50:28.902Z [DEBUG] Found 2.1.55 at /data/.local/bin/claude, skipping install
+2026-02-25T05:50:29.289Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.3949.1771998629289
+2026-02-25T05:50:29.289Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T05:50:29.291Z [DEBUG] Temp file written successfully, size: 10524 bytes
+2026-02-25T05:50:29.291Z [DEBUG] Applied original permissions to temp file
+2026-02-25T05:50:29.291Z [DEBUG] Renaming /data/.claude.json.tmp.3949.1771998629289 to /data/.claude.json
+2026-02-25T05:50:29.291Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T05:50:29.291Z [DEBUG] Passes eligibility cached for org ac68d3c0-b2cf-47da-b7bf-d5b14ae4b0dd: true
+2026-02-25T05:50:29.464Z [DEBUG] Successfully refreshed marketplace: claude-plugins-official
+2026-02-25T05:50:29.465Z [DEBUG] Plugin autoupdate: checking installed plugins
+2026-02-25T05:50:30.329Z [DEBUG] Stream started - received first chunk
+2026-02-25T05:50:31.008Z [DEBUG] [useDeferredValue] Messages deferred by 1 (5→6)
+2026-02-25T05:50:31.015Z [DEBUG] [useDeferredValue] Messages deferred by 1 (5→6)
+2026-02-25T05:50:31.032Z [DEBUG] High write ratio: blit=0, write=1068 (100.0% writes), screen=22x120
+2026-02-25T05:50:31.053Z [DEBUG] High write ratio: blit=0, write=1068 (100.0% writes), screen=22x120
+2026-02-25T05:50:31.398Z [DEBUG] executePreToolHooks called for tool: Skill
+2026-02-25T05:50:31.398Z [DEBUG] Getting matching hook commands for PreToolUse with query: Skill
+2026-02-25T05:50:31.398Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T05:50:31.398Z [DEBUG] Matched 0 unique hooks for query "Skill" (0 before deduplication)
+2026-02-25T05:50:31.400Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.3949.1771998631400
+2026-02-25T05:50:31.400Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T05:50:31.401Z [DEBUG] Temp file written successfully, size: 10524 bytes
+2026-02-25T05:50:31.401Z [DEBUG] Applied original permissions to temp file
+2026-02-25T05:50:31.401Z [DEBUG] Renaming /data/.claude.json.tmp.3949.1771998631400 to /data/.claude.json
+2026-02-25T05:50:31.401Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T05:50:31.402Z [DEBUG] Metadata string for writing-plans:
+2026-02-25T05:50:31.402Z [DEBUG] <command-message>superpowers:writing-plans</command-message>
+<command-name>/superpowers:writing-plans</command-name>
+2026-02-25T05:50:31.402Z [DEBUG] command-message tags in metadata: 1
+2026-02-25T05:50:31.403Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-02-25T05:50:31.403Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-02-25T05:50:31.403Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-02-25T05:50:31.403Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-02-25T05:50:31.403Z [DEBUG] processPromptSlashCommand creating 3 messages for writing-plans
+2026-02-25T05:50:31.403Z [DEBUG] Message 1: <command-message>superpowers:writing-plans</command-message>
+<command-name>/superpowers:writing-plans</command-name>
+2026-02-25T05:50:31.403Z [DEBUG] Message 2 [META]: [{"type":"text","text":"Base directory for this skill: /data/.claude/plugins/cache/superpowers-marketplace/superpowers/4.3.1/skills/writing-plans\n\n# Writing Plans\n\n## Overview\n\nWrite comprehensi
+2026-02-25T05:50:31.403Z [DEBUG] Message 3: [ATTACHMENT]
+2026-02-25T05:50:31.403Z [DEBUG] SkillTool returning 2 newMessages for skill superpowers:writing-plans
+2026-02-25T05:50:31.403Z [DEBUG] newMessage 1: [{"type":"text","text":"Base directory for this skill: /data/.claude/plugins/cache/superpowers-marketplace/superpowers/4.3.1/skills/writing-plans\n\n#...
+2026-02-25T05:50:31.404Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.3949.1771998631404
+2026-02-25T05:50:31.404Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T05:50:31.406Z [DEBUG] Temp file written successfully, size: 10524 bytes
+2026-02-25T05:50:31.406Z [DEBUG] Applied original permissions to temp file
+2026-02-25T05:50:31.406Z [DEBUG] Renaming /data/.claude.json.tmp.3949.1771998631404 to /data/.claude.json
+2026-02-25T05:50:31.406Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T05:50:31.408Z [DEBUG] Getting matching hook commands for PostToolUse with query: Skill
+2026-02-25T05:50:31.408Z [DEBUG] Found 5 hook matchers in settings
+2026-02-25T05:50:31.408Z [DEBUG] Matched 0 unique hooks for query "Skill" (0 before deduplication)
+2026-02-25T05:50:31.411Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-02-25T05:50:31.411Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-02-25T05:50:31.411Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-02-25T05:50:31.411Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-02-25T05:50:31.412Z [DEBUG] autocompact: tokens=23104 threshold=167000 effectiveWindow=180000
+2026-02-25T05:50:31.412Z [DEBUG] Tool search disabled via experiment (tengu_tst_kx7): below threshold, deferred tools present [source: query]
+2026-02-25T05:50:31.415Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.3949.1771998631415
+2026-02-25T05:50:31.415Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T05:50:31.417Z [DEBUG] Temp file written successfully, size: 10524 bytes
+2026-02-25T05:50:31.417Z [DEBUG] Applied original permissions to temp file
+2026-02-25T05:50:31.417Z [DEBUG] Renaming /data/.claude.json.tmp.3949.1771998631415 to /data/.claude.json
+2026-02-25T05:50:31.417Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T05:50:31.418Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.55.254; cc_entrypoint=cli; cch=00000;
+2026-02-25T05:50:31.419Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-25T05:50:31.419Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-25T05:50:31.419Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-25T05:50:31.421Z [DEBUG] [useDeferredValue] Messages deferred by 4 (6→10)
+2026-02-25T05:50:31.432Z [DEBUG] High write ratio: blit=0, write=1068 (100.0% writes), screen=22x120
+2026-02-25T05:50:31.453Z [DEBUG] High write ratio: blit=0, write=1131 (100.0% writes), screen=25x120
+2026-02-25T05:50:34.115Z [DEBUG] Stream started - received first chunk
+2026-02-25T05:50:35.603Z [DEBUG] [useDeferredValue] Messages deferred by 1 (10→11)
+2026-02-25T05:50:35.626Z [DEBUG] High write ratio: blit=0, write=1365 (100.0% writes), screen=30x120
+2026-02-25T05:50:35.645Z [DEBUG] High write ratio: blit=0, write=1409 (100.0% writes), screen=32x120
+2026-02-25T05:50:35.908Z [DEBUG] executePreToolHooks called for tool: Glob
+2026-02-25T05:50:35.908Z [DEBUG] Getting matching hook commands for PreToolUse with query: Glob
+2026-02-25T05:50:35.908Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T05:50:35.908Z [DEBUG] Matched 0 unique hooks for query "Glob" (0 before deduplication)
+2026-02-25T05:50:35.913Z [DEBUG] [useDeferredValue] Messages deferred by 1 (11→12)
+2026-02-25T05:50:35.925Z [DEBUG] High write ratio: blit=0, write=1409 (100.0% writes), screen=32x120
+2026-02-25T05:50:35.943Z [DEBUG] High write ratio: blit=0, write=1429 (100.0% writes), screen=33x120
+2026-02-25T05:50:36.161Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.3949.1771998636161
+2026-02-25T05:50:36.161Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T05:50:36.163Z [DEBUG] Temp file written successfully, size: 10524 bytes
+2026-02-25T05:50:36.163Z [DEBUG] Applied original permissions to temp file
+2026-02-25T05:50:36.163Z [DEBUG] Renaming /data/.claude.json.tmp.3949.1771998636161 to /data/.claude.json
+2026-02-25T05:50:36.163Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T05:50:36.164Z [DEBUG] Getting matching hook commands for PostToolUse with query: Glob
+2026-02-25T05:50:36.164Z [DEBUG] Found 5 hook matchers in settings
+2026-02-25T05:50:36.164Z [DEBUG] Matched 1 unique hooks for query "Glob" (1 before deduplication)
+2026-02-25T05:50:36.192Z [DEBUG] [useDeferredValue] Messages deferred by 3 (12→15)
+2026-02-25T05:50:36.201Z [DEBUG] High write ratio: blit=0, write=1429 (100.0% writes), screen=33x120
+2026-02-25T05:50:36.202Z [DEBUG] [useDeferredValue] Messages deferred by 3 (12→15)
+2026-02-25T05:50:36.218Z [DEBUG] High write ratio: blit=0, write=1429 (100.0% writes), screen=33x120
+2026-02-25T05:50:37.034Z [DEBUG] Glob tool validation error: Directory does not exist: /data/.claude/projects/-data-projects-minefy-tcp/memory. Note: your current working directory is /data/projects/minefy-tcp.
+2026-02-25T05:50:37.035Z [DEBUG] [useDeferredValue] Messages deferred by 1 (15→16)
+2026-02-25T05:50:37.045Z [DEBUG] High write ratio: blit=0, write=1429 (100.0% writes), screen=33x120
+2026-02-25T05:50:37.062Z [DEBUG] High write ratio: blit=0, write=1449 (100.0% writes), screen=33x120
+2026-02-25T05:50:37.393Z [DEBUG] [useDeferredValue] Messages deferred by 1 (16→17)
+2026-02-25T05:50:37.403Z [DEBUG] High write ratio: blit=0, write=1449 (100.0% writes), screen=33x120
+2026-02-25T05:50:37.404Z [DEBUG] [useDeferredValue] Messages deferred by 1 (16→17)
+2026-02-25T05:50:37.407Z [DEBUG] [useDeferredValue] Messages deferred by 1 (16→17)
+2026-02-25T05:50:37.416Z [DEBUG] [useDeferredValue] Messages deferred by 2 (17→19)
+2026-02-25T05:50:37.422Z [DEBUG] High write ratio: blit=0, write=1449 (100.0% writes), screen=33x120
+2026-02-25T05:50:37.438Z [DEBUG] High write ratio: blit=0, write=1446 (100.0% writes), screen=33x120
+2026-02-25T05:50:37.445Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-02-25T05:50:37.445Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-02-25T05:50:37.445Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-02-25T05:50:37.445Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-02-25T05:50:37.445Z [DEBUG] autocompact: tokens=23533 threshold=167000 effectiveWindow=180000
+2026-02-25T05:50:37.446Z [DEBUG] Tool search disabled via experiment (tengu_tst_kx7): below threshold, deferred tools present [source: query]
+2026-02-25T05:50:37.449Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.3949.1771998637449
+2026-02-25T05:50:37.449Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T05:50:37.450Z [DEBUG] Temp file written successfully, size: 10524 bytes
+2026-02-25T05:50:37.450Z [DEBUG] Applied original permissions to temp file
+2026-02-25T05:50:37.450Z [DEBUG] Renaming /data/.claude.json.tmp.3949.1771998637449 to /data/.claude.json
+2026-02-25T05:50:37.450Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T05:50:37.451Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.55.254; cc_entrypoint=cli; cch=00000;
+2026-02-25T05:50:37.451Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-25T05:50:37.451Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-25T05:50:37.451Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-25T05:50:37.462Z [DEBUG] High write ratio: blit=0, write=1446 (100.0% writes), screen=33x120
+2026-02-25T05:50:39.251Z [DEBUG] Stream started - received first chunk
+2026-02-25T05:50:39.264Z [DEBUG] High write ratio: blit=0, write=1462 (100.0% writes), screen=33x120
+2026-02-25T05:50:39.688Z [DEBUG] executePreToolHooks called for tool: Read
+2026-02-25T05:50:39.688Z [DEBUG] Getting matching hook commands for PreToolUse with query: Read
+2026-02-25T05:50:39.688Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T05:50:39.688Z [DEBUG] Matched 0 unique hooks for query "Read" (0 before deduplication)
+2026-02-25T05:50:39.691Z [DEBUG] [useDeferredValue] Messages deferred by 1 (19→20)
+2026-02-25T05:50:39.701Z [DEBUG] High write ratio: blit=0, write=1462 (100.0% writes), screen=33x120
+2026-02-25T05:50:39.703Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-25T05:50:39.703Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-25T05:50:39.703Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-25T05:50:39.721Z [DEBUG] High write ratio: blit=0, write=1467 (100.0% writes), screen=33x120
+2026-02-25T05:50:39.914Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.3949.1771998639914
+2026-02-25T05:50:39.914Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T05:50:39.916Z [DEBUG] Temp file written successfully, size: 10524 bytes
+2026-02-25T05:50:39.916Z [DEBUG] Applied original permissions to temp file
+2026-02-25T05:50:39.916Z [DEBUG] Renaming /data/.claude.json.tmp.3949.1771998639914 to /data/.claude.json
+2026-02-25T05:50:39.916Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T05:50:39.918Z [DEBUG] Getting matching hook commands for PostToolUse with query: Read
+2026-02-25T05:50:39.918Z [DEBUG] Found 5 hook matchers in settings
+2026-02-25T05:50:39.918Z [DEBUG] Matched 1 unique hooks for query "Read" (1 before deduplication)
+2026-02-25T05:50:40.235Z [DEBUG] [useDeferredValue] Messages deferred by 3 (20→23)
+2026-02-25T05:50:40.247Z [DEBUG] High write ratio: blit=0, write=1467 (100.0% writes), screen=33x120
+2026-02-25T05:50:40.255Z [DEBUG] executePreToolHooks called for tool: Read
+2026-02-25T05:50:40.256Z [DEBUG] Getting matching hook commands for PreToolUse with query: Read
+2026-02-25T05:50:40.256Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T05:50:40.256Z [DEBUG] Matched 0 unique hooks for query "Read" (0 before deduplication)
+2026-02-25T05:50:40.258Z [DEBUG] [useDeferredValue] Messages deferred by 4 (20→24)
+2026-02-25T05:50:40.267Z [DEBUG] High write ratio: blit=0, write=1467 (100.0% writes), screen=33x120
+2026-02-25T05:50:40.278Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.3949.1771998640278
+2026-02-25T05:50:40.278Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T05:50:40.280Z [DEBUG] Temp file written successfully, size: 10524 bytes
+2026-02-25T05:50:40.280Z [DEBUG] Applied original permissions to temp file
+2026-02-25T05:50:40.280Z [DEBUG] Renaming /data/.claude.json.tmp.3949.1771998640278 to /data/.claude.json
+2026-02-25T05:50:40.280Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T05:50:40.283Z [DEBUG] Getting matching hook commands for PostToolUse with query: Read
+2026-02-25T05:50:40.283Z [DEBUG] Found 5 hook matchers in settings
+2026-02-25T05:50:40.283Z [DEBUG] Matched 1 unique hooks for query "Read" (1 before deduplication)
+2026-02-25T05:50:40.284Z [DEBUG] [useDeferredValue] Messages deferred by 4 (20→24)
+2026-02-25T05:50:40.306Z [DEBUG] High write ratio: blit=0, write=1500 (100.0% writes), screen=33x120
+2026-02-25T05:50:40.516Z [DEBUG] [useDeferredValue] Messages deferred by 3 (24→27)
+2026-02-25T05:50:40.524Z [DEBUG] [useDeferredValue] Messages deferred by 3 (24→27)
+2026-02-25T05:50:40.529Z [DEBUG] High write ratio: blit=0, write=1500 (100.0% writes), screen=33x120
+2026-02-25T05:50:40.531Z [DEBUG] [useDeferredValue] Messages deferred by 3 (24→27)
+2026-02-25T05:50:40.550Z [DEBUG] High write ratio: blit=0, write=1500 (100.0% writes), screen=33x120
+2026-02-25T05:50:40.748Z [DEBUG] executePreToolHooks called for tool: Glob
+2026-02-25T05:50:40.748Z [DEBUG] Getting matching hook commands for PreToolUse with query: Glob
+2026-02-25T05:50:40.748Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T05:50:40.748Z [DEBUG] Matched 0 unique hooks for query "Glob" (0 before deduplication)
+2026-02-25T05:50:40.751Z [DEBUG] [useDeferredValue] Messages deferred by 1 (27→28)
+2026-02-25T05:50:40.766Z [DEBUG] [useDeferredValue] Messages deferred by 1 (27→28)
+2026-02-25T05:50:40.775Z [DEBUG] High write ratio: blit=0, write=1500 (100.0% writes), screen=33x120
+2026-02-25T05:50:40.784Z [DEBUG] [useDeferredValue] Messages deferred by 1 (27→28)
+2026-02-25T05:50:40.794Z [DEBUG] High write ratio: blit=0, write=1463 (100.0% writes), screen=33x120
+2026-02-25T05:50:40.980Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.3949.1771998640980
+2026-02-25T05:50:40.980Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T05:50:40.981Z [DEBUG] Temp file written successfully, size: 10524 bytes
+2026-02-25T05:50:40.981Z [DEBUG] Applied original permissions to temp file
+2026-02-25T05:50:40.981Z [DEBUG] Renaming /data/.claude.json.tmp.3949.1771998640980 to /data/.claude.json
+2026-02-25T05:50:40.981Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T05:50:40.982Z [DEBUG] Getting matching hook commands for PostToolUse with query: Glob
+2026-02-25T05:50:40.982Z [DEBUG] Found 5 hook matchers in settings
+2026-02-25T05:50:40.982Z [DEBUG] Matched 1 unique hooks for query "Glob" (1 before deduplication)
+2026-02-25T05:50:40.983Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-02-25T05:50:40.983Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-02-25T05:50:40.983Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-02-25T05:50:40.983Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-02-25T05:50:40.985Z [DEBUG] autocompact: tokens=43202 threshold=167000 effectiveWindow=180000
+2026-02-25T05:50:40.985Z [DEBUG] Tool search disabled via experiment (tengu_tst_kx7): below threshold, deferred tools present [source: query]
+2026-02-25T05:50:40.988Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.3949.1771998640988
+2026-02-25T05:50:40.988Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T05:50:40.989Z [DEBUG] Temp file written successfully, size: 10524 bytes
+2026-02-25T05:50:40.989Z [DEBUG] Applied original permissions to temp file
+2026-02-25T05:50:40.989Z [DEBUG] Renaming /data/.claude.json.tmp.3949.1771998640988 to /data/.claude.json
+2026-02-25T05:50:40.989Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T05:50:40.990Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.55.254; cc_entrypoint=cli; cch=00000;
+2026-02-25T05:50:40.990Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-25T05:50:40.990Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-25T05:50:40.991Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-25T05:50:40.994Z [DEBUG] [useDeferredValue] Messages deferred by 3 (28→31)
+2026-02-25T05:50:41.003Z [DEBUG] High write ratio: blit=0, write=1463 (100.0% writes), screen=33x120
+2026-02-25T05:50:41.020Z [DEBUG] High write ratio: blit=0, write=1463 (100.0% writes), screen=33x120
+2026-02-25T05:50:43.145Z [DEBUG] Stream started - received first chunk
+2026-02-25T05:50:48.376Z [DEBUG] [useDeferredValue] Messages deferred by 1 (31→32)
+2026-02-25T05:50:48.401Z [DEBUG] High write ratio: blit=0, write=1469 (100.0% writes), screen=33x120
+2026-02-25T05:50:48.587Z [DEBUG] [useDeferredValue] Messages deferred by 1 (32→33)
+2026-02-25T05:50:48.606Z [DEBUG] High write ratio: blit=0, write=1469 (100.0% writes), screen=33x120
+2026-02-25T05:50:48.631Z [DEBUG] High write ratio: blit=0, write=1598 (100.0% writes), screen=35x120
+2026-02-25T05:50:52.593Z [DEBUG] executePreToolHooks called for tool: Task
+2026-02-25T05:50:52.593Z [DEBUG] Getting matching hook commands for PreToolUse with query: Task
+2026-02-25T05:50:52.593Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T05:50:52.593Z [DEBUG] Matched 0 unique hooks for query "Task" (0 before deduplication)
+2026-02-25T05:50:52.598Z [DEBUG] Getting matching hook commands for SubagentStart with query: Explore
+2026-02-25T05:50:52.598Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T05:50:52.598Z [DEBUG] Matched 0 unique hooks for query "Explore" (0 before deduplication)
+2026-02-25T05:50:52.599Z [DEBUG] autocompact: tokens=136 threshold=167000 effectiveWindow=180000
+2026-02-25T05:50:52.599Z [DEBUG] Tool search disabled for model 'claude-haiku-4-5-20251001': model does not support tool_reference blocks. This feature is only available on Claude Sonnet 4+, Opus 4+, and newer models.
+2026-02-25T05:50:52.601Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.55.2ca; cc_entrypoint=cli; cch=00000;
+2026-02-25T05:50:52.602Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-25T05:50:52.602Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-25T05:50:52.602Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-25T05:50:52.606Z [DEBUG] [useDeferredValue] Messages deferred by 2 (33→35)
+2026-02-25T05:50:52.615Z [DEBUG] High write ratio: blit=0, write=1598 (100.0% writes), screen=35x120
+2026-02-25T05:50:52.642Z [DEBUG] High write ratio: blit=0, write=1754 (100.0% writes), screen=39x120
+2026-02-25T05:50:53.606Z [DEBUG] Stream started - received first chunk
+2026-02-25T05:50:54.606Z [DEBUG] executePreToolHooks called for tool: Bash
+2026-02-25T05:50:54.607Z [DEBUG] Getting matching hook commands for PreToolUse with query: Bash
+2026-02-25T05:50:54.607Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T05:50:54.607Z [DEBUG] Matched 0 unique hooks for query "Bash" (0 before deduplication)
+2026-02-25T05:50:54.616Z [DEBUG] [useDeferredValue] Messages deferred by 1 (35→36)
+2026-02-25T05:50:54.630Z [DEBUG] High write ratio: blit=0, write=1781 (100.0% writes), screen=40x120
+2026-02-25T05:50:54.663Z [DEBUG] tree-sitter: loaded from embedded
+2026-02-25T05:50:54.708Z [DEBUG] Creating shell snapshot for bash (/bin/bash)
+2026-02-25T05:50:54.708Z [DEBUG] Looking for shell config file: /data/.bashrc
+2026-02-25T05:50:54.708Z [DEBUG] Shell config file not found: /data/.bashrc, creating snapshot with Claude Code defaults only
+2026-02-25T05:50:54.708Z [DEBUG] Snapshots directory: /data/.claude/shell-snapshots
+2026-02-25T05:50:54.709Z [DEBUG] [useDeferredValue] Messages deferred by 1 (35→36)
+2026-02-25T05:50:54.721Z [DEBUG] Creating snapshot at: /data/.claude/shell-snapshots/snapshot-bash-1771998654708-lh91u9.sh
+2026-02-25T05:50:54.721Z [DEBUG] Execution timeout: 10000ms
+2026-02-25T05:50:54.732Z [DEBUG] Shell snapshot created successfully (598 bytes)
+2026-02-25T05:50:54.738Z [DEBUG] No session environment scripts found
+2026-02-25T05:50:54.738Z [DEBUG] Spawning shell without login (-l flag skipped)
+2026-02-25T05:50:54.752Z [DEBUG] Tool search disabled for model 'claude-haiku-4-5-20251001': model does not support tool_reference blocks. This feature is only available on Claude Sonnet 4+, Opus 4+, and newer models.
+2026-02-25T05:50:54.754Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.3949.1771998654754
+2026-02-25T05:50:54.754Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T05:50:54.757Z [DEBUG] Temp file written successfully, size: 10524 bytes
+2026-02-25T05:50:54.757Z [DEBUG] Applied original permissions to temp file
+2026-02-25T05:50:54.757Z [DEBUG] Renaming /data/.claude.json.tmp.3949.1771998654754 to /data/.claude.json
+2026-02-25T05:50:54.757Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T05:50:54.758Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.55.93a; cc_entrypoint=cli; cch=00000;
+2026-02-25T05:50:54.758Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-25T05:50:54.758Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-25T05:50:54.758Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-25T05:50:54.761Z [DEBUG] Getting matching hook commands for PostToolUse with query: Bash
+2026-02-25T05:50:54.761Z [DEBUG] Found 5 hook matchers in settings
+2026-02-25T05:50:54.761Z [DEBUG] Matched 0 unique hooks for query "Bash" (0 before deduplication)
+2026-02-25T05:50:54.763Z [DEBUG] [useDeferredValue] Messages deferred by 1 (36→37)
+2026-02-25T05:50:54.771Z [DEBUG] High write ratio: blit=0, write=1844 (100.0% writes), screen=40x120
+2026-02-25T05:50:54.795Z [DEBUG] High write ratio: blit=0, write=1844 (100.0% writes), screen=41x120
+2026-02-25T05:50:54.887Z [DEBUG] executePreToolHooks called for tool: Bash
+2026-02-25T05:50:54.888Z [DEBUG] Getting matching hook commands for PreToolUse with query: Bash
+2026-02-25T05:50:54.888Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T05:50:54.888Z [DEBUG] Matched 0 unique hooks for query "Bash" (0 before deduplication)
+2026-02-25T05:50:54.891Z [DEBUG] Spawning shell without login (-l flag skipped)
+2026-02-25T05:50:54.892Z [DEBUG] [useDeferredValue] Messages deferred by 1 (37→38)
+2026-02-25T05:50:54.917Z [DEBUG] High write ratio: blit=0, write=1756 (100.0% writes), screen=41x120
+2026-02-25T05:50:54.918Z [DEBUG] Tool search disabled for model 'claude-haiku-4-5-20251001': model does not support tool_reference blocks. This feature is only available on Claude Sonnet 4+, Opus 4+, and newer models.
+2026-02-25T05:50:54.919Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.3949.1771998654919
+2026-02-25T05:50:54.919Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T05:50:54.923Z [DEBUG] Temp file written successfully, size: 10524 bytes
+2026-02-25T05:50:54.923Z [DEBUG] Applied original permissions to temp file
+2026-02-25T05:50:54.923Z [DEBUG] Renaming /data/.claude.json.tmp.3949.1771998654919 to /data/.claude.json
+2026-02-25T05:50:54.923Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T05:50:54.924Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.55.1bf; cc_entrypoint=cli; cch=00000;
+2026-02-25T05:50:54.924Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-25T05:50:54.924Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-25T05:50:54.924Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-25T05:50:54.926Z [DEBUG] Getting matching hook commands for PostToolUse with query: Bash
+2026-02-25T05:50:54.926Z [DEBUG] Found 5 hook matchers in settings
+2026-02-25T05:50:54.926Z [DEBUG] Matched 0 unique hooks for query "Bash" (0 before deduplication)
+2026-02-25T05:50:55.029Z [DEBUG] [useDeferredValue] Messages deferred by 1 (38→39)
+2026-02-25T05:50:55.055Z [DEBUG] High write ratio: blit=0, write=1728 (100.0% writes), screen=42x120
+2026-02-25T05:50:55.238Z [DEBUG] executePreToolHooks called for tool: Bash
+2026-02-25T05:50:55.238Z [DEBUG] Getting matching hook commands for PreToolUse with query: Bash
+2026-02-25T05:50:55.238Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T05:50:55.238Z [DEBUG] Matched 0 unique hooks for query "Bash" (0 before deduplication)
+2026-02-25T05:50:55.241Z [DEBUG] Spawning shell without login (-l flag skipped)
+2026-02-25T05:50:55.241Z [DEBUG] [useDeferredValue] Messages deferred by 1 (39→40)
+2026-02-25T05:50:55.265Z [DEBUG] High write ratio: blit=0, write=1748 (100.0% writes), screen=42x120
+2026-02-25T05:50:55.271Z [DEBUG] Tool search disabled for model 'claude-haiku-4-5-20251001': model does not support tool_reference blocks. This feature is only available on Claude Sonnet 4+, Opus 4+, and newer models.
+2026-02-25T05:50:55.272Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.3949.1771998655272
+2026-02-25T05:50:55.272Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T05:50:55.273Z [DEBUG] Temp file written successfully, size: 10524 bytes
+2026-02-25T05:50:55.273Z [DEBUG] Applied original permissions to temp file
+2026-02-25T05:50:55.273Z [DEBUG] Renaming /data/.claude.json.tmp.3949.1771998655272 to /data/.claude.json
+2026-02-25T05:50:55.273Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T05:50:55.274Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.55.10c; cc_entrypoint=cli; cch=00000;
+2026-02-25T05:50:55.274Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-25T05:50:55.274Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-25T05:50:55.274Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-25T05:50:55.276Z [DEBUG] Getting matching hook commands for PostToolUse with query: Bash
+2026-02-25T05:50:55.276Z [DEBUG] Found 5 hook matchers in settings
+2026-02-25T05:50:55.276Z [DEBUG] Matched 0 unique hooks for query "Bash" (0 before deduplication)
+2026-02-25T05:50:55.375Z [DEBUG] Stream started - received first chunk
+2026-02-25T05:50:55.443Z [DEBUG] Stream started - received first chunk
+2026-02-25T05:50:55.591Z [DEBUG] [useDeferredValue] Messages deferred by 1 (40→41)
+2026-02-25T05:50:55.617Z [DEBUG] High write ratio: blit=0, write=1722 (100.0% writes), screen=42x120
+2026-02-25T05:50:55.699Z [DEBUG] Stream started - received first chunk
+2026-02-25T05:50:55.893Z [DEBUG] executePreToolHooks called for tool: Bash
+2026-02-25T05:50:55.893Z [DEBUG] Getting matching hook commands for PreToolUse with query: Bash
+2026-02-25T05:50:55.893Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T05:50:55.893Z [DEBUG] Matched 0 unique hooks for query "Bash" (0 before deduplication)
+2026-02-25T05:50:55.907Z [DEBUG] Spawning shell without login (-l flag skipped)
+2026-02-25T05:50:55.908Z [DEBUG] [useDeferredValue] Messages deferred by 1 (41→42)
+2026-02-25T05:50:55.940Z [DEBUG] Tool search disabled for model 'claude-haiku-4-5-20251001': model does not support tool_reference blocks. This feature is only available on Claude Sonnet 4+, Opus 4+, and newer models.
+2026-02-25T05:50:55.941Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.3949.1771998655941
+2026-02-25T05:50:55.941Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T05:50:55.943Z [DEBUG] Temp file written successfully, size: 10524 bytes
+2026-02-25T05:50:55.943Z [DEBUG] Applied original permissions to temp file
+2026-02-25T05:50:55.943Z [DEBUG] Renaming /data/.claude.json.tmp.3949.1771998655941 to /data/.claude.json
+2026-02-25T05:50:55.944Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T05:50:55.944Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.55.93a; cc_entrypoint=cli; cch=00000;
+2026-02-25T05:50:55.944Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-25T05:50:55.944Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-25T05:50:55.944Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-25T05:50:55.946Z [DEBUG] Getting matching hook commands for PostToolUse with query: Bash
+2026-02-25T05:50:55.946Z [DEBUG] Found 5 hook matchers in settings
+2026-02-25T05:50:55.946Z [DEBUG] Matched 0 unique hooks for query "Bash" (0 before deduplication)
+2026-02-25T05:50:55.948Z [DEBUG] autocompact: tokens=12157 threshold=167000 effectiveWindow=180000
+2026-02-25T05:50:55.949Z [DEBUG] Tool search disabled for model 'claude-haiku-4-5-20251001': model does not support tool_reference blocks. This feature is only available on Claude Sonnet 4+, Opus 4+, and newer models.
+2026-02-25T05:50:55.951Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.55.2ca; cc_entrypoint=cli; cch=00000;
+2026-02-25T05:50:55.951Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-25T05:50:55.951Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-25T05:50:55.951Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-25T05:50:55.953Z [DEBUG] [useDeferredValue] Messages deferred by 1 (42→43)
+2026-02-25T05:50:55.961Z [DEBUG] High write ratio: blit=0, write=1834 (100.0% writes), screen=42x120
+2026-02-25T05:50:55.982Z [DEBUG] High write ratio: blit=0, write=1814 (100.0% writes), screen=42x120
+2026-02-25T05:50:56.435Z [DEBUG] Stream started - received first chunk
+2026-02-25T05:50:56.551Z [DEBUG] Stream started - received first chunk
+2026-02-25T05:50:57.253Z [DEBUG] executePreToolHooks called for tool: Read
+2026-02-25T05:50:57.254Z [DEBUG] Getting matching hook commands for PreToolUse with query: Read
+2026-02-25T05:50:57.254Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T05:50:57.254Z [DEBUG] Matched 0 unique hooks for query "Read" (0 before deduplication)
+2026-02-25T05:50:57.257Z [DEBUG] Read tool error (2ms): EISDIR: illegal operation on a directory, read '/data/projects/minefy-tcp'
+2026-02-25T05:50:57.257Z [ERROR] Error: Error: EISDIR: illegal operation on a directory, read '/data/projects/minefy-tcp'
+    at XoI (/$bunfs/root/claude:1645:248)
+    at processTicksAndRejections (native:7:39)
+2026-02-25T05:50:57.258Z [DEBUG] Getting matching hook commands for PostToolUseFailure with query: Read
+2026-02-25T05:50:57.258Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T05:50:57.258Z [DEBUG] Matched 0 unique hooks for query "Read" (0 before deduplication)
+2026-02-25T05:50:57.259Z [DEBUG] [useDeferredValue] Messages deferred by 1 (43→44)
+2026-02-25T05:50:57.281Z [DEBUG] High write ratio: blit=0, write=1841 (100.0% writes), screen=42x120
+2026-02-25T05:50:57.449Z [DEBUG] [useDeferredValue] Messages deferred by 1 (44→45)
+2026-02-25T05:50:57.455Z [DEBUG] [useDeferredValue] Messages deferred by 3 (44→47)
+2026-02-25T05:50:57.472Z [DEBUG] High write ratio: blit=0, write=1717 (100.0% writes), screen=42x120
+2026-02-25T05:50:57.655Z [DEBUG] [useDeferredValue] Messages deferred by 2 (47→49)
+2026-02-25T05:50:57.683Z [DEBUG] High write ratio: blit=0, write=1720 (100.0% writes), screen=42x120
+2026-02-25T05:50:58.030Z [DEBUG] [useDeferredValue] Messages deferred by 2 (49→51)
+2026-02-25T05:50:58.046Z [DEBUG] autocompact: tokens=13138 threshold=167000 effectiveWindow=180000
+2026-02-25T05:50:58.046Z [DEBUG] Tool search disabled for model 'claude-haiku-4-5-20251001': model does not support tool_reference blocks. This feature is only available on Claude Sonnet 4+, Opus 4+, and newer models.
+2026-02-25T05:50:58.048Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.55.2ca; cc_entrypoint=cli; cch=00000;
+2026-02-25T05:50:58.049Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-25T05:50:58.049Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-25T05:50:58.049Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-25T05:50:58.051Z [DEBUG] [useDeferredValue] Messages deferred by 2 (49→51)
+2026-02-25T05:50:58.073Z [DEBUG] High write ratio: blit=0, write=1789 (100.0% writes), screen=42x120
+2026-02-25T05:50:59.343Z [DEBUG] Stream started - received first chunk
+2026-02-25T05:50:59.797Z [DEBUG] executePreToolHooks called for tool: Read
+2026-02-25T05:50:59.797Z [DEBUG] Getting matching hook commands for PreToolUse with query: Read
+2026-02-25T05:50:59.797Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T05:50:59.797Z [DEBUG] Matched 0 unique hooks for query "Read" (0 before deduplication)
+2026-02-25T05:50:59.800Z [DEBUG] [useDeferredValue] Messages deferred by 1 (51→52)
+2026-02-25T05:50:59.806Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.3949.1771998659806
+2026-02-25T05:50:59.806Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T05:50:59.807Z [DEBUG] Temp file written successfully, size: 10524 bytes
+2026-02-25T05:50:59.807Z [DEBUG] Applied original permissions to temp file
+2026-02-25T05:50:59.807Z [DEBUG] Renaming /data/.claude.json.tmp.3949.1771998659806 to /data/.claude.json
+2026-02-25T05:50:59.808Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T05:50:59.809Z [DEBUG] Getting matching hook commands for PostToolUse with query: Read
+2026-02-25T05:50:59.809Z [DEBUG] Found 5 hook matchers in settings
+2026-02-25T05:50:59.809Z [DEBUG] Matched 1 unique hooks for query "Read" (1 before deduplication)
+2026-02-25T05:50:59.811Z [DEBUG] [useDeferredValue] Messages deferred by 1 (51→52)
+2026-02-25T05:50:59.833Z [DEBUG] High write ratio: blit=0, write=1804 (100.0% writes), screen=42x120
+2026-02-25T05:51:00.050Z [DEBUG] [useDeferredValue] Messages deferred by 1 (52→53)
+2026-02-25T05:51:00.076Z [DEBUG] High write ratio: blit=0, write=1737 (100.0% writes), screen=42x120
+2026-02-25T05:51:00.078Z [DEBUG] executePreToolHooks called for tool: Read
+2026-02-25T05:51:00.078Z [DEBUG] Getting matching hook commands for PreToolUse with query: Read
+2026-02-25T05:51:00.078Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T05:51:00.078Z [DEBUG] Matched 0 unique hooks for query "Read" (0 before deduplication)
+2026-02-25T05:51:00.083Z [DEBUG] [useDeferredValue] Messages deferred by 1 (53→54)
+2026-02-25T05:51:00.104Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.3949.1771998660104
+2026-02-25T05:51:00.104Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T05:51:00.106Z [DEBUG] Temp file written successfully, size: 10524 bytes
+2026-02-25T05:51:00.106Z [DEBUG] Applied original permissions to temp file
+2026-02-25T05:51:00.106Z [DEBUG] Renaming /data/.claude.json.tmp.3949.1771998660104 to /data/.claude.json
+2026-02-25T05:51:00.106Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T05:51:00.109Z [DEBUG] Getting matching hook commands for PostToolUse with query: Read
+2026-02-25T05:51:00.109Z [DEBUG] Found 5 hook matchers in settings
+2026-02-25T05:51:00.109Z [DEBUG] Matched 1 unique hooks for query "Read" (1 before deduplication)
+2026-02-25T05:51:00.111Z [DEBUG] [useDeferredValue] Messages deferred by 1 (53→54)
+2026-02-25T05:51:00.150Z [DEBUG] High write ratio: blit=0, write=1755 (100.0% writes), screen=42x120
+2026-02-25T05:51:00.181Z [DEBUG] [useDeferredValue] Messages deferred by 1 (54→55)
+2026-02-25T05:51:00.214Z [DEBUG] High write ratio: blit=0, write=1740 (100.0% writes), screen=42x120
+2026-02-25T05:51:00.258Z [DEBUG] executePreToolHooks called for tool: Bash
+2026-02-25T05:51:00.260Z [DEBUG] Getting matching hook commands for PreToolUse with query: Bash
+2026-02-25T05:51:00.260Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T05:51:00.261Z [DEBUG] Matched 0 unique hooks for query "Bash" (0 before deduplication)
+2026-02-25T05:51:00.274Z [DEBUG] Spawning shell without login (-l flag skipped)
+2026-02-25T05:51:00.276Z [DEBUG] [useDeferredValue] Messages deferred by 1 (55→56)
+2026-02-25T05:51:00.333Z [DEBUG] High write ratio: blit=0, write=1796 (100.0% writes), screen=42x120
+2026-02-25T05:51:00.343Z [DEBUG] Tool search disabled for model 'claude-haiku-4-5-20251001': model does not support tool_reference blocks. This feature is only available on Claude Sonnet 4+, Opus 4+, and newer models.
+2026-02-25T05:51:00.345Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.3949.1771998660345
+2026-02-25T05:51:00.345Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T05:51:00.351Z [DEBUG] Temp file written successfully, size: 10524 bytes
+2026-02-25T05:51:00.351Z [DEBUG] Applied original permissions to temp file
+2026-02-25T05:51:00.351Z [DEBUG] Renaming /data/.claude.json.tmp.3949.1771998660345 to /data/.claude.json
+2026-02-25T05:51:00.351Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T05:51:00.352Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.55.1a6; cc_entrypoint=cli; cch=00000;
+2026-02-25T05:51:00.353Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-25T05:51:00.353Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-25T05:51:00.353Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-25T05:51:00.354Z [DEBUG] Getting matching hook commands for PostToolUse with query: Bash
+2026-02-25T05:51:00.354Z [DEBUG] Found 5 hook matchers in settings
+2026-02-25T05:51:00.354Z [DEBUG] Matched 0 unique hooks for query "Bash" (0 before deduplication)
+2026-02-25T05:51:00.356Z [DEBUG] autocompact: tokens=15800 threshold=167000 effectiveWindow=180000
+2026-02-25T05:51:00.357Z [DEBUG] Tool search disabled for model 'claude-haiku-4-5-20251001': model does not support tool_reference blocks. This feature is only available on Claude Sonnet 4+, Opus 4+, and newer models.
+2026-02-25T05:51:00.358Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.55.2ca; cc_entrypoint=cli; cch=00000;
+2026-02-25T05:51:00.358Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-25T05:51:00.358Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-25T05:51:00.359Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-25T05:51:00.361Z [DEBUG] [useDeferredValue] Messages deferred by 1 (56→57)
+2026-02-25T05:51:00.396Z [DEBUG] High write ratio: blit=0, write=1779 (100.0% writes), screen=42x120
+2026-02-25T05:51:01.288Z [DEBUG] Stream started - received first chunk
+2026-02-25T05:51:01.382Z [DEBUG] Stream started - received first chunk
+2026-02-25T05:51:02.165Z [DEBUG] executePreToolHooks called for tool: Bash
+2026-02-25T05:51:02.165Z [DEBUG] Getting matching hook commands for PreToolUse with query: Bash
+2026-02-25T05:51:02.165Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T05:51:02.165Z [DEBUG] Matched 0 unique hooks for query "Bash" (0 before deduplication)
+2026-02-25T05:51:02.169Z [DEBUG] Spawning shell without login (-l flag skipped)
+2026-02-25T05:51:02.170Z [DEBUG] [useDeferredValue] Messages deferred by 1 (57→58)
+2026-02-25T05:51:02.199Z [DEBUG] High write ratio: blit=0, write=1835 (100.0% writes), screen=42x120
+2026-02-25T05:51:02.208Z [DEBUG] Tool search disabled for model 'claude-haiku-4-5-20251001': model does not support tool_reference blocks. This feature is only available on Claude Sonnet 4+, Opus 4+, and newer models.
+2026-02-25T05:51:02.209Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.3949.1771998662209
+2026-02-25T05:51:02.209Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T05:51:02.211Z [DEBUG] Temp file written successfully, size: 10524 bytes
+2026-02-25T05:51:02.211Z [DEBUG] Applied original permissions to temp file
+2026-02-25T05:51:02.211Z [DEBUG] Renaming /data/.claude.json.tmp.3949.1771998662209 to /data/.claude.json
+2026-02-25T05:51:02.211Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T05:51:02.211Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.55.1a6; cc_entrypoint=cli; cch=00000;
+2026-02-25T05:51:02.211Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-25T05:51:02.211Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-25T05:51:02.212Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-25T05:51:02.213Z [DEBUG] Getting matching hook commands for PostToolUse with query: Bash
+2026-02-25T05:51:02.213Z [DEBUG] Found 5 hook matchers in settings
+2026-02-25T05:51:02.213Z [DEBUG] Matched 0 unique hooks for query "Bash" (0 before deduplication)
+2026-02-25T05:51:02.284Z [DEBUG] [useDeferredValue] Messages deferred by 1 (58→59)
+2026-02-25T05:51:02.307Z [DEBUG] High write ratio: blit=0, write=1779 (100.0% writes), screen=42x120
+2026-02-25T05:51:02.395Z [DEBUG] executePreToolHooks called for tool: Bash
+2026-02-25T05:51:02.395Z [DEBUG] Getting matching hook commands for PreToolUse with query: Bash
+2026-02-25T05:51:02.395Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T05:51:02.395Z [DEBUG] Matched 0 unique hooks for query "Bash" (0 before deduplication)
+2026-02-25T05:51:02.399Z [DEBUG] Spawning shell without login (-l flag skipped)
+2026-02-25T05:51:02.400Z [DEBUG] [useDeferredValue] Messages deferred by 1 (59→60)
+2026-02-25T05:51:02.434Z [DEBUG] High write ratio: blit=0, write=1830 (100.0% writes), screen=42x120
+2026-02-25T05:51:02.436Z [DEBUG] Tool search disabled for model 'claude-haiku-4-5-20251001': model does not support tool_reference blocks. This feature is only available on Claude Sonnet 4+, Opus 4+, and newer models.
+2026-02-25T05:51:02.437Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.3949.1771998662437
+2026-02-25T05:51:02.437Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T05:51:02.438Z [DEBUG] Temp file written successfully, size: 10524 bytes
+2026-02-25T05:51:02.438Z [DEBUG] Applied original permissions to temp file
+2026-02-25T05:51:02.438Z [DEBUG] Renaming /data/.claude.json.tmp.3949.1771998662437 to /data/.claude.json
+2026-02-25T05:51:02.438Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T05:51:02.439Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.55.1a6; cc_entrypoint=cli; cch=00000;
+2026-02-25T05:51:02.439Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-25T05:51:02.439Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-25T05:51:02.439Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-25T05:51:02.441Z [DEBUG] Getting matching hook commands for PostToolUse with query: Bash
+2026-02-25T05:51:02.441Z [DEBUG] Found 5 hook matchers in settings
+2026-02-25T05:51:02.441Z [DEBUG] Matched 0 unique hooks for query "Bash" (0 before deduplication)
+2026-02-25T05:51:02.543Z [DEBUG] [useDeferredValue] Messages deferred by 1 (60→61)
+2026-02-25T05:51:02.584Z [DEBUG] High write ratio: blit=0, write=1774 (100.0% writes), screen=42x120
+2026-02-25T05:51:02.653Z [DEBUG] executePreToolHooks called for tool: Bash
+2026-02-25T05:51:02.654Z [DEBUG] Getting matching hook commands for PreToolUse with query: Bash
+2026-02-25T05:51:02.654Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T05:51:02.654Z [DEBUG] Matched 0 unique hooks for query "Bash" (0 before deduplication)
+2026-02-25T05:51:02.658Z [DEBUG] Spawning shell without login (-l flag skipped)
+2026-02-25T05:51:02.659Z [DEBUG] [useDeferredValue] Messages deferred by 1 (61→62)
+2026-02-25T05:51:02.698Z [DEBUG] High write ratio: blit=0, write=1826 (100.0% writes), screen=42x120
+2026-02-25T05:51:02.700Z [DEBUG] Tool search disabled for model 'claude-haiku-4-5-20251001': model does not support tool_reference blocks. This feature is only available on Claude Sonnet 4+, Opus 4+, and newer models.
+2026-02-25T05:51:02.707Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.3949.1771998662707
+2026-02-25T05:51:02.707Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T05:51:02.713Z [DEBUG] Temp file written successfully, size: 10524 bytes
+2026-02-25T05:51:02.713Z [DEBUG] Applied original permissions to temp file
+2026-02-25T05:51:02.713Z [DEBUG] Renaming /data/.claude.json.tmp.3949.1771998662707 to /data/.claude.json
+2026-02-25T05:51:02.713Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T05:51:02.713Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.55.1a6; cc_entrypoint=cli; cch=00000;
+2026-02-25T05:51:02.714Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-25T05:51:02.714Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-25T05:51:02.714Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-25T05:51:02.715Z [DEBUG] Getting matching hook commands for PostToolUse with query: Bash
+2026-02-25T05:51:02.715Z [DEBUG] Found 5 hook matchers in settings
+2026-02-25T05:51:02.715Z [DEBUG] Matched 0 unique hooks for query "Bash" (0 before deduplication)
+2026-02-25T05:51:02.716Z [DEBUG] Stream started - received first chunk
+2026-02-25T05:51:02.805Z [DEBUG] [useDeferredValue] Messages deferred by 1 (62→63)
+2026-02-25T05:51:02.823Z [DEBUG] executePreToolHooks called for tool: Read
+2026-02-25T05:51:02.823Z [DEBUG] Getting matching hook commands for PreToolUse with query: Read
+2026-02-25T05:51:02.823Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T05:51:02.823Z [DEBUG] Matched 0 unique hooks for query "Read" (0 before deduplication)
+2026-02-25T05:51:02.825Z [DEBUG] [useDeferredValue] Messages deferred by 2 (62→64)
+2026-02-25T05:51:02.844Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.3949.1771998662844
+2026-02-25T05:51:02.845Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T05:51:02.849Z [DEBUG] Temp file written successfully, size: 10524 bytes
+2026-02-25T05:51:02.849Z [DEBUG] Applied original permissions to temp file
+2026-02-25T05:51:02.849Z [DEBUG] Renaming /data/.claude.json.tmp.3949.1771998662844 to /data/.claude.json
+2026-02-25T05:51:02.849Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T05:51:02.851Z [DEBUG] Getting matching hook commands for PostToolUse with query: Read
+2026-02-25T05:51:02.851Z [DEBUG] Found 5 hook matchers in settings
+2026-02-25T05:51:02.851Z [DEBUG] Matched 1 unique hooks for query "Read" (1 before deduplication)
+2026-02-25T05:51:02.856Z [DEBUG] autocompact: tokens=19190 threshold=167000 effectiveWindow=180000
+2026-02-25T05:51:02.856Z [DEBUG] Tool search disabled for model 'claude-haiku-4-5-20251001': model does not support tool_reference blocks. This feature is only available on Claude Sonnet 4+, Opus 4+, and newer models.
+2026-02-25T05:51:02.858Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.55.2ca; cc_entrypoint=cli; cch=00000;
+2026-02-25T05:51:02.858Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-25T05:51:02.858Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-25T05:51:02.858Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-25T05:51:02.862Z [DEBUG] [useDeferredValue] Messages deferred by 3 (62→65)
+2026-02-25T05:51:02.890Z [DEBUG] High write ratio: blit=0, write=1747 (100.0% writes), screen=42x120
+2026-02-25T05:51:03.031Z [DEBUG] Stream started - received first chunk
+2026-02-25T05:51:03.201Z [DEBUG] Stream started - received first chunk
+2026-02-25T05:51:03.416Z [DEBUG] Stream started - received first chunk
+2026-02-25T05:51:04.306Z [DEBUG] executePreToolHooks called for tool: Bash
+2026-02-25T05:51:04.307Z [DEBUG] Getting matching hook commands for PreToolUse with query: Bash
+2026-02-25T05:51:04.307Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T05:51:04.307Z [DEBUG] Matched 0 unique hooks for query "Bash" (0 before deduplication)
+2026-02-25T05:51:04.314Z [DEBUG] Spawning shell without login (-l flag skipped)
+2026-02-25T05:51:04.314Z [DEBUG] [useDeferredValue] Messages deferred by 1 (65→66)
+2026-02-25T05:51:04.343Z [DEBUG] High write ratio: blit=0, write=1835 (100.0% writes), screen=42x120
+2026-02-25T05:51:04.351Z [DEBUG] Tool search disabled for model 'claude-haiku-4-5-20251001': model does not support tool_reference blocks. This feature is only available on Claude Sonnet 4+, Opus 4+, and newer models.
+2026-02-25T05:51:04.352Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.3949.1771998664352
+2026-02-25T05:51:04.352Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T05:51:04.354Z [DEBUG] Temp file written successfully, size: 10524 bytes
+2026-02-25T05:51:04.354Z [DEBUG] Applied original permissions to temp file
+2026-02-25T05:51:04.354Z [DEBUG] Renaming /data/.claude.json.tmp.3949.1771998664352 to /data/.claude.json
+2026-02-25T05:51:04.354Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T05:51:04.355Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.55.4ad; cc_entrypoint=cli; cch=00000;
+2026-02-25T05:51:04.355Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-25T05:51:04.355Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-25T05:51:04.355Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-25T05:51:04.356Z [DEBUG] Getting matching hook commands for PostToolUse with query: Bash
+2026-02-25T05:51:04.356Z [DEBUG] Found 5 hook matchers in settings
+2026-02-25T05:51:04.356Z [DEBUG] Matched 0 unique hooks for query "Bash" (0 before deduplication)
+2026-02-25T05:51:04.486Z [DEBUG] [useDeferredValue] Messages deferred by 1 (66→67)
+2026-02-25T05:51:04.508Z [DEBUG] High write ratio: blit=0, write=1812 (100.0% writes), screen=42x120
+2026-02-25T05:51:04.568Z [DEBUG] executePreToolHooks called for tool: Bash
+2026-02-25T05:51:04.568Z [DEBUG] Getting matching hook commands for PreToolUse with query: Bash
+2026-02-25T05:51:04.568Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T05:51:04.568Z [DEBUG] Matched 0 unique hooks for query "Bash" (0 before deduplication)
+2026-02-25T05:51:04.574Z [DEBUG] Spawning shell without login (-l flag skipped)
+2026-02-25T05:51:04.575Z [DEBUG] [useDeferredValue] Messages deferred by 1 (67→68)
+2026-02-25T05:51:04.597Z [DEBUG] High write ratio: blit=0, write=1900 (100.0% writes), screen=42x120
+2026-02-25T05:51:04.598Z [DEBUG] Tool search disabled for model 'claude-haiku-4-5-20251001': model does not support tool_reference blocks. This feature is only available on Claude Sonnet 4+, Opus 4+, and newer models.
+2026-02-25T05:51:04.599Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.3949.1771998664599
+2026-02-25T05:51:04.599Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T05:51:04.601Z [DEBUG] Temp file written successfully, size: 10524 bytes
+2026-02-25T05:51:04.601Z [DEBUG] Applied original permissions to temp file
+2026-02-25T05:51:04.601Z [DEBUG] Renaming /data/.claude.json.tmp.3949.1771998664599 to /data/.claude.json
+2026-02-25T05:51:04.601Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T05:51:04.602Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.55.4ad; cc_entrypoint=cli; cch=00000;
+2026-02-25T05:51:04.602Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-25T05:51:04.602Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-25T05:51:04.602Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-25T05:51:04.603Z [DEBUG] Getting matching hook commands for PostToolUse with query: Bash
+2026-02-25T05:51:04.603Z [DEBUG] Found 5 hook matchers in settings
+2026-02-25T05:51:04.603Z [DEBUG] Matched 0 unique hooks for query "Bash" (0 before deduplication)
+2026-02-25T05:51:04.750Z [DEBUG] [useDeferredValue] Messages deferred by 1 (68→69)
+2026-02-25T05:51:04.771Z [DEBUG] High write ratio: blit=0, write=1812 (100.0% writes), screen=42x120
+2026-02-25T05:51:04.885Z [DEBUG] executePreToolHooks called for tool: Bash
+2026-02-25T05:51:04.886Z [DEBUG] Getting matching hook commands for PreToolUse with query: Bash
+2026-02-25T05:51:04.886Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T05:51:04.886Z [DEBUG] Matched 0 unique hooks for query "Bash" (0 before deduplication)
+2026-02-25T05:51:04.892Z [DEBUG] Spawning shell without login (-l flag skipped)
+2026-02-25T05:51:04.893Z [DEBUG] [useDeferredValue] Messages deferred by 1 (69→70)
+2026-02-25T05:51:04.911Z [DEBUG] Tool search disabled for model 'claude-haiku-4-5-20251001': model does not support tool_reference blocks. This feature is only available on Claude Sonnet 4+, Opus 4+, and newer models.
+2026-02-25T05:51:04.912Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.3949.1771998664912
+2026-02-25T05:51:04.912Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T05:51:04.914Z [DEBUG] Temp file written successfully, size: 10524 bytes
+2026-02-25T05:51:04.914Z [DEBUG] Applied original permissions to temp file
+2026-02-25T05:51:04.914Z [DEBUG] Renaming /data/.claude.json.tmp.3949.1771998664912 to /data/.claude.json
+2026-02-25T05:51:04.914Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T05:51:04.914Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.55.4ad; cc_entrypoint=cli; cch=00000;
+2026-02-25T05:51:04.914Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-25T05:51:04.914Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-25T05:51:04.914Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-25T05:51:04.915Z [DEBUG] Getting matching hook commands for PostToolUse with query: Bash
+2026-02-25T05:51:04.915Z [DEBUG] Found 5 hook matchers in settings
+2026-02-25T05:51:04.915Z [DEBUG] Matched 0 unique hooks for query "Bash" (0 before deduplication)
+2026-02-25T05:51:04.922Z [DEBUG] High write ratio: blit=0, write=1895 (100.0% writes), screen=42x120
+2026-02-25T05:51:05.093Z [DEBUG] [useDeferredValue] Messages deferred by 1 (70→71)
+2026-02-25T05:51:05.110Z [DEBUG] High write ratio: blit=0, write=1807 (100.0% writes), screen=42x120
+2026-02-25T05:51:05.260Z [DEBUG] executePreToolHooks called for tool: Bash
+2026-02-25T05:51:05.261Z [DEBUG] Getting matching hook commands for PreToolUse with query: Bash
+2026-02-25T05:51:05.261Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T05:51:05.261Z [DEBUG] Matched 0 unique hooks for query "Bash" (0 before deduplication)
+2026-02-25T05:51:05.264Z [DEBUG] Spawning shell without login (-l flag skipped)
+2026-02-25T05:51:05.265Z [DEBUG] [useDeferredValue] Messages deferred by 1 (71→72)
+2026-02-25T05:51:05.278Z [DEBUG] [useDeferredValue] Messages deferred by 1 (71→72)
+2026-02-25T05:51:05.295Z [DEBUG] Tool search disabled for model 'claude-haiku-4-5-20251001': model does not support tool_reference blocks. This feature is only available on Claude Sonnet 4+, Opus 4+, and newer models.
+2026-02-25T05:51:05.297Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.3949.1771998665297
+2026-02-25T05:51:05.297Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T05:51:05.298Z [DEBUG] Temp file written successfully, size: 10524 bytes
+2026-02-25T05:51:05.298Z [DEBUG] Applied original permissions to temp file
+2026-02-25T05:51:05.298Z [DEBUG] Renaming /data/.claude.json.tmp.3949.1771998665297 to /data/.claude.json
+2026-02-25T05:51:05.298Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T05:51:05.299Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.55.1a6; cc_entrypoint=cli; cch=00000;
+2026-02-25T05:51:05.299Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-25T05:51:05.299Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-25T05:51:05.299Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-25T05:51:05.300Z [DEBUG] Getting matching hook commands for PostToolUse with query: Bash
+2026-02-25T05:51:05.300Z [DEBUG] Found 5 hook matchers in settings
+2026-02-25T05:51:05.300Z [DEBUG] Matched 0 unique hooks for query "Bash" (0 before deduplication)
+2026-02-25T05:51:05.301Z [DEBUG] autocompact: tokens=21725 threshold=167000 effectiveWindow=180000
+2026-02-25T05:51:05.301Z [DEBUG] Tool search disabled for model 'claude-haiku-4-5-20251001': model does not support tool_reference blocks. This feature is only available on Claude Sonnet 4+, Opus 4+, and newer models.
+2026-02-25T05:51:05.303Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.55.2ca; cc_entrypoint=cli; cch=00000;
+2026-02-25T05:51:05.303Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-25T05:51:05.303Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-25T05:51:05.303Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-25T05:51:05.306Z [DEBUG] [useDeferredValue] Messages deferred by 1 (72→73)
+2026-02-25T05:51:05.311Z [DEBUG] High write ratio: blit=0, write=1870 (100.0% writes), screen=42x120
+2026-02-25T05:51:05.327Z [DEBUG] Stream started - received first chunk
+2026-02-25T05:51:05.333Z [DEBUG] High write ratio: blit=0, write=1787 (100.0% writes), screen=42x120
+2026-02-25T05:51:05.344Z [DEBUG] Stream started - received first chunk
+2026-02-25T05:51:05.576Z [DEBUG] Stream started - received first chunk
+2026-02-25T05:51:05.758Z [DEBUG] Stream started - received first chunk
+2026-02-25T05:51:06.462Z [DEBUG] Stream started - received first chunk
+2026-02-25T05:51:07.037Z [DEBUG] executePreToolHooks called for tool: Read
+2026-02-25T05:51:07.037Z [DEBUG] Getting matching hook commands for PreToolUse with query: Read
+2026-02-25T05:51:07.037Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T05:51:07.037Z [DEBUG] Matched 0 unique hooks for query "Read" (0 before deduplication)
+2026-02-25T05:51:07.040Z [DEBUG] [useDeferredValue] Messages deferred by 1 (73→74)
+2026-02-25T05:51:07.045Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.3949.1771998667045
+2026-02-25T05:51:07.045Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T05:51:07.047Z [DEBUG] Temp file written successfully, size: 10524 bytes
+2026-02-25T05:51:07.047Z [DEBUG] Applied original permissions to temp file
+2026-02-25T05:51:07.047Z [DEBUG] Renaming /data/.claude.json.tmp.3949.1771998667045 to /data/.claude.json
+2026-02-25T05:51:07.047Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T05:51:07.051Z [DEBUG] Getting matching hook commands for PostToolUse with query: Read
+2026-02-25T05:51:07.051Z [DEBUG] Found 5 hook matchers in settings
+2026-02-25T05:51:07.051Z [DEBUG] Matched 1 unique hooks for query "Read" (1 before deduplication)
+2026-02-25T05:51:07.052Z [DEBUG] [useDeferredValue] Messages deferred by 1 (73→74)
+2026-02-25T05:51:07.078Z [DEBUG] High write ratio: blit=0, write=1814 (100.0% writes), screen=42x120
+2026-02-25T05:51:07.209Z [DEBUG] [useDeferredValue] Messages deferred by 1 (74→75)
+2026-02-25T05:51:07.214Z [DEBUG] executePreToolHooks called for tool: Read
+2026-02-25T05:51:07.214Z [DEBUG] Getting matching hook commands for PreToolUse with query: Read
+2026-02-25T05:51:07.215Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T05:51:07.215Z [DEBUG] Matched 0 unique hooks for query "Read" (0 before deduplication)
+2026-02-25T05:51:07.217Z [DEBUG] [useDeferredValue] Messages deferred by 2 (74→76)
+2026-02-25T05:51:07.224Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.3949.1771998667224
+2026-02-25T05:51:07.224Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T05:51:07.225Z [DEBUG] Temp file written successfully, size: 10524 bytes
+2026-02-25T05:51:07.225Z [DEBUG] Applied original permissions to temp file
+2026-02-25T05:51:07.225Z [DEBUG] Renaming /data/.claude.json.tmp.3949.1771998667224 to /data/.claude.json
+2026-02-25T05:51:07.225Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T05:51:07.227Z [DEBUG] Getting matching hook commands for PostToolUse with query: Read
+2026-02-25T05:51:07.227Z [DEBUG] Found 5 hook matchers in settings
+2026-02-25T05:51:07.227Z [DEBUG] Matched 1 unique hooks for query "Read" (1 before deduplication)
+2026-02-25T05:51:07.228Z [DEBUG] [useDeferredValue] Messages deferred by 2 (74→76)
+2026-02-25T05:51:07.249Z [DEBUG] High write ratio: blit=0, write=1773 (100.0% writes), screen=42x120
+2026-02-25T05:51:07.442Z [DEBUG] [useDeferredValue] Messages deferred by 1 (76→77)
+2026-02-25T05:51:07.447Z [DEBUG] executePreToolHooks called for tool: Read
+2026-02-25T05:51:07.447Z [DEBUG] Getting matching hook commands for PreToolUse with query: Read
+2026-02-25T05:51:07.447Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T05:51:07.447Z [DEBUG] Matched 0 unique hooks for query "Read" (0 before deduplication)
+2026-02-25T05:51:07.449Z [DEBUG] [useDeferredValue] Messages deferred by 2 (76→78)
+2026-02-25T05:51:07.453Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.3949.1771998667453
+2026-02-25T05:51:07.453Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T05:51:07.455Z [DEBUG] Temp file written successfully, size: 10524 bytes
+2026-02-25T05:51:07.455Z [DEBUG] Applied original permissions to temp file
+2026-02-25T05:51:07.455Z [DEBUG] Renaming /data/.claude.json.tmp.3949.1771998667453 to /data/.claude.json
+2026-02-25T05:51:07.455Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T05:51:07.456Z [DEBUG] Getting matching hook commands for PostToolUse with query: Read
+2026-02-25T05:51:07.456Z [DEBUG] Found 5 hook matchers in settings
+2026-02-25T05:51:07.456Z [DEBUG] Matched 1 unique hooks for query "Read" (1 before deduplication)
+2026-02-25T05:51:07.457Z [DEBUG] [useDeferredValue] Messages deferred by 2 (76→78)
+2026-02-25T05:51:07.497Z [DEBUG] High write ratio: blit=0, write=1775 (100.0% writes), screen=42x120
+2026-02-25T05:51:07.696Z [DEBUG] [useDeferredValue] Messages deferred by 1 (78→79)
+2026-02-25T05:51:07.719Z [DEBUG] High write ratio: blit=0, write=1753 (100.0% writes), screen=42x120
+2026-02-25T05:51:07.782Z [DEBUG] executePreToolHooks called for tool: Bash
+2026-02-25T05:51:07.782Z [DEBUG] Getting matching hook commands for PreToolUse with query: Bash
+2026-02-25T05:51:07.782Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T05:51:07.782Z [DEBUG] Matched 0 unique hooks for query "Bash" (0 before deduplication)
+2026-02-25T05:51:07.787Z [DEBUG] [useDeferredValue] Messages deferred by 1 (79→80)
+2026-02-25T05:51:07.790Z [DEBUG] Spawning shell without login (-l flag skipped)
+2026-02-25T05:51:07.793Z [DEBUG] [useDeferredValue] Messages deferred by 1 (79→80)
+2026-02-25T05:51:07.815Z [DEBUG] High write ratio: blit=0, write=1830 (100.0% writes), screen=42x120
+2026-02-25T05:51:07.820Z [DEBUG] Tool search disabled for model 'claude-haiku-4-5-20251001': model does not support tool_reference blocks. This feature is only available on Claude Sonnet 4+, Opus 4+, and newer models.
+2026-02-25T05:51:07.821Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.3949.1771998667821
+2026-02-25T05:51:07.821Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T05:51:07.824Z [DEBUG] Temp file written successfully, size: 10524 bytes
+2026-02-25T05:51:07.824Z [DEBUG] Applied original permissions to temp file
+2026-02-25T05:51:07.824Z [DEBUG] Renaming /data/.claude.json.tmp.3949.1771998667821 to /data/.claude.json
+2026-02-25T05:51:07.824Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T05:51:07.825Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.55.4ad; cc_entrypoint=cli; cch=00000;
+2026-02-25T05:51:07.825Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-25T05:51:07.825Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-25T05:51:07.825Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-25T05:51:07.827Z [DEBUG] Getting matching hook commands for PostToolUse with query: Bash
+2026-02-25T05:51:07.827Z [DEBUG] Found 5 hook matchers in settings
+2026-02-25T05:51:07.827Z [DEBUG] Matched 0 unique hooks for query "Bash" (0 before deduplication)
+2026-02-25T05:51:07.830Z [DEBUG] autocompact: tokens=23383 threshold=167000 effectiveWindow=180000
+2026-02-25T05:51:07.830Z [DEBUG] Tool search disabled for model 'claude-haiku-4-5-20251001': model does not support tool_reference blocks. This feature is only available on Claude Sonnet 4+, Opus 4+, and newer models.
+2026-02-25T05:51:07.832Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.55.2ca; cc_entrypoint=cli; cch=00000;
+2026-02-25T05:51:07.832Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-25T05:51:07.832Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-25T05:51:07.832Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-25T05:51:07.835Z [DEBUG] [useDeferredValue] Messages deferred by 1 (80→81)
+2026-02-25T05:51:07.857Z [DEBUG] High write ratio: blit=0, write=1801 (100.0% writes), screen=42x120
+2026-02-25T05:51:08.354Z [DEBUG] Stream started - received first chunk
+2026-02-25T05:51:08.752Z [DEBUG] Stream started - received first chunk
+2026-02-25T05:51:08.954Z [DEBUG] executePreToolHooks called for tool: Read
+2026-02-25T05:51:08.954Z [DEBUG] Getting matching hook commands for PreToolUse with query: Read
+2026-02-25T05:51:08.954Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T05:51:08.954Z [DEBUG] Matched 0 unique hooks for query "Read" (0 before deduplication)
+2026-02-25T05:51:08.957Z [DEBUG] [useDeferredValue] Messages deferred by 1 (81→82)
+2026-02-25T05:51:08.962Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.3949.1771998668962
+2026-02-25T05:51:08.962Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T05:51:08.964Z [DEBUG] Temp file written successfully, size: 10524 bytes
+2026-02-25T05:51:08.964Z [DEBUG] Applied original permissions to temp file
+2026-02-25T05:51:08.964Z [DEBUG] Renaming /data/.claude.json.tmp.3949.1771998668962 to /data/.claude.json
+2026-02-25T05:51:08.964Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T05:51:08.965Z [DEBUG] Getting matching hook commands for PostToolUse with query: Read
+2026-02-25T05:51:08.965Z [DEBUG] Found 5 hook matchers in settings
+2026-02-25T05:51:08.965Z [DEBUG] Matched 1 unique hooks for query "Read" (1 before deduplication)
+2026-02-25T05:51:08.966Z [DEBUG] [useDeferredValue] Messages deferred by 1 (81→82)
+2026-02-25T05:51:08.988Z [DEBUG] High write ratio: blit=0, write=1815 (100.0% writes), screen=42x120
+2026-02-25T05:51:09.211Z [DEBUG] [useDeferredValue] Messages deferred by 1 (82→83)
+2026-02-25T05:51:09.234Z [DEBUG] High write ratio: blit=0, write=1738 (100.0% writes), screen=42x120
+2026-02-25T05:51:09.448Z [DEBUG] executePreToolHooks called for tool: Bash
+2026-02-25T05:51:09.449Z [DEBUG] Getting matching hook commands for PreToolUse with query: Bash
+2026-02-25T05:51:09.449Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T05:51:09.449Z [DEBUG] Matched 0 unique hooks for query "Bash" (0 before deduplication)
+2026-02-25T05:51:09.453Z [DEBUG] Spawning shell without login (-l flag skipped)
+2026-02-25T05:51:09.454Z [DEBUG] [useDeferredValue] Messages deferred by 1 (83→84)
+2026-02-25T05:51:09.478Z [DEBUG] High write ratio: blit=0, write=1810 (100.0% writes), screen=42x120
+2026-02-25T05:51:09.480Z [DEBUG] Tool search disabled for model 'claude-haiku-4-5-20251001': model does not support tool_reference blocks. This feature is only available on Claude Sonnet 4+, Opus 4+, and newer models.
+2026-02-25T05:51:09.481Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.3949.1771998669481
+2026-02-25T05:51:09.481Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T05:51:09.484Z [DEBUG] Temp file written successfully, size: 10524 bytes
+2026-02-25T05:51:09.484Z [DEBUG] Applied original permissions to temp file
+2026-02-25T05:51:09.484Z [DEBUG] Renaming /data/.claude.json.tmp.3949.1771998669481 to /data/.claude.json
+2026-02-25T05:51:09.484Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T05:51:09.484Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.55.4ad; cc_entrypoint=cli; cch=00000;
+2026-02-25T05:51:09.484Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-25T05:51:09.484Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-25T05:51:09.484Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-25T05:51:09.486Z [DEBUG] Getting matching hook commands for PostToolUse with query: Bash
+2026-02-25T05:51:09.486Z [DEBUG] Found 5 hook matchers in settings
+2026-02-25T05:51:09.486Z [DEBUG] Matched 0 unique hooks for query "Bash" (0 before deduplication)
+2026-02-25T05:51:09.631Z [DEBUG] [useDeferredValue] Messages deferred by 1 (84→85)
+2026-02-25T05:51:09.654Z [DEBUG] High write ratio: blit=0, write=1796 (100.0% writes), screen=42x120
+2026-02-25T05:51:09.756Z [DEBUG] executePreToolHooks called for tool: Bash
+2026-02-25T05:51:09.757Z [DEBUG] Getting matching hook commands for PreToolUse with query: Bash
+2026-02-25T05:51:09.757Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T05:51:09.757Z [DEBUG] Matched 0 unique hooks for query "Bash" (0 before deduplication)
+2026-02-25T05:51:09.762Z [DEBUG] [useDeferredValue] Messages deferred by 1 (85→86)
+2026-02-25T05:51:09.766Z [DEBUG] Spawning shell without login (-l flag skipped)
+2026-02-25T05:51:09.781Z [DEBUG] [useDeferredValue] Messages deferred by 1 (85→86)
+2026-02-25T05:51:09.803Z [DEBUG] High write ratio: blit=0, write=1868 (100.0% writes), screen=42x120
+2026-02-25T05:51:09.811Z [DEBUG] Tool search disabled for model 'claude-haiku-4-5-20251001': model does not support tool_reference blocks. This feature is only available on Claude Sonnet 4+, Opus 4+, and newer models.
+2026-02-25T05:51:09.812Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.3949.1771998669812
+2026-02-25T05:51:09.812Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T05:51:09.813Z [DEBUG] Temp file written successfully, size: 10524 bytes
+2026-02-25T05:51:09.813Z [DEBUG] Applied original permissions to temp file
+2026-02-25T05:51:09.813Z [DEBUG] Renaming /data/.claude.json.tmp.3949.1771998669812 to /data/.claude.json
+2026-02-25T05:51:09.814Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T05:51:09.814Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.55.4ad; cc_entrypoint=cli; cch=00000;
+2026-02-25T05:51:09.814Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-25T05:51:09.814Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-25T05:51:09.814Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-25T05:51:09.816Z [DEBUG] Getting matching hook commands for PostToolUse with query: Bash
+2026-02-25T05:51:09.816Z [DEBUG] Found 5 hook matchers in settings
+2026-02-25T05:51:09.816Z [DEBUG] Matched 0 unique hooks for query "Bash" (0 before deduplication)
+2026-02-25T05:51:09.817Z [DEBUG] autocompact: tokens=25448 threshold=167000 effectiveWindow=180000
+2026-02-25T05:51:09.818Z [DEBUG] Tool search disabled for model 'claude-haiku-4-5-20251001': model does not support tool_reference blocks. This feature is only available on Claude Sonnet 4+, Opus 4+, and newer models.
+2026-02-25T05:51:09.819Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.55.2ca; cc_entrypoint=cli; cch=00000;
+2026-02-25T05:51:09.820Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-25T05:51:09.820Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-25T05:51:09.820Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-25T05:51:09.822Z [DEBUG] [useDeferredValue] Messages deferred by 1 (86→87)
+2026-02-25T05:51:09.845Z [DEBUG] High write ratio: blit=0, write=1796 (100.0% writes), screen=42x120
+2026-02-25T05:51:09.905Z [DEBUG] Stream started - received first chunk
+2026-02-25T05:51:10.303Z [DEBUG] Stream started - received first chunk
+2026-02-25T05:51:10.429Z [DEBUG] Stream started - received first chunk
+2026-02-25T05:51:11.053Z [DEBUG] executePreToolHooks called for tool: Read
+2026-02-25T05:51:11.054Z [DEBUG] Getting matching hook commands for PreToolUse with query: Read
+2026-02-25T05:51:11.054Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T05:51:11.054Z [DEBUG] Matched 0 unique hooks for query "Read" (0 before deduplication)
+2026-02-25T05:51:11.058Z [DEBUG] [useDeferredValue] Messages deferred by 1 (87→88)
+2026-02-25T05:51:11.076Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.3949.1771998671076
+2026-02-25T05:51:11.076Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T05:51:11.078Z [DEBUG] Temp file written successfully, size: 10524 bytes
+2026-02-25T05:51:11.078Z [DEBUG] Applied original permissions to temp file
+2026-02-25T05:51:11.078Z [DEBUG] Renaming /data/.claude.json.tmp.3949.1771998671076 to /data/.claude.json
+2026-02-25T05:51:11.078Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T05:51:11.080Z [DEBUG] Getting matching hook commands for PostToolUse with query: Read
+2026-02-25T05:51:11.080Z [DEBUG] Found 5 hook matchers in settings
+2026-02-25T05:51:11.080Z [DEBUG] Matched 1 unique hooks for query "Read" (1 before deduplication)
+2026-02-25T05:51:11.086Z [DEBUG] autocompact: tokens=27460 threshold=167000 effectiveWindow=180000
+2026-02-25T05:51:11.086Z [DEBUG] Tool search disabled for model 'claude-haiku-4-5-20251001': model does not support tool_reference blocks. This feature is only available on Claude Sonnet 4+, Opus 4+, and newer models.
+2026-02-25T05:51:11.090Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.55.2ca; cc_entrypoint=cli; cch=00000;
+2026-02-25T05:51:11.090Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-25T05:51:11.090Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-25T05:51:11.090Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-25T05:51:11.094Z [DEBUG] [useDeferredValue] Messages deferred by 2 (87→89)
+2026-02-25T05:51:11.122Z [DEBUG] High write ratio: blit=0, write=1746 (100.0% writes), screen=42x120
+2026-02-25T05:51:11.759Z [DEBUG] Stream started - received first chunk
+2026-02-25T05:51:12.591Z [DEBUG] executePreToolHooks called for tool: Bash
+2026-02-25T05:51:12.592Z [DEBUG] Getting matching hook commands for PreToolUse with query: Bash
+2026-02-25T05:51:12.592Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T05:51:12.592Z [DEBUG] Matched 0 unique hooks for query "Bash" (0 before deduplication)
+2026-02-25T05:51:12.599Z [DEBUG] Spawning shell without login (-l flag skipped)
+2026-02-25T05:51:12.600Z [DEBUG] [useDeferredValue] Messages deferred by 1 (89→90)
+2026-02-25T05:51:12.626Z [DEBUG] High write ratio: blit=0, write=1831 (100.0% writes), screen=42x120
+2026-02-25T05:51:12.634Z [DEBUG] Tool search disabled for model 'claude-haiku-4-5-20251001': model does not support tool_reference blocks. This feature is only available on Claude Sonnet 4+, Opus 4+, and newer models.
+2026-02-25T05:51:12.636Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.3949.1771998672636
+2026-02-25T05:51:12.636Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T05:51:12.637Z [DEBUG] Temp file written successfully, size: 10524 bytes
+2026-02-25T05:51:12.637Z [DEBUG] Applied original permissions to temp file
+2026-02-25T05:51:12.637Z [DEBUG] Renaming /data/.claude.json.tmp.3949.1771998672636 to /data/.claude.json
+2026-02-25T05:51:12.637Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T05:51:12.638Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.55.4ad; cc_entrypoint=cli; cch=00000;
+2026-02-25T05:51:12.638Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-25T05:51:12.638Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-25T05:51:12.638Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-25T05:51:12.640Z [DEBUG] Getting matching hook commands for PostToolUse with query: Bash
+2026-02-25T05:51:12.640Z [DEBUG] Found 5 hook matchers in settings
+2026-02-25T05:51:12.640Z [DEBUG] Matched 0 unique hooks for query "Bash" (0 before deduplication)
+2026-02-25T05:51:12.804Z [DEBUG] [useDeferredValue] Messages deferred by 1 (90→91)
+2026-02-25T05:51:12.820Z [DEBUG] High write ratio: blit=0, write=1809 (100.0% writes), screen=42x120
+2026-02-25T05:51:12.978Z [DEBUG] executePreToolHooks called for tool: Bash
+2026-02-25T05:51:12.978Z [DEBUG] Getting matching hook commands for PreToolUse with query: Bash
+2026-02-25T05:51:12.978Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T05:51:12.978Z [DEBUG] Matched 0 unique hooks for query "Bash" (0 before deduplication)
+2026-02-25T05:51:12.985Z [DEBUG] Spawning shell without login (-l flag skipped)
+2026-02-25T05:51:12.986Z [DEBUG] [useDeferredValue] Messages deferred by 1 (91→92)
+2026-02-25T05:51:13.008Z [DEBUG] High write ratio: blit=0, write=1894 (100.0% writes), screen=42x120
+2026-02-25T05:51:13.016Z [DEBUG] Tool search disabled for model 'claude-haiku-4-5-20251001': model does not support tool_reference blocks. This feature is only available on Claude Sonnet 4+, Opus 4+, and newer models.
+2026-02-25T05:51:13.018Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.3949.1771998673018
+2026-02-25T05:51:13.018Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T05:51:13.020Z [DEBUG] Temp file written successfully, size: 10524 bytes
+2026-02-25T05:51:13.020Z [DEBUG] Applied original permissions to temp file
+2026-02-25T05:51:13.020Z [DEBUG] Renaming /data/.claude.json.tmp.3949.1771998673018 to /data/.claude.json
+2026-02-25T05:51:13.020Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T05:51:13.020Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.55.4ad; cc_entrypoint=cli; cch=00000;
+2026-02-25T05:51:13.021Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-25T05:51:13.021Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-25T05:51:13.021Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-25T05:51:13.023Z [DEBUG] Getting matching hook commands for PostToolUse with query: Bash
+2026-02-25T05:51:13.023Z [DEBUG] Found 5 hook matchers in settings
+2026-02-25T05:51:13.023Z [DEBUG] Matched 0 unique hooks for query "Bash" (0 before deduplication)
+2026-02-25T05:51:13.286Z [DEBUG] [useDeferredValue] Messages deferred by 1 (92→93)
+2026-02-25T05:51:13.322Z [DEBUG] High write ratio: blit=0, write=1809 (100.0% writes), screen=42x120
+2026-02-25T05:51:13.420Z [DEBUG] executePreToolHooks called for tool: Bash
+2026-02-25T05:51:13.421Z [DEBUG] Getting matching hook commands for PreToolUse with query: Bash
+2026-02-25T05:51:13.421Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T05:51:13.421Z [DEBUG] Matched 0 unique hooks for query "Bash" (0 before deduplication)
+2026-02-25T05:51:13.434Z [DEBUG] Spawning shell without login (-l flag skipped)
+2026-02-25T05:51:13.435Z [DEBUG] [useDeferredValue] Messages deferred by 1 (93→94)
+2026-02-25T05:51:13.460Z [DEBUG] High write ratio: blit=0, write=1931 (100.0% writes), screen=42x120
+2026-02-25T05:51:13.470Z [DEBUG] Stream started - received first chunk
+2026-02-25T05:51:13.475Z [DEBUG] Tool search disabled for model 'claude-haiku-4-5-20251001': model does not support tool_reference blocks. This feature is only available on Claude Sonnet 4+, Opus 4+, and newer models.
+2026-02-25T05:51:13.477Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.3949.1771998673477
+2026-02-25T05:51:13.477Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T05:51:13.479Z [DEBUG] Temp file written successfully, size: 10524 bytes
+2026-02-25T05:51:13.479Z [DEBUG] Applied original permissions to temp file
+2026-02-25T05:51:13.479Z [DEBUG] Renaming /data/.claude.json.tmp.3949.1771998673477 to /data/.claude.json
+2026-02-25T05:51:13.479Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T05:51:13.479Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.55.4ad; cc_entrypoint=cli; cch=00000;
+2026-02-25T05:51:13.480Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-25T05:51:13.480Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-25T05:51:13.480Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-25T05:51:13.481Z [DEBUG] Getting matching hook commands for PostToolUse with query: Bash
+2026-02-25T05:51:13.481Z [DEBUG] Found 5 hook matchers in settings
+2026-02-25T05:51:13.481Z [DEBUG] Matched 0 unique hooks for query "Bash" (0 before deduplication)
+2026-02-25T05:51:13.482Z [DEBUG] autocompact: tokens=29253 threshold=167000 effectiveWindow=180000
+2026-02-25T05:51:13.483Z [DEBUG] Tool search disabled for model 'claude-haiku-4-5-20251001': model does not support tool_reference blocks. This feature is only available on Claude Sonnet 4+, Opus 4+, and newer models.
+2026-02-25T05:51:13.484Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.55.2ca; cc_entrypoint=cli; cch=00000;
+2026-02-25T05:51:13.484Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-25T05:51:13.484Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-25T05:51:13.484Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-25T05:51:13.486Z [DEBUG] [useDeferredValue] Messages deferred by 1 (94→95)
+2026-02-25T05:51:13.507Z [DEBUG] High write ratio: blit=0, write=1846 (100.0% writes), screen=42x120
+2026-02-25T05:51:13.992Z [DEBUG] Stream started - received first chunk
+2026-02-25T05:51:14.432Z [DEBUG] Stream started - received first chunk
+2026-02-25T05:51:15.149Z [DEBUG] Stream started - received first chunk
+2026-02-25T05:51:15.799Z [DEBUG] executePreToolHooks called for tool: Bash
+2026-02-25T05:51:15.799Z [DEBUG] Getting matching hook commands for PreToolUse with query: Bash
+2026-02-25T05:51:15.799Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T05:51:15.799Z [DEBUG] Matched 0 unique hooks for query "Bash" (0 before deduplication)
+2026-02-25T05:51:15.801Z [DEBUG] Spawning shell without login (-l flag skipped)
+2026-02-25T05:51:15.802Z [DEBUG] [useDeferredValue] Messages deferred by 1 (95→96)
+2026-02-25T05:51:15.825Z [DEBUG] High write ratio: blit=0, write=1881 (100.0% writes), screen=42x120
+2026-02-25T05:51:15.827Z [DEBUG] Tool search disabled for model 'claude-haiku-4-5-20251001': model does not support tool_reference blocks. This feature is only available on Claude Sonnet 4+, Opus 4+, and newer models.
+2026-02-25T05:51:15.828Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.3949.1771998675828
+2026-02-25T05:51:15.828Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T05:51:15.829Z [DEBUG] Temp file written successfully, size: 10524 bytes
+2026-02-25T05:51:15.829Z [DEBUG] Applied original permissions to temp file
+2026-02-25T05:51:15.829Z [DEBUG] Renaming /data/.claude.json.tmp.3949.1771998675828 to /data/.claude.json
+2026-02-25T05:51:15.829Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T05:51:15.830Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.55.f78; cc_entrypoint=cli; cch=00000;
+2026-02-25T05:51:15.830Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-25T05:51:15.830Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-25T05:51:15.830Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-25T05:51:15.831Z [DEBUG] Getting matching hook commands for PostToolUse with query: Bash
+2026-02-25T05:51:15.831Z [DEBUG] Found 5 hook matchers in settings
+2026-02-25T05:51:15.831Z [DEBUG] Matched 0 unique hooks for query "Bash" (0 before deduplication)
+2026-02-25T05:51:16.112Z [DEBUG] [useDeferredValue] Messages deferred by 1 (96→97)
+2026-02-25T05:51:16.126Z [DEBUG] High write ratio: blit=0, write=1759 (100.0% writes), screen=42x120
+2026-02-25T05:51:16.297Z [DEBUG] Stream started - received first chunk
+2026-02-25T05:51:16.313Z [DEBUG] executePreToolHooks called for tool: Bash
+2026-02-25T05:51:16.314Z [DEBUG] Getting matching hook commands for PreToolUse with query: Bash
+2026-02-25T05:51:16.314Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T05:51:16.314Z [DEBUG] Matched 0 unique hooks for query "Bash" (0 before deduplication)
+2026-02-25T05:51:16.316Z [DEBUG] Spawning shell without login (-l flag skipped)
+2026-02-25T05:51:16.317Z [DEBUG] [useDeferredValue] Messages deferred by 1 (97→98)
+2026-02-25T05:51:16.343Z [DEBUG] High write ratio: blit=0, write=1826 (100.0% writes), screen=42x120
+2026-02-25T05:51:16.349Z [DEBUG] Tool search disabled for model 'claude-haiku-4-5-20251001': model does not support tool_reference blocks. This feature is only available on Claude Sonnet 4+, Opus 4+, and newer models.
+2026-02-25T05:51:16.350Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.3949.1771998676350
+2026-02-25T05:51:16.350Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T05:51:16.352Z [DEBUG] Temp file written successfully, size: 10524 bytes
+2026-02-25T05:51:16.352Z [DEBUG] Applied original permissions to temp file
+2026-02-25T05:51:16.352Z [DEBUG] Renaming /data/.claude.json.tmp.3949.1771998676350 to /data/.claude.json
+2026-02-25T05:51:16.352Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T05:51:16.352Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.55.737; cc_entrypoint=cli; cch=00000;
+2026-02-25T05:51:16.353Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-25T05:51:16.353Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-25T05:51:16.353Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-25T05:51:16.354Z [DEBUG] Getting matching hook commands for PostToolUse with query: Bash
+2026-02-25T05:51:16.354Z [DEBUG] Found 5 hook matchers in settings
+2026-02-25T05:51:16.354Z [DEBUG] Matched 0 unique hooks for query "Bash" (0 before deduplication)
+2026-02-25T05:51:16.356Z [DEBUG] autocompact: tokens=30398 threshold=167000 effectiveWindow=180000
+2026-02-25T05:51:16.356Z [DEBUG] Tool search disabled for model 'claude-haiku-4-5-20251001': model does not support tool_reference blocks. This feature is only available on Claude Sonnet 4+, Opus 4+, and newer models.
+2026-02-25T05:51:16.358Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.55.2ca; cc_entrypoint=cli; cch=00000;
+2026-02-25T05:51:16.359Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-25T05:51:16.359Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-25T05:51:16.359Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-25T05:51:16.361Z [DEBUG] [useDeferredValue] Messages deferred by 1 (98→99)
+2026-02-25T05:51:16.386Z [DEBUG] High write ratio: blit=0, write=1791 (100.0% writes), screen=42x120
+2026-02-25T05:51:16.821Z [DEBUG] Stream started - received first chunk
+2026-02-25T05:51:17.009Z [DEBUG] Stream started - received first chunk
+2026-02-25T05:51:17.475Z [DEBUG] executePreToolHooks called for tool: Bash
+2026-02-25T05:51:17.475Z [DEBUG] Getting matching hook commands for PreToolUse with query: Bash
+2026-02-25T05:51:17.475Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T05:51:17.475Z [DEBUG] Matched 0 unique hooks for query "Bash" (0 before deduplication)
+2026-02-25T05:51:17.477Z [DEBUG] Spawning shell without login (-l flag skipped)
+2026-02-25T05:51:17.478Z [DEBUG] [useDeferredValue] Messages deferred by 1 (99→100)
+2026-02-25T05:51:17.496Z [DEBUG] Tool search disabled for model 'claude-haiku-4-5-20251001': model does not support tool_reference blocks. This feature is only available on Claude Sonnet 4+, Opus 4+, and newer models.
+2026-02-25T05:51:17.497Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.3949.1771998677497
+2026-02-25T05:51:17.497Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T05:51:17.498Z [DEBUG] Temp file written successfully, size: 10524 bytes
+2026-02-25T05:51:17.498Z [DEBUG] Applied original permissions to temp file
+2026-02-25T05:51:17.498Z [DEBUG] Renaming /data/.claude.json.tmp.3949.1771998677497 to /data/.claude.json
+2026-02-25T05:51:17.498Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T05:51:17.499Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.55.790; cc_entrypoint=cli; cch=00000;
+2026-02-25T05:51:17.499Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-25T05:51:17.499Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-25T05:51:17.499Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-25T05:51:17.500Z [DEBUG] Getting matching hook commands for PostToolUse with query: Bash
+2026-02-25T05:51:17.500Z [DEBUG] Found 5 hook matchers in settings
+2026-02-25T05:51:17.500Z [DEBUG] Matched 0 unique hooks for query "Bash" (0 before deduplication)
+2026-02-25T05:51:17.506Z [DEBUG] High write ratio: blit=0, write=1815 (100.0% writes), screen=42x120
+2026-02-25T05:51:17.574Z [DEBUG] [useDeferredValue] Messages deferred by 1 (100→101)
+2026-02-25T05:51:17.596Z [DEBUG] High write ratio: blit=0, write=1748 (100.0% writes), screen=42x120
+2026-02-25T05:51:17.750Z [DEBUG] executePreToolHooks called for tool: Bash
+2026-02-25T05:51:17.750Z [DEBUG] Getting matching hook commands for PreToolUse with query: Bash
+2026-02-25T05:51:17.750Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T05:51:17.750Z [DEBUG] Matched 0 unique hooks for query "Bash" (0 before deduplication)
+2026-02-25T05:51:17.752Z [DEBUG] Spawning shell without login (-l flag skipped)
+2026-02-25T05:51:17.753Z [DEBUG] [useDeferredValue] Messages deferred by 1 (101→102)
+2026-02-25T05:51:17.777Z [DEBUG] High write ratio: blit=0, write=1782 (100.0% writes), screen=42x120
+2026-02-25T05:51:17.785Z [DEBUG] Tool search disabled for model 'claude-haiku-4-5-20251001': model does not support tool_reference blocks. This feature is only available on Claude Sonnet 4+, Opus 4+, and newer models.
+2026-02-25T05:51:17.786Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.3949.1771998677786
+2026-02-25T05:51:17.786Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T05:51:17.787Z [DEBUG] Temp file written successfully, size: 10524 bytes
+2026-02-25T05:51:17.788Z [DEBUG] Applied original permissions to temp file
+2026-02-25T05:51:17.788Z [DEBUG] Renaming /data/.claude.json.tmp.3949.1771998677786 to /data/.claude.json
+2026-02-25T05:51:17.788Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T05:51:17.788Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.55.f78; cc_entrypoint=cli; cch=00000;
+2026-02-25T05:51:17.788Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-25T05:51:17.788Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-25T05:51:17.789Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-25T05:51:17.790Z [DEBUG] Getting matching hook commands for PostToolUse with query: Bash
+2026-02-25T05:51:17.790Z [DEBUG] Found 5 hook matchers in settings
+2026-02-25T05:51:17.790Z [DEBUG] Matched 0 unique hooks for query "Bash" (0 before deduplication)
+2026-02-25T05:51:17.928Z [DEBUG] [useDeferredValue] Messages deferred by 1 (102→103)
+2026-02-25T05:51:17.950Z [DEBUG] High write ratio: blit=0, write=1758 (100.0% writes), screen=42x120
+2026-02-25T05:51:17.989Z [DEBUG] Stream started - received first chunk
+2026-02-25T05:51:18.027Z [DEBUG] executePreToolHooks called for tool: Bash
+2026-02-25T05:51:18.027Z [DEBUG] Getting matching hook commands for PreToolUse with query: Bash
+2026-02-25T05:51:18.027Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T05:51:18.027Z [DEBUG] Matched 0 unique hooks for query "Bash" (0 before deduplication)
+2026-02-25T05:51:18.030Z [DEBUG] Spawning shell without login (-l flag skipped)
+2026-02-25T05:51:18.031Z [DEBUG] [useDeferredValue] Messages deferred by 1 (103→104)
+2026-02-25T05:51:18.048Z [DEBUG] [useDeferredValue] Messages deferred by 1 (103→104)
+2026-02-25T05:51:18.052Z [DEBUG] Tool search disabled for model 'claude-haiku-4-5-20251001': model does not support tool_reference blocks. This feature is only available on Claude Sonnet 4+, Opus 4+, and newer models.
+2026-02-25T05:51:18.053Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.3949.1771998678053
+2026-02-25T05:51:18.053Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T05:51:18.055Z [DEBUG] Temp file written successfully, size: 10524 bytes
+2026-02-25T05:51:18.055Z [DEBUG] Applied original permissions to temp file
+2026-02-25T05:51:18.055Z [DEBUG] Renaming /data/.claude.json.tmp.3949.1771998678053 to /data/.claude.json
+2026-02-25T05:51:18.055Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T05:51:18.055Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.55.f78; cc_entrypoint=cli; cch=00000;
+2026-02-25T05:51:18.055Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-25T05:51:18.055Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-25T05:51:18.055Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-25T05:51:18.057Z [DEBUG] Getting matching hook commands for PostToolUse with query: Bash
+2026-02-25T05:51:18.057Z [DEBUG] Found 5 hook matchers in settings
+2026-02-25T05:51:18.057Z [DEBUG] Matched 0 unique hooks for query "Bash" (0 before deduplication)
+2026-02-25T05:51:18.058Z [DEBUG] autocompact: tokens=31011 threshold=167000 effectiveWindow=180000
+2026-02-25T05:51:18.058Z [DEBUG] Tool search disabled for model 'claude-haiku-4-5-20251001': model does not support tool_reference blocks. This feature is only available on Claude Sonnet 4+, Opus 4+, and newer models.
+2026-02-25T05:51:18.060Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.55.2ca; cc_entrypoint=cli; cch=00000;
+2026-02-25T05:51:18.060Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-25T05:51:18.060Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-25T05:51:18.060Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-25T05:51:18.062Z [DEBUG] [useDeferredValue] Messages deferred by 2 (103→105)
+2026-02-25T05:51:18.092Z [DEBUG] High write ratio: blit=0, write=1775 (100.0% writes), screen=42x120
+2026-02-25T05:51:18.273Z [DEBUG] Stream started - received first chunk
+2026-02-25T05:51:18.484Z [DEBUG] Stream started - received first chunk
+2026-02-25T05:51:18.593Z [DEBUG] Stream started - received first chunk
+2026-02-25T05:51:19.337Z [DEBUG] executePreToolHooks called for tool: Read
+2026-02-25T05:51:19.337Z [DEBUG] Getting matching hook commands for PreToolUse with query: Read
+2026-02-25T05:51:19.337Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T05:51:19.337Z [DEBUG] Matched 0 unique hooks for query "Read" (0 before deduplication)
+2026-02-25T05:51:19.339Z [DEBUG] [useDeferredValue] Messages deferred by 1 (105→106)
+2026-02-25T05:51:19.344Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.3949.1771998679344
+2026-02-25T05:51:19.344Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T05:51:19.347Z [DEBUG] Temp file written successfully, size: 10524 bytes
+2026-02-25T05:51:19.347Z [DEBUG] Applied original permissions to temp file
+2026-02-25T05:51:19.347Z [DEBUG] Renaming /data/.claude.json.tmp.3949.1771998679344 to /data/.claude.json
+2026-02-25T05:51:19.347Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T05:51:19.348Z [DEBUG] Getting matching hook commands for PostToolUse with query: Read
+2026-02-25T05:51:19.348Z [DEBUG] Found 5 hook matchers in settings
+2026-02-25T05:51:19.348Z [DEBUG] Matched 1 unique hooks for query "Read" (1 before deduplication)
+2026-02-25T05:51:19.349Z [DEBUG] [useDeferredValue] Messages deferred by 1 (105→106)
+2026-02-25T05:51:19.387Z [DEBUG] High write ratio: blit=0, write=1801 (100.0% writes), screen=42x120
+2026-02-25T05:51:19.531Z [DEBUG] [useDeferredValue] Messages deferred by 1 (106→107)
+2026-02-25T05:51:19.562Z [DEBUG] High write ratio: blit=0, write=1750 (100.0% writes), screen=42x120
+2026-02-25T05:51:19.609Z [DEBUG] executePreToolHooks called for tool: Read
+2026-02-25T05:51:19.609Z [DEBUG] Getting matching hook commands for PreToolUse with query: Read
+2026-02-25T05:51:19.609Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T05:51:19.609Z [DEBUG] Matched 0 unique hooks for query "Read" (0 before deduplication)
+2026-02-25T05:51:19.611Z [DEBUG] [useDeferredValue] Messages deferred by 1 (107→108)
+2026-02-25T05:51:19.624Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.3949.1771998679624
+2026-02-25T05:51:19.624Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T05:51:19.626Z [DEBUG] Temp file written successfully, size: 10524 bytes
+2026-02-25T05:51:19.626Z [DEBUG] Applied original permissions to temp file
+2026-02-25T05:51:19.626Z [DEBUG] Renaming /data/.claude.json.tmp.3949.1771998679624 to /data/.claude.json
+2026-02-25T05:51:19.626Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T05:51:19.627Z [DEBUG] Getting matching hook commands for PostToolUse with query: Read
+2026-02-25T05:51:19.627Z [DEBUG] Found 5 hook matchers in settings
+2026-02-25T05:51:19.627Z [DEBUG] Matched 1 unique hooks for query "Read" (1 before deduplication)
+2026-02-25T05:51:19.630Z [DEBUG] autocompact: tokens=31718 threshold=167000 effectiveWindow=180000
+2026-02-25T05:51:19.630Z [DEBUG] Tool search disabled for model 'claude-haiku-4-5-20251001': model does not support tool_reference blocks. This feature is only available on Claude Sonnet 4+, Opus 4+, and newer models.
+2026-02-25T05:51:19.632Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.55.2ca; cc_entrypoint=cli; cch=00000;
+2026-02-25T05:51:19.632Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-25T05:51:19.632Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-25T05:51:19.632Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-25T05:51:19.637Z [DEBUG] [useDeferredValue] Messages deferred by 2 (107→109)
+2026-02-25T05:51:19.659Z [DEBUG] High write ratio: blit=0, write=1750 (100.0% writes), screen=42x120
+2026-02-25T05:51:20.289Z [DEBUG] Stream started - received first chunk
+2026-02-25T05:51:44.183Z [DEBUG] Getting matching hook commands for SubagentStop with query: Explore
+2026-02-25T05:51:44.183Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T05:51:44.183Z [DEBUG] Matched 0 unique hooks for query "Explore" (0 before deduplication)
+2026-02-25T05:51:44.185Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.3949.1771998704185
+2026-02-25T05:51:44.185Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T05:51:44.187Z [DEBUG] Temp file written successfully, size: 10524 bytes
+2026-02-25T05:51:44.187Z [DEBUG] Applied original permissions to temp file
+2026-02-25T05:51:44.187Z [DEBUG] Renaming /data/.claude.json.tmp.3949.1771998704185 to /data/.claude.json
+2026-02-25T05:51:44.187Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T05:51:44.189Z [DEBUG] Getting matching hook commands for PostToolUse with query: Task
+2026-02-25T05:51:44.189Z [DEBUG] Found 5 hook matchers in settings
+2026-02-25T05:51:44.189Z [DEBUG] Matched 0 unique hooks for query "Task" (0 before deduplication)
+2026-02-25T05:51:44.190Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-02-25T05:51:44.190Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-02-25T05:51:44.190Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-02-25T05:51:44.190Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-02-25T05:51:44.192Z [DEBUG] autocompact: tokens=54867 threshold=167000 effectiveWindow=180000
+2026-02-25T05:51:44.192Z [DEBUG] Tool search disabled via experiment (tengu_tst_kx7): below threshold, deferred tools present [source: query]
+2026-02-25T05:51:44.197Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.3949.1771998704197
+2026-02-25T05:51:44.197Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T05:51:44.198Z [DEBUG] Temp file written successfully, size: 10524 bytes
+2026-02-25T05:51:44.198Z [DEBUG] Applied original permissions to temp file
+2026-02-25T05:51:44.198Z [DEBUG] Renaming /data/.claude.json.tmp.3949.1771998704197 to /data/.claude.json
+2026-02-25T05:51:44.198Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T05:51:44.199Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.55.254; cc_entrypoint=cli; cch=00000;
+2026-02-25T05:51:44.200Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-25T05:51:44.200Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-25T05:51:44.200Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-25T05:51:44.204Z [DEBUG] [useDeferredValue] Messages deferred by 2 (109→111)
+2026-02-25T05:51:44.217Z [DEBUG] High write ratio: blit=0, write=1658 (100.0% writes), screen=37x120
+2026-02-25T05:51:44.217Z [DEBUG] Full reset (scrollback changes): scrollbackRows=13, firstChangeY=6
+  prev: "│                       ▐▛███▜▌                      │ 15m ago  You are fixing issues from a code review on PR #3. Fi… │"
+  next: "│                       ▐▛███▜▌                      │ 16m ago  You are fixing issues from a code review on PR #3. Fi… │"
+2026-02-25T05:51:44.240Z [DEBUG] High write ratio: blit=0, write=1723 (100.0% writes), screen=39x120
+2026-02-25T05:51:45.957Z [DEBUG] Stream started - received first chunk
+2026-02-25T05:51:48.128Z [DEBUG] [useDeferredValue] Messages deferred by 1 (111→112)
+2026-02-25T05:51:48.156Z [DEBUG] High write ratio: blit=0, write=1723 (100.0% writes), screen=39x120
+2026-02-25T05:51:48.156Z [DEBUG] Full reset (scrollback changes): scrollbackRows=10, firstChangeY=7
+  prev: "│                      ▝▜█████▛▘                     │ 43m ago  You are on branch feature/MNY-7-multi-tenancy-auth. D… │"
+  next: "│                      ▝▜█████▛▘                     │ 44m ago  You are on branch feature/MNY-7-multi-tenancy-auth. D… │"
+2026-02-25T05:51:49.190Z [DEBUG] [useDeferredValue] Messages deferred by 1 (112→113)
+2026-02-25T05:51:49.195Z [DEBUG] [useDeferredValue] Messages deferred by 1 (112→113)
+2026-02-25T05:51:49.203Z [DEBUG] [useDeferredValue] Messages deferred by 1 (112→113)
+2026-02-25T05:51:49.215Z [DEBUG] High write ratio: blit=0, write=1758 (100.0% writes), screen=41x120
+2026-02-25T05:51:49.227Z [DEBUG] High write ratio: blit=0, write=1917 (100.0% writes), screen=44x120
+2026-02-25T05:51:49.730Z [DEBUG] executePreToolHooks called for tool: Read
+2026-02-25T05:51:49.731Z [DEBUG] Getting matching hook commands for PreToolUse with query: Read
+2026-02-25T05:51:49.731Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T05:51:49.731Z [DEBUG] Matched 0 unique hooks for query "Read" (0 before deduplication)
+2026-02-25T05:51:49.733Z [DEBUG] [useDeferredValue] Messages deferred by 1 (113→114)
+2026-02-25T05:51:49.742Z [DEBUG] High write ratio: blit=0, write=1882 (100.0% writes), screen=42x120
+2026-02-25T05:51:49.751Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.3949.1771998709751
+2026-02-25T05:51:49.751Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T05:51:49.752Z [DEBUG] Temp file written successfully, size: 10524 bytes
+2026-02-25T05:51:49.752Z [DEBUG] Applied original permissions to temp file
+2026-02-25T05:51:49.752Z [DEBUG] Renaming /data/.claude.json.tmp.3949.1771998709751 to /data/.claude.json
+2026-02-25T05:51:49.752Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T05:51:49.754Z [DEBUG] Getting matching hook commands for PostToolUse with query: Read
+2026-02-25T05:51:49.754Z [DEBUG] Found 5 hook matchers in settings
+2026-02-25T05:51:49.754Z [DEBUG] Matched 1 unique hooks for query "Read" (1 before deduplication)
+2026-02-25T05:51:49.756Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-02-25T05:51:49.756Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-02-25T05:51:49.756Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-02-25T05:51:49.756Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-02-25T05:51:49.757Z [DEBUG] autocompact: tokens=57585 threshold=167000 effectiveWindow=180000
+2026-02-25T05:51:49.758Z [DEBUG] Tool search disabled via experiment (tengu_tst_kx7): below threshold, deferred tools present [source: query]
+2026-02-25T05:51:49.760Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.3949.1771998709760
+2026-02-25T05:51:49.761Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T05:51:49.762Z [DEBUG] Temp file written successfully, size: 10524 bytes
+2026-02-25T05:51:49.762Z [DEBUG] Applied original permissions to temp file
+2026-02-25T05:51:49.762Z [DEBUG] Renaming /data/.claude.json.tmp.3949.1771998709760 to /data/.claude.json
+2026-02-25T05:51:49.762Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T05:51:49.763Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.55.254; cc_entrypoint=cli; cch=00000;
+2026-02-25T05:51:49.763Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-25T05:51:49.763Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-25T05:51:49.764Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-25T05:51:49.767Z [DEBUG] [useDeferredValue] Messages deferred by 4 (113→117)
+2026-02-25T05:51:49.776Z [DEBUG] High write ratio: blit=0, write=1882 (100.0% writes), screen=42x120
+2026-02-25T05:51:49.799Z [DEBUG] High write ratio: blit=0, write=1931 (100.0% writes), screen=45x120
+2026-02-25T05:51:51.750Z [DEBUG] Stream started - received first chunk
+2026-02-25T05:51:58.670Z [DEBUG] [useDeferredValue] Messages deferred by 1 (117→118)
+2026-02-25T05:51:58.688Z [DEBUG] High write ratio: blit=0, write=1931 (100.0% writes), screen=45x120
+2026-02-25T05:51:59.339Z [DEBUG] [useDeferredValue] Messages deferred by 1 (118→119)
+2026-02-25T05:51:59.344Z [DEBUG] [useDeferredValue] Messages deferred by 1 (118→119)
+2026-02-25T05:51:59.363Z [DEBUG] High write ratio: blit=0, write=2122 (100.0% writes), screen=47x120
+2026-02-25T05:52:04.661Z [DEBUG] executePreToolHooks called for tool: AskUserQuestion
+2026-02-25T05:52:04.661Z [DEBUG] Getting matching hook commands for PreToolUse with query: AskUserQuestion
+2026-02-25T05:52:04.661Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T05:52:04.661Z [DEBUG] Matched 0 unique hooks for query "AskUserQuestion" (0 before deduplication)
+2026-02-25T05:52:04.662Z [DEBUG] executePermissionRequestHooks called for tool: AskUserQuestion
+2026-02-25T05:52:04.662Z [DEBUG] Getting matching hook commands for PermissionRequest with query: AskUserQuestion
+2026-02-25T05:52:04.662Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T05:52:04.662Z [DEBUG] Matched 0 unique hooks for query "AskUserQuestion" (0 before deduplication)
+2026-02-25T05:52:04.663Z [DEBUG] [useDeferredValue] Messages deferred by 1 (119→120)
+2026-02-25T05:52:04.677Z [DEBUG] High write ratio: blit=0, write=2680 (100.0% writes), screen=58x120
+2026-02-25T05:52:04.681Z [DEBUG] [useDeferredValue] Messages deferred by 1 (119→120)
+2026-02-25T05:52:04.693Z [DEBUG] [useDeferredValue] Messages deferred by 1 (119→120)
+2026-02-25T05:52:04.705Z [DEBUG] High write ratio: blit=0, write=2680 (100.0% writes), screen=58x120
+2026-02-25T05:52:04.725Z [DEBUG] High write ratio: blit=0, write=2680 (100.0% writes), screen=58x120
+2026-02-25T05:52:10.682Z [DEBUG] Getting matching hook commands for Notification with query: permission_prompt
+2026-02-25T05:52:10.682Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T05:52:10.682Z [DEBUG] Matched 0 unique hooks for query "permission_prompt" (0 before deduplication)
+2026-02-25T05:55:44.496Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.3949.1771998944496
+2026-02-25T05:55:44.496Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T05:55:44.497Z [DEBUG] Temp file written successfully, size: 10613 bytes
+2026-02-25T05:55:44.497Z [DEBUG] Applied original permissions to temp file
+2026-02-25T05:55:44.497Z [DEBUG] Renaming /data/.claude.json.tmp.3949.1771998944496 to /data/.claude.json
+2026-02-25T05:55:44.497Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T05:55:44.499Z [DEBUG] Getting matching hook commands for PostToolUse with query: AskUserQuestion
+2026-02-25T05:55:44.499Z [DEBUG] Found 5 hook matchers in settings
+2026-02-25T05:55:44.499Z [DEBUG] Matched 0 unique hooks for query "AskUserQuestion" (0 before deduplication)
+2026-02-25T05:55:44.501Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-02-25T05:55:44.501Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-02-25T05:55:44.501Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-02-25T05:55:44.501Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-02-25T05:55:44.502Z [DEBUG] autocompact: tokens=59220 threshold=167000 effectiveWindow=180000
+2026-02-25T05:55:44.503Z [DEBUG] Tool search disabled via experiment (tengu_tst_kx7): below threshold, deferred tools present [source: query]
+2026-02-25T05:55:44.508Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.3949.1771998944508
+2026-02-25T05:55:44.508Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T05:55:44.510Z [DEBUG] Temp file written successfully, size: 10613 bytes
+2026-02-25T05:55:44.510Z [DEBUG] Applied original permissions to temp file
+2026-02-25T05:55:44.510Z [DEBUG] Renaming /data/.claude.json.tmp.3949.1771998944508 to /data/.claude.json
+2026-02-25T05:55:44.510Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T05:55:44.511Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.55.254; cc_entrypoint=cli; cch=00000;
+2026-02-25T05:55:44.512Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-25T05:55:44.512Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-25T05:55:44.513Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-25T05:55:44.516Z [DEBUG] [useDeferredValue] Messages deferred by 1 (120→121)
+2026-02-25T05:55:44.534Z [DEBUG] High write ratio: blit=0, write=2100 (100.0% writes), screen=47x120
+2026-02-25T05:55:44.534Z [DEBUG] Full reset (scrollback changes): scrollbackRows=29, firstChangeY=6
+  prev: "│                       ▐▛███▜▌                      │ 16m ago  You are fixing issues from a code review on PR #3. Fi… │"
+  next: "│                       ▐▛███▜▌                      │ 20m ago  You are fixing issues from a code review on PR #3. Fi… │"
+2026-02-25T05:55:44.556Z [DEBUG] [useDeferredValue] Messages deferred by 1 (120→121)
+2026-02-25T05:55:44.565Z [DEBUG] AutoUpdaterWrapper: Installation type: native
+2026-02-25T05:55:44.603Z [DEBUG] High write ratio: blit=0, write=2274 (100.0% writes), screen=51x120
+2026-02-25T05:55:45.361Z [DEBUG] Checking for native installer update to version 2.1.55
+2026-02-25T05:55:45.362Z [DEBUG] Found 2.1.55 at /data/.local/bin/claude, skipping install
+2026-02-25T05:55:46.434Z [DEBUG] Stream started - received first chunk
+2026-02-25T05:55:47.773Z [DEBUG] [useDeferredValue] Messages deferred by 1 (121→122)
+2026-02-25T05:55:47.807Z [DEBUG] High write ratio: blit=0, write=2265 (100.0% writes), screen=51x120
+2026-02-25T05:55:47.808Z [DEBUG] Full reset (scrollback changes): scrollbackRows=22, firstChangeY=7
+  prev: "│                      ▝▜█████▛▘                     │ 47m ago  You are on branch feature/MNY-7-multi-tenancy-auth. D… │"
+  next: "│                      ▝▜█████▛▘                     │ 48m ago  You are on branch feature/MNY-7-multi-tenancy-auth. D… │"
+2026-02-25T05:55:48.510Z [DEBUG] [useDeferredValue] Messages deferred by 1 (122→123)
+2026-02-25T05:55:48.522Z [DEBUG] High write ratio: blit=0, write=2271 (100.0% writes), screen=51x120
+2026-02-25T05:55:48.539Z [DEBUG] High write ratio: blit=0, write=2373 (100.0% writes), screen=53x120
+2026-02-25T05:55:49.310Z [DEBUG] executePreToolHooks called for tool: Bash
+2026-02-25T05:55:49.311Z [DEBUG] Getting matching hook commands for PreToolUse with query: Bash
+2026-02-25T05:55:49.311Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T05:55:49.311Z [DEBUG] Matched 0 unique hooks for query "Bash" (0 before deduplication)
+2026-02-25T05:55:49.315Z [DEBUG] Spawning shell without login (-l flag skipped)
+2026-02-25T05:55:49.316Z [DEBUG] [useDeferredValue] Messages deferred by 1 (123→124)
+2026-02-25T05:55:49.327Z [DEBUG] High write ratio: blit=0, write=2373 (100.0% writes), screen=53x120
+2026-02-25T05:55:49.352Z [DEBUG] Tool search disabled for model 'claude-haiku-4-5-20251001': model does not support tool_reference blocks. This feature is only available on Claude Sonnet 4+, Opus 4+, and newer models.
+2026-02-25T05:55:49.353Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.3949.1771998949353
+2026-02-25T05:55:49.353Z [DEBUG] Preserving file permissions: 100600
+2026-02-25T05:55:49.355Z [DEBUG] Temp file written successfully, size: 10613 bytes
+2026-02-25T05:55:49.355Z [DEBUG] Applied original permissions to temp file
+2026-02-25T05:55:49.355Z [DEBUG] Renaming /data/.claude.json.tmp.3949.1771998949353 to /data/.claude.json
+2026-02-25T05:55:49.355Z [DEBUG] File /data/.claude.json written atomically
+2026-02-25T05:55:49.355Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.55.304; cc_entrypoint=cli; cch=00000;
+2026-02-25T05:55:49.356Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-25T05:55:49.356Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-25T05:55:49.356Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-25T05:55:49.357Z [DEBUG] Getting matching hook commands for PostToolUse with query: Bash
+2026-02-25T05:55:49.357Z [DEBUG] Found 5 hook matchers in settings
+2026-02-25T05:55:49.357Z [DEBUG] Matched 0 unique hooks for query "Bash" (0 before deduplication)
+2026-02-25T05:55:49.365Z [DEBUG] High write ratio: blit=0, write=2451 (100.0% writes), screen=56x120
+2026-02-25T05:55:50.165Z [DEBUG] Stream started - received first chunk
+2026-02-25T05:55:50.366Z [DEBUG] [useDeferredValue] Messages deferred by 1 (124→125)
+2026-02-25T05:55:50.376Z [DEBUG] High write ratio: blit=0, write=2451 (100.0% writes), screen=56x120
+2026-02-25T05:55:50.378Z [DEBUG] [useDeferredValue] Messages deferred by 1 (124→125)
+2026-02-25T05:55:50.397Z [DEBUG] High write ratio: blit=0, write=2451 (100.0% writes), screen=56x120
+2026-02-25T05:55:50.880Z [DEBUG] executePreToolHooks called for tool: Bash
+2026-02-25T05:55:50.881Z [DEBUG] Getting matching hook commands for PreToolUse with query: Bash
+2026-02-25T05:55:50.881Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T05:55:50.881Z [DEBUG] Matched 0 unique hooks for query "Bash" (0 before deduplication)
+2026-02-25T05:55:50.883Z [DEBUG] Permission suggestions for Bash: []
+2026-02-25T05:55:50.883Z [DEBUG] executePermissionRequestHooks called for tool: Bash
+2026-02-25T05:55:50.884Z [DEBUG] Getting matching hook commands for PermissionRequest with query: Bash
+2026-02-25T05:55:50.884Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T05:55:50.884Z [DEBUG] Matched 0 unique hooks for query "Bash" (0 before deduplication)
+2026-02-25T05:55:50.885Z [DEBUG] [useDeferredValue] Messages deferred by 1 (125→126)
+2026-02-25T05:55:50.898Z [DEBUG] High write ratio: blit=0, write=2615 (100.0% writes), screen=64x120
+2026-02-25T05:55:50.901Z [DEBUG] [useDeferredValue] Messages deferred by 1 (125→126)
+2026-02-25T05:55:50.915Z [DEBUG] [useDeferredValue] Messages deferred by 1 (125→126)
+2026-02-25T05:55:50.957Z [DEBUG] High write ratio: blit=0, write=2640 (100.0% writes), screen=64x120
+2026-02-25T05:55:51.421Z [DEBUG] [useDeferredValue] Messages deferred by 1 (126→127)
+2026-02-25T05:55:51.439Z [DEBUG] High write ratio: blit=0, write=2620 (100.0% writes), screen=64x120
+2026-02-25T05:55:51.461Z [DEBUG] High write ratio: blit=0, write=2620 (100.0% writes), screen=64x120
+2026-02-25T05:55:56.904Z [DEBUG] Getting matching hook commands for Notification with query: permission_prompt
+2026-02-25T05:55:56.904Z [DEBUG] Found 0 hook matchers in settings
+2026-02-25T05:55:56.904Z [DEBUG] Matched 0 unique hooks for query "permission_prompt" (0 before deduplication)
