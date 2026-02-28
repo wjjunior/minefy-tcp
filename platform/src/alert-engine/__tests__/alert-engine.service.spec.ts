@@ -30,10 +30,10 @@ jest.mock('ioredis', () => {
 
 describe('AlertEngineService', () => {
   let service: AlertEngineService;
-  let alertRuleRepo: any;
-  let alertEventRepo: any;
-  let dataSourceMock: any;
-  let queueMock: any;
+  let alertRuleRepo: { createQueryBuilder: jest.Mock; find: jest.Mock };
+  let alertEventRepo: { create: jest.Mock; save: jest.Mock };
+  let dataSourceMock: { query: jest.Mock };
+  let queueMock: { add: jest.Mock };
 
   const mockSpeedRule: Partial<AlertRule> = {
     id: 1,
@@ -111,8 +111,8 @@ describe('AlertEngineService', () => {
         {
           provide: ConfigService,
           useValue: {
-            get: jest.fn().mockImplementation((key: string, defaultValue?: any) => {
-              const config: Record<string, any> = {
+            get: jest.fn().mockImplementation((key: string, defaultValue?: unknown) => {
+              const config: Record<string, unknown> = {
                 REDIS_HOST: 'localhost',
                 REDIS_PORT: 6379,
                 REDIS_PASSWORD: undefined,

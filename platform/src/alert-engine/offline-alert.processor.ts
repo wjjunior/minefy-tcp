@@ -23,6 +23,12 @@ interface VehicleDevice {
   operationId: number;
 }
 
+interface VehicleQueryResult {
+  vehicle_id: number;
+  device_id: number;
+  operation_id: number;
+}
+
 export const OFFLINE_ALERT_QUEUE = 'offline-alert';
 
 @Processor(OFFLINE_ALERT_QUEUE)
@@ -228,7 +234,7 @@ export class OfflineAlertProcessor {
            WHERE v.id = ANY($1) AND v.operation_id = $2 AND v.current_device_id IS NOT NULL`,
           [rule.vehicleIds, rule.operationId],
         );
-        return result.map((r: any) => ({
+        return result.map((r: VehicleQueryResult) => ({
           vehicleId: r.vehicle_id,
           deviceId: r.device_id,
           operationId: r.operation_id,
@@ -242,7 +248,7 @@ export class OfflineAlertProcessor {
          WHERE v.operation_id = $1 AND v.current_device_id IS NOT NULL`,
         [rule.operationId],
       );
-      return result.map((r: any) => ({
+      return result.map((r: VehicleQueryResult) => ({
         vehicleId: r.vehicle_id,
         deviceId: r.device_id,
         operationId: r.operation_id,

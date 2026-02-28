@@ -2,17 +2,18 @@ import { FuelDropEvaluator } from '../../evaluators/fuel-drop.evaluator';
 import { AlertRuleType } from '../../../entities/alert-rule.entity';
 import { AlertRule } from '../../../entities/alert-rule.entity';
 import { EvaluationContext } from '../../evaluators/base.evaluator';
+import type Redis from 'ioredis';
 
 describe('FuelDropEvaluator', () => {
   let evaluator: FuelDropEvaluator;
-  let mockRedis: any;
+  let mockRedis: jest.Mocked<Pick<Redis, 'get' | 'setex'>>;
 
   beforeEach(() => {
     mockRedis = {
       get: jest.fn(),
       setex: jest.fn(),
-    };
-    evaluator = new FuelDropEvaluator(mockRedis);
+    } as jest.Mocked<Pick<Redis, 'get' | 'setex'>>;
+    evaluator = new FuelDropEvaluator(mockRedis as unknown as Redis);
   });
 
   it('should have type FUEL_DROP', () => {
