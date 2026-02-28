@@ -17,18 +17,13 @@ import { PermissionGuard, RequirePermissions } from '../operations/guards/permis
 import { Permission } from '../common/rbac/permissions';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { JwtPayload } from '../auth/jwt.strategy';
+import { Loaders, DataloaderContext } from '../graphql/loaders';
 import { Device as DeviceEntity } from '../entities/device.entity';
-import { Vehicle as VehicleEntity } from '../entities/vehicle.entity';
-import { Telemetry as TelemetryEntity } from '../entities/telemetry.entity';
-import { Tenant as TenantEntity } from '../entities/tenant.entity';
 
 @Resolver(() => Device)
 export class DevicesResolver {
   constructor(
     private readonly devicesService: DevicesService,
-    @InjectRepository(VehicleEntity) private readonly vehicleRepo: Repository<VehicleEntity>,
-    @InjectRepository(TelemetryEntity) private readonly telemetryRepo: Repository<TelemetryEntity>,
-    @InjectRepository(TenantEntity) private readonly tenantRepo: Repository<TenantEntity>,
   ) {}
 
   // ==================== QUERIES ====================
@@ -99,34 +94,36 @@ export class DevicesResolver {
     @Args('id', { type: () => ID }) id: number,
     @CurrentUser() user: JwtPayload,
   ): Promise<boolean> {
-    return this.devicesService.delete(id, user);
+    return this.devicesService.softDelete(id, user);
   }
 
-  // ==================== FIELD RESOLVERS ====================
+  // ==================== FIELD RESOLVERS (com DataLoader) ====================
 
   @ResolveField(() => Vehicle, { nullable: true })
-  async vehicle(@Parent() device: DeviceEntity): Promise<VehicleEntity | null> {
-    // Find vehicle where this device is the current device
-    return this.vehicleRepo.findOne({
-      where: { currentDeviceId: device.id },
-      select: ['id', 'plate', 'model', 'year', 'type', 'status'],
-    });
+  async vehicle(
+    @Parent() device: DeviceEntity,
+    @Loaders() loaders: DataloaderContext,
+  ): Promise<Vehicle | null> {
+    return loaders.vehicleByDeviceId.load(device.id);
   }
 
   @ResolveField(() => Telemetry, { nullable: true })
-  async latestTelemetry(@Parent() device: DeviceEntity): Promise<TelemetryEntity | null> {
-    return this.devicesService.getLatestTelemetry(device.id);
+  async latestTelemetry(
+    @Parent() device: DeviceEntity,
+    @Loaders() loaders: DataloaderContext,
+  ): Promise<Telemetry | null> {
+    return loaders.latestTelemetryByDeviceId.load(device.id);
   }
 
   @ResolveField(() => Tenant, { nullable: true })
-  async tenant(@Parent() device: DeviceEntity): Promise<TenantEntity | null> {
+  async tenant(
+    @Parent() device: DeviceEntity,
+    @Loaders() loaders: DataloaderContext,
+  ): Promise<Tenant | null> {
     if (!device.tenantId) {
       return null;
     }
-    return this.tenantRepo.findOne({
-      where: { id: device.tenantId },
-      select: ['id', 'name', 'cnpj', 'email'],
-    });
+    return loaders.tenantById.load(device.tenantId);
   }
 
   // ==================== HELPER METHODS ====================

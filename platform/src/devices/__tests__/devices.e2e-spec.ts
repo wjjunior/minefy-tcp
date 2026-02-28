@@ -155,10 +155,10 @@ describe('Devices GraphQL (e2e)', () => {
     });
   });
 
-  describe('devicesByVehicle query', () => {
+  describe('deviceByVehicle query', () => {
     const query = `
       query($vehicleId: ID!) {
-        devicesByVehicle(vehicleId: $vehicleId) {
+        deviceByVehicle(vehicleId: $vehicleId) {
           id
           imei
           registrationStatus
@@ -177,8 +177,8 @@ describe('Devices GraphQL (e2e)', () => {
         })
         .expect(200)
         .expect((res) => {
-          expect(res.body.data.devicesByVehicle.id).toBe('1');
-          expect(res.body.data.devicesByVehicle.imei).toBe(mockDevice.imei);
+          expect(res.body.data.deviceByVehicle.id).toBe('1');
+          expect(res.body.data.deviceByVehicle.imei).toBe(mockDevice.imei);
         });
     });
 
@@ -193,7 +193,7 @@ describe('Devices GraphQL (e2e)', () => {
         })
         .expect(200)
         .expect((res) => {
-          expect(res.body.data.devicesByVehicle).toBeNull();
+          expect(res.body.data.deviceByVehicle).toBeNull();
         });
     });
   });

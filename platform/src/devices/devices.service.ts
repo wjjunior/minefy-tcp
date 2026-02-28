@@ -28,12 +28,12 @@ export class DevicesService {
 
     const device = this.deviceRepo.create();
     device.imei = input.imei;
-    device.hwVersion = input.hwVersion || null;
-    device.fwVersion = input.fwVersion || null;
-    device.deviceId = input.deviceId || null;
-    device.registrationStatus = input.registrationStatus || DeviceRegistrationStatus.PENDING;
-    device.firstSeen = input.firstSeen || new Date();
-    device.lastSeen = input.lastSeen || new Date();
+    device.hwVersion = input.hwVersion ?? null;
+    device.fwVersion = input.fwVersion ?? null;
+    device.deviceId = input.deviceId ?? null;
+    device.registrationStatus = input.registrationStatus ?? DeviceRegistrationStatus.PENDING;
+    device.firstSeen = input.firstSeen ?? new Date();
+    device.lastSeen = input.lastSeen ?? new Date();
     device.isActive = input.isActive ?? true;
 
     // Set tenant from caller context
@@ -85,11 +85,11 @@ export class DevicesService {
    */
   async findByVehicle(vehicleId: number, caller?: JwtPayload): Promise<Device | null> {
     // First, verify the vehicle exists
-    const vehicle = await this.vehicleRepo.findOne({ 
+    const vehicle = await this.vehicleRepo.findOne({
       where: { id: vehicleId },
       relations: ['currentDevice'],
     });
-    
+
     if (!vehicle) {
       throw new NotFoundException('Vehicle not found');
     }
@@ -164,7 +164,8 @@ export class DevicesService {
   }
 
   /**
-   * Delete a device
+   * Delete a device (hard delete - use with caution)
+   * @deprecated Use softDelete instead
    */
   async delete(id: number, caller: JwtPayload): Promise<boolean> {
     const device = await this.deviceRepo.findOne({ where: { id } });
@@ -181,6 +182,31 @@ export class DevicesService {
     }
 
     await this.deviceRepo.remove(device);
+    return true;
+  }
+
+  /**
+   * Soft delete a device (safe deletion)
+   * Sets isActive to false instead of removing from database
+   */
+  async softDelete(id: number, caller: JwtPayload): Promise<boolean> {
+    const device = await this.deviceRepo.findOne({ where: { id } });
+    if (!device) {
+      throw new NotFoundException('Device not found');
+    }
+
+    // Ensure tenant allowed
+    this.ensureTenantAllowed(device);
+
+    // Only SUPER_ADMIN or device owner can delete
+    if (caller.role !== 'super_admin' && caller.tenantId !== device.tenantId) {
+      throw new ForbiddenException('You can only delete devices from your own tenant');
+    }
+
+    // Soft delete: mark as inactive instead of removing
+    device.isActive = false;
+    device.registrationStatus = DeviceRegistrationStatus.CANCELLED;
+    await this.deviceRepo.save(device);
     return true;
   }
 
@@ -207,7 +233,7 @@ export class DevicesService {
    */
   private ensureTenantAllowed(device: Device): void {
     if (TenantContext.isSuperAdmin()) return;
-    
+
     const tenantId = TenantContext.getTenantId();
     if (tenantId == null || device.tenantId !== tenantId) {
       throw new ForbiddenException('Not allowed to access this device');
@@ -219,7 +245,7 @@ export class DevicesService {
    */
   private ensureTenantAllowedForVehicle(vehicle: Vehicle, caller: JwtPayload): void {
     if (TenantContext.isSuperAdmin()) return;
-    
+
     // Vehicle belongs to an operation, which belongs to a tenant
     // For now, we'll rely on the caller's tenant context
     const tenantId = TenantContext.getTenantId();
