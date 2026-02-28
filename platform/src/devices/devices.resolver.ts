@@ -16,8 +16,7 @@ import { Permission } from '../common/rbac/permissions';
 import { Device as DeviceEntity } from '../entities/device.entity';
 import { JwtPayload } from '../auth/jwt.strategy';
 import { Logger } from '@nestjs/common';
-import { VehicleLoader } from '../graphql/loaders/vehicle.loader';
-import { TenantLoader } from '../graphql/loaders/tenant.loader';
+import { VehicleLoader, TenantLoader, TelemetryLoader } from '../graphql/loaders';
 
 @Resolver(() => Device)
 export class DevicesResolver {
@@ -27,6 +26,7 @@ export class DevicesResolver {
     private readonly devicesService: DevicesService,
     private readonly vehicleLoader: VehicleLoader,
     private readonly tenantLoader: TenantLoader,
+    private readonly telemetryLoader: TelemetryLoader,
   ) {}
 
   /**
@@ -140,6 +140,7 @@ export class DevicesResolver {
    */
   @ResolveField(() => Telemetry, { name: 'latestTelemetry', nullable: true })
   async latestTelemetry(@Parent() device: DeviceEntity) {
-    return this.devicesService.getLatestTelemetry(device.id);
+    this.logger.debug(`Resolving latest telemetry for device ${device.id} using DataLoader`);
+    return this.telemetryLoader.loadLatestByDeviceId(device.id);
   }
 }
