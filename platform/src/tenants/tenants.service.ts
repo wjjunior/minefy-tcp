@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, ForbiddenException, ConflictException } from '@nestjs/common';
+import { Injectable, NotFoundException, ForbiddenException, ConflictException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Tenant, TenantStatus } from '../entities/tenant.entity';
@@ -31,9 +31,9 @@ export class TenantsService {
     tenant.name = input.name;
     tenant.cnpj = input.cnpj;
     tenant.email = input.email;
-    tenant.phone = input.phone || null;
-    tenant.logo = input.logo || null;
-    tenant.settings = input.settings ? JSON.parse(input.settings) : null;
+    tenant.phone = input.phone ?? null;
+    tenant.logo = input.logo ?? null;
+    tenant.settings = input.settings ?? null;
     tenant.status = TenantStatus.ACTIVE;
 
     return this.tenantRepo.save(tenant);
@@ -112,7 +112,7 @@ export class TenantsService {
     if (input.email !== undefined) tenant.email = input.email;
     if (input.phone !== undefined) tenant.phone = input.phone;
     if (input.logo !== undefined) tenant.logo = input.logo;
-    if (input.settings !== undefined) tenant.settings = input.settings ? JSON.parse(input.settings) : null;
+    if (input.settings !== undefined) tenant.settings = input.settings ?? null;
     if (input.status !== undefined) tenant.status = input.status;
 
     return this.tenantRepo.save(tenant);
