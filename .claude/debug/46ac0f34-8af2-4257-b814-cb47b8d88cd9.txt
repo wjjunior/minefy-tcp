@@ -1,0 +1,43 @@
+2026-02-27T21:28:42.910Z [DEBUG] detectFileEncoding failed for expected reason: ENOENT
+2026-02-27T21:28:42.910Z [DEBUG] MDM settings load completed in 0ms
+2026-02-27T21:28:42.917Z [DEBUG] [init] configureGlobalMTLS starting
+2026-02-27T21:28:42.917Z [DEBUG] [init] configureGlobalMTLS complete
+2026-02-27T21:28:42.917Z [DEBUG] [init] configureGlobalAgents starting
+2026-02-27T21:28:42.917Z [DEBUG] [init] configureGlobalAgents complete
+2026-02-27T21:28:42.922Z [DEBUG] Applying permission update: Adding 6 allow rule(s) to destination 'userSettings': ["Bash","Read","Write","Edit","WebFetch","mcp__*"]
+2026-02-27T21:28:42.922Z [DEBUG] Applying permission update: Adding 6 allow rule(s) to destination 'projectSettings': ["Bash","Read","Write","Edit","WebFetch","mcp__*"]
+2026-02-27T21:28:42.923Z [DEBUG] [STARTUP] Loading MCP configs...
+2026-02-27T21:28:42.925Z [DEBUG] [ToolSearch:optimistic] mode=tst-auto, ENABLE_TOOL_SEARCH=undefined, result=true
+2026-02-27T21:28:42.925Z [DEBUG] [STARTUP] Running setup()...
+2026-02-27T21:28:42.928Z [DEBUG] Loading skills from: managed=/etc/claude-code/.claude/skills, user=/data/.claude/skills, project=[]
+2026-02-27T21:28:42.929Z [DEBUG] Error log sink initialized
+2026-02-27T21:28:42.937Z [DEBUG] Git remote URL: null
+2026-02-27T21:28:42.937Z [DEBUG] No git remote URL found
+2026-02-27T21:28:42.940Z [DEBUG] Loaded 0 unique skills (0 unconditional, 0 conditional, managed: 0, user: 0, project: 0, additional: 0, legacy commands: 0)
+2026-02-27T21:28:42.945Z [DEBUG] Loaded 1 installed plugins from /data/.claude/plugins/installed_plugins.json
+2026-02-27T21:28:42.945Z [DEBUG] Found 0 plugins (0 enabled, 0 disabled)
+2026-02-27T21:28:42.945Z [DEBUG] getPluginSkills: Processing 0 enabled plugins
+2026-02-27T21:28:42.945Z [DEBUG] Total plugin skills loaded: 0
+2026-02-27T21:28:42.945Z [DEBUG] Total plugin commands loaded: 0
+2026-02-27T21:28:42.945Z [DEBUG] Registered 0 hooks from 0 plugins
+2026-02-27T21:28:42.945Z [DEBUG] getSkills returning: 0 skill dir commands, 0 plugin skills, 3 bundled skills
+2026-02-27T21:28:42.951Z [ERROR] Error: Error: NON-FATAL: Lock acquisition failed for /data/.local/share/claude/versions/2.1.62 (expected in multi-process scenarios)
+    at IN$ (/$bunfs/root/claude:2440:2098)
+    at IyA (/$bunfs/root/claude:2440:1818)
+    at processTicksAndRejections (native:7:39)
+2026-02-27T21:28:42.952Z [DEBUG] [Claude in Chrome] Extension not found in any browser
+2026-02-27T21:28:42.992Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.15.1772227722992
+2026-02-27T21:28:42.992Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T21:28:42.997Z [DEBUG] Temp file written successfully, size: 780 bytes
+2026-02-27T21:28:42.997Z [DEBUG] Applied original permissions to temp file
+2026-02-27T21:28:42.997Z [DEBUG] Renaming /data/.claude.json.tmp.15.1772227722992 to /data/.claude.json
+2026-02-27T21:28:42.997Z [DEBUG] File /data/.claude.json written atomically
+2026-02-27T21:28:42.998Z [DEBUG] [STARTUP] setup() completed in 73ms
+2026-02-27T21:28:42.998Z [DEBUG] [STARTUP] Loading commands and agents...
+2026-02-27T21:28:42.998Z [DEBUG] Total plugin agents loaded: 0
+2026-02-27T21:28:43.000Z [DEBUG] [STARTUP] Commands and agents loaded in 2ms
+2026-02-27T21:28:43.003Z [DEBUG] [STARTUP] Running showSetupScreens()...
+2026-02-27T21:28:43.012Z [DEBUG] [keybindings] KeybindingSetup initialized with 102 bindings, 0 warnings
+2026-02-27T21:28:43.033Z [DEBUG] [keybindings] Skipping file watcher - user customization disabled
+2026-02-27T21:28:43.255Z [DEBUG] High write ratio: blit=0, write=2097 (100.0% writes), screen=36x212
+2026-02-27T21:28:43.309Z [DEBUG] High write ratio: blit=0, write=2097 (100.0% writes), screen=36x212

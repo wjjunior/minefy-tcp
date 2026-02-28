@@ -12,7 +12,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Vehicle, VehicleConnection } from './types/vehicle.types';
 import { ListVehiclesInput } from './types/vehicle.inputs';
-import { Vehicle as VehicleEntity, VehicleStatus } from '../entities/vehicle.entity';
+import { Vehicle as VehicleEntity, VehicleStatus, VehicleType } from '../entities/vehicle.entity';
 import { Operation as OperationEntity } from '../entities/operation.entity';
 import { Device as DeviceEntity } from '../entities/device.entity';
 import { Roles } from '../common/rbac/roles.decorator';
@@ -98,9 +98,9 @@ export class VehiclesResolver {
           search: `%${input.filter.search}%`,
         });
         const { search, ...restFilter } = input.filter;
-        applyFilters(qb, 'v', restFilter, VEHICLE_FILTER_FIELDS);
+        applyFilters(qb, 'v', restFilter as Record<string, unknown>, VEHICLE_FILTER_FIELDS);
       } else {
-        applyFilters(qb, 'v', input.filter, VEHICLE_FILTER_FIELDS);
+        applyFilters(qb, 'v', input.filter as Record<string, unknown>, VEHICLE_FILTER_FIELDS);
       }
     }
 
@@ -238,8 +238,8 @@ export class VehiclesResolver {
   private mapToGraphQL(vehicle: VehicleEntity): Vehicle {
     return {
       ...vehicle,
-      operation: vehicle.operation,
-      currentDevice: vehicle.currentDevice,
+      operation: vehicle.operation as any,
+      currentDevice: vehicle.currentDevice as any,
     };
   }
 }

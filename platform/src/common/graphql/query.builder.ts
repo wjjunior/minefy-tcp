@@ -1,5 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
-import { SelectQueryBuilder } from 'typeorm';
+import { SelectQueryBuilder, ObjectLiteral } from 'typeorm';
 import {
   PaginationInput,
   PageInfo,
@@ -13,17 +13,17 @@ type FilterValue = StringFilter | NumberFilter | DateFilter | BooleanFilter;
 
 interface FieldConfig {
   column: string;
-  type: 'string' | 'number' | 'date' | 'boolean';
+  type: 'string' | 'number' | 'date' | 'boolean' | 'enum';
 }
 
 interface FilterInput {
   AND?: FilterInput[];
   OR?: FilterInput[];
   NOT?: FilterInput;
-  [key: string]: FilterValue | FilterInput[] | FilterInput | undefined;
+  [key: string]: FilterValue | FilterInput[] | FilterInput | string | number | undefined;
 }
 
-function applyFieldFilter<T>(
+function applyFieldFilter<T extends ObjectLiteral>(
   qb: SelectQueryBuilder<T>,
   alias: string,
   column: string,
@@ -76,10 +76,10 @@ function applyFieldFilter<T>(
   }
 }
 
-export function applyFilters<T>(
+export function applyFilters<T extends ObjectLiteral>(
   qb: SelectQueryBuilder<T>,
   alias: string,
-  filter: FilterInput | undefined,
+  filter: FilterInput | Record<string, unknown> | undefined,
   allowedFields: Record<string, FieldConfig>,
   paramIndex: { value: number } = { value: 0 },
 ): void {
@@ -199,7 +199,7 @@ export function applyFilters<T>(
   }
 }
 
-export function applySorting<T>(
+export function applySorting<T extends ObjectLiteral>(
   qb: SelectQueryBuilder<T>,
   alias: string,
   sort: Array<{ field: string; direction?: string }> | undefined,
@@ -233,7 +233,7 @@ interface Connection<T> {
   pageInfo: PageInfo;
 }
 
-export async function buildPaginatedResponse<T extends { id: number }>(
+export async function buildPaginatedResponse<T extends ObjectLiteral & { id: number }>(
   qb: SelectQueryBuilder<T>,
   alias: string,
   pagination?: PaginationInput,

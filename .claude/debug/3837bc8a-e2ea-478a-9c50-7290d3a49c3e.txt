@@ -1,0 +1,53 @@
+2026-02-27T22:16:01.193Z [DEBUG] detectFileEncoding failed for expected reason: ENOENT
+2026-02-27T22:16:01.194Z [DEBUG] MDM settings load completed in 1ms
+2026-02-27T22:16:01.203Z [DEBUG] [init] configureGlobalMTLS starting
+2026-02-27T22:16:01.203Z [DEBUG] [init] configureGlobalMTLS complete
+2026-02-27T22:16:01.203Z [DEBUG] [init] configureGlobalAgents starting
+2026-02-27T22:16:01.203Z [DEBUG] [init] configureGlobalAgents complete
+2026-02-27T22:16:01.209Z [DEBUG] Applying permission update: Adding 6 allow rule(s) to destination 'userSettings': ["Bash","Read","Write","Edit","WebFetch","mcp__*"]
+2026-02-27T22:16:01.210Z [DEBUG] [STARTUP] Loading MCP configs...
+2026-02-27T22:16:01.212Z [DEBUG] [ToolSearch:optimistic] mode=tst-auto, ENABLE_TOOL_SEARCH=undefined, result=true
+2026-02-27T22:16:01.213Z [DEBUG] [STARTUP] Running setup()...
+2026-02-27T22:16:01.216Z [DEBUG] Loading skills from: managed=/etc/claude-code/.claude/skills, user=/data/.claude/skills, project=[]
+2026-02-27T22:16:01.217Z [DEBUG] Error log sink initialized
+2026-02-27T22:16:01.232Z [DEBUG] Loaded 1 installed plugins from /data/.claude/plugins/installed_plugins.json
+2026-02-27T22:16:01.232Z [DEBUG] Found 0 plugins (0 enabled, 0 disabled)
+2026-02-27T22:16:01.232Z [DEBUG] getPluginSkills: Processing 0 enabled plugins
+2026-02-27T22:16:01.233Z [DEBUG] Total plugin skills loaded: 0
+2026-02-27T22:16:01.233Z [DEBUG] Total plugin commands loaded: 0
+2026-02-27T22:16:01.233Z [DEBUG] Registered 0 hooks from 0 plugins
+2026-02-27T22:16:01.234Z [DEBUG] Loaded 0 unique skills (0 unconditional, 0 conditional, managed: 0, user: 0, project: 0, additional: 0, legacy commands: 0)
+2026-02-27T22:16:01.234Z [DEBUG] getSkills returning: 0 skill dir commands, 0 plugin skills, 3 bundled skills
+2026-02-27T22:16:01.241Z [DEBUG] Git remote URL: git@github.com:wjjunior/minefy-tcp.git
+2026-02-27T22:16:01.241Z [DEBUG] Parsed repository: github.com/wjjunior/minefy-tcp from URL: git@github.com:wjjunior/minefy-tcp.git
+2026-02-27T22:16:01.249Z [DEBUG] Acquired mtime-based lock on running version: /data/.local/share/claude/versions/2.1.62
+2026-02-27T22:16:01.294Z [DEBUG] [Claude in Chrome] Extension not found in any browser
+2026-02-27T22:16:01.300Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.2883.1772230561300
+2026-02-27T22:16:01.300Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:16:01.302Z [DEBUG] Temp file written successfully, size: 366 bytes
+2026-02-27T22:16:01.302Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:16:01.302Z [DEBUG] Renaming /data/.claude.json.tmp.2883.1772230561300 to /data/.claude.json
+2026-02-27T22:16:01.302Z [DEBUG] File /data/.claude.json written atomically
+2026-02-27T22:16:01.306Z [DEBUG] [STARTUP] setup() completed in 93ms
+2026-02-27T22:16:01.306Z [DEBUG] [STARTUP] Loading commands and agents...
+2026-02-27T22:16:01.306Z [DEBUG] Total plugin agents loaded: 0
+2026-02-27T22:16:01.307Z [DEBUG] [STARTUP] Commands and agents loaded in 0ms
+2026-02-27T22:16:01.310Z [DEBUG] [STARTUP] Running showSetupScreens()...
+2026-02-27T22:16:01.317Z [DEBUG] [keybindings] KeybindingSetup initialized with 102 bindings, 0 warnings
+2026-02-27T22:16:01.337Z [DEBUG] [keybindings] Skipping file watcher - user customization disabled
+2026-02-27T22:16:01.560Z [DEBUG] High write ratio: blit=0, write=1729 (100.0% writes), screen=36x120
+2026-02-27T22:16:01.584Z [DEBUG] High write ratio: blit=0, write=1729 (100.0% writes), screen=36x120
+2026-02-27T22:16:16.043Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.2883.1772230576043
+2026-02-27T22:16:16.043Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:16:16.045Z [DEBUG] Temp file written successfully, size: 366 bytes
+2026-02-27T22:16:16.045Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:16:16.045Z [DEBUG] Renaming /data/.claude.json.tmp.2883.1772230576043 to /data/.claude.json
+2026-02-27T22:16:16.045Z [DEBUG] File /data/.claude.json written atomically
+2026-02-27T22:16:16.046Z [DEBUG] Writing to temp file: /data/.claude.json.tmp.2883.1772230576046
+2026-02-27T22:16:16.046Z [DEBUG] Preserving file permissions: 100600
+2026-02-27T22:16:16.047Z [DEBUG] Temp file written successfully, size: 366 bytes
+2026-02-27T22:16:16.047Z [DEBUG] Applied original permissions to temp file
+2026-02-27T22:16:16.047Z [DEBUG] Renaming /data/.claude.json.tmp.2883.1772230576046 to /data/.claude.json
+2026-02-27T22:16:16.047Z [DEBUG] File /data/.claude.json written atomically
+2026-02-27T22:16:16.058Z [DEBUG] High write ratio: blit=0, write=1222 (100.0% writes), screen=28x120
+2026-02-27T22:16:16.058Z [DEBUG] Full reset (shrink->below): prevHeight=36, nextHeight=28, viewport=30
