@@ -8,8 +8,6 @@ import {
   Parent,
 } from '@nestjs/graphql';
 import { UseGuards } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
 import { DevicesService } from './devices.service';
 import { Device, Vehicle, Telemetry, Tenant } from './types/device.types';
 import { CreateDeviceInput, UpdateDeviceInput, DeviceFilter } from './types/device.inputs';

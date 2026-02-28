@@ -6,17 +6,20 @@ import { Device } from '../entities/device.entity';
 import { Vehicle } from '../entities/vehicle.entity';
 import { Telemetry } from '../entities/telemetry.entity';
 import { Tenant } from '../entities/tenant.entity';
+import { PermissionGuard, ReadPermissionGuard } from '../operations/guards/permission.guard';
+import { DataloaderModule } from '../graphql/loaders/dataloader.module';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([
-      Device,
-      Vehicle,
-      Telemetry,
-      Tenant,
-    ]),
+    TypeOrmModule.forFeature([Device, Vehicle, Telemetry, Tenant]),
+    DataloaderModule,
   ],
-  providers: [DevicesResolver, DevicesService],
+  providers: [
+    DevicesService,
+    DevicesResolver,
+    PermissionGuard,
+    ReadPermissionGuard,
+  ],
   exports: [DevicesService],
 })
 export class DevicesModule {}

@@ -6,9 +6,13 @@ import { Operation } from '../entities/operation.entity';
 import { UsersService } from './users.service';
 import { UsersResolver } from './users.resolver';
 import { UsersController } from './users.controller';
+import { DataloaderModule } from '../graphql/loaders/dataloader.module';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([User, Tenant, Operation])],
+  imports: [
+    TypeOrmModule.forFeature([User, Tenant, Operation]),
+    DataloaderModule,
+  ],
   providers: [UsersService, UsersResolver],
   controllers: [UsersController],
   exports: [UsersService],
