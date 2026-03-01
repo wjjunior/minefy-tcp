@@ -11,7 +11,7 @@ import { UseGuards, BadRequestException, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Vehicle, VehicleConnection } from './types/vehicle.types';
-import { ListVehiclesInput } from './types/vehicle.inputs';
+import { ListVehiclesInput, AssignDeviceToVehicleInput } from './types/vehicle.inputs';
 import { Vehicle as VehicleEntity, VehicleStatus, VehicleType } from '../entities/vehicle.entity';
 import { Operation as OperationEntity } from '../entities/operation.entity';
 import { Device as DeviceEntity } from '../entities/device.entity';
@@ -204,6 +204,7 @@ export class VehiclesResolver {
     const qb = this.buildBaseQuery(caller);
     qb.andWhere('v.id = :id', { id });
 
+<<<<<<< HEAD
     const vehicle = await qb.getOne();
     if (!vehicle) {
       throw new BadRequestException('Vehicle not found');
@@ -213,6 +214,30 @@ export class VehiclesResolver {
     await this.vehicleRepo.save(vehicle);
 
     return this.mapToGraphQL(vehicle);
+  }
+
+  /**
+   * Mutation: Assign a device to a vehicle
+   * Accessible by: owner, admin
+   */
+  @Mutation(() => Vehicle, { name: 'assignDeviceToVehicle' })
+  @Roles(UserRole.OWNER, UserRole.ADMIN)
+  async assignDeviceToVehicle(
+    @Args('input') input: AssignDeviceToVehicleInput,
+  ): Promise<Vehicle> {
+    const vehicle = await this.vehicleRepo.findOne({ where: { id: input.vehicleId } });
+    if (!vehicle) {
+      throw new BadRequestException('Vehicle not found');
+    }
+
+    const device = await this.deviceRepo.findOne({ where: { id: input.deviceId } });
+    if (!device) {
+      throw new BadRequestException('Device not found');
+    }
+
+    vehicle.currentDeviceId = input.deviceId;
+    const saved = await this.vehicleRepo.save(vehicle);
+    return this.mapToGraphQL(saved);
   }
 
   /**
