@@ -446,7 +446,7 @@ describe('GeofenceDetectionService', () => {
       await (service as any).setGeofenceState(1, 1, true);
 
       // Check initial state
-      let state = await (service as any).getGeofenceState(1, 1);
+      const state = await (service as any).getGeofenceState(1, 1);
       expect(state).toBeDefined();
 
       // Fast-forward time beyond TTL (mocked in tests would need special setup)
