@@ -82,3 +82,15 @@ export class ListVehiclesInput {
   @IsOptional()
   sort?: SortInput[];
 }
+
+/**
+ * Input para atribuir um device a um vehicle
+ */
+@InputType()
+export class AssignDeviceToVehicleInput {
+  @Field(() => ID)
+  vehicleId!: number;
+
+  @Field(() => ID)
+  deviceId!: number;
+}

@@ -1,4 +1,5 @@
-import { Controller, Post, Get, Patch, Delete, Body, Param, Query, ParseIntPipe } from '@nestjs/common';
+import { Controller, Post, Get, Patch, Delete, Body, Param, Query, ParseIntPipe, Req } from '@nestjs/common';
+import { Request } from 'express';
 import { VehiclesService } from './vehicles.service';
 import { CreateVehicleDto } from './dto/create-vehicle.dto';
 import { UpdateVehicleDto } from './dto/update-vehicle.dto';
@@ -38,5 +39,18 @@ export class VehiclesController {
   @Roles(UserRole.OWNER, UserRole.ADMIN)
   remove(@Param('id', ParseIntPipe) id: number) {
     return this.svc.remove(id);
+  }
+
+  /**
+   * GET /api/vehicles/:id/details
+   * Retorna dados completos do veículo incluindo:
+   * - Informações do veículo
+   * - Telemetria em tempo real
+   * - Histórico de posições (últimas 24h)
+   */
+  @Get(':id/details')
+  @Roles(UserRole.VIEWER, UserRole.OPERATOR, UserRole.OWNER, UserRole.ADMIN)
+  async getVehicleDetails(@Param('id', ParseIntPipe) id: number, @Req() req: Request) {
+    return this.svc.getVehicleDetails(id);
   }
 }
