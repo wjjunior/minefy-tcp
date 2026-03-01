@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { Geofence } from '../../types/geofence';
+import { Vehicle } from '../../types/vehicle';
 import { DrawingTool, DrawnGeometry } from '../../hooks/useDrawing';
 import type { Layer } from 'leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -19,8 +20,10 @@ const LeafletMap = dynamic(() => import('./LeafletMap'), {
 
 interface MapContainerProps {
   geofences: Geofence[];
+  vehicles?: Vehicle[];
   selectedOperationId: string | null;
   geofencesVisible: boolean;
+  vehiclesVisible?: boolean;
   center?: [number, number];
   zoom?: number;
   // Drawing props
@@ -36,11 +39,14 @@ interface MapContainerProps {
  * Map Container Component
  * Handles dynamic loading of Leaflet and manages map state
  * Supports drawing tools for creating new geofences
+ * Supports vehicle markers with real-time updates
  */
 export function MapContainer({
   geofences,
+  vehicles = [],
   selectedOperationId,
   geofencesVisible,
+  vehiclesVisible = true,
   center = [-19.9167, -43.9345], // Belo Horizonte, MG (default)
   zoom = 12,
   // Drawing props
@@ -68,8 +74,10 @@ export function MapContainer({
   return (
     <LeafletMap
       geofences={geofences}
+      vehicles={vehicles}
       selectedOperationId={selectedOperationId}
       geofencesVisible={geofencesVisible}
+      vehiclesVisible={vehiclesVisible}
       center={center}
       zoom={zoom}
       // Drawing props
