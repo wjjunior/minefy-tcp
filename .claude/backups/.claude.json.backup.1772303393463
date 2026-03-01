@@ -1,0 +1,102 @@
+{
+  "cachedGrowthBookFeatures": {
+    "tengu_1p_event_batch_config": {
+      "scheduledDelayMillis": 5000,
+      "maxExportBatchSize": 200,
+      "maxQueueSize": 8192
+    },
+    "tengu_claudeai_mcp_connectors": true,
+    "tengu_mcp_tool_search": true,
+    "tengu_event_sampling_config": {},
+    "tengu_log_segment_events": false,
+    "tengu_log_datadog_events": true,
+    "tengu_marble_anvil": true,
+    "tengu_tool_pear": false,
+    "tengu_scarf_coffee": false,
+    "tengu_keybinding_customization_release": true,
+    "tengu_slate_nexus": true,
+    "tengu_penguins_enabled": true,
+    "tengu_amber_quartz": false,
+    "tengu_thinkback": false,
+    "tengu_chomp_inflection": true,
+    "tengu_marble_sandcastle": true,
+    "tengu_penguins_off": null,
+    "tengu_copper_lantern": false,
+    "tengu_marble_lantern_disabled": false,
+    "tengu_pebble_leaf_prune": false,
+    "tengu_mulberry_fog": false,
+    "tengu_coral_fern": true,
+    "tengu_bergotte_lantern": false,
+    "tengu_swann_brevity": "control",
+    "tengu_system_prompt_global_cache": true,
+    "enhanced_telemetry_beta": false,
+    "tengu_moth_copse": false,
+    "tengu_cache_plum_violet": true,
+    "tengu_streaming_tool_execution2": true,
+    "tengu_tool_search_unsupported_models": [
+      "haiku"
+    ],
+    "tengu_fgts": false,
+    "tengu_plan_mode_interview_phase": false,
+    "tengu_attribution_header": true,
+    "tengu_prompt_cache_1h_config": {
+      "allowlist": [
+        "repl_main_thread*",
+        "sdk"
+      ]
+    },
+    "tengu_crystal_beam": {
+      "budgetTokens": 0
+    },
+    "tengu_mcp_elicitation": false,
+    "tengu_coral_whistle": false,
+    "tengu_tool_input_aliasing": false,
+    "tengu_auto_background_agents": false,
+    "tengu_oak_drum": false,
+    "tengu_pid_based_version_locking": true
+  },
+  "firstStartTime": "2026-02-27T22:11:27.778Z",
+  "opusProMigrationComplete": true,
+  "sonnet1m45MigrationComplete": true,
+  "userID": "80ad64ea6556c276d108cb3eca12af2c445a673df96aa6c921af2be1ba959ffd",
+  "cachedChromeExtensionInstalled": false,
+  "changelogLastFetched": 1772230606736,
+  "clientDataCache": {
+    "data": {},
+    "timestamp": 1772230925570
+  },
+  "oauthAccount": {
+    "accountUuid": "b7ca7cc1-1499-46e5-a60a-3c25f5bd7513",
+    "emailAddress": "wagner.junior30@gmail.com",
+    "organizationUuid": "ac68d3c0-b2cf-47da-b7bf-d5b14ae4b0dd",
+    "hasExtraUsageEnabled": true,
+    "billingType": "stripe_subscription",
+    "accountCreatedAt": "2024-11-14T14:19:38.975914Z",
+    "subscriptionCreatedAt": "2025-11-05T20:17:22.710461Z",
+    "displayName": "Wagner"
+  },
+  "penguinModeOrgEnabled": true,
+  "cachedExtraUsageDisabledReason": null,
+  "groveConfigCache": {
+    "b7ca7cc1-1499-46e5-a60a-3c25f5bd7513": {
+      "grove_enabled": true,
+      "timestamp": 1772231050166
+    }
+  },
+  "passesEligibilityCache": {
+    "ac68d3c0-b2cf-47da-b7bf-d5b14ae4b0dd": {
+      "eligible": true,
+      "referral_code_details": {
+        "code": "zl7SAoOCGw",
+        "campaign": "claude_code_guest_pass_a47c",
+        "referral_link": "https://claude.ai/referral/zl7SAoOCGw"
+      },
+      "referrer_reward": {
+        "amount_minor_units": 5500,
+        "currency": "BRL"
+      },
+      "remaining_passes": 3,
+      "timestamp": 1772289152439
+    }
+  }
+}

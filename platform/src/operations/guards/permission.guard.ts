@@ -47,7 +47,8 @@ export class PermissionGuard implements CanActivate {
       return true;
     }
 
-    // Only owner and admin allowed for mutations
+<<<<<<< HEAD
+    // Only owner and admin allowed for operation mutations
     const allowedRoles = [UserRole.OWNER, UserRole.ADMIN];
     if (!allowedRoles.includes(user.role as UserRole)) {
       throw new ForbiddenException('Only owner and admin can manage operations');

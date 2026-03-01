@@ -1,442 +1,478 @@
-import { Injectable, Logger, OnModuleInit, OnModuleDestroy } from '@nestjs/common';
+import { Injectable, Logger, OnModuleInit, OnModuleDestroy, Inject } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { DataSource, Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
 import Redis from 'ioredis';
-import { Geofence, GeofenceStatus, GeofenceTriggerOn } from '../../entities/geofence.entity';
-import { RedisEventHandler, RedisSubscriberService } from '../../websocket/redis-subscriber.service';
-import { TelemetryReceivedEvent } from '../../websocket/dto/telemetry-events.dto';
+import {
+  Geofence,
+  GeofenceTriggerOn,
+  GeofenceStatus,
+} from '../../entities/geofence.entity';
+import { Vehicle } from '../../entities/vehicle.entity';
 
 /**
- * Geofence Detection Service - Detecção de entrada/saída de geocercas em tempo real
- *
- * Funcionalidades:
- * - Recebe telemetria via Redis pub/sub
- * - Query PostGIS ST_Within para detecção geoespacial
- * - Rastreia estado anterior (dentro/fora) em Redis
- * - Detecta transições ENTRY/EXIT
- * - Respeita trigger_on, active_hours, vehicle_ids
- * - Publica eventos de entrada/saída
- * - Performance <50ms por consulta
+ * Payload for geofence entry/exit events
  */
-
-interface GeofenceState {
+export interface GeofenceEventPayload {
   geofenceId: number;
-  isInside: boolean;
-  lastUpdate: number;
-}
-
-interface GeofenceDetectionResult {
-  geofenceId: number;
-  geofenceName: string;
   vehicleId: number;
-  deviceId: number;
-  isInside: boolean;
-  previouslyInside: boolean;
-  transitionType: 'ENTRY' | 'EXIT' | null;
-  position: { lat: number; lon: number };
-  timestamp: Date;
-}
-
-interface GeofenceEvent {
-  geofenceId: number;
-  geofenceName: string;
-  vehicleId: number;
-  deviceId: number;
-  eventType: 'ENTRY' | 'EXIT';
-  position: { lat: number; lon: number };
+  deviceId: string;
+  position: {
+    latitude: number;
+    longitude: number;
+  };
   triggeredAt: string;
 }
 
+/**
+ * Vehicle state tracking in geofence
+ */
+interface VehicleGeofenceState {
+  geofenceIds: number[];
+  lastUpdated: number;
+}
+
+/**
+ * Service for real-time geofence entry/exit detection
+ *
+ * Subscribes to telemetry via Redis pub/sub, queries PostGIS ST_Within
+ * to detect transitions, and publishes entry/exit events.
+ *
+ * Performance target: <50ms per telemetry point even with 20+ geofences
+ */
 @Injectable()
-export class GeofenceDetectionService implements OnModuleInit, OnModuleDestroy, RedisEventHandler {
+export class GeofenceDetectionService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(GeofenceDetectionService.name);
-  private publisher!: Redis;
-  private stateManager!: Redis;
-  private geofenceCache: Map<number, Geofence> = new Map();
-  private vehicleCache: Map<number, { vehicleId: number; timestamp: number }> = new Map();
-  private readonly STATE_TTL = 24 * 60 * 60; // 24 horas em segundos
-  private readonly VEHICLE_CACHE_TTL = 5 * 60 * 1000; // 5 minutos em ms
+  private redis!: Redis;
+  private subscriber!: Redis;
+  private isSubscribed = false;
+
+  // Cache geofences in memory (refreshed periodically)
+  private geofencesCache: Map<number, Geofence> = new Map();
+  private cacheRefreshInterval?: NodeJS.Timeout;
+
+  // Reconnection backoff for subscriber
+  private reconnectAttempts = 0;
+  private readonly MAX_RECONNECT_ATTEMPTS = 5;
 
   constructor(
-    private dataSource: DataSource,
     @InjectRepository(Geofence)
-    private geofenceRepository: Repository<Geofence>,
-    private configService: ConfigService,
-    private redisSubscriber: RedisSubscriberService,
-  ) {}
+    private readonly geofenceRepo: Repository<Geofence>,
+    @InjectRepository(Vehicle)
+    private readonly vehicleRepo: Repository<Vehicle>,
+    private readonly configService: ConfigService,
+    @Inject('REDIS_MAIN') private readonly redisMain: Redis,
+    @Inject('REDIS_SUBSCRIBER') private readonly redisSubscriber: Redis,
+  ) {
+    this.redis = this.redisMain;
+    this.subscriber = this.redisSubscriber;
+  }
+
+  private getRedisConfig() {
+    return {
+      host: this.configService.get<string>('REDIS_HOST', 'localhost'),
+      port: this.configService.get<number>('REDIS_PORT', 6379),
+      password: this.configService.get<string>('REDIS_PASSWORD'),
+      retryStrategy: (times: number) => {
+        const delay = Math.min(times * 50, 2000);
+        this.logger.warn(`Redis connection lost. Retrying in ${delay}ms...`);
+        return delay;
+      },
+    };
+  }
 
   async onModuleInit() {
-    const host = this.configService.get<string>('REDIS_HOST', 'localhost');
-    const port = this.configService.get<number>('REDIS_PORT', 6379);
-    const password = this.configService.get<string>('REDIS_PASSWORD');
-
-    // Publisher para eventos de geofence
-    this.publisher = new Redis({ host, port, password });
-    this.publisher.on('error', (err) => {
-      this.logger.error('Redis publisher error:', err);
-    });
-
-    // State manager para rastreamento de estado
-    this.stateManager = new Redis({ host, port, password });
-    this.stateManager.on('error', (err) => {
-      this.logger.error('Redis state manager error:', err);
-    });
-
-    // Carregar todas as geocercas ativas em cache
-    await this.loadGeofencesCache();
-
-    // Registrar como handler de eventos Redis
-    this.redisSubscriber.setEventHandler(this);
-
-    this.logger.log('GeofenceDetectionService initialized and registered as Redis event handler');
+    this.logger.log('Initializing GeofenceDetectionService');
+    await this.refreshGeofenceCache();
+    this.startCacheRefresh();
+    await this.subscribeToTelemetry();
   }
 
   async onModuleDestroy() {
-    if (this.publisher) {
-      await this.publisher.quit();
-    }
-    if (this.stateManager) {
-      await this.stateManager.quit();
-    }
-    this.logger.log('GeofenceDetectionService destroyed');
+    this.logger.log('Destroying GeofenceDetectionService');
+    await this.unsubscribeFromTelemetry();
+    this.stopCacheRefresh();
+    await this.subscriber.quit();
   }
 
   /**
-   * Implementa RedisEventHandler - processa evento de telemetria recebida
-   * Detecta entradas/saídas de geocercas
+   * Subscribe to telemetry channel and process incoming messages
    */
-  async processTelemetry(event: TelemetryReceivedEvent): Promise<void> {
+  private async subscribeToTelemetry(): Promise<void> {
+    if (this.isSubscribed) {
+      return;
+    }
+
+    try {
+      await this.subscriber.subscribe('telemetry:location', async (err) => {
+        if (err) {
+          this.logger.error('Failed to subscribe to telemetry channel', err);
+          return;
+        }
+        this.logger.log('Subscribed to telemetry:location channel');
+      });
+
+      this.subscriber.on('message', async (channel, message) => {
+        if (channel === 'telemetry:location') {
+          await this.processTelemetry(message);
+        }
+      });
+
+      this.subscriber.on('error', async (err) => {
+        this.logger.error(`Redis subscriber error: ${err.message}`);
+        
+        if (this.reconnectAttempts < this.MAX_RECONNECT_ATTEMPTS) {
+          this.reconnectAttempts++;
+          const delay = Math.min(1000 * Math.pow(2, this.reconnectAttempts), 30000);
+          this.logger.warn(
+            `Reconnecting in ${delay}ms (attempt ${this.reconnectAttempts}/${this.MAX_RECONNECT_ATTEMPTS})`,
+          );
+          
+          await new Promise(resolve => setTimeout(resolve, delay));
+          await this.subscribeToTelemetry();
+        } else {
+          this.logger.error('Max reconnection attempts reached. Manual intervention required.');
+        }
+      });
+
+      // Reset on successful connection
+      this.subscriber.on('ready', () => {
+        this.reconnectAttempts = 0;
+      });
+
+      this.isSubscribed = true;
+    } catch (error) {
+      this.logger.error('Error subscribing to telemetry', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Unsubscribe from telemetry channel
+   */
+  private async unsubscribeFromTelemetry(): Promise<void> {
+    if (!this.isSubscribed) {
+      return;
+    }
+
+    try {
+      await this.subscriber.unsubscribe('telemetry:location');
+      this.isSubscribed = false;
+      this.logger.log('Unsubscribed from telemetry:location channel');
+    } catch (error) {
+      this.logger.error('Error unsubscribing from telemetry', error);
+    }
+  }
+
+  /**
+   * Refresh geofences cache from database
+   * Called on startup and periodically
+   */
+  private async refreshGeofenceCache(): Promise<void> {
+    try {
+      const geofences = await this.geofenceRepo.find({
+        where: { status: GeofenceStatus.ACTIVE },
+      });
+
+      this.geofencesCache.clear();
+      for (const geofence of geofences) {
+        this.geofencesCache.set(geofence.id, geofence);
+      }
+
+      this.logger.debug(`Refreshed geofence cache: ${geofences.length} active geofences`);
+    } catch (error) {
+      this.logger.error('Error refreshing geofence cache', error);
+    }
+  }
+
+  /**
+   * Start periodic cache refresh (every 5 minutes)
+   */
+  private startCacheRefresh(): void {
+    this.cacheRefreshInterval = setInterval(async () => {
+      await this.refreshGeofenceCache();
+    }, 5 * 60 * 1000);
+  }
+
+  /**
+   * Stop periodic cache refresh
+   */
+  private stopCacheRefresh(): void {
+    if (this.cacheRefreshInterval) {
+      clearInterval(this.cacheRefreshInterval);
+    }
+  }
+
+  /**
+   * Process incoming telemetry and detect geofence transitions
+   */
+  private async processTelemetry(message: string): Promise<void> {
     const startTime = Date.now();
 
     try {
-      const deviceId = Number(event.device_id);
-      
-      // Payload pode estar em event.lat/event.lon ou event.data.lat/event.data.lon
-      const lat = (event as any).lat || (event as any).data?.lat;
-      const lon = (event as any).lon || (event as any).data?.lon;
-      const timestamp = new Date(event.timestamp);
+      const telemetry = JSON.parse(message);
+      const { vehicleId, deviceId, latitude, longitude, timestamp } = telemetry;
 
-      if (!lat || !lon) {
-        this.logger.debug(`Telemetry event without valid coordinates: device ${deviceId}`);
+      if (!vehicleId || latitude === undefined || longitude === undefined) {
+        this.logger.warn('Invalid telemetry message', telemetry);
         return;
       }
 
-      // Buscar vehicle_id do device (com cache)
-      const vehicleId = await this.getVehicleIdFromDevice(deviceId);
-      if (!vehicleId) {
-        this.logger.warn(`Device ${deviceId} not associated with a vehicle`);
-        return;
-      }
+      // Get current state from Redis
+      const stateKey = `geofence:${vehicleId}:state`;
+      const stateData = await this.redis.get(stateKey);
+      const previousState: VehicleGeofenceState = stateData
+        ? JSON.parse(stateData)
+        : { geofenceIds: [], lastUpdated: 0 };
 
-      // Detectar intersecções com geocercas
-      const results = await this.detectGeofenceIntersections(
+      // Query which geofences contain this position (PostGIS ST_Within)
+      const currentGeofenceIds = await this.queryGeofencesAtPosition(
         vehicleId,
-        lat,
-        lon,
-        timestamp,
+        latitude,
+        longitude,
       );
+
+      // Detect transitions
+      const entryGeofences = currentGeofenceIds.filter(
+        (id) => !previousState.geofenceIds.includes(id),
+      );
+      const exitGeofences = previousState.geofenceIds.filter(
+        (id) => !currentGeofenceIds.includes(id),
+      );
+
+      // Publish entry events
+      for (const geofenceId of entryGeofences) {
+        await this.publishGeofenceEvent('entry', geofenceId, vehicleId, deviceId, {
+          latitude,
+          longitude,
+        });
+      }
+
+      // Publish exit events
+      for (const geofenceId of exitGeofences) {
+        await this.publishGeofenceEvent('exit', geofenceId, vehicleId, deviceId, {
+          latitude,
+          longitude,
+        });
+      }
+
+      // Update state in Redis
+      const newState: VehicleGeofenceState = {
+        geofenceIds: currentGeofenceIds,
+        lastUpdated: Date.now(),
+      };
+      await this.redis.setex(stateKey, 86400, JSON.stringify(newState));
 
       const elapsed = Date.now() - startTime;
       if (elapsed > 50) {
         this.logger.warn(
-          `Geofence detection took ${elapsed}ms (threshold: 50ms) for ${results.length} geofences`,
+          `Slow geofence detection: ${elapsed}ms for vehicle ${vehicleId} ` +
+          `(${currentGeofenceIds.length} geofences, ${entryGeofences.length} entries, ${exitGeofences.length} exits)`,
         );
+      } else {
+        this.logger.debug(`Processed telemetry in ${elapsed}ms`);
       }
-
-      // Processar cada resultado
-      for (const result of results) {
-        await this.processGeofenceTransition(result, deviceId);
-      }
-
-      this.logger.debug(
-        `Processed ${results.length} geofence checks for vehicle ${vehicleId} in ${elapsed}ms`,
-      );
     } catch (error) {
-      this.logger.error('Error processing telemetry for geofence detection:', error);
+      this.logger.error('Error processing telemetry', error);
     }
   }
 
-  // Implementar métodos vazios do RedisEventHandler
-  async onDeviceConnected() {}
-  async onDeviceDisconnected() {}
-  async onDeviceRegistered() {}
-
   /**
-   * Detecta quais geocercas contêm a posição atual usando PostGIS ST_Within
-   * Performance target: <50ms mesmo com 20+ geocercas
+   * Query which geofences contain the given position using PostGIS ST_Within
+   * Returns sorted array of geofence IDs for consistent caching
    */
-  private async detectGeofenceIntersections(
+  private async queryGeofencesAtPosition(
     vehicleId: number,
-    lat: number,
-    lon: number,
-    timestamp: Date,
-  ): Promise<GeofenceDetectionResult[]> {
-    const results: GeofenceDetectionResult[] = [];
-    const queryStart = Date.now();
-
-    // Query PostGIS ST_Within para encontrar geocercas que contêm o ponto
-    // Usa ST_Within (ponto dentro de geometry) + índice spatial para performance
-    const query = `
-      SELECT 
-        g.id,
-        g.name,
-        g.trigger_on,
-        g.active_hours,
-        g.vehicle_ids,
-        ST_Contains(g.geometry, ST_SetSRID(ST_Point($1, $2), 4326)) as is_inside
-      FROM geofences g
-      WHERE g.status = 'active'
-        AND ST_DWithin(g.geometry, ST_SetSRID(ST_Point($1, $2), 4326), 0.1)
-    `;
-
+    latitude: number,
+    longitude: number,
+  ): Promise<number[]> {
     try {
-      const geofencesInRange = await this.dataSource.query(query, [lon, lat]);
-      
-      const queryTime = Date.now() - queryStart;
-      if (queryTime > 30) {
-        this.logger.warn(`ST_Within query took ${queryTime}ms (target: <30ms)`);
+      // Get vehicle to find its operation
+      const vehicle = await this.vehicleRepo.findOne({
+        where: { id: vehicleId },
+      });
+
+      if (!vehicle) {
+        this.logger.warn(`Vehicle ${vehicleId} not found`);
+        return [];
       }
 
-      for (const gf of geofencesInRange) {
-        // Verificar se o veículo está filtrado
-        if (gf.vehicle_ids && Array.isArray(gf.vehicle_ids)) {
-          if (!gf.vehicle_ids.includes(vehicleId)) {
-            continue;
-          }
-        }
+      // Query: find all geofences where ST_Within(point, geometry) = true
+      // Using PostGIS spatial functions for accurate containment
+      const result = await this.geofenceRepo.query(
+        `
+        SELECT g.id
+        FROM geofence g
+        WHERE g.operation_id = $1
+          AND g.status = $2
+          AND ST_Within(
+            ST_SetSRID(ST_Point($3, $4), 4326),
+            ST_SetSRID(ST_GeomFromGeoJSON(g.geometry), 4326)
+          )
+        ORDER BY g.id ASC
+        `,
+        [vehicle.operationId, GeofenceStatus.ACTIVE, longitude, latitude],
+      );
 
-        // Verificar se está dentro do horário ativo
-        if (gf.active_hours) {
-          if (!this.isWithinActiveHours(gf.active_hours, timestamp)) {
-            continue;
-          }
-        }
-
-        // Obter estado anterior
-        const previousState = await this.getGeofenceState(vehicleId, gf.id);
-        const wasInside = previousState?.isInside ?? false;
-        const isInside = gf.is_inside;
-
-        // Detectar transição
-        let transitionType: 'ENTRY' | 'EXIT' | null = null;
-        if (!wasInside && isInside) {
-          transitionType = 'ENTRY';
-        } else if (wasInside && !isInside) {
-          transitionType = 'EXIT';
-        }
-
-        results.push({
-          geofenceId: gf.id,
-          geofenceName: gf.name,
-          vehicleId,
-          deviceId: 0, // Será preenchido depois
-          isInside,
-          previouslyInside: wasInside,
-          transitionType,
-          position: { lat, lon },
-          timestamp,
-        });
-
-        // Atualizar estado no Redis
-        await this.setGeofenceState(vehicleId, gf.id, isInside);
-      }
-
-      return results;
+      return result.map((row: { id: number }) => row.id);
     } catch (error) {
-      this.logger.error('Error executing ST_Within query:', error);
+      this.logger.error(
+        `Error querying geofences at position (${latitude}, ${longitude})`,
+        error,
+      );
       return [];
     }
   }
 
   /**
-   * Processa transição de geofence e publica eventos
+   * Publish a geofence entry/exit event
    */
-  private async processGeofenceTransition(
-    result: GeofenceDetectionResult,
-    deviceId: number,
+  private async publishGeofenceEvent(
+    eventType: 'entry' | 'exit',
+    geofenceId: number,
+    vehicleId: number,
+    deviceId: string,
+    position: { latitude: number; longitude: number },
   ): Promise<void> {
-    result.deviceId = deviceId;
-
-    // Verificar se deve disparar baseado em trigger_on
-    const geofence = this.geofenceCache.get(result.geofenceId);
-    if (!geofence) {
-      return;
-    }
-
-    let shouldTrigger = false;
-    if (result.transitionType === 'ENTRY' && 
-        (geofence.triggerOn === GeofenceTriggerOn.ENTER || 
-         geofence.triggerOn === GeofenceTriggerOn.BOTH)) {
-      shouldTrigger = true;
-    } else if (result.transitionType === 'EXIT' && 
-               (geofence.triggerOn === GeofenceTriggerOn.EXIT || 
-                geofence.triggerOn === GeofenceTriggerOn.BOTH)) {
-      shouldTrigger = true;
-    }
-
-    if (!shouldTrigger || !result.transitionType) {
-      return;
-    }
-
-    // Publicar evento
-    const event: GeofenceEvent = {
-      geofenceId: result.geofenceId,
-      geofenceName: result.geofenceName,
-      vehicleId: result.vehicleId,
-      deviceId: result.deviceId,
-      eventType: result.transitionType,
-      position: result.position,
-      triggeredAt: result.timestamp.toISOString(),
-    };
-
-    const channel = `geofence:${result.transitionType.toLowerCase()}`;
-    await this.publisher.publish(channel, JSON.stringify(event));
-
-    // Log estruturado
-    this.logger.log(
-      `Geofence ${result.transitionType}: vehicle ${result.vehicleId} ` +
-      `${result.transitionType === 'ENTRY' ? 'entered' : 'exited'} ` +
-      `geofence "${result.geofenceName}" (${result.geofenceId}) ` +
-      `at [${result.position.lat}, ${result.position.lon}]`,
-    );
-  }
-
-  /**
-   * Obtém estado anterior do veículo em relação a uma geocerca
-   */
-  private async getGeofenceState(vehicleId: number, geofenceId: number): Promise<GeofenceState | null> {
-    const key = `geofence:${geofenceId}:vehicle:${vehicleId}:state`;
     try {
-      const state = await this.stateManager.get(key);
-      if (state) {
-        return JSON.parse(state);
+      const geofence = this.geofencesCache.get(geofenceId);
+      if (!geofence) {
+        this.logger.warn(`Geofence ${geofenceId} not in cache`);
+        return;
       }
+
+      // Check if this event should be triggered
+      const shouldTrigger = this.shouldTriggerEvent(
+        eventType as any,
+        geofence,
+        vehicleId,
+      );
+
+      if (!shouldTrigger) {
+        this.logger.debug(
+          `Skipping ${eventType} event for geofence ${geofenceId} ` +
+          `(vehicle ${vehicleId} not matched by config)`,
+        );
+        return;
+      }
+
+      const payload: GeofenceEventPayload = {
+        geofenceId,
+        vehicleId,
+        deviceId,
+        position,
+        triggeredAt: new Date().toISOString(),
+      };
+
+      const channel = `geofence:${eventType}`;
+      const published = await this.redis.publish(channel, JSON.stringify(payload));
+
+      this.logger.log(
+        `Published ${eventType} event for geofence ${geofenceId}, vehicle ${vehicleId} ` +
+        `(${published} subscribers)`,
+      );
     } catch (error) {
-      this.logger.error(`Error retrieving geofence state from Redis: ${key}`, error);
+      this.logger.error(`Error publishing ${eventType} event`, error);
     }
-    return null;
   }
 
   /**
-   * Atualiza estado do veículo em relação a uma geocerca
+   * Check if an event should be triggered based on geofence configuration
    */
-  private async setGeofenceState(vehicleId: number, geofenceId: number, isInside: boolean): Promise<void> {
-    const key = `geofence:${geofenceId}:vehicle:${vehicleId}:state`;
-    const state: GeofenceState = {
-      geofenceId,
-      isInside,
-      lastUpdate: Date.now(),
-    };
-    try {
-      await this.stateManager.setex(key, this.STATE_TTL, JSON.stringify(state));
-    } catch (error) {
-      this.logger.error(`Error setting geofence state in Redis: ${key}`, error);
-    }
-  }
-
-  /**
-   * Verifica se está dentro do horário ativo
-   */
-  private isWithinActiveHours(activeHours: any, timestamp: Date): boolean {
-    if (!activeHours) {
-      return true;
-    }
-
-    const dayOfWeek = timestamp.getDay(); // 0 = Sunday, 6 = Saturday
-    const timeOfDay = timestamp.getHours() * 100 + timestamp.getMinutes();
-
-    // Formato esperado: { monday: { start: "08:00", end: "18:00" }, ... }
-    const daysOfWeek = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
-    const dayName = daysOfWeek[dayOfWeek];
-
-    if (!activeHours[dayName]) {
+  private shouldTriggerEvent(
+    eventType: 'entry' | 'exit',
+    geofence: Geofence,
+    vehicleId: number,
+  ): boolean {
+    // Check trigger_on configuration
+    // Map: 'entry' → 'enter', 'exit' → 'exit'
+    const triggerKey = eventType === 'entry' ? 'enter' : 'exit';
+    if (
+      geofence.triggerOn !== GeofenceTriggerOn.BOTH &&
+      geofence.triggerOn !== triggerKey
+    ) {
       return false;
     }
 
-    const { start, end } = activeHours[dayName];
-    const [startHour, startMin] = start.split(':').map(Number);
-    const [endHour, endMin] = end.split(':').map(Number);
-
-    const startTime = startHour * 100 + startMin;
-    const endTime = endHour * 100 + endMin;
-
-    if (endTime < startTime) {
-      // Horário que atravessa meia-noite
-      return timeOfDay >= startTime || timeOfDay < endTime;
+    // Check active_hours (if configured)
+    if (geofence.activeHours) {
+      if (!this.isWithinActiveHours(geofence.activeHours)) {
+        return false;
+      }
     }
 
-    return timeOfDay >= startTime && timeOfDay < endTime;
+    // Check vehicle_ids (if configured)
+    if (geofence.vehicleIds && geofence.vehicleIds.length > 0) {
+      if (!geofence.vehicleIds.includes(vehicleId)) {
+        return false;
+      }
+    }
+
+    return true;
   }
 
   /**
-   * Carrega todas as geocercas ativas em cache
+   * Check if current time is within active_hours range
    */
-  private async loadGeofencesCache(): Promise<void> {
+  private isWithinActiveHours(activeHours: Record<string, unknown> | { start: string; end: string }): boolean {
     try {
-      const geofences = await this.geofenceRepository.find({
-        where: { status: GeofenceStatus.ACTIVE },
-      });
+      if (!activeHours || typeof activeHours !== 'object') return true;
+      
+      const hours = activeHours as { start?: string; end?: string };
+      if (!hours.start || !hours.end) return true;
 
-      this.geofenceCache.clear();
-      for (const gf of geofences) {
-        this.geofenceCache.set(gf.id, gf);
+      const now = new Date();
+      const currentTime = now.getHours() * 60 + now.getMinutes();
+
+      const [startHour, startMin] = (hours.start as string).split(':').map(Number);
+      const [endHour, endMin] = (hours.end as string).split(':').map(Number);
+
+      const startTime = startHour * 60 + startMin;
+      const endTime = endHour * 60 + endMin;
+
+      // Handle overnight ranges (e.g., 22:00 to 06:00)
+      if (startTime <= endTime) {
+        return currentTime >= startTime && currentTime <= endTime;
+      } else {
+        return currentTime >= startTime || currentTime <= endTime;
       }
-
-      this.logger.log(`Loaded ${geofences.length} active geofences into cache`);
     } catch (error) {
-      this.logger.error('Error loading geofences cache:', error);
+      this.logger.warn('Error checking active hours', error);
+      return true;
     }
   }
 
   /**
-   * Recarrega cache quando geocerca é criada/atualizada
+   * Get current geofence state for a vehicle
    */
-  async refreshGeofenceCache(geofenceId?: number): Promise<void> {
-    if (geofenceId) {
-      try {
-        const gf = await this.geofenceRepository.findOne({ where: { id: geofenceId } });
-        if (gf && gf.status === GeofenceStatus.ACTIVE) {
-          this.geofenceCache.set(gf.id, gf);
-        } else {
-          this.geofenceCache.delete(geofenceId);
-        }
-      } catch (error) {
-        this.logger.error(`Error refreshing geofence ${geofenceId}:`, error);
-      }
-    } else {
-      await this.loadGeofencesCache();
-    }
-  }
-
-  /**
-   * Obtém vehicle_id a partir do device_id com cache de 5 minutos
-   * Link: Vehicle.currentDeviceId = Device.id
-   */
-  private async getVehicleIdFromDevice(deviceId: number): Promise<number | null> {
+  async getVehicleGeofenceState(vehicleId: number): Promise<number[]> {
     try {
-      // Verificar cache primeiro
-      const cached = this.vehicleCache.get(deviceId);
-      if (cached && Date.now() - cached.timestamp < this.VEHICLE_CACHE_TTL) {
-        return cached.vehicleId;
+      const stateKey = `geofence:${vehicleId}:state`;
+      const stateData = await this.redis.get(stateKey);
+      if (!stateData) {
+        return [];
       }
-
-      // Query para encontrar vehicle que tem este device como current
-      const query = `
-        SELECT id FROM vehicles WHERE current_device_id = $1 LIMIT 1
-      `;
-      const result = await this.dataSource.query(query, [deviceId]);
-      const vehicleId = result[0]?.id ?? null;
-
-      // Armazenar em cache
-      if (vehicleId) {
-        this.vehicleCache.set(deviceId, { vehicleId, timestamp: Date.now() });
-      }
-
-      return vehicleId;
+      const state: VehicleGeofenceState = JSON.parse(stateData);
+      return state.geofenceIds;
     } catch (error) {
-      this.logger.error(`Error retrieving vehicle_id for device ${deviceId}:`, error);
-      return null;
+      this.logger.error(`Error getting geofence state for vehicle ${vehicleId}`, error);
+      return [];
+    }
+  }
+
+  /**
+   * Clear geofence state for a vehicle (useful for testing or reset)
+   */
+  async clearVehicleGeofenceState(vehicleId: number): Promise<void> {
+    try {
+      const stateKey = `geofence:${vehicleId}:state`;
+      await this.redis.del(stateKey);
+      this.logger.log(`Cleared geofence state for vehicle ${vehicleId}`);
+    } catch (error) {
+      this.logger.error(
+        `Error clearing geofence state for vehicle ${vehicleId}`,
+        error,
+      );
     }
   }
 }
