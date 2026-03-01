@@ -1,9 +1,0 @@
-{
-  "id": "5",
-  "subject": "Write design doc and transition to implementation",
-  "description": "Write design doc to docs/plans/ and invoke writing-plans skill",
-  "activeForm": "Writing design doc",
-  "status": "pending",
-  "blocks": [],
-  "blockedBy": []
-}
