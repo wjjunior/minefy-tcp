@@ -1,0 +1,47 @@
+[
+  {
+    "content": "Create custom exception classes (Business, Validation, Authentication, Authorization, NotFound)",
+    "status": "completed",
+    "activeForm": "Creating custom exception classes"
+  },
+  {
+    "content": "Enhance global GraphQL exception filter",
+    "status": "completed",
+    "activeForm": "Enhancing global GraphQL exception filter"
+  },
+  {
+    "content": "Create custom validators (IsCNPJ, IsValidGeoJSON, IsValidTimezone)",
+    "status": "completed",
+    "activeForm": "Creating custom validators"
+  },
+  {
+    "content": "Configure global ValidationPipe with pt-BR messages",
+    "status": "completed",
+    "activeForm": "Configuring global ValidationPipe with pt-BR messages"
+  },
+  {
+    "content": "Create error metrics plugin",
+    "status": "completed",
+    "activeForm": "Creating error metrics plugin"
+  },
+  {
+    "content": "Register filters, pipes, and plugins in modules",
+    "status": "completed",
+    "activeForm": "Registering filters, pipes, and plugins in modules"
+  },
+  {
+    "content": "Write tests for all error types and validators",
+    "status": "completed",
+    "activeForm": "Writing tests for all error types and validators"
+  },
+  {
+    "content": "Run build and tests, fix any issues",
+    "status": "completed",
+    "activeForm": "Running build and tests, fixing issues"
+  },
+  {
+    "content": "Commit changes incrementally",
+    "status": "in_progress",
+    "activeForm": "Committing changes incrementally"
+  }
+]

@@ -1,0 +1,66 @@
+'Log files:
+/data/projects/minefy-tcp-techlead/.npm/_logs/2026-02-28T04_01_16_808Z-debug-0.log
+
+# npm resolution error report
+
+While resolving: @nestjs/core@10.4.22
+Found: @nestjs/websockets@11.1.14
+node_modules/@nestjs/websockets
+  peer @nestjs/websockets@"^11.0.0" from @nestjs/platform-socket.io@11.1.14
+  node_modules/@nestjs/platform-socket.io
+    peerOptional @nestjs/platform-socket.io@"^11.0.0" from @nestjs/websockets@11.1.14
+    @nestjs/platform-socket.io@"^11.1.14" from the root project
+  @nestjs/websockets@"^11.1.14" from the root project
+
+Could not resolve dependency:
+peerOptional @nestjs/websockets@"^10.0.0" from @nestjs/core@10.4.22
+node_modules/@nestjs/core
+  peer @nestjs/core@"^9.3.8 || ^10.0.0" from @nestjs/apollo@12.2.2
+  node_modules/@nestjs/apollo
+    @nestjs/apollo@"^12.2.2" from the root project
+  peer @nestjs/core@"^9.3.8 || ^10.0.0" from @nestjs/graphql@12.2.2
+  node_modules/@nestjs/graphql
+    peer @nestjs/graphql@"^12.0.0" from @nestjs/apollo@12.2.2
+    node_modules/@nestjs/apollo
+      @nestjs/apollo@"^12.2.2" from the root project
+    @nestjs/graphql@"^12.2.0" from the root project
+  peer @nestjs/core@"^10.0.0" from @nestjs/platform-express@10.4.22
+  node_modules/@nestjs/platform-express
+    peerOptional @nestjs/platform-express@"^10.0.0" from @nestjs/core@10.4.22
+    @nestjs/platform-express@"^10.4.0" from the root project
+  peer @nestjs/core@"^7.0.0 || ^8.0.0 || ^9.0.0 || ^10.0.0 || ^11.0.0" from @nestjs/throttler@6.5.0
+  node_modules/@nestjs/throttler
+    @nestjs/throttler@"^6.5.0" from the root project
+  peer @nestjs/core@"^8.0.0 || ^9.0.0 || ^10.0.0" from @nestjs/typeorm@10.0.2
+  node_modules/@nestjs/typeorm
+    @nestjs/typeorm@"^10.0.2" from the root project
+  @nestjs/core@"^10.4.0" from the root project
+
+Conflicting peer dependency: @nestjs/websockets@10.4.22
+node_modules/@nestjs/websockets
+  peerOptional @nestjs/websockets@"^10.0.0" from @nestjs/core@10.4.22
+  node_modules/@nestjs/core
+    peer @nestjs/core@"^9.3.8 || ^10.0.0" from @nestjs/apollo@12.2.2
+    node_modules/@nestjs/apollo
+      @nestjs/apollo@"^12.2.2" from the root project
+    peer @nestjs/core@"^9.3.8 || ^10.0.0" from @nestjs/graphql@12.2.2
+    node_modules/@nestjs/graphql
+      peer @nestjs/graphql@"^12.0.0" from @nestjs/apollo@12.2.2
+      node_modules/@nestjs/apollo
+        @nestjs/apollo@"^12.2.2" from the root project
+      @nestjs/graphql@"^12.2.0" from the root project
+    peer @nestjs/core@"^10.0.0" from @nestjs/platform-express@10.4.22
+    node_modules/@nestjs/platform-express
+      peerOptional @nestjs/platform-express@"^10.0.0" from @nestjs/core@10.4.22
+      @nestjs/platform-express@"^10.4.0" from the root project
+    peer @nestjs/core@"^7.0.0 || ^8.0.0 || ^9.0.0 || ^10.0.0 || ^11.0.0" from @nestjs/throttler@6.5.0
+    node_modules/@nestjs/throttler
+      @nestjs/throttler@"^6.5.0" from the root project
+    peer @nestjs/core@"^8.0.0 || ^9.0.0 || ^10.0.0" from @nestjs/typeorm@10.0.2
+    node_modules/@nestjs/typeorm
+      @nestjs/typeorm@"^10.0.2" from the root project
+    @nestjs/core@"^10.4.0" from the root project
+
+Fix the upstream dependency conflict, or retry
+this command with --force or --legacy-peer-deps
+to accept an incorrect (and potentially broken) dependency resolution.

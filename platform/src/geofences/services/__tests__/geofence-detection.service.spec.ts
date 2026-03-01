@@ -223,8 +223,14 @@ describe('GeofenceDetectionService', () => {
         activeHours: { start: '09:00', end: '17:00' },
       };
 
-      // Current time is 01:29, outside 09:00-17:00
+      // Mock current time to be outside active hours (01:29)
+      const mockDate = new Date('2024-01-01T01:29:00');
+      jest.spyOn(global, 'Date').mockImplementation(() => mockDate);
+
       expect(service['shouldTriggerEvent']('entry', geofence, 1)).toBe(false);
+
+      // Restore original Date
+      jest.restoreAllMocks();
     });
   });
 
@@ -356,6 +362,11 @@ describe('GeofenceDetectionService', () => {
       (geofenceRepo.query as jest.Mock).mockResolvedValue([{ id: 1 }, { id: 2 }, { id: 3 }]);
       (redisMock.get as jest.Mock).mockResolvedValue(null);
       (redisMock.publish as jest.Mock).mockResolvedValue(1);
+
+      // Add all 3 geofences to the cache so publishGeofenceEvent can find them
+      service['geofencesCache'].set(1, mockGeofence);
+      service['geofencesCache'].set(2, { ...mockGeofence, id: 2, name: 'Zone B' });
+      service['geofencesCache'].set(3, { ...mockGeofence, id: 3, name: 'Zone C' });
 
       const telemetry = JSON.stringify({
         vehicleId: 1,

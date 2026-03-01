@@ -1,0 +1,32 @@
+'Log files:
+/data/projects/minefy-tcp-techlead/.npm/_logs/2026-02-28T15_29_20_720Z-debug-0.log
+
+# npm resolution error report
+
+While resolving: minefy-platform@0.1.0
+Found: @nestjs/websockets@11.1.14
+node_modules/@nestjs/websockets
+  @nestjs/websockets@"^11.1.14" from the root project
+  peer @nestjs/websockets@"^11.0.0" from @nestjs/platform-socket.io@11.1.14
+  node_modules/@nestjs/platform-socket.io
+    @nestjs/platform-socket.io@"^11.1.14" from the root project
+    peerOptional @nestjs/platform-socket.io@"^11.0.0" from @nestjs/websockets@11.1.14
+
+Could not resolve dependency:
+peerOptional @nestjs/websockets@"^10.0.0" from @nestjs/core@10.4.22
+node_modules/@nestjs/core
+  @nestjs/core@"^10.4.0" from the root project
+  peer @nestjs/core@"^8.0.0 || ^9.0.0 || ^10.0.0" from @nestjs/bull@10.2.3
+  node_modules/@nestjs/bull
+    @nestjs/bull@"10" from the root project
+  peer @nestjs/core@"^10.0.0" from @nestjs/microservices@10.4.22
+  node_modules/@nestjs/microservices
+    peerOptional @nestjs/microservices@"^10.0.0" from @nestjs/core@10.4.22
+  peer @nestjs/core@"^10.0.0" from @nestjs/platform-express@10.4.22
+  node_modules/@nestjs/platform-express
+    @nestjs/platform-express@"^10.4.0" from the root project
+    peerOptional @nestjs/platform-express@"^10.0.0" from @nestjs/core@10.4.22
+
+Fix the upstream dependency conflict, or retry
+this command with --force or --legacy-peer-deps
+to accept an incorrect (and potentially broken) dependency resolution.

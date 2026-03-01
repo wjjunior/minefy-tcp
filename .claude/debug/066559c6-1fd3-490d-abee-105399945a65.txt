@@ -1,0 +1,1215 @@
+2026-02-28T14:32:31.183Z [DEBUG] detectFileEncoding failed for expected reason: ENOENT
+2026-02-28T14:32:31.183Z [DEBUG] MDM settings load completed in 0ms
+2026-02-28T14:32:31.191Z [DEBUG] [init] configureGlobalMTLS starting
+2026-02-28T14:32:31.191Z [DEBUG] [init] configureGlobalMTLS complete
+2026-02-28T14:32:31.191Z [DEBUG] [init] configureGlobalAgents starting
+2026-02-28T14:32:31.191Z [DEBUG] [init] configureGlobalAgents complete
+2026-02-28T14:32:31.196Z [DEBUG] Applying permission update: Adding 6 allow rule(s) to destination 'userSettings': ["Bash","Read","Write","Edit","WebFetch","mcp__*"]
+2026-02-28T14:32:31.196Z [DEBUG] Applying permission update: Adding 6 allow rule(s) to destination 'projectSettings': ["Bash","Read","Write","Edit","WebFetch","mcp__*"]
+2026-02-28T14:32:31.197Z [DEBUG] [STARTUP] Loading MCP configs...
+2026-02-28T14:32:31.200Z [DEBUG] [ToolSearch:optimistic] mode=tst-auto, ENABLE_TOOL_SEARCH=undefined, result=true
+2026-02-28T14:32:31.200Z [DEBUG] [STARTUP] Running setup()...
+2026-02-28T14:32:31.202Z [DEBUG] Loading skills from: managed=/etc/claude-code/.claude/skills, user=/data/projects/minefy-tcp-techlead/.claude/skills, project=[]
+2026-02-28T14:32:31.203Z [DEBUG] Error log sink initialized
+2026-02-28T14:32:31.216Z [DEBUG] Loaded 1 installed plugins from /data/projects/minefy-tcp-techlead/.claude/plugins/installed_plugins.json
+2026-02-28T14:32:31.216Z [DEBUG] Found 0 plugins (0 enabled, 0 disabled)
+2026-02-28T14:32:31.216Z [DEBUG] getPluginSkills: Processing 0 enabled plugins
+2026-02-28T14:32:31.216Z [DEBUG] Total plugin skills loaded: 0
+2026-02-28T14:32:31.216Z [DEBUG] Total plugin commands loaded: 0
+2026-02-28T14:32:31.216Z [DEBUG] Registered 0 hooks from 0 plugins
+2026-02-28T14:32:31.216Z [DEBUG] [claudeai-mcp] Checking gate (cached)...
+2026-02-28T14:32:31.216Z [DEBUG] [claudeai-mcp] Gate returned: true
+2026-02-28T14:32:31.216Z [DEBUG] [claudeai-mcp] Fetching from https://api.anthropic.com/v1/mcp_servers?limit=1000
+2026-02-28T14:32:31.218Z [DEBUG] Loaded 0 unique skills (0 unconditional, 0 conditional, managed: 0, user: 0, project: 0, additional: 0, legacy commands: 0)
+2026-02-28T14:32:31.218Z [DEBUG] getSkills returning: 0 skill dir commands, 0 plugin skills, 3 bundled skills
+2026-02-28T14:32:31.220Z [DEBUG] Git remote URL: git@github.com:wjjunior/minefy-tcp.git
+2026-02-28T14:32:31.220Z [DEBUG] Parsed repository: github.com/wjjunior/minefy-tcp from URL: git@github.com:wjjunior/minefy-tcp.git
+2026-02-28T14:32:31.253Z [DEBUG] [STARTUP] setup() completed in 53ms
+2026-02-28T14:32:31.253Z [DEBUG] [STARTUP] Loading commands and agents...
+2026-02-28T14:32:31.254Z [DEBUG] Total plugin agents loaded: 0
+2026-02-28T14:32:31.255Z [DEBUG] [STARTUP] Commands and agents loaded in 2ms
+2026-02-28T14:32:31.255Z [DEBUG] [LSP MANAGER] initializeLspServerManager() called
+2026-02-28T14:32:31.255Z [DEBUG] [LSP MANAGER] Created manager instance, state=pending
+2026-02-28T14:32:31.255Z [DEBUG] [LSP MANAGER] Starting async initialization (generation 1)
+2026-02-28T14:32:31.255Z [DEBUG] Passes: Cache stale, returning cached data and refreshing in background
+2026-02-28T14:32:31.256Z [DEBUG] Total LSP servers loaded: 0
+2026-02-28T14:32:31.256Z [DEBUG] [LSP SERVER MANAGER] getAllLspServers returned 0 server(s)
+2026-02-28T14:32:31.256Z [DEBUG] LSP manager initialized with 0 servers
+2026-02-28T14:32:31.257Z [DEBUG] LSP server manager initialized successfully
+2026-02-28T14:32:31.257Z [DEBUG] LSP notification handlers registered successfully for all 0 server(s)
+2026-02-28T14:32:31.435Z [DEBUG] [claudeai-mcp] Fetched 2 servers
+2026-02-28T14:32:31.435Z [DEBUG] [STARTUP] MCP configs loaded in 238ms
+2026-02-28T14:32:31.436Z [DEBUG] MCP server "claude.ai Google Calendar": Initializing claude.ai proxy transport for server mcpsrv_01UokLam4UyYrx3wezaXBptB
+2026-02-28T14:32:31.437Z [DEBUG] MCP server "claude.ai Google Calendar": Using claude.ai proxy at https://mcp-proxy.anthropic.com/v1/mcp/mcpsrv_01UokLam4UyYrx3wezaXBptB
+2026-02-28T14:32:31.437Z [DEBUG] MCP server "claude.ai Google Calendar": claude.ai proxy transport created successfully
+2026-02-28T14:32:31.439Z [DEBUG] MCP server "claude.ai Google Calendar": Starting connection with timeout of 30000ms
+2026-02-28T14:32:31.440Z [DEBUG] MCP server "claude.ai Gmail": Initializing claude.ai proxy transport for server mcpsrv_01K4DaACFiEygctCLd81E2f1
+2026-02-28T14:32:31.440Z [DEBUG] MCP server "claude.ai Gmail": Using claude.ai proxy at https://mcp-proxy.anthropic.com/v1/mcp/mcpsrv_01K4DaACFiEygctCLd81E2f1
+2026-02-28T14:32:31.440Z [DEBUG] MCP server "claude.ai Gmail": claude.ai proxy transport created successfully
+2026-02-28T14:32:31.441Z [DEBUG] MCP server "claude.ai Gmail": Starting connection with timeout of 30000ms
+2026-02-28T14:32:31.449Z [DEBUG] Org fast mode: enabled
+2026-02-28T14:32:31.748Z [DEBUG] MCP server "claude.ai Google Calendar": claude.ai proxy connection failed after 312ms: Streamable HTTP error: Error POSTing to endpoint: {"type":"error","error":{"type":"authentication_error","message":"MCP server requires authentication but no OAuth token is configured."},"request_id":"req_011CYadWK9cDwmZ4npVChyDQ"}
+2026-02-28T14:32:31.748Z [ERROR] MCP server "claude.ai Google Calendar" Error: Streamable HTTP error: Error POSTing to endpoint: {"type":"error","error":{"type":"authentication_error","message":"MCP server requires authentication but no OAuth token is configured."},"request_id":"req_011CYadWK9cDwmZ4npVChyDQ"}
+2026-02-28T14:32:31.749Z [DEBUG] MCP server "claude.ai Google Calendar": Authentication required for claude.ai proxy server
+2026-02-28T14:32:31.793Z [DEBUG] MCP server "claude.ai Gmail": claude.ai proxy connection failed after 353ms: Streamable HTTP error: Error POSTing to endpoint: {"type":"error","error":{"type":"authentication_error","message":"MCP server requires authentication but no OAuth token is configured."},"request_id":"req_011CYadWKDpns9YuxJVp7NnF"}
+2026-02-28T14:32:31.793Z [ERROR] MCP server "claude.ai Gmail" Error: Streamable HTTP error: Error POSTing to endpoint: {"type":"error","error":{"type":"authentication_error","message":"MCP server requires authentication but no OAuth token is configured."},"request_id":"req_011CYadWKDpns9YuxJVp7NnF"}
+2026-02-28T14:32:31.794Z [DEBUG] MCP server "claude.ai Gmail": Authentication required for claude.ai proxy server
+2026-02-28T14:32:31.807Z [DEBUG] Initialized versioned plugins system with 1 plugins
+2026-02-28T14:32:31.808Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:32:31.809Z [DEBUG] Watching for changes in setting files /data/projects/minefy-tcp-techlead/.claude/settings.json, /data/projects/minefy-tcp-techlead/.claude/settings.local.json...
+2026-02-28T14:32:31.833Z [DEBUG] [Perfetto] initializePerfettoTracing called, env value: undefined
+2026-02-28T14:32:31.833Z [DEBUG] [3P telemetry] isTelemetryEnabled=false (CLAUDE_CODE_ENABLE_TELEMETRY=undefined)
+2026-02-28T14:32:31.835Z [DEBUG] Grove: Using fresh cached config
+2026-02-28T14:32:31.849Z [DEBUG] git pull: cwd=/data/.claude/plugins/marketplaces/claude-plugins-official ref=default
+2026-02-28T14:32:31.859Z [WARN] git pull failed, will re-clone: fatal: detected dubious ownership in repository at '/data/.claude/plugins/marketplaces/claude-plugins-official'
+To add an exception for this directory, call:
+
+	git config --global --add safe.directory /data/.claude/plugins/marketplaces/claude-plugins-official
+2026-02-28T14:32:31.860Z [ERROR] Failed to refresh marketplace claude-plugins-official: Failed to clean up existing marketplace directory. Please manually delete the directory at /data/.claude/plugins/marketplaces/claude-plugins-official and try again.
+
+Technical details: EACCES: permission denied, rm '/data/.claude/plugins/marketplaces/claude-plugins-official'
+2026-02-28T14:32:31.860Z [WARN] Plugin autoupdate: failed to refresh marketplace claude-plugins-official: Failed to refresh marketplace 'claude-plugins-official': Failed to clean up existing marketplace directory. Please manually delete the directory at /data/.claude/plugins/marketplaces/claude-plugins-official and try again.
+
+Technical details: EACCES: permission denied, rm '/data/.claude/plugins/marketplaces/claude-plugins-official'
+2026-02-28T14:32:31.861Z [DEBUG] Plugin autoupdate: checking installed plugins
+2026-02-28T14:32:32.441Z [DEBUG] Writing to temp file: /data/projects/minefy-tcp-techlead/.claude.json.tmp.29295.1772289152441
+2026-02-28T14:32:32.441Z [DEBUG] Preserving file permissions: 100644
+2026-02-28T14:32:32.443Z [DEBUG] Temp file written successfully, size: 3195 bytes
+2026-02-28T14:32:32.443Z [DEBUG] Applied original permissions to temp file
+2026-02-28T14:32:32.443Z [DEBUG] Renaming /data/projects/minefy-tcp-techlead/.claude.json.tmp.29295.1772289152441 to /data/projects/minefy-tcp-techlead/.claude.json
+2026-02-28T14:32:32.443Z [DEBUG] File /data/projects/minefy-tcp-techlead/.claude.json written atomically
+2026-02-28T14:32:32.443Z [DEBUG] Passes eligibility cached for org ac68d3c0-b2cf-47da-b7bf-d5b14ae4b0dd: true
+2026-02-28T14:32:32.626Z [DEBUG] Getting matching hook commands for SessionStart with query: startup
+2026-02-28T14:32:32.626Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:32:32.626Z [DEBUG] Matched 0 unique hooks for query "startup" (0 before deduplication)
+2026-02-28T14:32:32.628Z [DEBUG] installPluginsForHeadless: starting
+2026-02-28T14:32:32.628Z [DEBUG] Found 1 installed plugins
+2026-02-28T14:32:32.628Z [DEBUG] installPluginsForHeadless: no missing plugins or marketplaces configured
+2026-02-28T14:32:32.633Z [DEBUG] Total plugin output styles loaded: 0
+2026-02-28T14:32:32.633Z [DEBUG] Security messages are fresh (<1h old), skipping fetch
+2026-02-28T14:32:32.643Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-02-28T14:32:32.643Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-02-28T14:32:32.643Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-02-28T14:32:32.643Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-02-28T14:32:32.644Z [DEBUG] Sending 2 skills via attachment (initial, 2 total sent)
+2026-02-28T14:32:32.645Z [WARN] [3P telemetry] Event dropped (no event logger initialized): user_prompt
+2026-02-28T14:32:32.645Z [DEBUG] Getting matching hook commands for UserPromptSubmit with query: undefined
+2026-02-28T14:32:32.645Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:32:32.645Z [DEBUG] Matched 0 unique hooks for query "no match query" (0 before deduplication)
+2026-02-28T14:32:32.647Z [DEBUG] autocompact: tokens=911 threshold=167000 effectiveWindow=180000
+2026-02-28T14:32:32.648Z [DEBUG] Auto tool search disabled: 0 tokens (threshold: 20000, 10% of context) [source: query]
+2026-02-28T14:32:32.662Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.62.023; cc_entrypoint=sdk-cli; cch=00000;
+2026-02-28T14:32:32.663Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:32:32.663Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-28T14:32:32.663Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-28T14:32:32.664Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:32:32.664Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-28T14:32:32.665Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:32:34.287Z [DEBUG] Stream started - received first chunk
+2026-02-28T14:32:39.805Z [DEBUG] executePreToolHooks called for tool: TodoWrite
+2026-02-28T14:32:39.805Z [DEBUG] Getting matching hook commands for PreToolUse with query: TodoWrite
+2026-02-28T14:32:39.805Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:32:39.805Z [DEBUG] Matched 0 unique hooks for query "TodoWrite" (0 before deduplication)
+2026-02-28T14:32:39.807Z [DEBUG] Getting matching hook commands for PostToolUse with query: TodoWrite
+2026-02-28T14:32:39.807Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:32:39.808Z [DEBUG] Matched 0 unique hooks for query "TodoWrite" (0 before deduplication)
+2026-02-28T14:32:39.815Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-02-28T14:32:39.815Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-02-28T14:32:39.815Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-02-28T14:32:39.815Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-02-28T14:32:39.816Z [DEBUG] autocompact: tokens=21817 threshold=167000 effectiveWindow=180000
+2026-02-28T14:32:39.817Z [DEBUG] Auto tool search disabled: 0 tokens (threshold: 20000, 10% of context) [source: query]
+2026-02-28T14:32:39.819Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.62.023; cc_entrypoint=sdk-cli; cch=00000;
+2026-02-28T14:32:39.820Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:32:39.820Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-28T14:32:39.820Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-28T14:32:39.820Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:32:39.820Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-28T14:32:39.820Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:32:41.242Z [DEBUG] Stream started - received first chunk
+2026-02-28T14:32:45.871Z [DEBUG] executePreToolHooks called for tool: Task
+2026-02-28T14:32:45.871Z [DEBUG] Getting matching hook commands for PreToolUse with query: Task
+2026-02-28T14:32:45.871Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:32:45.871Z [DEBUG] Matched 0 unique hooks for query "Task" (0 before deduplication)
+2026-02-28T14:32:45.874Z [DEBUG] Getting matching hook commands for SubagentStart with query: Explore
+2026-02-28T14:32:45.874Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:32:45.874Z [DEBUG] Matched 0 unique hooks for query "Explore" (0 before deduplication)
+2026-02-28T14:32:45.874Z [DEBUG] autocompact: tokens=212 threshold=167000 effectiveWindow=180000
+2026-02-28T14:32:45.875Z [DEBUG] Tool search disabled for model 'claude-haiku-4-5-20251001': model does not support tool_reference blocks. This feature is only available on Claude Sonnet 4+, Opus 4+, and newer models.
+2026-02-28T14:32:45.876Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.62.68f; cc_entrypoint=sdk-cli; cch=00000;
+2026-02-28T14:32:45.876Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:32:45.876Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-28T14:32:45.876Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-28T14:32:45.876Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-28T14:32:45.876Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:32:45.877Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:32:46.473Z [DEBUG] Stream started - received first chunk
+2026-02-28T14:32:47.334Z [DEBUG] executePreToolHooks called for tool: Read
+2026-02-28T14:32:47.334Z [DEBUG] Getting matching hook commands for PreToolUse with query: Read
+2026-02-28T14:32:47.334Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:32:47.334Z [DEBUG] Matched 0 unique hooks for query "Read" (0 before deduplication)
+2026-02-28T14:32:47.339Z [DEBUG] Getting matching hook commands for PostToolUse with query: Read
+2026-02-28T14:32:47.339Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:32:47.339Z [DEBUG] Matched 1 unique hooks for query "Read" (1 before deduplication)
+2026-02-28T14:32:47.573Z [DEBUG] executePreToolHooks called for tool: Read
+2026-02-28T14:32:47.573Z [DEBUG] Getting matching hook commands for PreToolUse with query: Read
+2026-02-28T14:32:47.573Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:32:47.573Z [DEBUG] Matched 0 unique hooks for query "Read" (0 before deduplication)
+2026-02-28T14:32:47.576Z [DEBUG] Getting matching hook commands for PostToolUse with query: Read
+2026-02-28T14:32:47.576Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:32:47.576Z [DEBUG] Matched 1 unique hooks for query "Read" (1 before deduplication)
+2026-02-28T14:32:47.784Z [DEBUG] executePreToolHooks called for tool: Read
+2026-02-28T14:32:47.784Z [DEBUG] Getting matching hook commands for PreToolUse with query: Read
+2026-02-28T14:32:47.784Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:32:47.784Z [DEBUG] Matched 0 unique hooks for query "Read" (0 before deduplication)
+2026-02-28T14:32:47.787Z [DEBUG] Getting matching hook commands for PostToolUse with query: Read
+2026-02-28T14:32:47.787Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:32:47.787Z [DEBUG] Matched 1 unique hooks for query "Read" (1 before deduplication)
+2026-02-28T14:32:48.024Z [DEBUG] executePreToolHooks called for tool: Read
+2026-02-28T14:32:48.024Z [DEBUG] Getting matching hook commands for PreToolUse with query: Read
+2026-02-28T14:32:48.024Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:32:48.024Z [DEBUG] Matched 0 unique hooks for query "Read" (0 before deduplication)
+2026-02-28T14:32:48.027Z [DEBUG] Getting matching hook commands for PostToolUse with query: Read
+2026-02-28T14:32:48.027Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:32:48.027Z [DEBUG] Matched 1 unique hooks for query "Read" (1 before deduplication)
+2026-02-28T14:32:48.236Z [DEBUG] executePreToolHooks called for tool: Read
+2026-02-28T14:32:48.236Z [DEBUG] Getting matching hook commands for PreToolUse with query: Read
+2026-02-28T14:32:48.236Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:32:48.236Z [DEBUG] Matched 0 unique hooks for query "Read" (0 before deduplication)
+2026-02-28T14:32:48.238Z [DEBUG] Getting matching hook commands for PostToolUse with query: Read
+2026-02-28T14:32:48.238Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:32:48.238Z [DEBUG] Matched 1 unique hooks for query "Read" (1 before deduplication)
+2026-02-28T14:32:48.478Z [DEBUG] executePreToolHooks called for tool: Read
+2026-02-28T14:32:48.479Z [DEBUG] Getting matching hook commands for PreToolUse with query: Read
+2026-02-28T14:32:48.479Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:32:48.479Z [DEBUG] Matched 0 unique hooks for query "Read" (0 before deduplication)
+2026-02-28T14:32:48.482Z [DEBUG] Getting matching hook commands for PostToolUse with query: Read
+2026-02-28T14:32:48.482Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:32:48.482Z [DEBUG] Matched 1 unique hooks for query "Read" (1 before deduplication)
+2026-02-28T14:32:48.684Z [DEBUG] executePreToolHooks called for tool: Read
+2026-02-28T14:32:48.684Z [DEBUG] Getting matching hook commands for PreToolUse with query: Read
+2026-02-28T14:32:48.684Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:32:48.684Z [DEBUG] Matched 0 unique hooks for query "Read" (0 before deduplication)
+2026-02-28T14:32:48.687Z [DEBUG] Getting matching hook commands for PostToolUse with query: Read
+2026-02-28T14:32:48.687Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:32:48.687Z [DEBUG] Matched 1 unique hooks for query "Read" (1 before deduplication)
+2026-02-28T14:32:48.895Z [DEBUG] executePreToolHooks called for tool: Read
+2026-02-28T14:32:48.895Z [DEBUG] Getting matching hook commands for PreToolUse with query: Read
+2026-02-28T14:32:48.895Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:32:48.895Z [DEBUG] Matched 0 unique hooks for query "Read" (0 before deduplication)
+2026-02-28T14:32:48.897Z [DEBUG] Getting matching hook commands for PostToolUse with query: Read
+2026-02-28T14:32:48.897Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:32:48.897Z [DEBUG] Matched 1 unique hooks for query "Read" (1 before deduplication)
+2026-02-28T14:32:49.241Z [DEBUG] executePreToolHooks called for tool: Read
+2026-02-28T14:32:49.242Z [DEBUG] Getting matching hook commands for PreToolUse with query: Read
+2026-02-28T14:32:49.242Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:32:49.242Z [DEBUG] Matched 0 unique hooks for query "Read" (0 before deduplication)
+2026-02-28T14:32:49.247Z [DEBUG] Getting matching hook commands for PostToolUse with query: Read
+2026-02-28T14:32:49.247Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:32:49.247Z [DEBUG] Matched 1 unique hooks for query "Read" (1 before deduplication)
+2026-02-28T14:32:49.532Z [DEBUG] executePreToolHooks called for tool: Grep
+2026-02-28T14:32:49.532Z [DEBUG] Getting matching hook commands for PreToolUse with query: Grep
+2026-02-28T14:32:49.532Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:32:49.532Z [DEBUG] Matched 0 unique hooks for query "Grep" (0 before deduplication)
+2026-02-28T14:32:49.727Z [DEBUG] Getting matching hook commands for PostToolUse with query: Grep
+2026-02-28T14:32:49.727Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:32:49.727Z [DEBUG] Matched 1 unique hooks for query "Grep" (1 before deduplication)
+2026-02-28T14:32:49.728Z [DEBUG] Ripgrep first use test: PASSED (mode=builtin, path=/data/.local/share/claude/versions/2.1.62)
+2026-02-28T14:32:49.839Z [DEBUG] executePreToolHooks called for tool: Grep
+2026-02-28T14:32:49.839Z [DEBUG] Getting matching hook commands for PreToolUse with query: Grep
+2026-02-28T14:32:49.839Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:32:49.839Z [DEBUG] Matched 0 unique hooks for query "Grep" (0 before deduplication)
+2026-02-28T14:32:50.033Z [DEBUG] Getting matching hook commands for PostToolUse with query: Grep
+2026-02-28T14:32:50.033Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:32:50.033Z [DEBUG] Matched 1 unique hooks for query "Grep" (1 before deduplication)
+2026-02-28T14:32:50.088Z [DEBUG] executePreToolHooks called for tool: Grep
+2026-02-28T14:32:50.088Z [DEBUG] Getting matching hook commands for PreToolUse with query: Grep
+2026-02-28T14:32:50.088Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:32:50.088Z [DEBUG] Matched 0 unique hooks for query "Grep" (0 before deduplication)
+2026-02-28T14:32:50.271Z [DEBUG] Getting matching hook commands for PostToolUse with query: Grep
+2026-02-28T14:32:50.271Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:32:50.271Z [DEBUG] Matched 1 unique hooks for query "Grep" (1 before deduplication)
+2026-02-28T14:32:50.277Z [DEBUG] autocompact: tokens=20643 threshold=167000 effectiveWindow=180000
+2026-02-28T14:32:50.277Z [DEBUG] Tool search disabled for model 'claude-haiku-4-5-20251001': model does not support tool_reference blocks. This feature is only available on Claude Sonnet 4+, Opus 4+, and newer models.
+2026-02-28T14:32:50.279Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.62.68f; cc_entrypoint=sdk-cli; cch=00000;
+2026-02-28T14:32:50.279Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:32:50.280Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-28T14:32:50.280Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-28T14:32:50.280Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-28T14:32:50.280Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:32:50.280Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:32:51.244Z [DEBUG] Stream started - received first chunk
+2026-02-28T14:32:51.863Z [DEBUG] executePreToolHooks called for tool: Read
+2026-02-28T14:32:51.863Z [DEBUG] Getting matching hook commands for PreToolUse with query: Read
+2026-02-28T14:32:51.863Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:32:51.864Z [DEBUG] Matched 0 unique hooks for query "Read" (0 before deduplication)
+2026-02-28T14:32:51.870Z [DEBUG] Getting matching hook commands for PostToolUse with query: Read
+2026-02-28T14:32:51.870Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:32:51.870Z [DEBUG] Matched 1 unique hooks for query "Read" (1 before deduplication)
+2026-02-28T14:32:52.124Z [DEBUG] executePreToolHooks called for tool: Read
+2026-02-28T14:32:52.124Z [DEBUG] Getting matching hook commands for PreToolUse with query: Read
+2026-02-28T14:32:52.124Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:32:52.124Z [DEBUG] Matched 0 unique hooks for query "Read" (0 before deduplication)
+2026-02-28T14:32:52.126Z [DEBUG] Getting matching hook commands for PostToolUse with query: Read
+2026-02-28T14:32:52.127Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:32:52.127Z [DEBUG] Matched 1 unique hooks for query "Read" (1 before deduplication)
+2026-02-28T14:32:52.362Z [DEBUG] executePreToolHooks called for tool: Read
+2026-02-28T14:32:52.362Z [DEBUG] Getting matching hook commands for PreToolUse with query: Read
+2026-02-28T14:32:52.362Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:32:52.362Z [DEBUG] Matched 0 unique hooks for query "Read" (0 before deduplication)
+2026-02-28T14:32:52.364Z [DEBUG] Getting matching hook commands for PostToolUse with query: Read
+2026-02-28T14:32:52.364Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:32:52.364Z [DEBUG] Matched 1 unique hooks for query "Read" (1 before deduplication)
+2026-02-28T14:32:52.598Z [DEBUG] executePreToolHooks called for tool: Read
+2026-02-28T14:32:52.598Z [DEBUG] Getting matching hook commands for PreToolUse with query: Read
+2026-02-28T14:32:52.598Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:32:52.598Z [DEBUG] Matched 0 unique hooks for query "Read" (0 before deduplication)
+2026-02-28T14:32:52.601Z [DEBUG] Getting matching hook commands for PostToolUse with query: Read
+2026-02-28T14:32:52.601Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:32:52.601Z [DEBUG] Matched 1 unique hooks for query "Read" (1 before deduplication)
+2026-02-28T14:32:53.271Z [DEBUG] executePreToolHooks called for tool: Grep
+2026-02-28T14:32:53.272Z [DEBUG] Getting matching hook commands for PreToolUse with query: Grep
+2026-02-28T14:32:53.272Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:32:53.272Z [DEBUG] Matched 0 unique hooks for query "Grep" (0 before deduplication)
+2026-02-28T14:32:53.462Z [DEBUG] Getting matching hook commands for PostToolUse with query: Grep
+2026-02-28T14:32:53.462Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:32:53.462Z [DEBUG] Matched 1 unique hooks for query "Grep" (1 before deduplication)
+2026-02-28T14:32:53.467Z [DEBUG] autocompact: tokens=28567 threshold=167000 effectiveWindow=180000
+2026-02-28T14:32:53.467Z [DEBUG] Tool search disabled for model 'claude-haiku-4-5-20251001': model does not support tool_reference blocks. This feature is only available on Claude Sonnet 4+, Opus 4+, and newer models.
+2026-02-28T14:32:53.469Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.62.68f; cc_entrypoint=sdk-cli; cch=00000;
+2026-02-28T14:32:53.469Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:32:53.469Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-28T14:32:53.469Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-28T14:32:53.469Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-28T14:32:53.469Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:32:53.470Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:32:54.218Z [DEBUG] Stream started - received first chunk
+2026-02-28T14:32:54.935Z [DEBUG] executePreToolHooks called for tool: Read
+2026-02-28T14:32:54.935Z [DEBUG] Getting matching hook commands for PreToolUse with query: Read
+2026-02-28T14:32:54.935Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:32:54.935Z [DEBUG] Matched 0 unique hooks for query "Read" (0 before deduplication)
+2026-02-28T14:32:54.937Z [DEBUG] Getting matching hook commands for PostToolUse with query: Read
+2026-02-28T14:32:54.937Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:32:54.937Z [DEBUG] Matched 1 unique hooks for query "Read" (1 before deduplication)
+2026-02-28T14:32:55.230Z [DEBUG] executePreToolHooks called for tool: Read
+2026-02-28T14:32:55.230Z [DEBUG] Getting matching hook commands for PreToolUse with query: Read
+2026-02-28T14:32:55.230Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:32:55.230Z [DEBUG] Matched 0 unique hooks for query "Read" (0 before deduplication)
+2026-02-28T14:32:55.237Z [DEBUG] Getting matching hook commands for PostToolUse with query: Read
+2026-02-28T14:32:55.237Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:32:55.237Z [DEBUG] Matched 1 unique hooks for query "Read" (1 before deduplication)
+2026-02-28T14:32:55.443Z [DEBUG] executePreToolHooks called for tool: Glob
+2026-02-28T14:32:55.443Z [DEBUG] Getting matching hook commands for PreToolUse with query: Glob
+2026-02-28T14:32:55.443Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:32:55.443Z [DEBUG] Matched 0 unique hooks for query "Glob" (0 before deduplication)
+2026-02-28T14:32:55.905Z [DEBUG] Getting matching hook commands for PostToolUse with query: Glob
+2026-02-28T14:32:55.905Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:32:55.905Z [DEBUG] Matched 1 unique hooks for query "Glob" (1 before deduplication)
+2026-02-28T14:32:55.908Z [DEBUG] autocompact: tokens=34514 threshold=167000 effectiveWindow=180000
+2026-02-28T14:32:55.908Z [DEBUG] Tool search disabled for model 'claude-haiku-4-5-20251001': model does not support tool_reference blocks. This feature is only available on Claude Sonnet 4+, Opus 4+, and newer models.
+2026-02-28T14:32:55.910Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.62.68f; cc_entrypoint=sdk-cli; cch=00000;
+2026-02-28T14:32:55.910Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:32:55.910Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-28T14:32:55.910Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-28T14:32:55.910Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-28T14:32:55.910Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:32:55.910Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:32:56.576Z [DEBUG] Stream started - received first chunk
+2026-02-28T14:32:57.662Z [DEBUG] executePreToolHooks called for tool: Read
+2026-02-28T14:32:57.662Z [DEBUG] Getting matching hook commands for PreToolUse with query: Read
+2026-02-28T14:32:57.662Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:32:57.662Z [DEBUG] Matched 0 unique hooks for query "Read" (0 before deduplication)
+2026-02-28T14:32:57.670Z [DEBUG] Getting matching hook commands for PostToolUse with query: Read
+2026-02-28T14:32:57.670Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:32:57.670Z [DEBUG] Matched 1 unique hooks for query "Read" (1 before deduplication)
+2026-02-28T14:32:57.725Z [DEBUG] executePreToolHooks called for tool: Read
+2026-02-28T14:32:57.725Z [DEBUG] Getting matching hook commands for PreToolUse with query: Read
+2026-02-28T14:32:57.725Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:32:57.725Z [DEBUG] Matched 0 unique hooks for query "Read" (0 before deduplication)
+2026-02-28T14:32:57.728Z [DEBUG] Getting matching hook commands for PostToolUse with query: Read
+2026-02-28T14:32:57.728Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:32:57.728Z [DEBUG] Matched 1 unique hooks for query "Read" (1 before deduplication)
+2026-02-28T14:32:57.784Z [DEBUG] executePreToolHooks called for tool: Read
+2026-02-28T14:32:57.784Z [DEBUG] Getting matching hook commands for PreToolUse with query: Read
+2026-02-28T14:32:57.784Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:32:57.784Z [DEBUG] Matched 0 unique hooks for query "Read" (0 before deduplication)
+2026-02-28T14:32:57.785Z [DEBUG] Getting matching hook commands for PostToolUse with query: Read
+2026-02-28T14:32:57.785Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:32:57.785Z [DEBUG] Matched 1 unique hooks for query "Read" (1 before deduplication)
+2026-02-28T14:32:57.899Z [DEBUG] autocompact: tokens=38471 threshold=167000 effectiveWindow=180000
+2026-02-28T14:32:57.899Z [DEBUG] Tool search disabled for model 'claude-haiku-4-5-20251001': model does not support tool_reference blocks. This feature is only available on Claude Sonnet 4+, Opus 4+, and newer models.
+2026-02-28T14:32:57.901Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.62.68f; cc_entrypoint=sdk-cli; cch=00000;
+2026-02-28T14:32:57.901Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:32:57.901Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-28T14:32:57.901Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-28T14:32:57.902Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-28T14:32:57.902Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:32:57.902Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:32:58.760Z [DEBUG] Stream started - received first chunk
+2026-02-28T14:33:56.599Z [DEBUG] Getting matching hook commands for SubagentStop with query: Explore
+2026-02-28T14:33:56.599Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:33:56.599Z [DEBUG] Matched 0 unique hooks for query "Explore" (0 before deduplication)
+2026-02-28T14:33:56.601Z [DEBUG] Getting matching hook commands for PostToolUse with query: Task
+2026-02-28T14:33:56.601Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:33:56.602Z [DEBUG] Matched 0 unique hooks for query "Task" (0 before deduplication)
+2026-02-28T14:33:56.603Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-02-28T14:33:56.604Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-02-28T14:33:56.604Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-02-28T14:33:56.604Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-02-28T14:33:56.604Z [DEBUG] autocompact: tokens=30935 threshold=167000 effectiveWindow=180000
+2026-02-28T14:33:56.605Z [DEBUG] Auto tool search disabled: 0 tokens (threshold: 20000, 10% of context) [source: query]
+2026-02-28T14:33:56.609Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.62.023; cc_entrypoint=sdk-cli; cch=00000;
+2026-02-28T14:33:56.609Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:33:56.609Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-28T14:33:56.609Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-28T14:33:56.610Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:33:56.610Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-28T14:33:56.610Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:33:59.057Z [DEBUG] Stream started - received first chunk
+2026-02-28T14:34:03.988Z [DEBUG] executePreToolHooks called for tool: Read
+2026-02-28T14:34:03.988Z [DEBUG] Getting matching hook commands for PreToolUse with query: Read
+2026-02-28T14:34:03.988Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:34:03.988Z [DEBUG] Matched 0 unique hooks for query "Read" (0 before deduplication)
+2026-02-28T14:34:03.992Z [DEBUG] Getting matching hook commands for PostToolUse with query: Read
+2026-02-28T14:34:03.992Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:34:03.992Z [DEBUG] Matched 1 unique hooks for query "Read" (1 before deduplication)
+2026-02-28T14:34:04.629Z [DEBUG] executePreToolHooks called for tool: Read
+2026-02-28T14:34:04.629Z [DEBUG] Getting matching hook commands for PreToolUse with query: Read
+2026-02-28T14:34:04.629Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:34:04.629Z [DEBUG] Matched 0 unique hooks for query "Read" (0 before deduplication)
+2026-02-28T14:34:04.633Z [DEBUG] Getting matching hook commands for PostToolUse with query: Read
+2026-02-28T14:34:04.633Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:34:04.633Z [DEBUG] Matched 1 unique hooks for query "Read" (1 before deduplication)
+2026-02-28T14:34:05.188Z [DEBUG] executePreToolHooks called for tool: Glob
+2026-02-28T14:34:05.188Z [DEBUG] Getting matching hook commands for PreToolUse with query: Glob
+2026-02-28T14:34:05.188Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:34:05.188Z [DEBUG] Matched 0 unique hooks for query "Glob" (0 before deduplication)
+2026-02-28T14:34:05.579Z [DEBUG] executePreToolHooks called for tool: Glob
+2026-02-28T14:34:05.579Z [DEBUG] Getting matching hook commands for PreToolUse with query: Glob
+2026-02-28T14:34:05.579Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:34:05.579Z [DEBUG] Matched 0 unique hooks for query "Glob" (0 before deduplication)
+2026-02-28T14:34:05.687Z [DEBUG] Getting matching hook commands for PostToolUse with query: Glob
+2026-02-28T14:34:05.687Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:34:05.687Z [DEBUG] Matched 1 unique hooks for query "Glob" (1 before deduplication)
+2026-02-28T14:34:06.114Z [DEBUG] Getting matching hook commands for PostToolUse with query: Glob
+2026-02-28T14:34:06.114Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:34:06.114Z [DEBUG] Matched 1 unique hooks for query "Glob" (1 before deduplication)
+2026-02-28T14:34:06.115Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-02-28T14:34:06.115Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-02-28T14:34:06.115Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-02-28T14:34:06.115Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-02-28T14:34:06.115Z [DEBUG] autocompact: tokens=36942 threshold=167000 effectiveWindow=180000
+2026-02-28T14:34:06.116Z [DEBUG] Auto tool search disabled: 0 tokens (threshold: 20000, 10% of context) [source: query]
+2026-02-28T14:34:06.118Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.62.023; cc_entrypoint=sdk-cli; cch=00000;
+2026-02-28T14:34:06.118Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:34:06.118Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-28T14:34:06.118Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-28T14:34:06.118Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:34:06.118Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-28T14:34:06.118Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:34:07.816Z [DEBUG] Stream started - received first chunk
+2026-02-28T14:34:08.298Z [DEBUG] executePreToolHooks called for tool: Read
+2026-02-28T14:34:08.298Z [DEBUG] Getting matching hook commands for PreToolUse with query: Read
+2026-02-28T14:34:08.298Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:34:08.298Z [DEBUG] Matched 0 unique hooks for query "Read" (0 before deduplication)
+2026-02-28T14:34:08.301Z [DEBUG] Getting matching hook commands for PostToolUse with query: Read
+2026-02-28T14:34:08.301Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:34:08.301Z [DEBUG] Matched 1 unique hooks for query "Read" (1 before deduplication)
+2026-02-28T14:34:08.792Z [DEBUG] executePreToolHooks called for tool: Read
+2026-02-28T14:34:08.792Z [DEBUG] Getting matching hook commands for PreToolUse with query: Read
+2026-02-28T14:34:08.792Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:34:08.792Z [DEBUG] Matched 0 unique hooks for query "Read" (0 before deduplication)
+2026-02-28T14:34:08.795Z [DEBUG] Getting matching hook commands for PostToolUse with query: Read
+2026-02-28T14:34:08.795Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:34:08.795Z [DEBUG] Matched 1 unique hooks for query "Read" (1 before deduplication)
+2026-02-28T14:34:09.508Z [DEBUG] executePreToolHooks called for tool: Read
+2026-02-28T14:34:09.508Z [DEBUG] Getting matching hook commands for PreToolUse with query: Read
+2026-02-28T14:34:09.508Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:34:09.508Z [DEBUG] Matched 0 unique hooks for query "Read" (0 before deduplication)
+2026-02-28T14:34:09.511Z [DEBUG] Getting matching hook commands for PostToolUse with query: Read
+2026-02-28T14:34:09.511Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:34:09.511Z [DEBUG] Matched 1 unique hooks for query "Read" (1 before deduplication)
+2026-02-28T14:34:09.557Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-02-28T14:34:09.557Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-02-28T14:34:09.557Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-02-28T14:34:09.557Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-02-28T14:34:09.557Z [DEBUG] autocompact: tokens=43229 threshold=167000 effectiveWindow=180000
+2026-02-28T14:34:09.558Z [DEBUG] Auto tool search disabled: 0 tokens (threshold: 20000, 10% of context) [source: query]
+2026-02-28T14:34:09.560Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.62.023; cc_entrypoint=sdk-cli; cch=00000;
+2026-02-28T14:34:09.561Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:34:09.561Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-28T14:34:09.561Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-28T14:34:09.561Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:34:09.561Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-28T14:34:09.561Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:34:10.818Z [DEBUG] Stream started - received first chunk
+2026-02-28T14:34:23.761Z [DEBUG] executePreToolHooks called for tool: Grep
+2026-02-28T14:34:23.761Z [DEBUG] Getting matching hook commands for PreToolUse with query: Grep
+2026-02-28T14:34:23.761Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:34:23.761Z [DEBUG] Matched 0 unique hooks for query "Grep" (0 before deduplication)
+2026-02-28T14:34:23.947Z [DEBUG] Getting matching hook commands for PostToolUse with query: Grep
+2026-02-28T14:34:23.947Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:34:23.947Z [DEBUG] Matched 1 unique hooks for query "Grep" (1 before deduplication)
+2026-02-28T14:34:24.405Z [DEBUG] executePreToolHooks called for tool: Read
+2026-02-28T14:34:24.406Z [DEBUG] Getting matching hook commands for PreToolUse with query: Read
+2026-02-28T14:34:24.406Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:34:24.406Z [DEBUG] Matched 0 unique hooks for query "Read" (0 before deduplication)
+2026-02-28T14:34:24.412Z [DEBUG] Getting matching hook commands for PostToolUse with query: Read
+2026-02-28T14:34:24.412Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:34:24.412Z [DEBUG] Matched 1 unique hooks for query "Read" (1 before deduplication)
+2026-02-28T14:34:24.422Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-02-28T14:34:24.422Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-02-28T14:34:24.422Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-02-28T14:34:24.422Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-02-28T14:34:24.423Z [DEBUG] autocompact: tokens=48583 threshold=167000 effectiveWindow=180000
+2026-02-28T14:34:24.424Z [DEBUG] Auto tool search disabled: 0 tokens (threshold: 20000, 10% of context) [source: query]
+2026-02-28T14:34:24.427Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.62.023; cc_entrypoint=sdk-cli; cch=00000;
+2026-02-28T14:34:24.428Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:34:24.428Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-28T14:34:24.428Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-28T14:34:24.428Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:34:24.428Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-28T14:34:24.428Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:34:25.799Z [DEBUG] Stream started - received first chunk
+2026-02-28T14:34:27.150Z [DEBUG] executePreToolHooks called for tool: Read
+2026-02-28T14:34:27.150Z [DEBUG] Getting matching hook commands for PreToolUse with query: Read
+2026-02-28T14:34:27.150Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:34:27.150Z [DEBUG] Matched 0 unique hooks for query "Read" (0 before deduplication)
+2026-02-28T14:34:27.153Z [DEBUG] Getting matching hook commands for PostToolUse with query: Read
+2026-02-28T14:34:27.153Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:34:27.153Z [DEBUG] Matched 1 unique hooks for query "Read" (1 before deduplication)
+2026-02-28T14:34:27.494Z [DEBUG] executePreToolHooks called for tool: Read
+2026-02-28T14:34:27.494Z [DEBUG] Getting matching hook commands for PreToolUse with query: Read
+2026-02-28T14:34:27.494Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:34:27.494Z [DEBUG] Matched 0 unique hooks for query "Read" (0 before deduplication)
+2026-02-28T14:34:27.496Z [DEBUG] Getting matching hook commands for PostToolUse with query: Read
+2026-02-28T14:34:27.496Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:34:27.496Z [DEBUG] Matched 1 unique hooks for query "Read" (1 before deduplication)
+2026-02-28T14:34:27.508Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-02-28T14:34:27.508Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-02-28T14:34:27.508Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-02-28T14:34:27.508Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-02-28T14:34:27.508Z [DEBUG] autocompact: tokens=51175 threshold=167000 effectiveWindow=180000
+2026-02-28T14:34:27.508Z [DEBUG] Auto tool search disabled: 0 tokens (threshold: 20000, 10% of context) [source: query]
+2026-02-28T14:34:27.510Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.62.023; cc_entrypoint=sdk-cli; cch=00000;
+2026-02-28T14:34:27.511Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:34:27.511Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-28T14:34:27.511Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-28T14:34:27.511Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:34:27.511Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-28T14:34:27.511Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:34:29.404Z [DEBUG] Stream started - received first chunk
+2026-02-28T14:34:32.956Z [DEBUG] executePreToolHooks called for tool: Grep
+2026-02-28T14:34:32.957Z [DEBUG] Getting matching hook commands for PreToolUse with query: Grep
+2026-02-28T14:34:32.957Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:34:32.957Z [DEBUG] Matched 0 unique hooks for query "Grep" (0 before deduplication)
+2026-02-28T14:34:33.139Z [DEBUG] Getting matching hook commands for PostToolUse with query: Grep
+2026-02-28T14:34:33.139Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:34:33.139Z [DEBUG] Matched 1 unique hooks for query "Grep" (1 before deduplication)
+2026-02-28T14:34:33.142Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-02-28T14:34:33.142Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-02-28T14:34:33.142Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-02-28T14:34:33.142Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-02-28T14:34:33.143Z [DEBUG] autocompact: tokens=52151 threshold=167000 effectiveWindow=180000
+2026-02-28T14:34:33.144Z [DEBUG] Auto tool search disabled: 0 tokens (threshold: 20000, 10% of context) [source: query]
+2026-02-28T14:34:33.147Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.62.023; cc_entrypoint=sdk-cli; cch=00000;
+2026-02-28T14:34:33.147Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:34:33.148Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-28T14:34:33.148Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-28T14:34:33.148Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:34:33.148Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-28T14:34:33.148Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:34:40.316Z [DEBUG] Stream started - received first chunk
+2026-02-28T14:34:40.357Z [DEBUG] executePreToolHooks called for tool: TodoWrite
+2026-02-28T14:34:40.357Z [DEBUG] Getting matching hook commands for PreToolUse with query: TodoWrite
+2026-02-28T14:34:40.357Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:34:40.357Z [DEBUG] Matched 0 unique hooks for query "TodoWrite" (0 before deduplication)
+2026-02-28T14:34:40.358Z [DEBUG] Getting matching hook commands for PostToolUse with query: TodoWrite
+2026-02-28T14:34:40.358Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:34:40.358Z [DEBUG] Matched 0 unique hooks for query "TodoWrite" (0 before deduplication)
+2026-02-28T14:34:40.371Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-02-28T14:34:40.371Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-02-28T14:34:40.371Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-02-28T14:34:40.371Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-02-28T14:34:40.371Z [DEBUG] autocompact: tokens=52612 threshold=167000 effectiveWindow=180000
+2026-02-28T14:34:40.372Z [DEBUG] Auto tool search disabled: 0 tokens (threshold: 20000, 10% of context) [source: query]
+2026-02-28T14:34:40.374Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.62.023; cc_entrypoint=sdk-cli; cch=00000;
+2026-02-28T14:34:40.374Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:34:40.374Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-28T14:34:40.374Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-28T14:34:40.374Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:34:40.374Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-28T14:34:40.374Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:34:41.828Z [DEBUG] Stream started - received first chunk
+2026-02-28T14:34:44.387Z [DEBUG] executePreToolHooks called for tool: Bash
+2026-02-28T14:34:44.388Z [DEBUG] Getting matching hook commands for PreToolUse with query: Bash
+2026-02-28T14:34:44.388Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:34:44.388Z [DEBUG] Matched 0 unique hooks for query "Bash" (0 before deduplication)
+2026-02-28T14:34:44.416Z [DEBUG] tree-sitter: loaded from embedded
+2026-02-28T14:34:44.442Z [DEBUG] Creating shell snapshot for bash (/bin/bash)
+2026-02-28T14:34:44.442Z [DEBUG] Looking for shell config file: /data/projects/minefy-tcp-techlead/.bashrc
+2026-02-28T14:34:44.442Z [DEBUG] Shell config file not found: /data/projects/minefy-tcp-techlead/.bashrc, creating snapshot with Claude Code defaults only
+2026-02-28T14:34:44.442Z [DEBUG] Snapshots directory: /data/projects/minefy-tcp-techlead/.claude/shell-snapshots
+2026-02-28T14:34:44.444Z [DEBUG] Creating snapshot at: /data/projects/minefy-tcp-techlead/.claude/shell-snapshots/snapshot-bash-1772289284442-uh0sg0.sh
+2026-02-28T14:34:44.444Z [DEBUG] Execution timeout: 10000ms
+2026-02-28T14:34:44.450Z [DEBUG] Shell snapshot created successfully (641 bytes)
+2026-02-28T14:34:44.451Z [DEBUG] No session environment scripts found
+2026-02-28T14:34:44.451Z [DEBUG] Spawning shell without login (-l flag skipped)
+2026-02-28T14:34:44.459Z [DEBUG] Tool search disabled for model 'claude-haiku-4-5-20251001': model does not support tool_reference blocks. This feature is only available on Claude Sonnet 4+, Opus 4+, and newer models.
+2026-02-28T14:34:44.461Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.62.51b; cc_entrypoint=sdk-cli; cch=00000;
+2026-02-28T14:34:44.461Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:34:44.461Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-28T14:34:44.461Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-28T14:34:44.461Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:34:44.461Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-28T14:34:44.462Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:34:44.463Z [DEBUG] Getting matching hook commands for PostToolUse with query: Bash
+2026-02-28T14:34:44.463Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:34:44.463Z [DEBUG] Matched 0 unique hooks for query "Bash" (0 before deduplication)
+2026-02-28T14:34:44.464Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-02-28T14:34:44.464Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-02-28T14:34:44.464Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-02-28T14:34:44.464Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-02-28T14:34:44.465Z [DEBUG] autocompact: tokens=52813 threshold=167000 effectiveWindow=180000
+2026-02-28T14:34:44.465Z [DEBUG] Auto tool search disabled: 0 tokens (threshold: 20000, 10% of context) [source: query]
+2026-02-28T14:34:44.469Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.62.023; cc_entrypoint=sdk-cli; cch=00000;
+2026-02-28T14:34:44.469Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:34:44.469Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-28T14:34:44.469Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-28T14:34:44.469Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:34:44.469Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-28T14:34:44.469Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:34:44.987Z [DEBUG] Stream started - received first chunk
+2026-02-28T14:34:45.908Z [DEBUG] Stream started - received first chunk
+2026-02-28T14:34:53.338Z [DEBUG] executePreToolHooks called for tool: Write
+2026-02-28T14:34:53.338Z [DEBUG] Getting matching hook commands for PreToolUse with query: Write
+2026-02-28T14:34:53.338Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:34:53.338Z [DEBUG] Matched 0 unique hooks for query "Write" (0 before deduplication)
+2026-02-28T14:34:53.528Z [DEBUG] Writing to temp file: /data/projects/minefy-tcp-techlead/platform/src/alert-rules/types/alert-rule.types.ts.tmp.29295.1772289293528
+2026-02-28T14:34:53.530Z [DEBUG] Temp file written successfully, size: 1684 bytes
+2026-02-28T14:34:53.530Z [DEBUG] Renaming /data/projects/minefy-tcp-techlead/platform/src/alert-rules/types/alert-rule.types.ts.tmp.29295.1772289293528 to /data/projects/minefy-tcp-techlead/platform/src/alert-rules/types/alert-rule.types.ts
+2026-02-28T14:34:53.530Z [DEBUG] File /data/projects/minefy-tcp-techlead/platform/src/alert-rules/types/alert-rule.types.ts written atomically
+2026-02-28T14:34:53.532Z [DEBUG] Getting matching hook commands for PostToolUse with query: Write
+2026-02-28T14:34:53.532Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:34:53.532Z [DEBUG] Matched 1 unique hooks for query "Write" (1 before deduplication)
+2026-02-28T14:35:01.424Z [DEBUG] executePreToolHooks called for tool: Write
+2026-02-28T14:35:01.425Z [DEBUG] Getting matching hook commands for PreToolUse with query: Write
+2026-02-28T14:35:01.425Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:35:01.425Z [DEBUG] Matched 0 unique hooks for query "Write" (0 before deduplication)
+2026-02-28T14:35:01.425Z [DEBUG] Writing to temp file: /data/projects/minefy-tcp-techlead/platform/src/alert-rules/types/alert-rule.inputs.ts.tmp.29295.1772289301425
+2026-02-28T14:35:01.427Z [DEBUG] Temp file written successfully, size: 2526 bytes
+2026-02-28T14:35:01.427Z [DEBUG] Renaming /data/projects/minefy-tcp-techlead/platform/src/alert-rules/types/alert-rule.inputs.ts.tmp.29295.1772289301425 to /data/projects/minefy-tcp-techlead/platform/src/alert-rules/types/alert-rule.inputs.ts
+2026-02-28T14:35:01.427Z [DEBUG] File /data/projects/minefy-tcp-techlead/platform/src/alert-rules/types/alert-rule.inputs.ts written atomically
+2026-02-28T14:35:01.428Z [DEBUG] Getting matching hook commands for PostToolUse with query: Write
+2026-02-28T14:35:01.428Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:35:01.428Z [DEBUG] Matched 1 unique hooks for query "Write" (1 before deduplication)
+2026-02-28T14:35:05.295Z [DEBUG] executePreToolHooks called for tool: Write
+2026-02-28T14:35:05.295Z [DEBUG] Getting matching hook commands for PreToolUse with query: Write
+2026-02-28T14:35:05.295Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:35:05.295Z [DEBUG] Matched 0 unique hooks for query "Write" (0 before deduplication)
+2026-02-28T14:35:05.296Z [DEBUG] Writing to temp file: /data/projects/minefy-tcp-techlead/platform/src/alert-rules/dto/create-alert-rule.dto.ts.tmp.29295.1772289305296
+2026-02-28T14:35:05.297Z [DEBUG] Temp file written successfully, size: 965 bytes
+2026-02-28T14:35:05.297Z [DEBUG] Renaming /data/projects/minefy-tcp-techlead/platform/src/alert-rules/dto/create-alert-rule.dto.ts.tmp.29295.1772289305296 to /data/projects/minefy-tcp-techlead/platform/src/alert-rules/dto/create-alert-rule.dto.ts
+2026-02-28T14:35:05.297Z [DEBUG] File /data/projects/minefy-tcp-techlead/platform/src/alert-rules/dto/create-alert-rule.dto.ts written atomically
+2026-02-28T14:35:05.298Z [DEBUG] Getting matching hook commands for PostToolUse with query: Write
+2026-02-28T14:35:05.298Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:35:05.298Z [DEBUG] Matched 1 unique hooks for query "Write" (1 before deduplication)
+2026-02-28T14:35:08.638Z [DEBUG] executePreToolHooks called for tool: Write
+2026-02-28T14:35:08.638Z [DEBUG] Getting matching hook commands for PreToolUse with query: Write
+2026-02-28T14:35:08.638Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:35:08.638Z [DEBUG] Matched 0 unique hooks for query "Write" (0 before deduplication)
+2026-02-28T14:35:08.639Z [DEBUG] Writing to temp file: /data/projects/minefy-tcp-techlead/platform/src/alert-rules/dto/update-alert-rule.dto.ts.tmp.29295.1772289308639
+2026-02-28T14:35:08.640Z [DEBUG] Temp file written successfully, size: 1047 bytes
+2026-02-28T14:35:08.640Z [DEBUG] Renaming /data/projects/minefy-tcp-techlead/platform/src/alert-rules/dto/update-alert-rule.dto.ts.tmp.29295.1772289308639 to /data/projects/minefy-tcp-techlead/platform/src/alert-rules/dto/update-alert-rule.dto.ts
+2026-02-28T14:35:08.640Z [DEBUG] File /data/projects/minefy-tcp-techlead/platform/src/alert-rules/dto/update-alert-rule.dto.ts written atomically
+2026-02-28T14:35:08.641Z [DEBUG] Getting matching hook commands for PostToolUse with query: Write
+2026-02-28T14:35:08.641Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:35:08.641Z [DEBUG] Matched 1 unique hooks for query "Write" (1 before deduplication)
+2026-02-28T14:35:19.391Z [DEBUG] executePreToolHooks called for tool: Write
+2026-02-28T14:35:19.391Z [DEBUG] Getting matching hook commands for PreToolUse with query: Write
+2026-02-28T14:35:19.391Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:35:19.391Z [DEBUG] Matched 0 unique hooks for query "Write" (0 before deduplication)
+2026-02-28T14:35:19.392Z [DEBUG] Writing to temp file: /data/projects/minefy-tcp-techlead/platform/src/alert-rules/guards/permission.guard.ts.tmp.29295.1772289319392
+2026-02-28T14:35:19.393Z [DEBUG] Temp file written successfully, size: 3077 bytes
+2026-02-28T14:35:19.393Z [DEBUG] Renaming /data/projects/minefy-tcp-techlead/platform/src/alert-rules/guards/permission.guard.ts.tmp.29295.1772289319392 to /data/projects/minefy-tcp-techlead/platform/src/alert-rules/guards/permission.guard.ts
+2026-02-28T14:35:19.394Z [DEBUG] File /data/projects/minefy-tcp-techlead/platform/src/alert-rules/guards/permission.guard.ts written atomically
+2026-02-28T14:35:19.395Z [DEBUG] Getting matching hook commands for PostToolUse with query: Write
+2026-02-28T14:35:19.395Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:35:19.395Z [DEBUG] Matched 1 unique hooks for query "Write" (1 before deduplication)
+2026-02-28T14:35:19.397Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-02-28T14:35:19.397Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-02-28T14:35:19.397Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-02-28T14:35:19.397Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-02-28T14:35:19.397Z [DEBUG] autocompact: tokens=56479 threshold=167000 effectiveWindow=180000
+2026-02-28T14:35:19.398Z [DEBUG] Auto tool search disabled: 0 tokens (threshold: 20000, 10% of context) [source: query]
+2026-02-28T14:35:19.400Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.62.023; cc_entrypoint=sdk-cli; cch=00000;
+2026-02-28T14:35:19.400Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:35:19.400Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-28T14:35:19.400Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-28T14:35:19.400Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:35:19.400Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-28T14:35:19.400Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:35:21.168Z [DEBUG] Stream started - received first chunk
+2026-02-28T14:35:26.832Z [DEBUG] executePreToolHooks called for tool: TodoWrite
+2026-02-28T14:35:26.832Z [DEBUG] Getting matching hook commands for PreToolUse with query: TodoWrite
+2026-02-28T14:35:26.832Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:35:26.832Z [DEBUG] Matched 0 unique hooks for query "TodoWrite" (0 before deduplication)
+2026-02-28T14:35:26.833Z [DEBUG] Getting matching hook commands for PostToolUse with query: TodoWrite
+2026-02-28T14:35:26.833Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:35:26.833Z [DEBUG] Matched 0 unique hooks for query "TodoWrite" (0 before deduplication)
+2026-02-28T14:35:26.835Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-02-28T14:35:26.835Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-02-28T14:35:26.835Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-02-28T14:35:26.835Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-02-28T14:35:26.835Z [DEBUG] autocompact: tokens=57079 threshold=167000 effectiveWindow=180000
+2026-02-28T14:35:26.835Z [DEBUG] Auto tool search disabled: 0 tokens (threshold: 20000, 10% of context) [source: query]
+2026-02-28T14:35:26.838Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.62.023; cc_entrypoint=sdk-cli; cch=00000;
+2026-02-28T14:35:26.838Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:35:26.838Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-28T14:35:26.838Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-28T14:35:26.838Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:35:26.838Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-28T14:35:26.839Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:35:28.608Z [DEBUG] Stream started - received first chunk
+2026-02-28T14:35:30.146Z [DEBUG] executePreToolHooks called for tool: Grep
+2026-02-28T14:35:30.146Z [DEBUG] Getting matching hook commands for PreToolUse with query: Grep
+2026-02-28T14:35:30.146Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:35:30.146Z [DEBUG] Matched 0 unique hooks for query "Grep" (0 before deduplication)
+2026-02-28T14:35:30.330Z [DEBUG] Getting matching hook commands for PostToolUse with query: Grep
+2026-02-28T14:35:30.330Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:35:30.330Z [DEBUG] Matched 1 unique hooks for query "Grep" (1 before deduplication)
+2026-02-28T14:35:31.052Z [DEBUG] executePreToolHooks called for tool: Grep
+2026-02-28T14:35:31.053Z [DEBUG] Getting matching hook commands for PreToolUse with query: Grep
+2026-02-28T14:35:31.053Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:35:31.053Z [DEBUG] Matched 0 unique hooks for query "Grep" (0 before deduplication)
+2026-02-28T14:35:31.236Z [DEBUG] Getting matching hook commands for PostToolUse with query: Grep
+2026-02-28T14:35:31.236Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:35:31.236Z [DEBUG] Matched 1 unique hooks for query "Grep" (1 before deduplication)
+2026-02-28T14:35:31.238Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-02-28T14:35:31.238Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-02-28T14:35:31.238Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-02-28T14:35:31.238Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-02-28T14:35:31.239Z [DEBUG] autocompact: tokens=57340 threshold=167000 effectiveWindow=180000
+2026-02-28T14:35:31.240Z [DEBUG] Auto tool search disabled: 0 tokens (threshold: 20000, 10% of context) [source: query]
+2026-02-28T14:35:31.243Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.62.023; cc_entrypoint=sdk-cli; cch=00000;
+2026-02-28T14:35:31.243Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:35:31.244Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-28T14:35:31.244Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-28T14:35:31.244Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:35:31.244Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-28T14:35:31.244Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:35:32.985Z [DEBUG] Stream started - received first chunk
+2026-02-28T14:35:35.784Z [DEBUG] executePreToolHooks called for tool: Grep
+2026-02-28T14:35:35.784Z [DEBUG] Getting matching hook commands for PreToolUse with query: Grep
+2026-02-28T14:35:35.784Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:35:35.784Z [DEBUG] Matched 0 unique hooks for query "Grep" (0 before deduplication)
+2026-02-28T14:35:35.973Z [DEBUG] Getting matching hook commands for PostToolUse with query: Grep
+2026-02-28T14:35:35.973Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:35:35.973Z [DEBUG] Matched 1 unique hooks for query "Grep" (1 before deduplication)
+2026-02-28T14:35:36.373Z [DEBUG] executePreToolHooks called for tool: Grep
+2026-02-28T14:35:36.374Z [DEBUG] Getting matching hook commands for PreToolUse with query: Grep
+2026-02-28T14:35:36.374Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:35:36.374Z [DEBUG] Matched 0 unique hooks for query "Grep" (0 before deduplication)
+2026-02-28T14:35:36.550Z [DEBUG] Getting matching hook commands for PostToolUse with query: Grep
+2026-02-28T14:35:36.550Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:35:36.550Z [DEBUG] Matched 1 unique hooks for query "Grep" (1 before deduplication)
+2026-02-28T14:35:36.551Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-02-28T14:35:36.551Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-02-28T14:35:36.551Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-02-28T14:35:36.551Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-02-28T14:35:36.551Z [DEBUG] autocompact: tokens=57740 threshold=167000 effectiveWindow=180000
+2026-02-28T14:35:36.552Z [DEBUG] Auto tool search disabled: 0 tokens (threshold: 20000, 10% of context) [source: query]
+2026-02-28T14:35:36.554Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.62.023; cc_entrypoint=sdk-cli; cch=00000;
+2026-02-28T14:35:36.554Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:35:36.554Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-28T14:35:36.554Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-28T14:35:36.554Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:35:36.554Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-28T14:35:36.555Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:35:38.915Z [DEBUG] Stream started - received first chunk
+2026-02-28T14:35:39.917Z [DEBUG] executePreToolHooks called for tool: Grep
+2026-02-28T14:35:39.917Z [DEBUG] Getting matching hook commands for PreToolUse with query: Grep
+2026-02-28T14:35:39.917Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:35:39.917Z [DEBUG] Matched 0 unique hooks for query "Grep" (0 before deduplication)
+2026-02-28T14:35:40.093Z [DEBUG] Getting matching hook commands for PostToolUse with query: Grep
+2026-02-28T14:35:40.093Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:35:40.093Z [DEBUG] Matched 1 unique hooks for query "Grep" (1 before deduplication)
+2026-02-28T14:35:40.094Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-02-28T14:35:40.094Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-02-28T14:35:40.094Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-02-28T14:35:40.094Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-02-28T14:35:40.094Z [DEBUG] autocompact: tokens=58010 threshold=167000 effectiveWindow=180000
+2026-02-28T14:35:40.095Z [DEBUG] Auto tool search disabled: 0 tokens (threshold: 20000, 10% of context) [source: query]
+2026-02-28T14:35:40.097Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.62.023; cc_entrypoint=sdk-cli; cch=00000;
+2026-02-28T14:35:40.097Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:35:40.097Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-28T14:35:40.097Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-28T14:35:40.097Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:35:40.097Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-28T14:35:40.097Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:35:41.370Z [DEBUG] Stream started - received first chunk
+2026-02-28T14:35:49.554Z [DEBUG] executePreToolHooks called for tool: Bash
+2026-02-28T14:35:49.555Z [DEBUG] Getting matching hook commands for PreToolUse with query: Bash
+2026-02-28T14:35:49.555Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:35:49.555Z [DEBUG] Matched 0 unique hooks for query "Bash" (0 before deduplication)
+2026-02-28T14:35:49.563Z [DEBUG] Spawning shell without login (-l flag skipped)
+2026-02-28T14:35:49.575Z [DEBUG] Tool search disabled for model 'claude-haiku-4-5-20251001': model does not support tool_reference blocks. This feature is only available on Claude Sonnet 4+, Opus 4+, and newer models.
+2026-02-28T14:35:49.576Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.62.34c; cc_entrypoint=sdk-cli; cch=00000;
+2026-02-28T14:35:49.576Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:35:49.576Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-28T14:35:49.576Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-28T14:35:49.577Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:35:49.577Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-28T14:35:49.577Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:35:49.578Z [DEBUG] Getting matching hook commands for PostToolUse with query: Bash
+2026-02-28T14:35:49.578Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:35:49.578Z [DEBUG] Matched 0 unique hooks for query "Bash" (0 before deduplication)
+2026-02-28T14:35:49.579Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-02-28T14:35:49.579Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-02-28T14:35:49.579Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-02-28T14:35:49.579Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-02-28T14:35:49.580Z [DEBUG] autocompact: tokens=58544 threshold=167000 effectiveWindow=180000
+2026-02-28T14:35:49.581Z [DEBUG] Auto tool search disabled: 0 tokens (threshold: 20000, 10% of context) [source: query]
+2026-02-28T14:35:49.583Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.62.023; cc_entrypoint=sdk-cli; cch=00000;
+2026-02-28T14:35:49.583Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:35:49.583Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-28T14:35:49.583Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-28T14:35:49.583Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:35:49.583Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-28T14:35:49.584Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:35:51.064Z [DEBUG] Stream started - received first chunk
+2026-02-28T14:35:51.394Z [DEBUG] Stream started - received first chunk
+2026-02-28T14:36:03.941Z [DEBUG] executePreToolHooks called for tool: Write
+2026-02-28T14:36:03.941Z [DEBUG] Getting matching hook commands for PreToolUse with query: Write
+2026-02-28T14:36:03.941Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:36:03.941Z [DEBUG] Matched 0 unique hooks for query "Write" (0 before deduplication)
+2026-02-28T14:36:03.942Z [DEBUG] Writing to temp file: /data/projects/minefy-tcp-techlead/platform/src/alert-rules/types/alert-rule.types.ts.tmp.29295.1772289363942
+2026-02-28T14:36:03.942Z [DEBUG] Preserving file permissions: 100644
+2026-02-28T14:36:03.944Z [DEBUG] Temp file written successfully, size: 2853 bytes
+2026-02-28T14:36:03.944Z [DEBUG] Applied original permissions to temp file
+2026-02-28T14:36:03.944Z [DEBUG] Renaming /data/projects/minefy-tcp-techlead/platform/src/alert-rules/types/alert-rule.types.ts.tmp.29295.1772289363942 to /data/projects/minefy-tcp-techlead/platform/src/alert-rules/types/alert-rule.types.ts
+2026-02-28T14:36:03.944Z [DEBUG] File /data/projects/minefy-tcp-techlead/platform/src/alert-rules/types/alert-rule.types.ts written atomically
+2026-02-28T14:36:03.949Z [DEBUG] Getting matching hook commands for PostToolUse with query: Write
+2026-02-28T14:36:03.949Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:36:03.949Z [DEBUG] Matched 1 unique hooks for query "Write" (1 before deduplication)
+2026-02-28T14:36:11.578Z [DEBUG] executePreToolHooks called for tool: Write
+2026-02-28T14:36:11.579Z [DEBUG] Getting matching hook commands for PreToolUse with query: Write
+2026-02-28T14:36:11.579Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:36:11.579Z [DEBUG] Matched 0 unique hooks for query "Write" (0 before deduplication)
+2026-02-28T14:36:11.581Z [DEBUG] Writing to temp file: /data/projects/minefy-tcp-techlead/platform/src/alert-rules/types/alert-rule.inputs.ts.tmp.29295.1772289371581
+2026-02-28T14:36:11.581Z [DEBUG] Preserving file permissions: 100644
+2026-02-28T14:36:11.583Z [DEBUG] Temp file written successfully, size: 2492 bytes
+2026-02-28T14:36:11.583Z [DEBUG] Applied original permissions to temp file
+2026-02-28T14:36:11.583Z [DEBUG] Renaming /data/projects/minefy-tcp-techlead/platform/src/alert-rules/types/alert-rule.inputs.ts.tmp.29295.1772289371581 to /data/projects/minefy-tcp-techlead/platform/src/alert-rules/types/alert-rule.inputs.ts
+2026-02-28T14:36:11.583Z [DEBUG] File /data/projects/minefy-tcp-techlead/platform/src/alert-rules/types/alert-rule.inputs.ts written atomically
+2026-02-28T14:36:11.585Z [DEBUG] Getting matching hook commands for PostToolUse with query: Write
+2026-02-28T14:36:11.585Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:36:11.585Z [DEBUG] Matched 1 unique hooks for query "Write" (1 before deduplication)
+2026-02-28T14:36:11.593Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-02-28T14:36:11.593Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-02-28T14:36:11.593Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-02-28T14:36:11.593Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-02-28T14:36:11.594Z [DEBUG] autocompact: tokens=60984 threshold=167000 effectiveWindow=180000
+2026-02-28T14:36:11.595Z [DEBUG] Auto tool search disabled: 0 tokens (threshold: 20000, 10% of context) [source: query]
+2026-02-28T14:36:11.598Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.62.023; cc_entrypoint=sdk-cli; cch=00000;
+2026-02-28T14:36:11.599Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:36:11.599Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-28T14:36:11.599Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-28T14:36:11.599Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:36:11.599Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-28T14:36:11.599Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:36:13.525Z [DEBUG] Stream started - received first chunk
+2026-02-28T14:36:39.570Z [DEBUG] executePreToolHooks called for tool: Write
+2026-02-28T14:36:39.570Z [DEBUG] Getting matching hook commands for PreToolUse with query: Write
+2026-02-28T14:36:39.570Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:36:39.570Z [DEBUG] Matched 0 unique hooks for query "Write" (0 before deduplication)
+2026-02-28T14:36:39.572Z [DEBUG] Writing to temp file: /data/projects/minefy-tcp-techlead/platform/src/alert-rules/alert-rules.service.ts.tmp.29295.1772289399572
+2026-02-28T14:36:39.574Z [DEBUG] Temp file written successfully, size: 8944 bytes
+2026-02-28T14:36:39.574Z [DEBUG] Renaming /data/projects/minefy-tcp-techlead/platform/src/alert-rules/alert-rules.service.ts.tmp.29295.1772289399572 to /data/projects/minefy-tcp-techlead/platform/src/alert-rules/alert-rules.service.ts
+2026-02-28T14:36:39.574Z [DEBUG] File /data/projects/minefy-tcp-techlead/platform/src/alert-rules/alert-rules.service.ts written atomically
+2026-02-28T14:36:39.576Z [DEBUG] Getting matching hook commands for PostToolUse with query: Write
+2026-02-28T14:36:39.576Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:36:39.576Z [DEBUG] Matched 1 unique hooks for query "Write" (1 before deduplication)
+2026-02-28T14:36:54.353Z [DEBUG] executePreToolHooks called for tool: Write
+2026-02-28T14:36:54.353Z [DEBUG] Getting matching hook commands for PreToolUse with query: Write
+2026-02-28T14:36:54.353Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:36:54.353Z [DEBUG] Matched 0 unique hooks for query "Write" (0 before deduplication)
+2026-02-28T14:36:54.354Z [DEBUG] Writing to temp file: /data/projects/minefy-tcp-techlead/platform/src/alert-rules/alert-rules.resolver.ts.tmp.29295.1772289414354
+2026-02-28T14:36:54.355Z [DEBUG] Temp file written successfully, size: 4764 bytes
+2026-02-28T14:36:54.355Z [DEBUG] Renaming /data/projects/minefy-tcp-techlead/platform/src/alert-rules/alert-rules.resolver.ts.tmp.29295.1772289414354 to /data/projects/minefy-tcp-techlead/platform/src/alert-rules/alert-rules.resolver.ts
+2026-02-28T14:36:54.355Z [DEBUG] File /data/projects/minefy-tcp-techlead/platform/src/alert-rules/alert-rules.resolver.ts written atomically
+2026-02-28T14:36:54.356Z [DEBUG] Getting matching hook commands for PostToolUse with query: Write
+2026-02-28T14:36:54.356Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:36:54.356Z [DEBUG] Matched 1 unique hooks for query "Write" (1 before deduplication)
+2026-02-28T14:36:56.619Z [DEBUG] executePreToolHooks called for tool: Write
+2026-02-28T14:36:56.619Z [DEBUG] Getting matching hook commands for PreToolUse with query: Write
+2026-02-28T14:36:56.619Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:36:56.619Z [DEBUG] Matched 0 unique hooks for query "Write" (0 before deduplication)
+2026-02-28T14:36:56.620Z [DEBUG] Writing to temp file: /data/projects/minefy-tcp-techlead/platform/src/alert-rules/alert-rules.module.ts.tmp.29295.1772289416620
+2026-02-28T14:36:56.621Z [DEBUG] Temp file written successfully, size: 802 bytes
+2026-02-28T14:36:56.621Z [DEBUG] Renaming /data/projects/minefy-tcp-techlead/platform/src/alert-rules/alert-rules.module.ts.tmp.29295.1772289416620 to /data/projects/minefy-tcp-techlead/platform/src/alert-rules/alert-rules.module.ts
+2026-02-28T14:36:56.621Z [DEBUG] File /data/projects/minefy-tcp-techlead/platform/src/alert-rules/alert-rules.module.ts written atomically
+2026-02-28T14:36:56.622Z [DEBUG] Getting matching hook commands for PostToolUse with query: Write
+2026-02-28T14:36:56.622Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:36:56.622Z [DEBUG] Matched 1 unique hooks for query "Write" (1 before deduplication)
+2026-02-28T14:36:56.645Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-02-28T14:36:56.645Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-02-28T14:36:56.645Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-02-28T14:36:56.645Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-02-28T14:36:56.646Z [DEBUG] autocompact: tokens=65901 threshold=167000 effectiveWindow=180000
+2026-02-28T14:36:56.647Z [DEBUG] Auto tool search disabled: 0 tokens (threshold: 20000, 10% of context) [source: query]
+2026-02-28T14:36:56.650Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.62.023; cc_entrypoint=sdk-cli; cch=00000;
+2026-02-28T14:36:56.651Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:36:56.651Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-28T14:36:56.651Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-28T14:36:56.651Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:36:56.651Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-28T14:36:56.652Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:36:58.209Z [DEBUG] Stream started - received first chunk
+2026-02-28T14:37:04.048Z [DEBUG] executePreToolHooks called for tool: TodoWrite
+2026-02-28T14:37:04.048Z [DEBUG] Getting matching hook commands for PreToolUse with query: TodoWrite
+2026-02-28T14:37:04.048Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:37:04.048Z [DEBUG] Matched 0 unique hooks for query "TodoWrite" (0 before deduplication)
+2026-02-28T14:37:04.050Z [DEBUG] Getting matching hook commands for PostToolUse with query: TodoWrite
+2026-02-28T14:37:04.050Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:37:04.050Z [DEBUG] Matched 0 unique hooks for query "TodoWrite" (0 before deduplication)
+2026-02-28T14:37:04.056Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-02-28T14:37:04.056Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-02-28T14:37:04.056Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-02-28T14:37:04.056Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-02-28T14:37:04.057Z [DEBUG] autocompact: tokens=66449 threshold=167000 effectiveWindow=180000
+2026-02-28T14:37:04.057Z [DEBUG] Auto tool search disabled: 0 tokens (threshold: 20000, 10% of context) [source: query]
+2026-02-28T14:37:04.059Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.62.023; cc_entrypoint=sdk-cli; cch=00000;
+2026-02-28T14:37:04.060Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:37:04.060Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-28T14:37:04.060Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-28T14:37:04.060Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:37:04.060Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-28T14:37:04.060Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:37:05.946Z [DEBUG] Stream started - received first chunk
+2026-02-28T14:37:06.410Z [DEBUG] executePreToolHooks called for tool: Read
+2026-02-28T14:37:06.410Z [DEBUG] Getting matching hook commands for PreToolUse with query: Read
+2026-02-28T14:37:06.410Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:37:06.410Z [DEBUG] Matched 0 unique hooks for query "Read" (0 before deduplication)
+2026-02-28T14:37:06.415Z [DEBUG] Getting matching hook commands for PostToolUse with query: Read
+2026-02-28T14:37:06.415Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:37:06.415Z [DEBUG] Matched 1 unique hooks for query "Read" (1 before deduplication)
+2026-02-28T14:37:06.420Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-02-28T14:37:06.420Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-02-28T14:37:06.420Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-02-28T14:37:06.420Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-02-28T14:37:06.420Z [DEBUG] autocompact: tokens=67606 threshold=167000 effectiveWindow=180000
+2026-02-28T14:37:06.420Z [DEBUG] Auto tool search disabled: 0 tokens (threshold: 20000, 10% of context) [source: query]
+2026-02-28T14:37:06.422Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.62.023; cc_entrypoint=sdk-cli; cch=00000;
+2026-02-28T14:37:06.422Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:37:06.422Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-28T14:37:06.422Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-28T14:37:06.422Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:37:06.423Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-28T14:37:06.423Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:37:07.730Z [DEBUG] Stream started - received first chunk
+2026-02-28T14:37:09.661Z [DEBUG] executePreToolHooks called for tool: Edit
+2026-02-28T14:37:09.661Z [DEBUG] Getting matching hook commands for PreToolUse with query: Edit
+2026-02-28T14:37:09.661Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:37:09.661Z [DEBUG] Matched 0 unique hooks for query "Edit" (0 before deduplication)
+2026-02-28T14:37:09.663Z [DEBUG] Writing to temp file: /data/projects/minefy-tcp-techlead/platform/src/app.module.ts.tmp.29295.1772289429663
+2026-02-28T14:37:09.663Z [DEBUG] Preserving file permissions: 100644
+2026-02-28T14:37:09.664Z [DEBUG] Temp file written successfully, size: 3637 bytes
+2026-02-28T14:37:09.664Z [DEBUG] Applied original permissions to temp file
+2026-02-28T14:37:09.664Z [DEBUG] Renaming /data/projects/minefy-tcp-techlead/platform/src/app.module.ts.tmp.29295.1772289429663 to /data/projects/minefy-tcp-techlead/platform/src/app.module.ts
+2026-02-28T14:37:09.664Z [DEBUG] File /data/projects/minefy-tcp-techlead/platform/src/app.module.ts written atomically
+2026-02-28T14:37:09.665Z [DEBUG] Getting matching hook commands for PostToolUse with query: Edit
+2026-02-28T14:37:09.665Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:37:09.665Z [DEBUG] Matched 1 unique hooks for query "Edit" (1 before deduplication)
+2026-02-28T14:37:09.670Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-02-28T14:37:09.670Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-02-28T14:37:09.670Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-02-28T14:37:09.670Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-02-28T14:37:09.670Z [DEBUG] autocompact: tokens=68160 threshold=167000 effectiveWindow=180000
+2026-02-28T14:37:09.671Z [DEBUG] Auto tool search disabled: 0 tokens (threshold: 20000, 10% of context) [source: query]
+2026-02-28T14:37:09.674Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.62.023; cc_entrypoint=sdk-cli; cch=00000;
+2026-02-28T14:37:09.674Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:37:09.674Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-28T14:37:09.674Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-28T14:37:09.674Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:37:09.674Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-28T14:37:09.674Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:37:11.445Z [DEBUG] Stream started - received first chunk
+2026-02-28T14:37:12.489Z [DEBUG] executePreToolHooks called for tool: Edit
+2026-02-28T14:37:12.490Z [DEBUG] Getting matching hook commands for PreToolUse with query: Edit
+2026-02-28T14:37:12.490Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:37:12.490Z [DEBUG] Matched 0 unique hooks for query "Edit" (0 before deduplication)
+2026-02-28T14:37:12.491Z [DEBUG] Writing to temp file: /data/projects/minefy-tcp-techlead/platform/src/app.module.ts.tmp.29295.1772289432491
+2026-02-28T14:37:12.491Z [DEBUG] Preserving file permissions: 100644
+2026-02-28T14:37:12.493Z [DEBUG] Temp file written successfully, size: 3659 bytes
+2026-02-28T14:37:12.493Z [DEBUG] Applied original permissions to temp file
+2026-02-28T14:37:12.493Z [DEBUG] Renaming /data/projects/minefy-tcp-techlead/platform/src/app.module.ts.tmp.29295.1772289432491 to /data/projects/minefy-tcp-techlead/platform/src/app.module.ts
+2026-02-28T14:37:12.493Z [DEBUG] File /data/projects/minefy-tcp-techlead/platform/src/app.module.ts written atomically
+2026-02-28T14:37:12.494Z [DEBUG] Getting matching hook commands for PostToolUse with query: Edit
+2026-02-28T14:37:12.494Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:37:12.494Z [DEBUG] Matched 1 unique hooks for query "Edit" (1 before deduplication)
+2026-02-28T14:37:12.505Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-02-28T14:37:12.505Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-02-28T14:37:12.505Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-02-28T14:37:12.505Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-02-28T14:37:12.505Z [DEBUG] autocompact: tokens=68384 threshold=167000 effectiveWindow=180000
+2026-02-28T14:37:12.506Z [DEBUG] Auto tool search disabled: 0 tokens (threshold: 20000, 10% of context) [source: query]
+2026-02-28T14:37:12.509Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.62.023; cc_entrypoint=sdk-cli; cch=00000;
+2026-02-28T14:37:12.510Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:37:12.510Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-28T14:37:12.510Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-28T14:37:12.510Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:37:12.510Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-28T14:37:12.510Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:37:13.973Z [DEBUG] Stream started - received first chunk
+2026-02-28T14:37:20.030Z [DEBUG] executePreToolHooks called for tool: TodoWrite
+2026-02-28T14:37:20.030Z [DEBUG] Getting matching hook commands for PreToolUse with query: TodoWrite
+2026-02-28T14:37:20.030Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:37:20.030Z [DEBUG] Matched 0 unique hooks for query "TodoWrite" (0 before deduplication)
+2026-02-28T14:37:20.031Z [DEBUG] Getting matching hook commands for PostToolUse with query: TodoWrite
+2026-02-28T14:37:20.031Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:37:20.031Z [DEBUG] Matched 0 unique hooks for query "TodoWrite" (0 before deduplication)
+2026-02-28T14:37:20.044Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-02-28T14:37:20.044Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-02-28T14:37:20.044Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-02-28T14:37:20.044Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-02-28T14:37:20.044Z [DEBUG] autocompact: tokens=68841 threshold=167000 effectiveWindow=180000
+2026-02-28T14:37:20.045Z [DEBUG] Auto tool search disabled: 0 tokens (threshold: 20000, 10% of context) [source: query]
+2026-02-28T14:37:20.048Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.62.023; cc_entrypoint=sdk-cli; cch=00000;
+2026-02-28T14:37:20.048Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:37:20.048Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-28T14:37:20.048Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-28T14:37:20.048Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:37:20.048Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-28T14:37:20.048Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:37:21.737Z [DEBUG] Stream started - received first chunk
+2026-02-28T14:37:53.064Z [WARN] Streaming stall detected: 30.7s gap between events (stall #1)
+2026-02-28T14:37:53.931Z [DEBUG] executePreToolHooks called for tool: Write
+2026-02-28T14:37:53.931Z [DEBUG] Getting matching hook commands for PreToolUse with query: Write
+2026-02-28T14:37:53.931Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:37:53.931Z [DEBUG] Matched 0 unique hooks for query "Write" (0 before deduplication)
+2026-02-28T14:37:53.932Z [DEBUG] Writing to temp file: /data/projects/minefy-tcp-techlead/platform/src/alert-rules/__tests__/alert-rules.service.spec.ts.tmp.29295.1772289473932
+2026-02-28T14:37:53.934Z [DEBUG] Temp file written successfully, size: 10639 bytes
+2026-02-28T14:37:53.934Z [DEBUG] Renaming /data/projects/minefy-tcp-techlead/platform/src/alert-rules/__tests__/alert-rules.service.spec.ts.tmp.29295.1772289473932 to /data/projects/minefy-tcp-techlead/platform/src/alert-rules/__tests__/alert-rules.service.spec.ts
+2026-02-28T14:37:53.934Z [DEBUG] File /data/projects/minefy-tcp-techlead/platform/src/alert-rules/__tests__/alert-rules.service.spec.ts written atomically
+2026-02-28T14:37:53.935Z [DEBUG] Getting matching hook commands for PostToolUse with query: Write
+2026-02-28T14:37:53.935Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:37:53.935Z [DEBUG] Matched 1 unique hooks for query "Write" (1 before deduplication)
+2026-02-28T14:38:09.009Z [DEBUG] executePreToolHooks called for tool: Write
+2026-02-28T14:38:09.009Z [DEBUG] Getting matching hook commands for PreToolUse with query: Write
+2026-02-28T14:38:09.009Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:38:09.009Z [DEBUG] Matched 0 unique hooks for query "Write" (0 before deduplication)
+2026-02-28T14:38:09.011Z [DEBUG] Writing to temp file: /data/projects/minefy-tcp-techlead/platform/src/alert-rules/__tests__/alert-rules.resolver.spec.ts.tmp.29295.1772289489011
+2026-02-28T14:38:09.012Z [DEBUG] Temp file written successfully, size: 5314 bytes
+2026-02-28T14:38:09.012Z [DEBUG] Renaming /data/projects/minefy-tcp-techlead/platform/src/alert-rules/__tests__/alert-rules.resolver.spec.ts.tmp.29295.1772289489011 to /data/projects/minefy-tcp-techlead/platform/src/alert-rules/__tests__/alert-rules.resolver.spec.ts
+2026-02-28T14:38:09.012Z [DEBUG] File /data/projects/minefy-tcp-techlead/platform/src/alert-rules/__tests__/alert-rules.resolver.spec.ts written atomically
+2026-02-28T14:38:09.014Z [DEBUG] Getting matching hook commands for PostToolUse with query: Write
+2026-02-28T14:38:09.014Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:38:09.014Z [DEBUG] Matched 1 unique hooks for query "Write" (1 before deduplication)
+2026-02-28T14:38:09.014Z [WARN] Streaming completed with 1 stall(s), total stall time: 30.7s
+2026-02-28T14:38:09.017Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-02-28T14:38:09.017Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-02-28T14:38:09.017Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-02-28T14:38:09.017Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-02-28T14:38:09.018Z [DEBUG] autocompact: tokens=74005 threshold=167000 effectiveWindow=180000
+2026-02-28T14:38:09.019Z [DEBUG] Auto tool search disabled: 0 tokens (threshold: 20000, 10% of context) [source: query]
+2026-02-28T14:38:09.025Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.62.023; cc_entrypoint=sdk-cli; cch=00000;
+2026-02-28T14:38:09.025Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:38:09.025Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-28T14:38:09.025Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-28T14:38:09.025Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:38:09.026Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-28T14:38:09.026Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:38:16.287Z [DEBUG] Stream started - received first chunk
+2026-02-28T14:38:16.341Z [DEBUG] executePreToolHooks called for tool: TodoWrite
+2026-02-28T14:38:16.341Z [DEBUG] Getting matching hook commands for PreToolUse with query: TodoWrite
+2026-02-28T14:38:16.341Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:38:16.341Z [DEBUG] Matched 0 unique hooks for query "TodoWrite" (0 before deduplication)
+2026-02-28T14:38:16.343Z [DEBUG] Getting matching hook commands for PostToolUse with query: TodoWrite
+2026-02-28T14:38:16.343Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:38:16.343Z [DEBUG] Matched 0 unique hooks for query "TodoWrite" (0 before deduplication)
+2026-02-28T14:38:16.349Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-02-28T14:38:16.349Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-02-28T14:38:16.349Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-02-28T14:38:16.349Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-02-28T14:38:16.350Z [DEBUG] autocompact: tokens=74512 threshold=167000 effectiveWindow=180000
+2026-02-28T14:38:16.350Z [DEBUG] Auto tool search disabled: 0 tokens (threshold: 20000, 10% of context) [source: query]
+2026-02-28T14:38:16.354Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.62.023; cc_entrypoint=sdk-cli; cch=00000;
+2026-02-28T14:38:16.354Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:38:16.354Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-28T14:38:16.354Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-28T14:38:16.354Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:38:16.354Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-28T14:38:16.355Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:38:18.420Z [DEBUG] Stream started - received first chunk
+2026-02-28T14:38:20.009Z [DEBUG] executePreToolHooks called for tool: Bash
+2026-02-28T14:38:20.009Z [DEBUG] Getting matching hook commands for PreToolUse with query: Bash
+2026-02-28T14:38:20.009Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:38:20.009Z [DEBUG] Matched 0 unique hooks for query "Bash" (0 before deduplication)
+2026-02-28T14:38:20.015Z [DEBUG] Spawning shell without login (-l flag skipped)
+2026-02-28T14:38:25.243Z [DEBUG] Tool search disabled for model 'claude-haiku-4-5-20251001': model does not support tool_reference blocks. This feature is only available on Claude Sonnet 4+, Opus 4+, and newer models.
+2026-02-28T14:38:25.245Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.62.34c; cc_entrypoint=sdk-cli; cch=00000;
+2026-02-28T14:38:25.245Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:38:25.245Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-28T14:38:25.245Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-28T14:38:25.245Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:38:25.246Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-28T14:38:25.246Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:38:25.247Z [DEBUG] Getting matching hook commands for PostToolUse with query: Bash
+2026-02-28T14:38:25.247Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:38:25.247Z [DEBUG] Matched 0 unique hooks for query "Bash" (0 before deduplication)
+2026-02-28T14:38:25.250Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-02-28T14:38:25.250Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-02-28T14:38:25.250Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-02-28T14:38:25.250Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-02-28T14:38:25.251Z [DEBUG] autocompact: tokens=75249 threshold=167000 effectiveWindow=180000
+2026-02-28T14:38:25.251Z [DEBUG] Auto tool search disabled: 0 tokens (threshold: 20000, 10% of context) [source: query]
+2026-02-28T14:38:25.255Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.62.023; cc_entrypoint=sdk-cli; cch=00000;
+2026-02-28T14:38:25.256Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:38:25.256Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-28T14:38:25.256Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-28T14:38:25.256Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:38:25.256Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-28T14:38:25.257Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:38:25.901Z [DEBUG] Stream started - received first chunk
+2026-02-28T14:38:27.022Z [DEBUG] Stream started - received first chunk
+2026-02-28T14:38:30.714Z [DEBUG] executePreToolHooks called for tool: Bash
+2026-02-28T14:38:30.714Z [DEBUG] Getting matching hook commands for PreToolUse with query: Bash
+2026-02-28T14:38:30.714Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:38:30.714Z [DEBUG] Matched 0 unique hooks for query "Bash" (0 before deduplication)
+2026-02-28T14:38:30.722Z [DEBUG] Spawning shell without login (-l flag skipped)
+2026-02-28T14:38:33.331Z [DEBUG] Tool search disabled for model 'claude-haiku-4-5-20251001': model does not support tool_reference blocks. This feature is only available on Claude Sonnet 4+, Opus 4+, and newer models.
+2026-02-28T14:38:33.333Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.62.34c; cc_entrypoint=sdk-cli; cch=00000;
+2026-02-28T14:38:33.333Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:38:33.334Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-28T14:38:33.334Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-28T14:38:33.334Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:38:33.334Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-28T14:38:33.334Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:38:33.335Z [DEBUG] Getting matching hook commands for PostToolUse with query: Bash
+2026-02-28T14:38:33.335Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:38:33.335Z [DEBUG] Matched 0 unique hooks for query "Bash" (0 before deduplication)
+2026-02-28T14:38:33.336Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-02-28T14:38:33.336Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-02-28T14:38:33.336Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-02-28T14:38:33.336Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-02-28T14:38:33.336Z [DEBUG] autocompact: tokens=75687 threshold=167000 effectiveWindow=180000
+2026-02-28T14:38:33.337Z [DEBUG] Auto tool search disabled: 0 tokens (threshold: 20000, 10% of context) [source: query]
+2026-02-28T14:38:33.339Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.62.023; cc_entrypoint=sdk-cli; cch=00000;
+2026-02-28T14:38:33.339Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:38:33.339Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-28T14:38:33.339Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-28T14:38:33.339Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:38:33.339Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-28T14:38:33.339Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:38:34.379Z [DEBUG] Stream started - received first chunk
+2026-02-28T14:38:35.146Z [DEBUG] Stream started - received first chunk
+2026-02-28T14:38:38.058Z [DEBUG] executePreToolHooks called for tool: Bash
+2026-02-28T14:38:38.058Z [DEBUG] Getting matching hook commands for PreToolUse with query: Bash
+2026-02-28T14:38:38.058Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:38:38.058Z [DEBUG] Matched 0 unique hooks for query "Bash" (0 before deduplication)
+2026-02-28T14:38:38.063Z [DEBUG] Spawning shell without login (-l flag skipped)
+2026-02-28T14:38:38.451Z [DEBUG] Bash tool error (388ms): Shell command failed
+2026-02-28T14:38:38.451Z [DEBUG] Getting matching hook commands for PostToolUseFailure with query: Bash
+2026-02-28T14:38:38.451Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:38:38.451Z [DEBUG] Matched 0 unique hooks for query "Bash" (0 before deduplication)
+2026-02-28T14:38:38.453Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-02-28T14:38:38.453Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-02-28T14:38:38.453Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-02-28T14:38:38.453Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-02-28T14:38:38.453Z [DEBUG] autocompact: tokens=75986 threshold=167000 effectiveWindow=180000
+2026-02-28T14:38:38.454Z [DEBUG] Auto tool search disabled: 0 tokens (threshold: 20000, 10% of context) [source: query]
+2026-02-28T14:38:38.457Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.62.023; cc_entrypoint=sdk-cli; cch=00000;
+2026-02-28T14:38:38.457Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:38:38.457Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-28T14:38:38.457Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-28T14:38:38.457Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:38:38.457Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-28T14:38:38.457Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:38:39.945Z [DEBUG] Stream started - received first chunk
+2026-02-28T14:38:41.661Z [DEBUG] executePreToolHooks called for tool: Bash
+2026-02-28T14:38:41.661Z [DEBUG] Getting matching hook commands for PreToolUse with query: Bash
+2026-02-28T14:38:41.661Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:38:41.661Z [DEBUG] Matched 0 unique hooks for query "Bash" (0 before deduplication)
+2026-02-28T14:38:41.668Z [DEBUG] Spawning shell without login (-l flag skipped)
+2026-02-28T14:38:47.103Z [DEBUG] Tool search disabled for model 'claude-haiku-4-5-20251001': model does not support tool_reference blocks. This feature is only available on Claude Sonnet 4+, Opus 4+, and newer models.
+2026-02-28T14:38:47.104Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.62.00e; cc_entrypoint=sdk-cli; cch=00000;
+2026-02-28T14:38:47.104Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:38:47.104Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-28T14:38:47.104Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-28T14:38:47.104Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:38:47.104Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-28T14:38:47.105Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:38:47.105Z [DEBUG] Getting matching hook commands for PostToolUse with query: Bash
+2026-02-28T14:38:47.105Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:38:47.105Z [DEBUG] Matched 0 unique hooks for query "Bash" (0 before deduplication)
+2026-02-28T14:38:47.107Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-02-28T14:38:47.107Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-02-28T14:38:47.107Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-02-28T14:38:47.107Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-02-28T14:38:47.108Z [DEBUG] autocompact: tokens=76194 threshold=167000 effectiveWindow=180000
+2026-02-28T14:38:47.108Z [DEBUG] Auto tool search disabled: 0 tokens (threshold: 20000, 10% of context) [source: query]
+2026-02-28T14:38:47.112Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.62.023; cc_entrypoint=sdk-cli; cch=00000;
+2026-02-28T14:38:47.112Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:38:47.112Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-28T14:38:47.112Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-28T14:38:47.112Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:38:47.112Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-28T14:38:47.112Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:38:48.000Z [DEBUG] Stream started - received first chunk
+2026-02-28T14:38:48.523Z [DEBUG] Stream started - received first chunk
+2026-02-28T14:38:50.781Z [DEBUG] executePreToolHooks called for tool: Bash
+2026-02-28T14:38:50.781Z [DEBUG] Getting matching hook commands for PreToolUse with query: Bash
+2026-02-28T14:38:50.781Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:38:50.781Z [DEBUG] Matched 0 unique hooks for query "Bash" (0 before deduplication)
+2026-02-28T14:38:50.792Z [DEBUG] Spawning shell without login (-l flag skipped)
+2026-02-28T14:38:53.401Z [DEBUG] Tool search disabled for model 'claude-haiku-4-5-20251001': model does not support tool_reference blocks. This feature is only available on Claude Sonnet 4+, Opus 4+, and newer models.
+2026-02-28T14:38:53.402Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.62.34c; cc_entrypoint=sdk-cli; cch=00000;
+2026-02-28T14:38:53.402Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:38:53.402Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-28T14:38:53.402Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-28T14:38:53.402Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:38:53.402Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-28T14:38:53.402Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:38:53.403Z [DEBUG] Getting matching hook commands for PostToolUse with query: Bash
+2026-02-28T14:38:53.403Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:38:53.403Z [DEBUG] Matched 0 unique hooks for query "Bash" (0 before deduplication)
+2026-02-28T14:38:53.404Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-02-28T14:38:53.404Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-02-28T14:38:53.404Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-02-28T14:38:53.404Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-02-28T14:38:53.405Z [DEBUG] autocompact: tokens=76371 threshold=167000 effectiveWindow=180000
+2026-02-28T14:38:53.405Z [DEBUG] Auto tool search disabled: 0 tokens (threshold: 20000, 10% of context) [source: query]
+2026-02-28T14:38:53.407Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.62.023; cc_entrypoint=sdk-cli; cch=00000;
+2026-02-28T14:38:53.408Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:38:53.408Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-28T14:38:53.408Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-28T14:38:53.408Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:38:53.408Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-28T14:38:53.408Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:38:53.950Z [DEBUG] Stream started - received first chunk
+2026-02-28T14:38:55.656Z [DEBUG] Stream started - received first chunk
+2026-02-28T14:39:01.004Z [DEBUG] executePreToolHooks called for tool: TodoWrite
+2026-02-28T14:39:01.005Z [DEBUG] Getting matching hook commands for PreToolUse with query: TodoWrite
+2026-02-28T14:39:01.005Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:39:01.005Z [DEBUG] Matched 0 unique hooks for query "TodoWrite" (0 before deduplication)
+2026-02-28T14:39:01.006Z [DEBUG] Getting matching hook commands for PostToolUse with query: TodoWrite
+2026-02-28T14:39:01.006Z [DEBUG] Found 5 hook matchers in settings
+2026-02-28T14:39:01.007Z [DEBUG] Matched 0 unique hooks for query "TodoWrite" (0 before deduplication)
+2026-02-28T14:39:01.029Z [DEBUG] LSP Diagnostics: getLSPDiagnosticAttachments called
+2026-02-28T14:39:01.029Z [DEBUG] LSP Diagnostics: Checking registry - 0 pending
+2026-02-28T14:39:01.030Z [DEBUG] Hooks: Found 0 total hooks in registry
+2026-02-28T14:39:01.030Z [DEBUG] Hooks: checkForNewResponses returning 0 responses
+2026-02-28T14:39:01.030Z [DEBUG] autocompact: tokens=76827 threshold=167000 effectiveWindow=180000
+2026-02-28T14:39:01.031Z [DEBUG] Auto tool search disabled: 0 tokens (threshold: 20000, 10% of context) [source: query]
+2026-02-28T14:39:01.034Z [DEBUG] attribution header x-anthropic-billing-header: cc_version=2.1.62.023; cc_entrypoint=sdk-cli; cch=00000;
+2026-02-28T14:39:01.034Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:39:01.035Z [DEBUG] [API:request] Creating client, ANTHROPIC_CUSTOM_HEADERS present: false, has Authorization header: false
+2026-02-28T14:39:01.035Z [DEBUG] [API:auth] OAuth token check starting
+2026-02-28T14:39:01.035Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:39:01.035Z [DEBUG] [API:auth] OAuth token check complete
+2026-02-28T14:39:01.035Z [DEBUG] Fast mode unavailable: Fast mode is not available in the Agent SDK
+2026-02-28T14:39:02.359Z [DEBUG] Stream started - received first chunk
+2026-02-28T14:39:16.451Z [DEBUG] Getting matching hook commands for Stop with query: undefined
+2026-02-28T14:39:16.451Z [DEBUG] Found 0 hook matchers in settings
+2026-02-28T14:39:16.451Z [DEBUG] Matched 0 unique hooks for query "no match query" (0 before deduplication)

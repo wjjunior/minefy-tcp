@@ -1,0 +1,19 @@
+0 verbose cli /usr/local/bin/node /usr/local/bin/npm
+1 info using npm@10.9.4
+2 info using node@v22.22.0
+3 silly config load:file:/usr/local/lib/node_modules/npm/npmrc
+4 silly config load:file:/data/projects/minefy-tcp-techlead/platform/.npmrc
+5 silly config load:file:/data/projects/minefy-tcp-techlead/.npmrc
+6 silly config load:file:/data/.npm-global/etc/npmrc
+7 verbose title npm run build
+8 verbose argv "run" "build"
+9 verbose logfile logs-max:10 dir:/data/projects/minefy-tcp-techlead/.npm/_logs/2026-02-28T15_38_09_724Z-
+10 verbose logfile /data/projects/minefy-tcp-techlead/.npm/_logs/2026-02-28T15_38_09_724Z-debug-0.log
+11 silly logfile start cleaning logs, removing 1 files
+12 silly logfile done cleaning log files
+13 verbose cwd /data/projects/minefy-tcp-techlead/platform
+14 verbose os Linux 6.12.63+deb13-amd64
+15 verbose node v22.22.0
+16 verbose npm  v10.9.4
+17 verbose exit 0
+18 info ok
