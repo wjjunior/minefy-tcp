@@ -10,8 +10,8 @@ import {
 import { UseGuards, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { VehicleOnMap, VehicleDetails, VehicleClickEvent } from './types/map.types';
-import { MapFilterInput } from './types/map-filter.input';
+import { VehicleOnMap, VehicleDetails, VehicleClickEvent, VehiclePosition } from './types/map.types';
+import { MapFilterInput, VehiclePositionInput } from './types/map-filter.input';
 import { Vehicle, VehicleStatus } from '../entities/vehicle.entity';
 import { Operation } from '../entities/operation.entity';
 import { Telemetry } from '../entities/telemetry.entity';
@@ -306,5 +306,114 @@ export class MapResolver {
       where: { id: vehicle.operationId },
     });
     return operation?.name || null;
+  }
+
+  /**
+   * Query: Get the current position of a specific vehicle
+   * - Returns the latest telemetry data for the vehicle
+   * - Requires vehicle ID
+   *
+   * Accessible by: viewer, operator, admin, owner
+   */
+  @Query(() => VehiclePosition, { name: 'vehiclePosition', nullable: true })
+  @Roles(UserRole.OWNER, UserRole.ADMIN, UserRole.OPERATOR, UserRole.VIEWER)
+  async getVehiclePosition(
+    @Args('vehicleId', { type: () => ID }) vehicleId: number,
+    @CurrentUser() caller?: CallerInfo,
+  ): Promise<VehiclePosition | null> {
+    // Build base query
+    const qb = this.vehicleRepo.createQueryBuilder('v');
+    qb.innerJoin('v.operation', 'op');
+    qb.where('v.id = :vehicleId', { vehicleId });
+
+    // Tenant filter
+    if (caller && caller.role !== UserRole.SUPER_ADMIN) {
+      qb.andWhere('op.tenant_id = :tenantId', { tenantId: caller.tenantId });
+    }
+
+    const vehicle = await qb.getOne();
+    if (!vehicle || !vehicle.currentDeviceId) return null;
+
+    // Get latest telemetry
+    const latestTelemetry = await this.telemetryRepo.findOne({
+      where: { deviceId: vehicle.currentDeviceId },
+      order: { recordedAt: 'DESC' },
+    });
+
+    if (!latestTelemetry) return null;
+
+    return {
+      vehicleId: vehicle.id,
+      deviceId: vehicle.currentDeviceId,
+      latitude: latestTelemetry.latitude,
+      longitude: latestTelemetry.longitude,
+      speed: latestTelemetry.speed,
+      direction: latestTelemetry.direction,
+      recordedAt: latestTelemetry.recordedAt,
+    };
+  }
+
+  /**
+   * Subscription: Real-time vehicle position updates
+   * - Published when new telemetry is received for any vehicle
+   * - Filter by operation ID to receive updates for specific operation
+   * - Uses Redis PubSub for scalability
+   *
+   * Note: Client must provide valid JWT in connection params
+   */
+  @Subscription(() => VehiclePosition, {
+    name: 'vehiclePositionUpdated',
+    filter: (payload: { vehiclePositionUpdated: VehiclePosition & { tenantId: number; operationId: number } }, variables: { operationId?: string }, context: { req?: { user?: CallerInfo } }) => {
+      const user = context.req?.user;
+      if (!user) return false;
+
+      // Super admin receives all events
+      if (user.role === UserRole.SUPER_ADMIN) return true;
+
+      // Filter by tenant
+      if (payload.vehiclePositionUpdated.tenantId !== user.tenantId) return false;
+
+      // Filter by operation ID if provided
+      if (variables.operationId) {
+        return payload.vehiclePositionUpdated.operationId === Number(variables.operationId);
+      }
+
+      return true;
+    },
+  })
+  @Roles(UserRole.OWNER, UserRole.ADMIN, UserRole.OPERATOR, UserRole.VIEWER)
+  async subscribeToVehiclePositionUpdates(
+    @Args('operationId', { type: () => ID, nullable: true }) operationId?: number,
+  ): Promise<AsyncIterator<VehiclePosition>> {
+    return this.redisPubSubService.subscribe<VehiclePosition>('vehiclePositionUpdated');
+  }
+
+  /**
+   * Publish vehicle position update
+   * Called when new telemetry is received
+   */
+  async publishVehiclePositionUpdate(
+    vehicleId: number,
+    deviceId: number,
+    tenantId: number,
+    operationId: number,
+    position: {
+      latitude: number | null;
+      longitude: number | null;
+      speed: number | null;
+      direction: number | null;
+      recordedAt: Date | null;
+    },
+  ): Promise<void> {
+    const payload = {
+      vehiclePositionUpdated: {
+        vehicleId,
+        deviceId,
+        tenantId,
+        operationId,
+        ...position,
+      },
+    };
+    await this.redisPubSubService.publish('vehiclePositionUpdated', payload);
   }
 }

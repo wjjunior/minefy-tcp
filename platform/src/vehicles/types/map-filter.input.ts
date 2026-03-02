@@ -57,3 +57,17 @@ export class MapFilterInput {
   @IsOptional()
   vehicleId?: number;
 }
+
+/**
+ * Input for vehicle position query/subscription
+ */
+@InputType()
+export class VehiclePositionInput {
+  @Field(() => ID, { nullable: true })
+  @IsOptional()
+  vehicleId?: number;
+
+  @Field(() => ID, { nullable: true })
+  @IsOptional()
+  operationId?: number;
+}

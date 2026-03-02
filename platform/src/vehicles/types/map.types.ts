@@ -138,3 +138,31 @@ export class PositionHistoryPoint {
   @Field(() => Date)
   recordedAt!: Date;
 }
+
+/**
+ * Vehicle position for real-time updates
+ * Used in subscriptions
+ */
+@ObjectType()
+export class VehiclePosition {
+  @Field(() => ID)
+  vehicleId!: number;
+
+  @Field(() => ID)
+  deviceId!: number;
+
+  @Field(() => Float, { nullable: true })
+  latitude?: number | null;
+
+  @Field(() => Float, { nullable: true })
+  longitude?: number | null;
+
+  @Field(() => Float, { nullable: true })
+  speed?: number | null;
+
+  @Field(() => Float, { nullable: true })
+  direction?: number | null;
+
+  @Field(() => Date, { nullable: true })
+  recordedAt?: Date | null;
+}
