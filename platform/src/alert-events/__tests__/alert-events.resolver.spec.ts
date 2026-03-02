@@ -1,6 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { AlertEventsResolver } from '../alert-events.resolver';
 import { AlertEventsService } from '../alert-events.service';
+import { AlertNotificationService } from '../alert-notification.service';
 import { AlertEventPermissionGuard, AlertEventReadPermissionGuard } from '../guards/permission.guard';
 import { AlertEvent, AlertEventStatus } from '../../entities/alert-event.entity';
 import { JwtPayload } from '../../auth/jwt.strategy';
@@ -56,6 +57,14 @@ describe('AlertEventsResolver', () => {
         {
           provide: AlertEventsService,
           useValue: mockService,
+        },
+        {
+          provide: AlertNotificationService,
+          useValue: {
+            notifyNewAlert: jest.fn().mockResolvedValue(undefined),
+            notifyAlertAcknowledged: jest.fn().mockResolvedValue(undefined),
+            notifyAlertResolved: jest.fn().mockResolvedValue(undefined),
+          },
         },
       ],
     })
