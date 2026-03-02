@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { GraphQLModule as NestGraphQLModule } from '@nestjs/graphql';
+import { ApolloDriver } from '@nestjs/apollo';
 import { graphqlConfig } from './graphql.config';
 import { GraphqlExceptionFilter } from './filters/graphql-exception.filter';
 import { ComplexityPlugin } from './plugins/complexity.plugin';
@@ -25,6 +26,7 @@ import { DataloaderService } from './loaders/dataloader.service';
   imports: [
     DataloaderModule,
     NestGraphQLModule.forRootAsync({
+      driver: ApolloDriver,
       imports: [DataloaderModule],
       inject: [DataloaderService],
       useFactory: (dataloaderService: DataloaderService) => graphqlConfig(dataloaderService),
