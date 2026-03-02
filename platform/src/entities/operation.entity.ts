@@ -16,6 +16,8 @@ import { User } from './user.entity';
 import { Vehicle } from './vehicle.entity';
 import { Geofence } from './geofence.entity';
 import { AlertRule } from './alert-rule.entity';
+import { Webhook } from './webhook.entity';
+import { EmailTemplate } from './email-template.entity';
 
 export enum OperationType {
   MINING = 'mining',
@@ -109,4 +111,10 @@ export class Operation {
 
   @OneToMany(() => AlertRule, (alertRule) => alertRule.operation)
   alertRules!: AlertRule[];
+
+  @OneToMany(() => Webhook, (webhook) => webhook.operation)
+  webhooks!: Webhook[];
+
+  @OneToMany(() => EmailTemplate, (template) => template.operation)
+  emailTemplates!: EmailTemplate[];
 }

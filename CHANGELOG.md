@@ -1,5 +1,61 @@
 # Changelog - Minefy TCP Ingestor
 
+## [MNY-13] Sistema de Alertas - Notificações por Email e Webhook
+
+### MNY-98: Notificações por Email ✅
+**Status:** Implementado
+
+**Funcionalidades:**
+- Múltiplos provedores de email: SMTP, SendGrid, AWS SES
+- Templates de email personalizáveis por operação e tipo de alerta
+- Envio assíncrono via fila Bull/Redis
+- Template HTML responsivo padrão
+- API REST: `POST /api/alerts/notify/email`
+
+**Arquivos:**
+- `platform/src/alert-notifications/` — Módulo completo
+- `platform/src/alert-notifications/email-providers.service.ts` — Provedores de email
+- `platform/src/alert-notifications/processors/email.processor.ts` — Processador de fila
+- `platform/src/alert-notifications/templates/alert-email.template.ts` — Template padrão
+
+**Configuração:**
+```bash
+EMAIL_PROVIDER=smtp|sendgrid|ses
+EMAIL_FROM_ADDRESS=alerts@minefy.io
+SMTP_HOST=smtp.gmail.com
+SENDGRID_API_KEY=SG.xxx
+AWS_ACCESS_KEY_ID=...
+```
+
+### MNY-99: Notificações por Webhook ✅
+**Status:** Implementado
+
+**Funcionalidades:**
+- Configuração de webhooks por operação
+- Retry com exponential backoff (até 3 tentativas)
+- Validação de assinatura HMAC-SHA256
+- Registro de deliveries com status
+- API REST: `POST /api/alerts/webhook`
+
+**Arquivos:**
+- `platform/src/alert-notifications/processors/webhook.processor.ts` — Processador com retry
+- `platform/src/entities/webhook.entity.ts` — Entidade Webhook
+- `platform/src/entities/webhook-delivery.entity.ts` — Entrega de webhooks
+- `platform/src/migrations/1772489253914-CreateAlertNotificationTables.ts` — Migration
+
+**Headers de segurança enviados:**
+- `X-Minefy-Signature`: HMAC-SHA256 do payload
+- `X-Minefy-Timestamp`: Timestamp da requisição
+- `X-Minefy-Event-Type`: Tipo do evento
+
+**Retry Policy:**
+- Tentativa 1: Imediata
+- Tentativa 2: 2s + jitter
+- Tentativa 3: 4s + jitter
+- Máximo delay: 1 hora
+
+---
+
 ## [MNY-9] CAN Bus Parser, Bulk Insert & Device Auto-Registration
 
 ### MNY-77: Parser de tags CAN bus ✅
