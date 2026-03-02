@@ -3,6 +3,7 @@ import { NotFoundException, ForbiddenException } from '@nestjs/common';
 import { DashboardResolver } from '../dashboard.resolver';
 import { DashboardService } from '../dashboard.service';
 import { OperationsService } from '../../operations/operations.service';
+import { RedisPubSubService } from '../../graphql/pubsub/redis-pubsub.service';
 import type { FleetOverview } from '../types/fleet-overview.types';
 import { OperationType, OperationStatus } from '../../entities/operation.entity';
 import type { Operation } from '../../entities/operation.entity';
@@ -66,12 +67,23 @@ describe('DashboardResolver', () => {
           provide: DashboardService,
           useValue: {
             getFleetOverview: jest.fn().mockResolvedValue(mockFleetOverview),
+            getDashboardStats: jest.fn().mockResolvedValue({}),
           },
         },
         {
           provide: OperationsService,
           useValue: {
             findOne: jest.fn().mockResolvedValue(mockOperation),
+          },
+        },
+        {
+          provide: RedisPubSubService,
+          useValue: {
+            getPubSub: jest.fn().mockReturnValue({
+              asyncIterableIterator: jest.fn().mockReturnValue({
+                [Symbol.asyncIterator]: jest.fn(),
+              }),
+            }),
           },
         },
       ],
