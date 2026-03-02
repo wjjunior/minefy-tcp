@@ -204,7 +204,6 @@ export class VehiclesResolver {
     const qb = this.buildBaseQuery(caller);
     qb.andWhere('v.id = :id', { id });
 
-<<<<<<< HEAD
     const vehicle = await qb.getOne();
     if (!vehicle) {
       throw new BadRequestException('Vehicle not found');

@@ -1,8 +1,9 @@
 import { Injectable, NotFoundException, ForbiddenException, BadRequestException, ConflictException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, Between } from 'typeorm';
 import { Vehicle, VehicleStatus, VehicleType } from '../entities/vehicle.entity';
 import { Device, DeviceRegistrationStatus } from '../entities/device.entity';
+import { Telemetry } from '../entities/telemetry.entity';
 import { CreateVehicleDto } from './dto/create-vehicle.dto';
 import { UpdateVehicleDto } from './dto/update-vehicle.dto';
 import { ListVehicleDto } from './dto/list-vehicle.dto';
@@ -15,6 +16,7 @@ export class VehiclesService {
     @InjectRepository(Vehicle) private readonly vehicleRepo: Repository<Vehicle>,
     @InjectRepository(Operation) private readonly opRepo: Repository<Operation>,
     @InjectRepository(Device) private readonly deviceRepo: Repository<Device>,
+    @InjectRepository(Telemetry) private readonly telemetryRepo: Repository<Telemetry>,
   ) {}
 
   async create(dto: CreateVehicleDto): Promise<Vehicle> {
@@ -179,4 +181,92 @@ export class VehiclesService {
     vehicle.currentDeviceId = deviceId;
     return this.vehicleRepo.save(vehicle);
   }
+
+  /**
+   * Get complete vehicle details including telemetry and position history
+   * - Vehicle information
+   * - Current telemetry (real-time)
+   * - Position history (last 24h)
+   */
+  async getVehicleDetails(id: number): Promise<{
+    vehicle: Vehicle;
+    operation: Operation | null;
+    currentTelemetry: Telemetry | null;
+    positionHistory: Array<{
+      latitude: number;
+      longitude: number;
+      speed: number | null;
+      direction: number | null;
+      recordedAt: Date;
+    }>;
+  }> {
+    // Get vehicle with relations
+    const vehicle = await this.vehicleRepo.findOne({
+      where: { id },
+      relations: ['operation', 'currentDevice'],
+    });
+    if (!vehicle) throw new NotFoundException('Vehicle not found');
+
+    // Tenant check
+    if (!TenantContext.isSuperAdmin()) {
+      const tenantId = TenantContext.getTenantId();
+      if (tenantId == null || vehicle.operation?.tenantId !== tenantId) {
+        throw new ForbiddenException('Not allowed');
+      }
+    }
+
+    // Get current telemetry
+    let currentTelemetry: Telemetry | null = null;
+    if (vehicle.currentDeviceId) {
+      currentTelemetry = await this.telemetryRepo.findOne({
+        where: { deviceId: vehicle.currentDeviceId },
+        order: { recordedAt: 'DESC' },
+      });
+    }
+
+    // Get position history (last 24 hours)
+    let positionHistory: Array<{
+      latitude: number;
+      longitude: number;
+      speed: number | null;
+      direction: number | null;
+      recordedAt: Date;
+    }> = [];
+
+    if (vehicle.currentDeviceId) {
+      const to = new Date();
+      const from = new Date(to.getTime() - 24 * 60 * 60 * 1000); // 24h ago
+
+      const history = await this.telemetryRepo.find({
+        where: {
+          deviceId: vehicle.currentDeviceId,
+          recordedAt: Between(from, to),
+          latitude: Not(IsNull()),
+          longitude: Not(IsNull()),
+        },
+        order: { recordedAt: 'DESC' },
+        take: 1000, // Limit to last 1000 points
+        select: ['latitude', 'longitude', 'speed', 'direction', 'recordedAt'],
+      });
+
+      positionHistory = history
+        .filter((t) => t.latitude !== null && t.longitude !== null)
+        .map((t) => ({
+          latitude: t.latitude!,
+          longitude: t.longitude!,
+          speed: t.speed,
+          direction: t.direction,
+          recordedAt: t.recordedAt,
+        }));
+    }
+
+    return {
+      vehicle,
+      operation: vehicle.operation || null,
+      currentTelemetry,
+      positionHistory,
+    };
+  }
 }
+
+import { IsNull, Not } from 'typeorm';

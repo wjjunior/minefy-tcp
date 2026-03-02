@@ -59,6 +59,7 @@ describe('VehiclesResolver', () => {
     operation: mockOperation,
     currentDevice: null,
     alertEvents: [],
+    alertRules: [],
   };
 
   const mockDevice: Device = {
