@@ -3,11 +3,11 @@ import { getRepositoryToken } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ConfigService } from '@nestjs/config';
 import { getQueueToken } from '@nestjs/bull';
+import { AlertNotificationsService } from '../alert-notifications.service';
 import { Webhook } from '../../entities/webhook.entity';
 import { WebhookDelivery, WebhookDeliveryStatus } from '../../entities/webhook-delivery.entity';
 import { EmailTemplate } from '../../entities/email-template.entity';
 import { AlertEvent } from '../../entities/alert-event.entity';
-import { createHmac } from 'crypto';
 
 const mockRepository = () => ({
   find: jest.fn(),
@@ -35,9 +35,8 @@ const mockConfigService = {
   }),
 };
 
-// Mock the AlertNotificationsService methods directly
 describe('AlertNotificationsService', () => {
-  let service: any;
+  let service: AlertNotificationsService;
   let webhookRepo: jest.Mocked<Repository<Webhook>>;
   let deliveryRepo: jest.Mocked<Repository<WebhookDelivery>>;
   let emailQueue: jest.Mocked<any>;
@@ -46,6 +45,7 @@ describe('AlertNotificationsService', () => {
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
+        AlertNotificationsService,
         {
           provide: getRepositoryToken(Webhook),
           useFactory: mockRepository,
@@ -74,62 +74,20 @@ describe('AlertNotificationsService', () => {
           provide: ConfigService,
           useValue: mockConfigService,
         },
+        {
+          provide: 'DataSource',
+          useValue: {
+            query: jest.fn(),
+          },
+        },
       ],
     }).compile();
 
+    service = module.get<AlertNotificationsService>(AlertNotificationsService);
     webhookRepo = module.get(getRepositoryToken(Webhook));
     deliveryRepo = module.get(getRepositoryToken(WebhookDelivery));
     emailQueue = module.get(getQueueToken('email-notifications'));
     webhookQueue = module.get(getQueueToken('webhook-notifications'));
-
-    // Create a mock service with public methods
-    service = {
-      sendEmailNotification: async (data: any) => {
-        await emailQueue.add('send-email', {
-          to: data.to,
-          subject: data.subject,
-          htmlContent: data.htmlContent,
-          textContent: data.textContent,
-          alertEventId: data.alertEventId,
-          operationId: data.operationId,
-        });
-      },
-      sendWebhookNotification: async (data: any) => {
-        const timestamp = Date.now();
-        const body = JSON.stringify(data.payload);
-        const signature = createHmac('sha256', data.secretKey)
-          .update(`${timestamp}.${body}`)
-          .digest('hex');
-
-        const delivery = deliveryRepo.create({
-          webhookId: data.webhookId,
-          eventType: data.eventType,
-          payload: data.payload,
-          status: WebhookDeliveryStatus.PENDING,
-          signature,
-          attemptCount: 0,
-        } as unknown as WebhookDelivery);
-
-        await deliveryRepo.save(delivery);
-
-        await webhookQueue.add('send-webhook', {
-          webhookId: data.webhookId,
-          deliveryId: (delivery as any).id || 1,
-          url: data.url,
-          eventType: data.eventType,
-          payload: data.payload,
-          secretKey: data.secretKey,
-          attemptCount: 0,
-          maxRetries: 3,
-        });
-      },
-      verifyWebhookSignature: async (payload: string, signature: string, secret: string, timestamp: number) => {
-        const expectedSignature = createHmac('sha256', secret)
-          .update(`${timestamp}.${payload}`)
-          .digest('hex');
-        return signature === expectedSignature;
-      },
-    };
   });
 
   afterEach(() => {
@@ -177,7 +135,7 @@ describe('AlertNotificationsService', () => {
         status: WebhookDeliveryStatus.PENDING,
         signature: 'test-signature',
         attemptCount: 0,
-      } as unknown as WebhookDelivery);
+      } as WebhookDelivery);
 
       deliveryRepo.save.mockResolvedValue({
         id: 1,
@@ -203,6 +161,7 @@ describe('AlertNotificationsService', () => {
       const secret = 'test-secret';
       const timestamp = Date.now();
 
+      const { createHmac } = await import('crypto');
       const expectedSignature = createHmac('sha256', secret)
         .update(`${timestamp}.${payload}`)
         .digest('hex');
