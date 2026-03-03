@@ -37,6 +37,8 @@ describe('AlertRulesService', () => {
     vehicles: [],
     geofences: [],
     alertRules: [],
+    webhooks: [],
+    emailTemplates: [],
   };
 
   const mockAlertRule: AlertRule = {

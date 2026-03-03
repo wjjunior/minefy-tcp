@@ -1,7 +1,7 @@
 """initial schema
 
 Revision ID: b1b41b0f572c
-Revises: 
+Revises:
 Create Date: 2026-02-17 21:49:11.022005
 
 """
@@ -13,7 +13,7 @@ from sqlalchemy.dialects import postgresql
 
 # revision identifiers, used by Alembic.
 revision: str = 'b1b41b0f572c'
-down_revision: Union[str, Sequence[str]] = "0001_postgis"
+down_revision: Union[str, Sequence[str], None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

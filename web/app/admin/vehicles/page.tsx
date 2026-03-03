@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useQuery, useMutation } from '@apollo/client';
+import { useQuery, useMutation } from '@apollo/client/react';
 import Link from 'next/link';
 import { 
   Plus, 
@@ -69,8 +69,8 @@ export default function VehiclesListPage() {
     },
   });
 
-  const vehicles: Vehicle[] = data?.vehicles?.edges?.map((e: {node: Vehicle}) => e.node) || [];
-  const operations: Operation[] = operationsData?.operations || [];
+  const vehicles: Vehicle[] = (data as { vehicles?: { edges?: { node: Vehicle }[] } })?.vehicles?.edges?.map((e: {node: Vehicle}) => e.node) || [];
+  const operations: Operation[] = (operationsData as { operations?: Operation[] })?.operations || [];
 
   const handleSelectAll = () => {
     if (selectedVehicles.size === vehicles.length) {

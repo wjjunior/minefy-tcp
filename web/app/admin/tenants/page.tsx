@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useQuery, useMutation } from '@apollo/client';
+import { useQuery, useMutation } from '@apollo/client/react';
 import Link from 'next/link';
 import { 
   Plus, 
@@ -56,7 +56,7 @@ export default function TenantsListPage() {
     onCompleted: () => refetch(),
   });
 
-  const tenants: Tenant[] = data?.tenants || [];
+  const tenants: Tenant[] = (data as { tenants?: Tenant[] })?.tenants || [];
 
   const handleDelete = async (id: number) => {
     if (confirm('Tem certeza que deseja excluir este tenant?')) {

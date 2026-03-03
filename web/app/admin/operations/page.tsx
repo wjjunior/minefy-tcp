@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useQuery, useMutation } from '@apollo/client';
+import { useQuery, useMutation } from '@apollo/client/react';
 import Link from 'next/link';
 import { 
   Plus, 
@@ -50,7 +50,7 @@ export default function OperationsListPage() {
     onCompleted: () => refetch(),
   });
 
-  const operations: Operation[] = data?.operations || [];
+  const operations: Operation[] = (data as { operations?: Operation[] })?.operations || [];
 
   const filteredOperations = operations.filter(op => {
     if (search && !op.name.toLowerCase().includes(search.toLowerCase())) return false;

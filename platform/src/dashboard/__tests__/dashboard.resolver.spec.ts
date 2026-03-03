@@ -57,6 +57,8 @@ describe('DashboardResolver', () => {
     vehicles: [],
     geofences: [],
     alertRules: [],
+    webhooks: [],
+    emailTemplates: [],
   };
 
   beforeEach(async () => {

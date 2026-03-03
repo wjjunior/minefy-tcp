@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useMutation, useQuery } from '@apollo/client';
+import { useMutation, useQuery } from '@apollo/client/react';
 import { 
   ArrowLeft, 
   UserPlus, 
@@ -14,11 +14,11 @@ import {
   Shield
 } from 'lucide-react';
 import Link from 'next/link';
-import { AdminLayout } from '../components/AdminLayout';
-import { PermissionGuard } from '../components/PermissionGuard';
-import { INVITE_USER } from '../graphql/mutations';
-import { GET_OPERATIONS, GET_TENANTS } from '../graphql/queries';
-import { Permission, UserRole } from '../types/rbac';
+import { AdminLayout } from '../../components/AdminLayout';
+import { PermissionGuard } from '../../components/PermissionGuard';
+import { INVITE_USER } from '../../graphql/mutations';
+import { GET_OPERATIONS, GET_TENANTS } from '../../graphql/queries';
+import { Permission, UserRole } from '../../types/rbac';
 
 const roleOptions = [
   { value: UserRole.OWNER, label: 'Proprietário', description: 'Acesso total ao tenant' },
@@ -294,7 +294,7 @@ export default function InviteUserPage() {
                     className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                   >
                     <option value="">Selecione um tenant</option>
-                    {tenantsData?.tenants?.map((tenant: {id: number; name: string}) => (
+                    {(tenantsData as { tenants?: {id: number; name: string}[] })?.tenants?.map((tenant: {id: number; name: string}) => (
                       <option key={tenant.id} value={tenant.id}>{tenant.name}</option>
                     ))}
                   </select>
@@ -307,7 +307,7 @@ export default function InviteUserPage() {
                   Operações
                 </label>
                 <div className="space-y-2 max-h-48 overflow-y-auto border border-gray-200 rounded-lg p-3">
-                  {operationsData?.operations?.map((operation: {id: number; name: string; type: string}) => (
+                  {(operationsData as { operations?: {id: number; name: string; type: string}[] })?.operations?.map((operation: {id: number; name: string; type: string}) => (
                     <label key={operation.id} className="flex items-center gap-2">
                       <input
                         type="checkbox"
@@ -319,7 +319,7 @@ export default function InviteUserPage() {
                       <span className="text-xs text-gray-400">({operation.type})</span>
                     </label>
                   ))}
-                  {(!operationsData?.operations || operationsData.operations.length === 0) && (
+                  {(!(operationsData as { operations?: unknown[] })?.operations || (operationsData as { operations?: {length: number} })?.operations?.length === 0) && (
                     <p className="text-sm text-gray-500">Nenhuma operação disponível</p>
                   )}
                 </div>

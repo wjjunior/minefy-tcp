@@ -11,7 +11,7 @@ import {
   AlertCircle,
   Shield
 } from 'lucide-react';
-import { useAuth } from './context/AuthContext';
+import { useAuth } from '../context/AuthContext';
 
 export default function AdminLoginPage() {
   const [email, setEmail] = useState('');

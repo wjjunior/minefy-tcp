@@ -5,16 +5,26 @@
   "scripts": {
     "dev": "next dev",
     "build": "npm run generate:types && next build",
+    "build:docker": "next build",
     "start": "next start",
     "lint": "next lint",
     "generate:types": "graphql-codegen --config codegen.ts",
-    "generate:types:watch": "graphql-codegen --config codegen.ts --watch"
+    "generate:types:watch": "graphql-codegen --config codegen.ts --watch",
+    "cypress:open": "cypress open",
+    "cypress:run": "cypress run",
+    "test:e2e": "cypress run",
+    "test:e2e:admin": "cypress run --spec 'cypress/e2e/admin-*.cy.ts'",
+    "test:e2e:dashboard": "cypress run --spec 'cypress/e2e/dashboard.cy.ts'",
+    "test:e2e:mobile": "cypress run --spec 'cypress/e2e/mobile-responsive.cy.ts'"
   },
   "dependencies": {
     "@apollo/client": "^4.1.6",
+    "@hookform/resolvers": "^5.2.2",
+    "@radix-ui/react-slot": "^1.2.4",
     "@tanstack/react-query": "^5.0.0",
     "@types/leaflet": "^1.9.21",
     "@types/leaflet-draw": "^1.0.13",
+    "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "graphql": "^16.13.0",
     "graphql-ws": "^6.0.7",
@@ -28,7 +38,8 @@
     "react-hot-toast": "^2.6.0",
     "react-leaflet": "^4.2.1",
     "recharts": "^3.7.0",
-    "tailwind-merge": "^3.5.0"
+    "tailwind-merge": "^3.5.0",
+    "zod": "^4.3.6"
   },
   "devDependencies": {
     "@graphql-codegen/cli": "^6.1.2",
@@ -36,10 +47,12 @@
     "@graphql-codegen/typescript": "^5.0.8",
     "@graphql-codegen/typescript-operations": "^5.0.8",
     "@graphql-codegen/typescript-react-query": "^6.1.1",
+    "@testing-library/cypress": "^10.1.0",
     "@types/node": "^20.12.7",
     "@types/react": "^18.3.1",
     "@types/react-dom": "^18.3.0",
     "autoprefixer": "^10.4.19",
+    "cypress": "^15.11.0",
     "eslint": "^8.57.0",
     "eslint-config-next": "14.2.3",
     "postcss": "^8.4.38",

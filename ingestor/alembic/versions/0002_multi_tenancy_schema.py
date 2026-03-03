@@ -10,6 +10,7 @@ from typing import Sequence, Union
 import geoalchemy2
 import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql
+from sqlalchemy.dialects.postgresql import ENUM
 
 from alembic import op
 
@@ -20,54 +21,52 @@ branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
 
-def upgrade() -> None:
-    # --- Enum types ---
-    tenantstatus = sa.Enum("active", "suspended", "cancelled", name="tenantstatus")
-    tenantstatus.create(op.get_bind(), checkfirst=True)
-
-    contractstatus = sa.Enum("active", "expired", "cancelled", name="contractstatus")
-    contractstatus.create(op.get_bind(), checkfirst=True)
-
-    operationtype = sa.Enum("mining", "factory", "distribution", "other", name="operationtype")
-    operationtype.create(op.get_bind(), checkfirst=True)
-
-    operationstatus = sa.Enum("active", "inactive", name="operationstatus")
-    operationstatus.create(op.get_bind(), checkfirst=True)
-
-    userrole = sa.Enum("super_admin", "owner", "admin", "operator", "viewer", name="userrole")
-    userrole.create(op.get_bind(), checkfirst=True)
-
-    userstatus = sa.Enum("active", "inactive", "invited", name="userstatus")
-    userstatus.create(op.get_bind(), checkfirst=True)
-
-    vehicletype = sa.Enum("truck", "car", "motorcycle", "machine", "other", name="vehicletype")
-    vehicletype.create(op.get_bind(), checkfirst=True)
-
-    vehiclestatus = sa.Enum("active", "maintenance", "inactive", name="vehiclestatus")
-    vehiclestatus.create(op.get_bind(), checkfirst=True)
-
-    deviceregistrationstatus = sa.Enum(
-        "pending", "active", "suspended", "decommissioned", name="deviceregistrationstatus"
+def _create_enum_if_not_exists(name: str, values: list[str]) -> None:
+    """Create PostgreSQL enum type if it doesn't exist."""
+    values_str = ", ".join(f"'{v}'" for v in values)
+    op.execute(
+        f"DO $$ BEGIN "
+        f"IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = '{name}') THEN "
+        f"CREATE TYPE {name} AS ENUM ({values_str}); "
+        f"END IF; "
+        f"END $$;"
     )
-    deviceregistrationstatus.create(op.get_bind(), checkfirst=True)
 
-    geofencetype = sa.Enum("polygon", "circle", name="geofencetype")
-    geofencetype.create(op.get_bind(), checkfirst=True)
 
-    geofencetrigger = sa.Enum("enter", "exit", "both", name="geofencetrigger")
-    geofencetrigger.create(op.get_bind(), checkfirst=True)
+def upgrade() -> None:
+    # --- Create enum types (idempotent) ---
+    _create_enum_if_not_exists("tenantstatus", ["active", "suspended", "cancelled"])
+    _create_enum_if_not_exists("contractstatus", ["active", "expired", "cancelled"])
+    _create_enum_if_not_exists("operationtype", ["mining", "factory", "distribution", "other"])
+    _create_enum_if_not_exists("operationstatus", ["active", "inactive"])
+    _create_enum_if_not_exists("userrole", ["super_admin", "owner", "admin", "operator", "viewer"])
+    _create_enum_if_not_exists("userstatus", ["active", "inactive", "invited"])
+    _create_enum_if_not_exists("vehicletype", ["truck", "car", "motorcycle", "machine", "other"])
+    _create_enum_if_not_exists("vehiclestatus", ["active", "maintenance", "inactive"])
+    _create_enum_if_not_exists("deviceregistrationstatus", ["pending", "active", "suspended", "decommissioned"])
+    _create_enum_if_not_exists("geofencetype", ["polygon", "circle"])
+    _create_enum_if_not_exists("geofencetrigger", ["enter", "exit", "both"])
+    _create_enum_if_not_exists("entitystatus", ["active", "inactive"])
+    _create_enum_if_not_exists("alerttype", ["speed", "geofence", "offline", "battery", "fuel_drop", "coolant"])
+    _create_enum_if_not_exists("vehiclescope", ["all", "specific"])
+    _create_enum_if_not_exists("alerteventstatus", ["new", "seen", "acknowledged", "resolved"])
 
-    entitystatus = sa.Enum("active", "inactive", name="entitystatus")
-    entitystatus.create(op.get_bind(), checkfirst=True)
-
-    alerttype = sa.Enum("speed", "geofence", "offline", "battery", "fuel_drop", "coolant", name="alerttype")
-    alerttype.create(op.get_bind(), checkfirst=True)
-
-    vehiclescope = sa.Enum("all", "specific", name="vehiclescope")
-    vehiclescope.create(op.get_bind(), checkfirst=True)
-
-    alerteventstatus = sa.Enum("new", "seen", "acknowledged", "resolved", name="alerteventstatus")
-    alerteventstatus.create(op.get_bind(), checkfirst=True)
+    # --- Enum references for columns (create_type=False since we create them manually above) ---
+    tenantstatus = ENUM("active", "suspended", "cancelled", name="tenantstatus", create_type=False)
+    contractstatus = ENUM("active", "expired", "cancelled", name="contractstatus", create_type=False)
+    operationtype = ENUM("mining", "factory", "distribution", "other", name="operationtype", create_type=False)
+    operationstatus = ENUM("active", "inactive", name="operationstatus", create_type=False)
+    userrole = ENUM("super_admin", "owner", "admin", "operator", "viewer", name="userrole", create_type=False)
+    userstatus = ENUM("active", "inactive", "invited", name="userstatus", create_type=False)
+    vehicletype = ENUM("truck", "car", "motorcycle", "machine", "other", name="vehicletype", create_type=False)
+    vehiclestatus = ENUM("active", "maintenance", "inactive", name="vehiclestatus", create_type=False)
+    deviceregistrationstatus = ENUM("pending", "active", "suspended", "decommissioned", name="deviceregistrationstatus", create_type=False)
+    geofencetype = ENUM("polygon", "circle", name="geofencetype", create_type=False)
+    geofencetrigger = ENUM("enter", "exit", "both", name="geofencetrigger", create_type=False)
+    entitystatus = ENUM("active", "inactive", name="entitystatus", create_type=False)
+    alerttype = ENUM("speed", "geofence", "offline", "battery", "fuel_drop", "coolant", name="alerttype", create_type=False)
+    vehiclescope = ENUM("all", "specific", name="vehiclescope", create_type=False)
+    alerteventstatus = ENUM("new", "seen", "acknowledged", "resolved", name="alerteventstatus", create_type=False)
 
     # --- New tables ---
 
@@ -269,10 +268,11 @@ def upgrade() -> None:
     op.create_index("ix_devices_tenant", "devices", ["tenant_id"])
     op.create_index("ix_vehicles_plate", "vehicles", ["plate"])
 
-    # Migrate is_active data to registration_status
+    # Migrate is_active data to registration_status (with explicit cast)
     op.execute(
         "UPDATE devices SET registration_status = "
-        "CASE WHEN is_active THEN 'active' ELSE 'suspended' END"
+        "CASE WHEN is_active THEN 'active'::deviceregistrationstatus "
+        "ELSE 'suspended'::deviceregistrationstatus END"
     )
 
     # Telemetry: add PostGIS position column
@@ -342,4 +342,4 @@ def downgrade() -> None:
         "vehiclestatus", "vehicletype", "userstatus", "userrole",
         "operationstatus", "operationtype", "contractstatus", "tenantstatus",
     ]:
-        sa.Enum(name=name).drop(op.get_bind(), checkfirst=True)
+        op.execute(f"DROP TYPE IF EXISTS {name} CASCADE")
