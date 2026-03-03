@@ -144,10 +144,10 @@ export function useAlertRules(options: UseAlertRulesOptions = {}) {
   );
 
   // Mutations
-  const [createAlertRuleMutation, { loading: creating }] = useMutation(CREATE_ALERT_RULE);
-  const [updateAlertRuleMutation, { loading: updating }] = useMutation(UPDATE_ALERT_RULE);
-  const [deleteAlertRuleMutation, { loading: deleting }] = useMutation(DELETE_ALERT_RULE);
-  const [toggleAlertRuleMutation, { loading: toggling }] = useMutation(TOGGLE_ALERT_RULE);
+  const [createAlertRuleMutation, { loading: creating }] = useMutation<{ createAlertRule: AlertRule }>(CREATE_ALERT_RULE);
+  const [updateAlertRuleMutation, { loading: updating }] = useMutation<{ updateAlertRule: AlertRule }>(UPDATE_ALERT_RULE);
+  const [deleteAlertRuleMutation, { loading: deleting }] = useMutation<{ deleteAlertRule: boolean }>(DELETE_ALERT_RULE);
+  const [toggleAlertRuleMutation, { loading: toggling }] = useMutation<{ toggleAlertRule: AlertRule }>(TOGGLE_ALERT_RULE);
 
   // Derived state
   const alertRules = useMemo(() => data?.alertRules?.items || [], [data]);

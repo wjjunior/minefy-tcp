@@ -1,8 +1,12 @@
 import * as React from 'react';
 import { cn } from '@/lib/utils';
 
-const Switch = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(
-  ({ className, ...props }, ref) => (
+interface SwitchProps extends React.InputHTMLAttributes<HTMLInputElement> {
+  onCheckedChange?: (checked: boolean) => void;
+}
+
+const Switch = React.forwardRef<HTMLInputElement, SwitchProps>(
+  ({ className, onCheckedChange, onChange, ...props }, ref) => (
     <input
       type="checkbox"
       role="switch"
@@ -12,6 +16,10 @@ const Switch = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTML
         className
       )}
       ref={ref}
+      onChange={(e) => {
+        onCheckedChange?.(e.target.checked);
+        onChange?.(e);
+      }}
       {...props}
     />
   )

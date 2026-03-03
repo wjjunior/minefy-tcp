@@ -62,7 +62,7 @@ export function StepChannels({ form }: StepChannelsProps) {
                         onClick={() => {
                           const current = field.value || [];
                           if (isSelected) {
-                            field.onChange(current.filter((c) => c !== channel.id));
+                            field.onChange(current.filter((c: string) => c !== channel.id));
                           } else {
                             field.onChange([...current, channel.id]);
                           }
@@ -77,7 +77,7 @@ export function StepChannels({ form }: StepChannelsProps) {
                                 field.onChange([...current, channel.id]);
                               } else {
                                 field.onChange(
-                                  current.filter((c) => c !== channel.id)
+                                  current.filter((c: string) => c !== channel.id)
                                 );
                               }
                             }}

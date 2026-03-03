@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useState, useCallback, useRef } from 'react';
-import { useSubscription, gql } from '@apollo/client';
+import { useSubscription } from '@apollo/client/react';
+import { gql } from '@apollo/client';
 import toast from 'react-hot-toast';
 import { useRouter } from 'next/navigation';
 
@@ -145,6 +146,19 @@ export function saveNotificationPreferences(preferences: NotificationPreferences
   localStorage.setItem(PREFERENCES_KEY, JSON.stringify(preferences));
 }
 
+interface AlertEventCreatedData {
+  alertEventCreated: AlertEvent;
+}
+
+interface AlertEventUpdatedData {
+  alertEventUpdated: {
+    id: string;
+    status: string;
+    resolvedBy?: string;
+    resolvedAt?: string;
+  };
+}
+
 interface UseAlertNotificationsProps {
   operationId: string;
   enabled?: boolean;
@@ -178,13 +192,13 @@ export function useAlertNotifications({
   }, []);
 
   // Subscribe to alert events created
-  const { data: createdData } = useSubscription(ALERT_EVENT_CREATED, {
+  const { data: createdData } = useSubscription<AlertEventCreatedData>(ALERT_EVENT_CREATED, {
     variables: { operationId },
     skip: !enabled || !operationId,
   });
 
   // Subscribe to alert events updated
-  const { data: updatedData } = useSubscription(ALERT_EVENT_UPDATED, {
+  const { data: updatedData } = useSubscription<AlertEventUpdatedData>(ALERT_EVENT_UPDATED, {
     variables: { operationId },
     skip: !enabled || !operationId,
   });

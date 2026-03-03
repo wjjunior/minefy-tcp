@@ -80,9 +80,9 @@ export default function AlertRulesSettingsPage() {
       type: AlertRuleType;
       params: Record<string, unknown>;
       vehicleScope: AlertVehicleScope;
-      vehicleIds: string[] | null;
+      vehicleIds?: string[] | null;
       channels: string[];
-      activeHours: Record<string, unknown> | null;
+      activeHours?: Record<string, unknown> | null;
       cooldownMin: number;
       status: AlertRuleStatus;
     }) => {

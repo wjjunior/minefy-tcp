@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useForm, FormProvider } from 'react-hook-form';
+import { useForm, FormProvider, UseFormReturn } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import {
@@ -43,12 +43,11 @@ const WIZARD_STEPS = [
   { id: 'channels', label: 'Canais', component: StepChannels },
   { id: 'hours', label: 'Horário', component: StepActiveHours },
   { id: 'cooldown', label: 'Cooldown', component: StepCooldown },
-  { id: 'preview', label: 'Prévia', component: RulePreview },
 ];
 
 const wizardSchema = z.object({
   type: z.nativeEnum(AlertRuleType),
-  params: z.record(z.unknown()),
+  params: z.record(z.string(), z.unknown()),
   vehicleScope: z.nativeEnum(AlertVehicleScope),
   vehicleIds: z.array(z.string()).nullable().optional(),
   channels: z.array(z.string()),
@@ -60,8 +59,8 @@ const wizardSchema = z.object({
     })
     .optional()
     .nullable(),
-  cooldownMin: z.number().min(1).default(15),
-  status: z.nativeEnum(AlertRuleStatus).default(AlertRuleStatus.ACTIVE),
+  cooldownMin: z.number().min(1),
+  status: z.nativeEnum(AlertRuleStatus),
   operationId: z.string(),
 });
 
@@ -144,8 +143,8 @@ export function AlertRuleWizard({
     }
   }, [currentType, methods]);
 
-  const CurrentStepComponent = WIZARD_STEPS[currentStep].component;
-  const isLastStep = currentStep === WIZARD_STEPS.length - 1;
+  const CurrentStepComponent = WIZARD_STEPS[currentStep]?.component;
+  const isLastStep = currentStep === WIZARD_STEPS.length; // Preview is the last step
   const isFirstStep = currentStep === 0;
 
   const canProceed = () => {
@@ -179,7 +178,7 @@ export function AlertRuleWizard({
     if (isLastStep) {
       handleSubmit();
     } else {
-      setCurrentStep((prev) => Math.min(prev + 1, WIZARD_STEPS.length - 1));
+      setCurrentStep((prev) => Math.min(prev + 1, WIZARD_STEPS.length));
     }
   };
 
@@ -264,7 +263,7 @@ export function AlertRuleWizard({
             {currentStep === 6 ? (
               <RulePreview data={methods.getValues()} />
             ) : (
-              <CurrentStepComponent form={methods as never} />
+              <CurrentStepComponent form={methods as any} />
             )}
           </div>
         </FormProvider>

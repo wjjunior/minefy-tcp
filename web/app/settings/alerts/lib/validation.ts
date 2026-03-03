@@ -4,7 +4,7 @@ import { AlertRuleType, AlertVehicleScope, AlertRuleStatus } from '../types/aler
 // Step 1: Type Selection
 export const stepTypeSchema = z.object({
   type: z.nativeEnum(AlertRuleType, {
-    required_error: 'Selecione um tipo de alerta',
+    message: 'Selecione um tipo de alerta',
   }),
 });
 
@@ -77,7 +77,7 @@ export const stepCooldownSchema = z.object({
 // Complete Wizard Schema
 export const alertRuleWizardSchema = z.object({
   type: z.nativeEnum(AlertRuleType),
-  params: z.record(z.unknown()),
+  params: z.record(z.string(), z.unknown()),
   vehicleScope: z.nativeEnum(AlertVehicleScope),
   vehicleIds: z.array(z.string()).nullable().optional(),
   channels: z.array(z.string()),

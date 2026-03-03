@@ -8,4 +8,4 @@ export {
   saveNotificationPreferences,
   type AlertEvent,
   type NotificationPreferences,
-} from './useAlertNotifications.tsx';
+} from './useAlertNotifications';

@@ -161,7 +161,7 @@ export function StepVehicleScope({ form }: StepVehicleScopeProps) {
                                     field.onChange([...current, vehicle.id]);
                                   } else {
                                     field.onChange(
-                                      current.filter((id) => id !== vehicle.id)
+                                      current.filter((id: string) => id !== vehicle.id)
                                     );
                                   }
                                 }}
