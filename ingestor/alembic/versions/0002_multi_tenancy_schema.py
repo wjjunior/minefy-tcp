@@ -10,7 +10,6 @@ from typing import Sequence, Union
 import geoalchemy2
 import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql
-from sqlalchemy.dialects.postgresql import ENUM
 
 from alembic import op
 
@@ -19,6 +18,12 @@ revision: str = "0002_multi_tenancy"
 down_revision: Union[str, Sequence[str]] = "0001_postgis"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
+
+
+# --- Enum definitions for column references ---
+def _make_enum(name: str, values: list[str]) -> sa.Enum:
+    """Create SQLAlchemy Enum with given values."""
+    return sa.Enum(*values, name=name)
 
 
 def _create_enum_if_not_exists(name: str, values: list[str]) -> None:
@@ -51,22 +56,22 @@ def upgrade() -> None:
     _create_enum_if_not_exists("vehiclescope", ["all", "specific"])
     _create_enum_if_not_exists("alerteventstatus", ["new", "seen", "acknowledged", "resolved"])
 
-    # --- Enum references for columns (create_type=False since we create them manually above) ---
-    tenantstatus = ENUM("active", "suspended", "cancelled", name="tenantstatus", create_type=False)
-    contractstatus = ENUM("active", "expired", "cancelled", name="contractstatus", create_type=False)
-    operationtype = ENUM("mining", "factory", "distribution", "other", name="operationtype", create_type=False)
-    operationstatus = ENUM("active", "inactive", name="operationstatus", create_type=False)
-    userrole = ENUM("super_admin", "owner", "admin", "operator", "viewer", name="userrole", create_type=False)
-    userstatus = ENUM("active", "inactive", "invited", name="userstatus", create_type=False)
-    vehicletype = ENUM("truck", "car", "motorcycle", "machine", "other", name="vehicletype", create_type=False)
-    vehiclestatus = ENUM("active", "maintenance", "inactive", name="vehiclestatus", create_type=False)
-    deviceregistrationstatus = ENUM("pending", "active", "suspended", "decommissioned", name="deviceregistrationstatus", create_type=False)
-    geofencetype = ENUM("polygon", "circle", name="geofencetype", create_type=False)
-    geofencetrigger = ENUM("enter", "exit", "both", name="geofencetrigger", create_type=False)
-    entitystatus = ENUM("active", "inactive", name="entitystatus", create_type=False)
-    alerttype = ENUM("speed", "geofence", "offline", "battery", "fuel_drop", "coolant", name="alerttype", create_type=False)
-    vehiclescope = ENUM("all", "specific", name="vehiclescope", create_type=False)
-    alerteventstatus = ENUM("new", "seen", "acknowledged", "resolved", name="alerteventstatus", create_type=False)
+    # --- Enum references for columns ---
+    tenantstatus = _make_enum("tenantstatus", ["active", "suspended", "cancelled"])
+    contractstatus = _make_enum("contractstatus", ["active", "expired", "cancelled"])
+    operationtype = _make_enum("operationtype", ["mining", "factory", "distribution", "other"])
+    operationstatus = _make_enum("operationstatus", ["active", "inactive"])
+    userrole = _make_enum("userrole", ["super_admin", "owner", "admin", "operator", "viewer"])
+    userstatus = _make_enum("userstatus", ["active", "inactive", "invited"])
+    vehicletype = _make_enum("vehicletype", ["truck", "car", "motorcycle", "machine", "other"])
+    vehiclestatus = _make_enum("vehiclestatus", ["active", "maintenance", "inactive"])
+    deviceregistrationstatus = _make_enum("deviceregistrationstatus", ["pending", "active", "suspended", "decommissioned"])
+    geofencetype = _make_enum("geofencetype", ["polygon", "circle"])
+    geofencetrigger = _make_enum("geofencetrigger", ["enter", "exit", "both"])
+    entitystatus = _make_enum("entitystatus", ["active", "inactive"])
+    alerttype = _make_enum("alerttype", ["speed", "geofence", "offline", "battery", "fuel_drop", "coolant"])
+    vehiclescope = _make_enum("vehiclescope", ["all", "specific"])
+    alerteventstatus = _make_enum("alerteventstatus", ["new", "seen", "acknowledged", "resolved"])
 
     # --- New tables ---
 
@@ -268,11 +273,10 @@ def upgrade() -> None:
     op.create_index("ix_devices_tenant", "devices", ["tenant_id"])
     op.create_index("ix_vehicles_plate", "vehicles", ["plate"])
 
-    # Migrate is_active data to registration_status (with explicit cast)
+    # Migrate is_active data to registration_status
     op.execute(
         "UPDATE devices SET registration_status = "
-        "CASE WHEN is_active THEN 'active'::deviceregistrationstatus "
-        "ELSE 'suspended'::deviceregistrationstatus END"
+        "CASE WHEN is_active THEN 'active' ELSE 'suspended' END"
     )
 
     # Telemetry: add PostGIS position column
