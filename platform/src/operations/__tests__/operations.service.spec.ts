@@ -44,6 +44,9 @@ describe('OperationsService', () => {
     vehicles: [],
     geofences: [],
     alertRules: [],
+    deletedAt: null,
+    webhooks: [],
+    emailTemplates: [],
   };
 
   beforeEach(async () => {

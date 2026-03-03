@@ -94,9 +94,32 @@ export class VehiclesResolver {
 
     if (input?.filter) {
       if (input.filter.search) {
-        qb.andWhere('(v.plate ILIKE :search OR v.model ILIKE :search)', {
-          search: `%${input.filter.search}%`,
-        });
+        // MNY-132: Expanded search with fuzzy matching on plate, model, year, color
+        const searchTerm = input.filter.search.trim();
+        
+        // Check if search term is a year (4 digits)
+        const yearMatch = searchTerm.match(/^\d{4}$/);
+        
+        if (yearMatch) {
+          // Exact year match
+          qb.andWhere('v.year = :year', { year: parseInt(searchTerm, 10) });
+        } else {
+          // Fuzzy search using trigram similarity on plate, model, and color
+          // similarity() returns a value between 0 and 1, where 1 is exact match
+          qb.andWhere(
+            `(v.plate ILIKE :search OR 
+              v.model ILIKE :search OR 
+              v.color ILIKE :search OR
+              similarity(v.plate, :exactSearch) > 0.3 OR
+              similarity(v.model, :exactSearch) > 0.3 OR
+              similarity(v.color, :exactSearch) > 0.3)`,
+            {
+              search: `%${searchTerm}%`,
+              exactSearch: searchTerm,
+            }
+          );
+        }
+        
         const { search, ...restFilter } = input.filter;
         applyFilters(qb, 'v', restFilter as Record<string, unknown>, VEHICLE_FILTER_FIELDS);
       } else {

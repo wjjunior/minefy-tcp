@@ -56,3 +56,14 @@ export interface VehicleFilter {
   plate?: string;
   driverName?: string;
 }
+
+/**
+ * Position history point for vehicle trajectory
+ */
+export interface PositionHistoryPoint {
+  latitude: number;
+  longitude: number;
+  speed?: number | null;
+  heading?: number | null;
+  recordedAt: string | Date;
+}

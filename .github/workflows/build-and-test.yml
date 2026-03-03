@@ -5,6 +5,12 @@
 
 name: Build and Test
 
+permissions:
+  contents: read
+  pull-requests: read
+  actions: read
+  checks: write
+
 on:
   push:
     branches: [ main, develop, 'feature/**' ]
@@ -38,6 +44,7 @@ jobs:
       - uses: dorny/paths-filter@v3
         id: filter
         with:
+          token: ${{ secrets.GITHUB_TOKEN }}
           filters: |
             ingestor:
               - 'ingestor/**'
@@ -135,6 +142,11 @@ jobs:
       - name: Run Migrations
         working-directory: ./ingestor
         env:
+          DB_HOST: localhost
+          DB_PORT: 5433
+          DB_USER: minefy
+          DB_PASSWORD: test_password
+          DB_NAME: minefy_tcp_test
           DATABASE_URL: postgresql+asyncpg://minefy:test_password@localhost:5433/minefy_tcp_test
         run: |
           alembic upgrade head
@@ -142,6 +154,11 @@ jobs:
       - name: Run Tests
         working-directory: ./ingestor
         env:
+          DB_HOST: localhost
+          DB_PORT: 5433
+          DB_USER: minefy
+          DB_PASSWORD: test_password
+          DB_NAME: minefy_tcp_test
           DATABASE_URL: postgresql+asyncpg://minefy:test_password@localhost:5433/minefy_tcp_test
           REDIS_URL: redis://localhost:6379/0
           LOG_LEVEL: DEBUG
@@ -366,5 +383,6 @@ jobs:
       - name: Upload Trivy scan results
         uses: github/codeql-action/upload-sarif@v3
         if: always()
+        continue-on-error: true
         with:
           sarif_file: 'trivy-results.sarif'
