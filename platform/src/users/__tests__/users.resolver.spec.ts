@@ -17,7 +17,7 @@ jest.mock('../../common/rbac/roles.decorator', () => ({
 
 jest.mock('../../auth/decorators/current-user.decorator', () => ({
   CurrentUser: () => jest.fn().mockImplementation((_, ctx) => {
-    const req = ctx?.req || { user: { sub: 1, tenantId: 1, role: UserRole.ADMIN } };
+    const req = ctx?.req || { user: { sub: 1, tenantId: 1, role: 'admin' } };
     return req.user;
   }),
 }));
@@ -79,12 +79,14 @@ describe('UsersResolver', () => {
     createdAt: new Date(),
     updatedAt: new Date(),
     deletedAt: null,
-    tenant: null,
+    tenant: {} as Tenant,
     contract: null,
     users: [],
     vehicles: [],
     geofences: [],
     alertRules: [],
+    webhooks: [],
+    emailTemplates: [],
   };
 
   const mockCaller: JwtPayload = {
@@ -103,6 +105,7 @@ describe('UsersResolver', () => {
           provide: UsersService,
           useValue: {
             create: jest.fn().mockResolvedValue(mockUser),
+            inviteUser: jest.fn().mockResolvedValue({ user: mockUser, inviteToken: 'token123', inviteUrl: 'http://test' }),
           },
         },
         {
@@ -152,9 +155,14 @@ describe('UsersResolver', () => {
 
     it('should apply filter', async () => {
       const filter = { role: UserRole.ADMIN, search: 'test' };
-      const qb = userRepo.createQueryBuilder();
+      const qbMock = {
+        andWhere: jest.fn().mockReturnThis(),
+        getMany: jest.fn().mockResolvedValue([mockUser]),
+      };
+      jest.spyOn(userRepo, 'createQueryBuilder').mockReturnValue(qbMock as any);
+      
       await resolver.getUsers(filter, mockCaller);
-      expect(qb.andWhere).toHaveBeenCalled();
+      expect(qbMock.andWhere).toHaveBeenCalled();
     });
   });
 
@@ -183,11 +191,11 @@ describe('UsersResolver', () => {
     it('should create and return user', async () => {
       const result = await resolver.inviteUser(inviteInput, mockCaller);
       expect(result).toEqual(mockUser);
-      expect(service.create).toHaveBeenCalledWith(expect.objectContaining({
+      expect(service.inviteUser).toHaveBeenCalledWith(expect.objectContaining({
         name: 'New User',
         email: 'new@example.com',
         role: UserRole.VIEWER,
-      }), mockCaller);
+      }), mockCaller, expect.any(String));
     });
   });
 

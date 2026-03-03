@@ -7,6 +7,7 @@ import { Geofence, GeofenceType, GeofenceTriggerOn, GeofenceStatus } from '../..
 import { AlertRule, AlertRuleType, AlertVehicleScope, AlertRuleStatus } from '../../entities/alert-rule.entity';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { VehicleLoader } from '../../graphql/loaders/vehicle.loader';
 
 // Mock the decorators and guards
 jest.mock('../guards/permission.guard', () => ({
@@ -25,6 +26,7 @@ describe('OperationsResolver', () => {
   let vehicleRepo: Repository<Vehicle>;
   let geofenceRepo: Repository<Geofence>;
   let alertRuleRepo: Repository<AlertRule>;
+  let module: TestingModule;
 
   const mockOperation: Operation = {
     id: 1,
@@ -50,6 +52,8 @@ describe('OperationsResolver', () => {
     vehicles: [],
     geofences: [],
     alertRules: [],
+    webhooks: [],
+    emailTemplates: [],
   };
 
   const mockVehicle: Vehicle = {
@@ -69,6 +73,7 @@ describe('OperationsResolver', () => {
     operation: {} as any,
     currentDevice: null,
     alertEvents: [],
+    alertRules: [],
   };
 
   const mockGeofence: Geofence = {
@@ -105,10 +110,11 @@ describe('OperationsResolver', () => {
     updatedAt: new Date(),
     operation: {} as any,
     alertEvents: [],
+    vehicles: [],
   };
 
   beforeEach(async () => {
-    const module: TestingModule = await Test.createTestingModule({
+    module = await Test.createTestingModule({
       providers: [
         OperationsResolver,
         {
@@ -138,6 +144,14 @@ describe('OperationsResolver', () => {
           provide: getRepositoryToken(AlertRule),
           useValue: {
             find: jest.fn().mockResolvedValue([mockAlertRule]),
+          },
+        },
+        {
+          provide: VehicleLoader,
+          useValue: {
+            load: jest.fn().mockResolvedValue([]),
+            loadMany: jest.fn().mockResolvedValue([]),
+            loadByOperationId: jest.fn().mockResolvedValue([]),
           },
         },
       ],
@@ -345,7 +359,8 @@ describe('OperationsResolver', () => {
     });
 
     it('should log warning when vehicles are linked', async () => {
-      jest.spyOn(vehicleRepo, 'count').mockResolvedValueOnce(3);
+      const vehicleLoader = module.get<VehicleLoader>(VehicleLoader);
+      jest.spyOn(vehicleLoader, 'loadByOperationId').mockResolvedValueOnce([mockVehicle, mockVehicle, mockVehicle]);
       const loggerSpy = jest.spyOn((resolver as any).logger, 'warn');
       
       await resolver.deleteOperation(1);
@@ -354,7 +369,8 @@ describe('OperationsResolver', () => {
     });
 
     it('should not log warning when no vehicles are linked', async () => {
-      jest.spyOn(vehicleRepo, 'count').mockResolvedValueOnce(0);
+      const vehicleLoader = module.get<VehicleLoader>(VehicleLoader);
+      jest.spyOn(vehicleLoader, 'loadByOperationId').mockResolvedValueOnce([]);
       const loggerSpy = jest.spyOn((resolver as any).logger, 'warn');
       
       await resolver.deleteOperation(1);
@@ -370,13 +386,16 @@ describe('OperationsResolver', () => {
 
   describe('resolveVehicles field resolver', () => {
     it('should return vehicles for an operation', async () => {
+      const vehicleLoader = module.get<VehicleLoader>(VehicleLoader);
+      jest.spyOn(vehicleLoader, 'loadByOperationId').mockResolvedValueOnce([mockVehicle]);
       const result = await resolver.resolveVehicles(mockOperation);
       expect(result).toEqual([mockVehicle]);
-      expect(vehicleRepo.find).toHaveBeenCalledWith({ where: { operationId: 1 } });
+      expect(vehicleLoader.loadByOperationId).toHaveBeenCalledWith(1);
     });
 
     it('should return empty array when no vehicles exist', async () => {
-      jest.spyOn(vehicleRepo, 'find').mockResolvedValueOnce([]);
+      const vehicleLoader = module.get<VehicleLoader>(VehicleLoader);
+      jest.spyOn(vehicleLoader, 'loadByOperationId').mockResolvedValueOnce([]);
       const result = await resolver.resolveVehicles(mockOperation);
       expect(result).toEqual([]);
     });

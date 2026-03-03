@@ -40,6 +40,8 @@ describe('VehiclesResolver', () => {
     vehicles: [],
     geofences: [],
     alertRules: [],
+    webhooks: [],
+    emailTemplates: [],
   };
 
   const mockVehicle: Vehicle = {

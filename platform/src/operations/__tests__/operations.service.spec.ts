@@ -38,12 +38,15 @@ describe('OperationsService', () => {
     settings: {},
     createdAt: new Date(),
     updatedAt: new Date(),
+    deletedAt: null,
     tenant: {} as any,
     contract: null,
     users: [],
     vehicles: [],
     geofences: [],
     alertRules: [],
+    webhooks: [],
+    emailTemplates: [],
   };
 
   beforeEach(async () => {
