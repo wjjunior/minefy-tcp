@@ -9,3 +9,10 @@ export {
   type AlertEvent,
   type NotificationPreferences,
 } from './useAlertNotifications';
+export {
+  useTelemetryHistory,
+  useRealtimeTelemetry,
+  useDeviceTelemetry,
+  type TelemetryData,
+  type TelemetryMetrics,
+} from './useTelemetry';
