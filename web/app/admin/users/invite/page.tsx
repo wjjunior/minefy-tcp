@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useMutation, useQuery } from '@apollo/client';
+import { useMutation, useQuery } from '@apollo/client/react';
 import { 
   ArrowLeft, 
   UserPlus, 
@@ -14,11 +14,11 @@ import {
   Shield
 } from 'lucide-react';
 import Link from 'next/link';
-import { AdminLayout } from '../components/AdminLayout';
-import { PermissionGuard } from '../components/PermissionGuard';
-import { INVITE_USER } from '../graphql/mutations';
-import { GET_OPERATIONS, GET_TENANTS } from '../graphql/queries';
-import { Permission, UserRole } from '../types/rbac';
+import { AdminLayout } from '../../components/AdminLayout';
+import { PermissionGuard } from '../../components/PermissionGuard';
+import { INVITE_USER } from '../../graphql/mutations';
+import { GET_OPERATIONS, GET_TENANTS } from '../../graphql/queries';
+import { Permission, UserRole } from '../../types/rbac';
 
 const roleOptions = [
   { value: UserRole.OWNER, label: 'Proprietário', description: 'Acesso total ao tenant' },
