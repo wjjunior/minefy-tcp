@@ -114,6 +114,37 @@ declare global {
        * Trigger touch event
        */
       triggerTouch(event: string, options?: object): Chainable<JQuery<HTMLElement>>
+      
+      /**
+       * Create a geofence for testing
+       */
+      createGeofence(geofence: Partial<{
+        name: string;
+        type: 'polygon' | 'circle' | 'rectangle';
+        color: string;
+        triggerOn: 'enter' | 'exit' | 'both';
+        status: 'active' | 'inactive';
+        center: { lat: number; lng: number };
+        radius: number;
+      }>): Chainable<void>
+      
+      /**
+       * Mock vehicle position for geofence tests
+       */
+      mockVehiclePosition(position: {
+        vehicleId: string;
+        lat: number;
+        lng: number;
+        speed?: number;
+        heading?: number;
+        status?: string;
+        currentGeofence?: string;
+      }): Chainable<void>
+      
+      /**
+       * Pan map by offset
+       */
+      panBy(x: number, y: number): Chainable<void>
     }
   }
 }
@@ -366,4 +397,68 @@ Cypress.Commands.add('triggerTouch', { prevSubject: 'element' }, (subject, event
   })
   subject[0].dispatchEvent(touchEvent)
   return cy.wrap(subject)
+})
+
+// Create geofence command for testing
+Cypress.Commands.add('createGeofence', (geofence) => {
+  const defaultGeofence = {
+    name: 'Test Geofence',
+    type: 'polygon',
+    color: '#3B82F6',
+    triggerOn: 'enter',
+    status: 'active',
+  }
+  
+  const geofenceData = { ...defaultGeofence, ...geofence }
+  
+  // Mock the create geofence mutation
+  cy.intercept('POST', '/graphql', (req) => {
+    if (req.body.query?.includes('createGeofence') || req.body.query?.includes('CreateGeofence')) {
+      req.reply({
+        data: {
+          createGeofence: {
+            id: `geofence-${Date.now()}`,
+            ...geofenceData,
+            operationId: 1,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+          },
+        },
+      })
+    }
+  }).as('createGeofence')
+  
+  // Return the geofence data for assertions
+  cy.wrap(geofenceData)
+})
+
+// Mock vehicle position for geofence detection tests
+Cypress.Commands.add('mockVehiclePosition', (position) => {
+  cy.intercept('POST', '/graphql', (req) => {
+    if (req.body.query?.includes('vehiclePosition') || req.body.query?.includes('VehiclePosition')) {
+      req.reply({
+        data: {
+          vehiclePosition: {
+            vehicleId: position.vehicleId,
+            position: {
+              lat: position.lat,
+              lng: position.lng,
+              speed: position.speed || 0,
+              heading: position.heading || 0,
+              timestamp: new Date().toISOString(),
+            },
+            status: position.status || 'moving',
+            currentGeofence: position.currentGeofence || null,
+          },
+        },
+      })
+    }
+  }).as('vehiclePosition')
+})
+
+// Pan map by offset
+Cypress.Commands.add('panBy', { prevSubject: true }, (subject, x, y) => {
+  cy.wrap(subject).trigger('mousedown', { button: 0, clientX: 400, clientY: 300 })
+  cy.wrap(subject).trigger('mousemove', { clientX: 400 + x, clientY: 300 + y })
+  cy.wrap(subject).trigger('mouseup')
 })

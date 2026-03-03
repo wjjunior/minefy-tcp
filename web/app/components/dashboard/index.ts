@@ -1,5 +1,6 @@
 export { KPICards } from './KPICards';
 export { TelemetryCharts } from './TelemetryCharts';
+export { RealtimeTelemetryCharts } from './RealtimeTelemetryCharts';
 export { RecentAlerts } from './RecentAlerts';
 export { Sidebar } from './Sidebar';
 

@@ -11,6 +11,7 @@ import {
   Settings,
   Users,
   X,
+  Activity,
 } from 'lucide-react';
 
 interface SidebarProps {
@@ -31,6 +32,7 @@ interface NavItem {
 const navItems: NavItem[] = [
   { id: 'monitoring', label: 'Monitoramento', icon: LayoutDashboard, href: '/dashboard/monitoring' },
   { id: 'map', label: 'Mapa', icon: Map, href: '/dashboard' },
+  { id: 'telemetry', label: 'Telemetria', icon: Activity, href: '/dashboard/telemetry' },
   { id: 'analytics', label: 'Análises', icon: BarChart3, href: '/dashboard/analytics' },
   { id: 'alerts', label: 'Alertas', icon: Bell, href: '/dashboard/alerts' },
   { id: 'team', label: 'Equipe', icon: Users, href: '/dashboard/team' },

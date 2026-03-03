@@ -58,7 +58,7 @@ function SpeedChart({ data, loading }: { data: ChartData[]; loading?: boolean })
             borderRadius: '8px',
             boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
           }}
-          formatter={(value) => [`${value} km/h`, 'Velocidade Média']}
+          formatter={(value: number | undefined) => [`${value ?? '0'} km/h`, 'Velocidade Média'] as [string, string]}
         />
         <Line
           type="monotone"
@@ -106,7 +106,7 @@ function DistanceChart({ data, loading }: { data: DistanceData[]; loading?: bool
             borderRadius: '8px',
             boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
           }}
-          formatter={(value) => [`${value} km`, 'Distância']}
+          formatter={(value: number | undefined) => [`${value ?? '0'} km`, 'Distância'] as [string, string]}
         />
         <Bar 
           dataKey="distance" 
