@@ -1,0 +1,348 @@
+# ═══════════════════════════════════════════════════════════════════════════════
+# GitHub Actions - Deploy Pipeline
+# MNY-8: CI/CD - Deployment to Staging/Production
+# ═══════════════════════════════════════════════════════════════════════════════
+
+name: Deploy
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Environment to deploy'
+        required: true
+        default: 'staging'
+        type: choice
+        options:
+          - staging
+          - production
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_PREFIX: minefy-tcp
+
+jobs:
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Determine Environment
+  # ─────────────────────────────────────────────────────────────────────────────
+  determine-env:
+    runs-on: ubuntu-latest
+    outputs:
+      environment: ${{ steps.set-env.outputs.environment }}
+      version: ${{ steps.set-env.outputs.version }}
+    steps:
+      - id: set-env
+        run: |
+          if [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
+            echo "environment=${{ github.event.inputs.environment }}" >> $GITHUB_OUTPUT
+          elif [[ "${{ github.ref }}" == refs/tags/v* ]]; then
+            echo "environment=production" >> $GITHUB_OUTPUT
+          else
+            echo "environment=staging" >> $GITHUB_OUTPUT
+          fi
+          
+          # Extract version from tag or use sha
+          if [[ "${{ github.ref }}" == refs/tags/v* ]]; then
+            VERSION=${GITHUB_REF#refs/tags/}
+          else
+            VERSION="sha-${GITHUB_SHA::7}"
+          fi
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Build and Push Images
+  # ─────────────────────────────────────────────────────────────────────────────
+  build-and-push:
+    runs-on: ubuntu-latest
+    needs: determine-env
+    environment: ${{ needs.determine-env.outputs.environment }}
+    permissions:
+      contents: read
+      packages: write
+    
+    strategy:
+      matrix:
+        service: [ingestor, platform, web]
+        include:
+          - service: ingestor
+            context: ./ingestor
+            dockerfile: ./ingestor/Dockerfile
+          - service: platform
+            context: ./platform
+            dockerfile: ./platform/Dockerfile
+          - service: web
+            context: ./web
+            dockerfile: ./web/Dockerfile
+    
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      
+      - name: Login to Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      
+      - name: Extract metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ github.repository }}/${{ matrix.service }}
+          tags: |
+            type=ref,event=branch
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=sha,prefix=,suffix=,format=short
+            type=raw,value=latest,enable=${{ needs.determine-env.outputs.environment == 'production' }}
+            type=raw,value=${{ needs.determine-env.outputs.environment }}
+      
+      - name: Build and push
+        uses: docker/build-push-action@v5
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.dockerfile }}
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          platforms: linux/amd64,linux/arm64
+
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Deploy to Staging
+  # ─────────────────────────────────────────────────────────────────────────────
+  deploy-staging:
+    runs-on: ubuntu-latest
+    needs: [determine-env, build-and-push]
+    if: needs.determine-env.outputs.environment == 'staging'
+    environment: staging
+    
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup SSH
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.STAGING_SSH_KEY }}
+      
+      - name: Add host to known hosts
+        run: |
+          mkdir -p ~/.ssh
+          ssh-keyscan -H ${{ secrets.STAGING_HOST }} >> ~/.ssh/known_hosts
+      
+      - name: Deploy to Staging
+        env:
+          HOST: ${{ secrets.STAGING_HOST }}
+          USER: ${{ secrets.STAGING_USER }}
+          VERSION: ${{ needs.determine-env.outputs.version }}
+        run: |
+          echo "🚀 Deploying version $VERSION to staging..."
+          
+          ssh $USER@$HOST << EOF
+            set -e
+            cd /opt/minefy-tcp
+            
+            # Pull latest changes
+            git fetch origin
+            git checkout main
+            git pull origin main
+            
+            # Login to GitHub Container Registry
+            echo ${{ secrets.GITHUB_TOKEN }} | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+            
+            # Update .env with new image tags
+            sed -i "s|INGESTOR_IMAGE=.*|INGESTOR_IMAGE=ghcr.io/${{ github.repository }}/ingestor:$VERSION|" .env
+            sed -i "s|PLATFORM_IMAGE=.*|PLATFORM_IMAGE=ghcr.io/${{ github.repository }}/platform:$VERSION|" .env
+            sed -i "s|WEB_IMAGE=.*|WEB_IMAGE=ghcr.io/${{ github.repository }}/web:$VERSION|" .env
+            
+            # Pull new images
+            docker-compose pull
+            
+            # Run migrations
+            docker-compose run --rm platform npx typeorm migration:run || true
+            
+            # Restart services
+            docker-compose up -d
+            
+            # Cleanup
+            docker system prune -f
+            
+            echo "✅ Staging deployment complete!"
+          EOF
+      
+      - name: Health Check
+        env:
+          HOST: ${{ secrets.STAGING_HOST }}
+        run: |
+          sleep 10
+          curl -f http://$HOST:3000/health || exit 1
+          echo "✅ Health check passed"
+
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Deploy to Production
+  # ─────────────────────────────────────────────────────────────────────────────
+  deploy-production:
+    runs-on: ubuntu-latest
+    needs: [determine-env, build-and-push]
+    if: needs.determine-env.outputs.environment == 'production'
+    environment: production
+    
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup SSH
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.PRODUCTION_SSH_KEY }}
+      
+      - name: Add host to known hosts
+        run: |
+          mkdir -p ~/.ssh
+          ssh-keyscan -H ${{ secrets.PRODUCTION_HOST }} >> ~/.ssh/known_hosts
+      
+      - name: Create Backup
+        env:
+          HOST: ${{ secrets.PRODUCTION_HOST }}
+          USER: ${{ secrets.PRODUCTION_USER }}
+        run: |
+          echo "💾 Creating pre-deployment backup..."
+          ssh $USER@$HOST "cd /opt/minefy-tcp && ./scripts/db-backup.sh backup" || true
+      
+      - name: Deploy to Production
+        env:
+          HOST: ${{ secrets.PRODUCTION_HOST }}
+          USER: ${{ secrets.PRODUCTION_USER }}
+          VERSION: ${{ needs.determine-env.outputs.version }}
+        run: |
+          echo "🚀 Deploying version $VERSION to production..."
+          
+          ssh $USER@$HOST << EOF
+            set -e
+            cd /opt/minefy-tcp
+            
+            # Create deployment marker
+            echo "$VERSION - $(date)" > .deployment
+            
+            # Pull latest docker-compose changes
+            git fetch origin
+            git checkout main
+            git pull origin main
+            
+            # Login to GitHub Container Registry
+            echo ${{ secrets.GITHUB_TOKEN }} | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+            
+            # Update image tags
+            sed -i "s|INGESTOR_IMAGE=.*|INGESTOR_IMAGE=ghcr.io/${{ github.repository }}/ingestor:$VERSION|" .env
+            sed -i "s|PLATFORM_IMAGE=.*|PLATFORM_IMAGE=ghcr.io/${{ github.repository }}/platform:$VERSION|" .env
+            sed -i "s|WEB_IMAGE=.*|WEB_IMAGE=ghcr.io/${{ github.repository }}/web:$VERSION|" .env
+            
+            # Pull new images
+            docker-compose pull
+            
+            # Pre-deployment checks
+            docker-compose ps
+            
+            # Run migrations (with rollback on failure)
+            if ! docker-compose run --rm platform npx typeorm migration:run; then
+              echo "❌ Migration failed, rolling back..."
+              docker-compose run --rm platform npx typeorm migration:revert || true
+              exit 1
+            fi
+            
+            # Rolling update - restart services one by one
+            echo "🔄 Restarting services..."
+            docker-compose up -d --no-deps minefy-tcp-db redis
+            sleep 5
+            
+            docker-compose up -d --no-deps minefy-tcp
+            sleep 5
+            
+            docker-compose up -d --no-deps platform
+            sleep 10
+            
+            docker-compose up -d --no-deps web
+            
+            # Verify deployment
+            sleep 10
+            docker-compose ps
+            
+            # Cleanup
+            docker system prune -f
+            
+            echo "✅ Production deployment complete!"
+          EOF
+      
+      - name: Health Check
+        env:
+          HOST: ${{ secrets.PRODUCTION_HOST }}
+        run: |
+          sleep 15
+          curl -f https://$HOST/health || exit 1
+          echo "✅ Production health check passed"
+      
+      - name: Notify on Failure
+        if: failure()
+        env:
+          HOST: ${{ secrets.PRODUCTION_HOST }}
+          USER: ${{ secrets.PRODUCTION_USER }}
+        run: |
+          echo "❌ Deployment failed! Initiating rollback..."
+          ssh $USER@$HOST "cd /opt/minefy-tcp && docker-compose down && docker-compose up -d" || true
+          
+          # Send notification (customize as needed)
+          echo "Deployment failed for version $VERSION" | \
+            curl -X POST "${{ secrets.SLACK_WEBHOOK_URL }}" \
+            -H 'Content-Type: application/json' \
+            -d '{"text":"🚨 Production deployment failed for version '"$VERSION"'"}' || true
+
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Post-Deploy Verification
+  # ─────────────────────────────────────────────────────────────────────────────
+  verify-deployment:
+    runs-on: ubuntu-latest
+    needs: [determine-env, deploy-staging, deploy-production]
+    if: always() && (needs.deploy-staging.result == 'success' || needs.deploy-production.result == 'success')
+    
+    steps:
+      - name: Verify Services
+        run: |
+          ENVIRONMENT="${{ needs.determine-env.outputs.environment }}"
+          
+          if [ "$ENVIRONMENT" == "production" ]; then
+            HOST="${{ secrets.PRODUCTION_HOST }}"
+            URL="https://$HOST"
+          else
+            HOST="${{ secrets.STAGING_HOST }}"
+            URL="http://$HOST:3000"
+          fi
+          
+          echo "🔍 Verifying $ENVIRONMENT deployment..."
+          
+          # Health check with retries
+          for i in 1 2 3 4 5; do
+            if curl -f "$URL/health"; then
+              echo "✅ $ENVIRONMENT deployment verified!"
+              exit 0
+            fi
+            echo "Attempt $i failed, retrying..."
+            sleep 10
+          done
+          
+          echo "❌ $ENVIRONMENT verification failed!"
+          exit 1
+      
+      - name: Create Release
+        if: needs.determine-env.outputs.environment == 'production' && startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v1
+        with:
+          generate_release_notes: true
+          files: |
+            docker-compose.yml
+            docs/DEPLOY.md

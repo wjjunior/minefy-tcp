@@ -1,0 +1,124 @@
+# ═══════════════════════════════════════════════════════════════════════════════
+# Docker Compose Override - Development Configuration
+# This file extends docker-compose.yml with development-specific settings
+# ═══════════════════════════════════════════════════════════════════════════════
+
+services:
+  # ─── PostgreSQL Development ────────────────────────────────────────────────────
+  minefy-tcp-db:
+    ports:
+      # Expose on all interfaces for local development tools
+      - "${DB_EXTERNAL_PORT:-5433}:5432"
+    volumes:
+      # Mount local init scripts
+      - ./scripts/postgres-init:/docker-entrypoint-initdb.d:ro
+
+  # ─── Redis Development ─────────────────────────────────────────────────────────
+  redis:
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+
+  # ─── TCP Ingestor Development ───────────────────────────────────────────────────
+  minefy-tcp:
+    build:
+      target: development
+    volumes:
+      # Hot reload for development
+      - ./ingestor/src:/app/src:ro
+    environment:
+      LOG_LEVEL: DEBUG
+      PYTHONUNBUFFERED: 1
+    # Override command for development with auto-reload
+    command: ["python", "-m", "src.main", "--reload"]
+
+  # ─── Platform API Development ──────────────────────────────────────────────────
+  platform:
+    build:
+      target: development
+    volumes:
+      # Hot reload for development
+      - ./platform/src:/app/src:ro
+      - ./platform/package.json:/app/package.json:ro
+    environment:
+      NODE_ENV: development
+      LOG_LEVEL: debug
+      TYPEORM_SYNCHRONIZE: "true"
+    # Override command for development
+    command: ["npm", "run", "start:dev"]
+    ports:
+      - "${PLATFORM_PORT:-3000}:3000"
+      - "9229:9229"  # Debug port
+
+  # ─── Web Dashboard Development ─────────────────────────────────────────────────
+  web:
+    build:
+      target: development
+    volumes:
+      # Hot reload for development
+      - ./web:/app
+      - /app/node_modules
+      - /app/.next
+    environment:
+      NODE_ENV: development
+      NEXT_TELEMETRY_DISABLED: 1
+    # Override command for development
+    command: ["npm", "run", "dev"]
+    ports:
+      - "${WEB_PORT:-3001}:3000"
+
+  # ─── Mailpit (Email Testing) ───────────────────────────────────────────────────
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: minefy-mailpit
+    restart: unless-stopped
+    ports:
+      - "1025:1025"  # SMTP
+      - "8025:8025"  # Web UI
+    volumes:
+      - mailpit-data:/data
+    environment:
+      MP_DATABASE: /data/mailpit.db
+      MP_SMTP_AUTH_ALLOW_INSECURE: "true"
+    networks:
+      - minefy-net
+    profiles:
+      - mailpit
+      - dev-tools
+
+  # ─── PGAdmin (Database Management) ─────────────────────────────────────────────
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: minefy-pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@minefy.local
+      PGADMIN_DEFAULT_PASSWORD: admin
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+    ports:
+      - "5050:80"
+    volumes:
+      - pgadmin-data:/var/lib/pgadmin
+    networks:
+      - minefy-net
+    profiles:
+      - pgadmin
+      - dev-tools
+
+  # ─── Redis Commander (Redis UI) ────────────────────────────────────────────────
+  redis-commander:
+    image: rediscommander/redis-commander:latest
+    container_name: minefy-redis-commander
+    restart: unless-stopped
+    environment:
+      REDIS_HOSTS: local:redis:6379
+    ports:
+      - "8081:8081"
+    networks:
+      - minefy-net
+    profiles:
+      - redis-commander
+      - dev-tools
+
+volumes:
+  mailpit-data:
+  pgadmin-data:

@@ -98,11 +98,27 @@ Dispositivos GalileoSky (GPS/CAN bus)
 
 ### 🐳 Docker Setup
 
-- [x] **docker-compose.yml** orquestra todos os serviços
-- [x] **Script `setup.sh`** — setup automatizado com health checks
-- [x] **Script `reset.sh`** — limpa volumes e reinicia do zero
-- [x] **Health checks** para todos os serviços
-- [x] **Volumes persistentes** (PostgreSQL, Redis)
+- [x] **docker-compose.yml** — Production-ready configuration
+- [x] **docker-compose.override.yml** — Development tools (hot reload, debug ports)
+- [x] **Health checks** for all services with proper intervals/timeouts
+- [x] **Resource limits** (CPU/memory) for production stability
+- [x] **Networks** with custom subnet configuration
+- [x] **Log rotation** to prevent disk exhaustion
+- [x] **Scripts**:
+  - `scripts/db-setup.sh` — Database initialization with migrations
+  - `scripts/db-backup.sh` — Automated backup/restore operations
+  - `reset.sh` — Environment reset (containers, volumes, images)
+
+### 🔄 CI/CD Pipeline
+
+- [x] **GitHub Actions**:
+  - Build & Test workflow (lint, unit tests, integration tests)
+  - Security scanning with Trivy
+  - Docker image builds with multi-arch support
+  - Automated deployment to Staging/Production
+- [x] **Container Registry** (GitHub Container Registry)
+- [x] **Automated backups** before production deployments
+- [x] **Health checks** post-deployment
 
 ---
 
@@ -404,6 +420,23 @@ alembic downgrade -1
 
 ⚠️ **Nota:** Atualmente o Platform não possui migrations próprias — o schema é gerenciado pelo Ingestor via Alembic. Em produção, configure `synchronize: false` no TypeORM.
 
+### Desenvolvimento com Docker
+
+Use o `docker-compose.override.yml` para desenvolvimento com hot-reload:
+
+```bash
+# Iniciar em modo desenvolvimento (hot reload habilitado)
+docker-compose up -d
+
+# Ferramentas adicionais de desenvolvimento
+docker-compose --profile dev-tools up -d mailpit pgadmin redis-commander
+```
+
+**Ferramentas disponíveis:**
+- **Mailpit**: http://localhost:8025 (teste de emails)
+- **PGAdmin**: http://localhost:5050 (administração PostgreSQL)
+- **Redis Commander**: http://localhost:8081 (administração Redis)
+
 ### Rebuild de Serviços
 
 ```bash
@@ -565,33 +598,57 @@ O `tenantId` é automaticamente extraído do JWT e aplicado em todas as queries.
 
 ## 🚢 Deploy
 
-### Produção com Docker Compose
+Veja a [Documentação Completa de Deploy](docs/DEPLOY.md) para instruções detalhadas.
 
-1. **Clonar repositório:**
+### Quick Start (Produção)
 
-   ```bash
-   git clone https://github.com/wjjunior/minefy-tcp.git
-   cd minefy-tcp
-   ```
+```bash
+# 1. Clone o repositório
+git clone https://github.com/wjjunior/minefy-tcp.git
+cd minefy-tcp
 
-2. **Configurar `.env`:**
+# 2. Configure o ambiente
+cp .env.example .env
+# Edite .env com senhas fortes e secrets
 
-   ```bash
-   cp .env.example .env
-   # Editar .env com valores de produção (senhas fortes, secrets, URLs públicas)
-   ```
+# 3. Inicialize o banco de dados
+./scripts/db-setup.sh -e production --skip-seed
 
-3. **Rodar setup:**
+# 4. Inicie todos os serviços
+docker-compose up -d
 
-   ```bash
-   ./setup.sh
-   ```
+# 5. Verifique a saúde dos serviços
+docker-compose ps
+curl http://localhost:3000/health
+```
 
-4. **Verificar logs:**
+### Comandos Úteis
 
-   ```bash
-   docker-compose logs -f
-   ```
+```bash
+# Backup do banco
+./scripts/db-backup.sh backup
+
+# Listar backups
+./scripts/db-backup.sh list
+
+# Restaurar backup
+./scripts/db-backup.sh restore -f backup-20250101_120000.sql.gz
+
+# Reset completo (⚠️ perde dados)
+./reset.sh --full --force
+```
+
+### Deploy via CI/CD
+
+O projeto inclui GitHub Actions para deploy automatizado:
+
+1. **Staging**: Deploy automático a cada push na branch `main`
+2. **Production**: Deploy ao criar tags `v*` ou manual via workflow_dispatch
+
+Configure os seguintes secrets no GitHub:
+- `STAGING_SSH_KEY` / `STAGING_HOST` / `STAGING_USER`
+- `PRODUCTION_SSH_KEY` / `PRODUCTION_HOST` / `PRODUCTION_USER`
+- `SLACK_WEBHOOK_URL` (opcional, para notificações)
 
 ### Considerações de Produção
 
