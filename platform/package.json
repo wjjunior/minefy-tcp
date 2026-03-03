@@ -32,10 +32,10 @@
     "@nestjs/mapped-types": "^2.1.0",
     "@nestjs/passport": "^11.0.5",
     "@nestjs/platform-express": "^10.4.0",
-    "@nestjs/platform-socket.io": "^11.1.14",
+    "@nestjs/platform-socket.io": "^10.4.0",
     "@nestjs/throttler": "^6.5.0",
     "@nestjs/typeorm": "^10.0.2",
-    "@nestjs/websockets": "^11.1.14",
+    "@nestjs/websockets": "^10.4.0",
     "@types/bull": "^3.15.9",
     "bcrypt": "^6.0.0",
     "bull": "^4.16.5",
@@ -60,7 +60,7 @@
     "typeorm": "^0.3.20"
   },
   "devDependencies": {
-    "@nestjs/testing": "^11.1.14",
+    "@nestjs/testing": "^10.4.0",
     "@types/bcrypt": "^6.0.0",
     "@types/express": "^4.17.21",
     "@types/jest": "^30.0.0",
