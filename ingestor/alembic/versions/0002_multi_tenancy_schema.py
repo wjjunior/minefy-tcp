@@ -268,10 +268,11 @@ def upgrade() -> None:
     op.create_index("ix_devices_tenant", "devices", ["tenant_id"])
     op.create_index("ix_vehicles_plate", "vehicles", ["plate"])
 
-    # Migrate is_active data to registration_status
+    # Migrate is_active data to registration_status (with explicit cast)
     op.execute(
         "UPDATE devices SET registration_status = "
-        "CASE WHEN is_active THEN 'active' ELSE 'suspended' END"
+        "CASE WHEN is_active THEN 'active'::deviceregistrationstatus "
+        "ELSE 'suspended'::deviceregistrationstatus END"
     )
 
     # Telemetry: add PostGIS position column
