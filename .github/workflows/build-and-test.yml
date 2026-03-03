@@ -141,6 +141,11 @@ jobs:
       - name: Run Migrations
         working-directory: ./ingestor
         env:
+          DB_HOST: localhost
+          DB_PORT: 5433
+          DB_USER: minefy
+          DB_PASSWORD: test_password
+          DB_NAME: minefy_tcp_test
           DATABASE_URL: postgresql+asyncpg://minefy:test_password@localhost:5433/minefy_tcp_test
         run: |
           alembic upgrade head
@@ -148,6 +153,11 @@ jobs:
       - name: Run Tests
         working-directory: ./ingestor
         env:
+          DB_HOST: localhost
+          DB_PORT: 5433
+          DB_USER: minefy
+          DB_PASSWORD: test_password
+          DB_NAME: minefy_tcp_test
           DATABASE_URL: postgresql+asyncpg://minefy:test_password@localhost:5433/minefy_tcp_test
           REDIS_URL: redis://localhost:6379/0
           LOG_LEVEL: DEBUG
