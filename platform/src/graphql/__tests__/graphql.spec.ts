@@ -1,12 +1,33 @@
 //@ts-nocheck
 import { Test, TestingModule } from '@nestjs/testing';
 import { GraphQLModule } from '@nestjs/graphql';
+import { getRepositoryToken } from '@nestjs/typeorm';
 import { GraphqlModule } from '../graphql.module';
 import { graphqlConfig } from '../graphql.config';
+import { Vehicle } from '../../entities/vehicle.entity';
+import { Telemetry } from '../../entities/telemetry.entity';
+import { Tenant } from '../../entities/tenant.entity';
+
+// Mock dos repositórios
+const mockVehicleRepository = {
+  find: jest.fn(),
+  findOne: jest.fn(),
+  findByIds: jest.fn(),
+};
+
+const mockTelemetryRepository = {
+  find: jest.fn(),
+  findOne: jest.fn(),
+};
+
+const mockTenantRepository = {
+  find: jest.fn(),
+  findOne: jest.fn(),
+};
 
 /**
  * GraphQL Module Test Suite
- * 
+ *
  * Testa isoladamente a configuração do GraphQL sem dependências externas.
  * Mock de TypeORM, JWT, e outros módulos que GraphqlModule poderia importar.
  */
@@ -16,11 +37,21 @@ describe('GraphqlModule (Isolated)', () => {
   beforeEach(async () => {
     module = await Test.createTestingModule({
       imports: [GraphqlModule],
-    }).compile();
+    })
+      .overrideProvider(getRepositoryToken(Vehicle))
+      .useValue(mockVehicleRepository)
+      .overrideProvider(getRepositoryToken(Telemetry))
+      .useValue(mockTelemetryRepository)
+      .overrideProvider(getRepositoryToken(Tenant))
+      .useValue(mockTenantRepository)
+      .compile();
   });
 
   afterEach(async () => {
-    await module.close();
+    if (module) {
+      await module.close();
+    }
+    jest.clearAllMocks();
   });
 
   describe('Module Definition', () => {

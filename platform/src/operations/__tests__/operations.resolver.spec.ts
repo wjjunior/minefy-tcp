@@ -1,4 +1,3 @@
-//@ts-nocheck
 import { Test, TestingModule } from '@nestjs/testing';
 import { OperationsResolver } from '../operations.resolver';
 import { OperationsService } from '../operations.service';
@@ -8,6 +7,7 @@ import { Geofence, GeofenceType, GeofenceTriggerOn, GeofenceStatus } from '../..
 import { AlertRule, AlertRuleType, AlertVehicleScope, AlertRuleStatus } from '../../entities/alert-rule.entity';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { VehicleLoader } from '../../graphql/loaders/vehicle.loader';
 
 // Mock the decorators and guards
 jest.mock('../guards/permission.guard', () => ({
@@ -26,6 +26,7 @@ describe('OperationsResolver', () => {
   let vehicleRepo: Repository<Vehicle>;
   let geofenceRepo: Repository<Geofence>;
   let alertRuleRepo: Repository<AlertRule>;
+  let module: TestingModule;
 
   const mockOperation: Operation = {
     id: 1,
@@ -72,6 +73,7 @@ describe('OperationsResolver', () => {
     operation: {} as any,
     currentDevice: null,
     alertEvents: [],
+    alertRules: [],
   };
 
   const mockGeofence: Geofence = {
@@ -108,10 +110,11 @@ describe('OperationsResolver', () => {
     updatedAt: new Date(),
     operation: {} as any,
     alertEvents: [],
+    vehicles: [],
   };
 
   beforeEach(async () => {
-    const module: TestingModule = await Test.createTestingModule({
+    module = await Test.createTestingModule({
       providers: [
         OperationsResolver,
         {
@@ -143,6 +146,14 @@ describe('OperationsResolver', () => {
             find: jest.fn().mockResolvedValue([mockAlertRule]),
           },
         },
+        {
+          provide: VehicleLoader,
+          useValue: {
+            load: jest.fn().mockResolvedValue([]),
+            loadMany: jest.fn().mockResolvedValue([]),
+            loadByOperationId: jest.fn().mockResolvedValue([]),
+          },
+        },
       ],
     }).compile();
 
@@ -158,13 +169,13 @@ describe('OperationsResolver', () => {
   });
 
   describe('operations query', () => {
-    it.skip('should return array of operations', async () => {
+    it('should return array of operations', async () => {
       const result = await resolver.getOperations();
       expect(result).toEqual([mockOperation]);
       expect(service.findAll).toHaveBeenCalledWith({});
     });
 
-    it.skip('should return empty array when no operations exist', async () => {
+    it('should return empty array when no operations exist', async () => {
       jest.spyOn(service, 'findAll').mockResolvedValueOnce([]);
       const result = await resolver.getOperations();
       expect(result).toEqual([]);
@@ -172,13 +183,13 @@ describe('OperationsResolver', () => {
   });
 
   describe('operation query', () => {
-    it.skip('should return a single operation by id', async () => {
+    it('should return a single operation by id', async () => {
       const result = await resolver.getOperation(1);
       expect(result).toEqual(mockOperation);
       expect(service.findOne).toHaveBeenCalledWith(1);
     });
 
-    it.skip('should throw NotFoundException when operation not found', async () => {
+    it('should throw NotFoundException when operation not found', async () => {
       jest.spyOn(service, 'findOne').mockRejectedValueOnce(new Error('Operation not found'));
       await expect(resolver.getOperation(999)).rejects.toThrow();
     });
@@ -197,38 +208,38 @@ describe('OperationsResolver', () => {
       address: 'New Address',
     };
 
-    it.skip('should create and return an operation', async () => {
+    it('should create and return an operation', async () => {
       const result = await resolver.createOperation(validCreateInput);
       expect(result).toEqual(mockOperation);
       expect(service.create).toHaveBeenCalled();
     });
 
-    it.skip('should reject empty name', async () => {
+    it('should reject empty name', async () => {
       const invalidInput = { ...validCreateInput, name: '' };
       await expect(resolver.createOperation(invalidInput)).rejects.toThrow('Name is required and cannot be empty');
     });
 
-    it.skip('should reject whitespace-only name', async () => {
+    it('should reject whitespace-only name', async () => {
       const invalidInput = { ...validCreateInput, name: '   ' };
       await expect(resolver.createOperation(invalidInput)).rejects.toThrow('Name is required and cannot be empty');
     });
 
-    it.skip('should reject invalid operation type', async () => {
+    it('should reject invalid operation type', async () => {
       const invalidInput = { ...validCreateInput, type: 'invalid' as OperationType };
       await expect(resolver.createOperation(invalidInput)).rejects.toThrow('Invalid operation type');
     });
 
-    it.skip('should reject invalid status', async () => {
+    it('should reject invalid status', async () => {
       const invalidInput = { ...validCreateInput, status: 'invalid' as OperationStatus };
       await expect(resolver.createOperation(invalidInput)).rejects.toThrow('Invalid operation status');
     });
 
-    it.skip('should reject invalid timezone', async () => {
+    it('should reject invalid timezone', async () => {
       const invalidInput = { ...validCreateInput, timezone: 'Invalid/Timezone' };
       await expect(resolver.createOperation(invalidInput)).rejects.toThrow('Invalid timezone');
     });
 
-    it.skip('should reject invalid GeoJSON Point (wrong type)', async () => {
+    it('should reject invalid GeoJSON Point (wrong type)', async () => {
       const invalidInput = {
         ...validCreateInput,
         centerPoint: { type: 'Polygon', coordinates: [-46.6333, -23.5505] },
@@ -236,7 +247,7 @@ describe('OperationsResolver', () => {
       await expect(resolver.createOperation(invalidInput as any)).rejects.toThrow('Invalid center_point');
     });
 
-    it.skip('should reject invalid GeoJSON Point (coordinates out of range)', async () => {
+    it('should reject invalid GeoJSON Point (coordinates out of range)', async () => {
       const invalidInput = {
         ...validCreateInput,
         centerPoint: { type: 'Point', coordinates: [-200, 95] },
@@ -244,7 +255,7 @@ describe('OperationsResolver', () => {
       await expect(resolver.createOperation(invalidInput as any)).rejects.toThrow('Invalid center_point');
     });
 
-    it.skip('should reject invalid GeoJSON Polygon', async () => {
+    it('should reject invalid GeoJSON Polygon', async () => {
       const invalidInput = {
         ...validCreateInput,
         area: { type: 'Point', coordinates: [-46.6333, -23.5505] },
@@ -252,7 +263,7 @@ describe('OperationsResolver', () => {
       await expect(resolver.createOperation(invalidInput as any)).rejects.toThrow('Invalid area');
     });
 
-    it.skip('should accept valid GeoJSON Polygon', async () => {
+    it('should accept valid GeoJSON Polygon', async () => {
       const validInput = {
         ...validCreateInput,
         area: {
@@ -265,7 +276,7 @@ describe('OperationsResolver', () => {
       expect(result).toBeDefined();
     });
 
-    it.skip('should accept operation without centerPoint and area', async () => {
+    it('should accept operation without centerPoint and area', async () => {
       const minimalInput = {
         name: 'Minimal Operation',
         type: OperationType.OTHER,
@@ -283,53 +294,53 @@ describe('OperationsResolver', () => {
       timezone: 'America/New_York',
     };
 
-    it.skip('should update and return an operation', async () => {
+    it('should update and return an operation', async () => {
       const result = await resolver.updateOperation(1, validUpdateInput);
       expect(result.name).toEqual('Updated');
       expect(service.update).toHaveBeenCalledWith(1, expect.any(Object));
     });
 
-    it.skip('should only update provided fields', async () => {
+    it('should only update provided fields', async () => {
       const partialInput = { name: 'Only Name Updated' };
       await resolver.updateOperation(1, partialInput);
       expect(service.update).toHaveBeenCalledWith(1, { name: 'Only Name Updated' });
     });
 
-    it.skip('should reject empty name update', async () => {
+    it('should reject empty name update', async () => {
       const invalidInput = { name: '' };
       await expect(resolver.updateOperation(1, invalidInput)).rejects.toThrow('Name cannot be empty');
     });
 
-    it.skip('should reject invalid type update', async () => {
+    it('should reject invalid type update', async () => {
       const invalidInput = { type: 'invalid' as OperationType };
       await expect(resolver.updateOperation(1, invalidInput)).rejects.toThrow('Invalid operation type');
     });
 
-    it.skip('should reject invalid status update', async () => {
+    it('should reject invalid status update', async () => {
       const invalidInput = { status: 'invalid' as OperationStatus };
       await expect(resolver.updateOperation(1, invalidInput)).rejects.toThrow('Invalid operation status');
     });
 
-    it.skip('should reject invalid timezone update', async () => {
+    it('should reject invalid timezone update', async () => {
       const invalidInput = { timezone: 'Invalid/Timezone' };
       await expect(resolver.updateOperation(1, invalidInput)).rejects.toThrow('Invalid timezone');
     });
 
-    it.skip('should reject invalid GeoJSON Point update', async () => {
+    it('should reject invalid GeoJSON Point update', async () => {
       const invalidInput = {
         centerPoint: { type: 'Point', coordinates: [-200, 95] },
       };
       await expect(resolver.updateOperation(1, invalidInput as any)).rejects.toThrow('Invalid center_point');
     });
 
-    it.skip('should reject invalid GeoJSON Polygon update', async () => {
+    it('should reject invalid GeoJSON Polygon update', async () => {
       const invalidInput = {
         area: { type: 'Polygon', coordinates: [] },
       };
       await expect(resolver.updateOperation(1, invalidInput as any)).rejects.toThrow('Invalid area');
     });
 
-    it.skip('should update with valid GeoJSON Point', async () => {
+    it('should update with valid GeoJSON Point', async () => {
       const validInput = {
         centerPoint: { type: 'Point' as const, coordinates: [-74.006, 40.7128] },
       };
@@ -341,14 +352,15 @@ describe('OperationsResolver', () => {
   });
 
   describe('deleteOperation mutation', () => {
-    it.skip('should delete an operation and return true', async () => {
+    it('should delete an operation and return true', async () => {
       const result = await resolver.deleteOperation(1);
       expect(result).toBe(true);
       expect(service.softDelete).toHaveBeenCalledWith(1);
     });
 
-    it.skip('should log warning when vehicles are linked', async () => {
-      jest.spyOn(vehicleRepo, 'count').mockResolvedValueOnce(3);
+    it('should log warning when vehicles are linked', async () => {
+      const vehicleLoader = module.get<VehicleLoader>(VehicleLoader);
+      jest.spyOn(vehicleLoader, 'loadByOperationId').mockResolvedValueOnce([mockVehicle, mockVehicle, mockVehicle]);
       const loggerSpy = jest.spyOn((resolver as any).logger, 'warn');
       
       await resolver.deleteOperation(1);
@@ -356,8 +368,9 @@ describe('OperationsResolver', () => {
       expect(loggerSpy).toHaveBeenCalledWith('Operation 1 has 3 vehicles linked. Proceeding with soft delete.');
     });
 
-    it.skip('should not log warning when no vehicles are linked', async () => {
-      jest.spyOn(vehicleRepo, 'count').mockResolvedValueOnce(0);
+    it('should not log warning when no vehicles are linked', async () => {
+      const vehicleLoader = module.get<VehicleLoader>(VehicleLoader);
+      jest.spyOn(vehicleLoader, 'loadByOperationId').mockResolvedValueOnce([]);
       const loggerSpy = jest.spyOn((resolver as any).logger, 'warn');
       
       await resolver.deleteOperation(1);
@@ -365,34 +378,37 @@ describe('OperationsResolver', () => {
       expect(loggerSpy).not.toHaveBeenCalled();
     });
 
-    it.skip('should throw NotFoundException when operation not found', async () => {
+    it('should throw NotFoundException when operation not found', async () => {
       jest.spyOn(service, 'softDelete').mockRejectedValueOnce(new Error('Operation not found'));
       await expect(resolver.deleteOperation(999)).rejects.toThrow();
     });
   });
 
   describe('resolveVehicles field resolver', () => {
-    it.skip('should return vehicles for an operation', async () => {
+    it('should return vehicles for an operation', async () => {
+      const vehicleLoader = module.get<VehicleLoader>(VehicleLoader);
+      jest.spyOn(vehicleLoader, 'loadByOperationId').mockResolvedValueOnce([mockVehicle]);
       const result = await resolver.resolveVehicles(mockOperation);
       expect(result).toEqual([mockVehicle]);
-      expect(vehicleRepo.find).toHaveBeenCalledWith({ where: { operationId: 1 } });
+      expect(vehicleLoader.loadByOperationId).toHaveBeenCalledWith(1);
     });
 
-    it.skip('should return empty array when no vehicles exist', async () => {
-      jest.spyOn(vehicleRepo, 'find').mockResolvedValueOnce([]);
+    it('should return empty array when no vehicles exist', async () => {
+      const vehicleLoader = module.get<VehicleLoader>(VehicleLoader);
+      jest.spyOn(vehicleLoader, 'loadByOperationId').mockResolvedValueOnce([]);
       const result = await resolver.resolveVehicles(mockOperation);
       expect(result).toEqual([]);
     });
   });
 
   describe('resolveGeofences field resolver', () => {
-    it.skip('should return geofences for an operation', async () => {
+    it('should return geofences for an operation', async () => {
       const result = await resolver.resolveGeofences(mockOperation);
       expect(result).toEqual([mockGeofence]);
       expect(geofenceRepo.find).toHaveBeenCalledWith({ where: { operationId: 1 } });
     });
 
-    it.skip('should return empty array when no geofences exist', async () => {
+    it('should return empty array when no geofences exist', async () => {
       jest.spyOn(geofenceRepo, 'find').mockResolvedValueOnce([]);
       const result = await resolver.resolveGeofences(mockOperation);
       expect(result).toEqual([]);
@@ -400,13 +416,13 @@ describe('OperationsResolver', () => {
   });
 
   describe('resolveAlertRules field resolver', () => {
-    it.skip('should return alert rules for an operation', async () => {
+    it('should return alert rules for an operation', async () => {
       const result = await resolver.resolveAlertRules(mockOperation);
       expect(result).toEqual([mockAlertRule]);
       expect(alertRuleRepo.find).toHaveBeenCalledWith({ where: { operationId: 1 } });
     });
 
-    it.skip('should return empty array when no alert rules exist', async () => {
+    it('should return empty array when no alert rules exist', async () => {
       jest.spyOn(alertRuleRepo, 'find').mockResolvedValueOnce([]);
       const result = await resolver.resolveAlertRules(mockOperation);
       expect(result).toEqual([]);
@@ -414,7 +430,7 @@ describe('OperationsResolver', () => {
   });
 
   describe('timezone validation', () => {
-    it.skip('should accept valid IANA timezones', async () => {
+    it('should accept valid IANA timezones', async () => {
       const validTimezones = [
         'UTC',
         'America/Sao_Paulo',
@@ -434,7 +450,7 @@ describe('OperationsResolver', () => {
       }
     });
 
-    it.skip('should reject invalid timezones', async () => {
+    it('should reject invalid timezones', async () => {
       const invalidTimezones = [
         'Invalid',
         'Not/A/Real/Timezone',
@@ -455,7 +471,7 @@ describe('OperationsResolver', () => {
   });
 
   describe('GeoJSON validation edge cases', () => {
-    it.skip('should reject Point with non-numeric coordinates', async () => {
+    it('should reject Point with non-numeric coordinates', async () => {
       const input = {
         name: 'Test',
         type: OperationType.MINING,
@@ -465,7 +481,7 @@ describe('OperationsResolver', () => {
       await expect(resolver.createOperation(input as any)).rejects.toThrow('Invalid center_point');
     });
 
-    it.skip('should reject Point with wrong number of coordinates', async () => {
+    it('should reject Point with wrong number of coordinates', async () => {
       const input = {
         name: 'Test',
         type: OperationType.MINING,
@@ -475,7 +491,7 @@ describe('OperationsResolver', () => {
       await expect(resolver.createOperation(input as any)).rejects.toThrow('Invalid center_point');
     });
 
-    it.skip('should reject Polygon with insufficient points', async () => {
+    it('should reject Polygon with insufficient points', async () => {
       const input = {
         name: 'Test',
         type: OperationType.MINING,
@@ -485,7 +501,7 @@ describe('OperationsResolver', () => {
       await expect(resolver.createOperation(input as any)).rejects.toThrow('Invalid area');
     });
 
-    it.skip('should reject Polygon with invalid coordinate format', async () => {
+    it('should reject Polygon with invalid coordinate format', async () => {
       const input = {
         name: 'Test',
         type: OperationType.MINING,
