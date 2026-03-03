@@ -10,6 +10,7 @@ import {
 import { UseGuards } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { randomUUID } from 'crypto';
 import { UsersService } from './users.service';
 import { User, Tenant, Operation as OperationType } from './types/user.types';
 import { Operation } from '../entities/operation.entity';
@@ -107,6 +108,7 @@ export class UsersResolver {
   /**
    * Mutation: Invite a new user (creates with invited status)
    * Accessible by: owner, admin
+   * Generates invite token and sends email
    */
   @Mutation(() => User, { name: 'inviteUser' })
   @Roles(UserRole.OWNER, UserRole.ADMIN)
@@ -114,18 +116,19 @@ export class UsersResolver {
     @Args('input') input: InviteUserInput,
     @CurrentUser() caller: JwtPayload,
   ): Promise<UserEntity> {
-    // Converter para CreateUserDto
-    const dto: any = {
+    const dto = {
       name: input.name,
       email: input.email,
-      password: '', // Gerar senha temporária? O serviço requer password.
+      password: randomUUID(), // Senha temporária, será trocada no aceite
       role: input.role,
       phone: input.phone,
     };
-    // TODO: Gerar senha temporária e token de convite
-    // Por enquanto, usar o serviço create com senha padrão
-    dto.password = Math.random().toString(36).slice(-10);
-    return this.usersService.create(dto, caller);
+
+    // TODO: Pegar baseUrl do config
+    const baseUrl = process.env.APP_BASE_URL || 'http://localhost:3000';
+
+    const result = await this.usersService.inviteUser(dto, caller, baseUrl);
+    return result.user;
   }
 
   /**
