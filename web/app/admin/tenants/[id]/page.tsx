@@ -58,7 +58,7 @@ export default function TenantDetailsPage() {
     variables: { id: tenantId },
   });
 
-  const tenant: Tenant | undefined = data?.tenant;
+  const tenant: Tenant | undefined = (data as { tenant?: Tenant })?.tenant;
 
   if (loading) {
     return (
@@ -258,7 +258,7 @@ export default function TenantDetailsPage() {
                     </span>
                   </div>
                   <p className="text-sm text-gray-500">
-                    {contract.maxDevices} dispositivos • Início: {new Date(contract.startDate).toLocaleDateString('pt-BR')}
+                    {contract.maxDevices} dispositivos • Início: {contract.startDate ? new Date(contract.startDate).toLocaleDateString('pt-BR') : 'N/A'}
                   </p>
                 </div>
               ))}

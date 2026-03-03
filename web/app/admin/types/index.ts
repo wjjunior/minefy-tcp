@@ -310,6 +310,7 @@ export interface ContractSummary {
   id: number;
   status: string;
   maxDevices: number;
+  startDate?: string;
 }
 
 // ==================== GEOFENCE TYPES ====================

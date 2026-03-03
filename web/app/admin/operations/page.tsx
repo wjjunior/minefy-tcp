@@ -50,7 +50,7 @@ export default function OperationsListPage() {
     onCompleted: () => refetch(),
   });
 
-  const operations: Operation[] = data?.operations || [];
+  const operations: Operation[] = (data as { operations?: Operation[] })?.operations || [];
 
   const filteredOperations = operations.filter(op => {
     if (search && !op.name.toLowerCase().includes(search.toLowerCase())) return false;

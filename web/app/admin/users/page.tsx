@@ -64,7 +64,7 @@ export default function UsersListPage() {
 
   const [resetUserPassword] = useMutation(RESET_USER_PASSWORD);
 
-  const users: User[] = data?.users || [];
+  const users: User[] = (data as { users?: User[] })?.users || [];
 
   const handleDeactivate = async (id: number) => {
     if (confirm('Tem certeza que deseja desativar este usuário?')) {

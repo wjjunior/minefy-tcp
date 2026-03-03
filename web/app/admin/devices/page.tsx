@@ -70,7 +70,7 @@ export default function DevicesListPage() {
     onCompleted: () => refetch(),
   });
 
-  const devices: Device[] = data?.devices || [];
+  const devices: Device[] = (data as { devices?: Device[] })?.devices || [];
 
   const handleDelete = async (id: number) => {
     if (confirm('Tem certeza que deseja excluir este dispositivo?')) {
@@ -351,7 +351,7 @@ export default function DevicesListPage() {
                 className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
               >
                 <option value="">Selecione um tenant</option>
-                {tenantsData?.tenants?.map((tenant: {id: number; name: string}) => (
+                {(tenantsData as { tenants?: {id: number; name: string}[] })?.tenants?.map((tenant: {id: number; name: string}) => (
                   <option key={tenant.id} value={tenant.id}>{tenant.name}</option>
                 ))}
               </select>

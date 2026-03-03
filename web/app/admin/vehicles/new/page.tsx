@@ -17,6 +17,15 @@ import { CREATE_VEHICLE } from '../../graphql/mutations';
 import { GET_OPERATIONS } from '../../graphql/queries';
 import { Permission } from '../../types/rbac';
 
+interface Operation {
+  id: number;
+  name: string;
+}
+
+interface OperationsData {
+  operations: Operation[];
+}
+
 const vehicleTypes = [
   { value: 'truck', label: 'Caminhão' },
   { value: 'car', label: 'Carro' },
@@ -46,7 +55,7 @@ export default function CreateVehiclePage() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const { data: operationsData } = useQuery(GET_OPERATIONS);
+  const { data: operationsData } = useQuery<OperationsData>(GET_OPERATIONS);
   const [createVehicle] = useMutation(CREATE_VEHICLE);
 
   const validateForm = () => {
@@ -171,7 +180,7 @@ export default function CreateVehiclePage() {
                   }`}
                 >
                   <option value="">Selecione uma operação</option>
-                  {operationsData?.operations?.map((op: {id: number; name: string}) => (
+                  {operationsData?.operations?.map((op) => (
                     <option key={op.id} value={op.id}>{op.name}</option>
                   ))}
                 </select>

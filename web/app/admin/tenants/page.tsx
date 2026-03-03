@@ -56,7 +56,7 @@ export default function TenantsListPage() {
     onCompleted: () => refetch(),
   });
 
-  const tenants: Tenant[] = data?.tenants || [];
+  const tenants: Tenant[] = (data as { tenants?: Tenant[] })?.tenants || [];
 
   const handleDelete = async (id: number) => {
     if (confirm('Tem certeza que deseja excluir este tenant?')) {
