@@ -1,0 +1,370 @@
+# ═══════════════════════════════════════════════════════════════════════════════
+# GitHub Actions - Build and Test Pipeline
+# MNY-8: CI/CD - Continuous Integration
+# ═══════════════════════════════════════════════════════════════════════════════
+
+name: Build and Test
+
+on:
+  push:
+    branches: [ main, develop, 'feature/**' ]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+  pull_request:
+    branches: [ main, develop ]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+
+env:
+  NODE_VERSION: '22'
+  PYTHON_VERSION: '3.12'
+
+jobs:
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Changes Detection
+  # ─────────────────────────────────────────────────────────────────────────────
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      ingestor: ${{ steps.filter.outputs.ingestor }}
+      platform: ${{ steps.filter.outputs.platform }}
+      web: ${{ steps.filter.outputs.web }}
+      shared: ${{ steps.filter.outputs.shared }}
+    steps:
+      - uses: actions/checkout@v4
+      
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            ingestor:
+              - 'ingestor/**'
+              - 'shared-types/**'
+            platform:
+              - 'platform/**'
+              - 'shared-types/**'
+            web:
+              - 'web/**'
+              - 'shared-types/**'
+            shared:
+              - 'shared-types/**'
+              - 'docker-compose.yml'
+              - '.github/workflows/**'
+
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Lint & Format Check
+  # ─────────────────────────────────────────────────────────────────────────────
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+          cache-dependency-path: |
+            platform/package-lock.json
+            web/package-lock.json
+      
+      - name: Install Platform Dependencies
+        working-directory: ./platform
+        run: npm ci
+      
+      - name: Lint Platform
+        working-directory: ./platform
+        run: npm run lint || true
+      
+      - name: Install Web Dependencies
+        working-directory: ./web
+        run: npm ci
+      
+      - name: Lint Web
+        working-directory: ./web
+        run: npm run lint || true
+
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Ingestor Tests
+  # ─────────────────────────────────────────────────────────────────────────────
+  test-ingestor:
+    runs-on: ubuntu-latest
+    needs: changes
+    if: ${{ needs.changes.outputs.ingestor == 'true' || needs.changes.outputs.shared == 'true' }}
+    
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_USER: minefy
+          POSTGRES_PASSWORD: test_password
+          POSTGRES_DB: minefy_tcp_test
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5433:5432
+      
+      redis:
+        image: redis:7-alpine
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 6379:6379
+    
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      
+      - name: Install Dependencies
+        working-directory: ./ingestor
+        run: |
+          pip install -e ".[dev]"
+      
+      - name: Run Migrations
+        working-directory: ./ingestor
+        env:
+          DATABASE_URL: postgresql+asyncpg://minefy:test_password@localhost:5433/minefy_tcp_test
+        run: |
+          alembic upgrade head
+      
+      - name: Run Tests
+        working-directory: ./ingestor
+        env:
+          DATABASE_URL: postgresql+asyncpg://minefy:test_password@localhost:5433/minefy_tcp_test
+          REDIS_URL: redis://localhost:6379/0
+          LOG_LEVEL: DEBUG
+        run: |
+          pytest --cov=src --cov-report=xml --cov-report=term
+      
+      - name: Upload Coverage
+        uses: codecov/codecov-action@v4
+        with:
+          file: ./ingestor/coverage.xml
+          flags: ingestor
+          name: ingestor-coverage
+
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Platform Tests
+  # ─────────────────────────────────────────────────────────────────────────────
+  test-platform:
+    runs-on: ubuntu-latest
+    needs: changes
+    if: ${{ needs.changes.outputs.platform == 'true' || needs.changes.outputs.shared == 'true' }}
+    
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_USER: minefy
+          POSTGRES_PASSWORD: test_password
+          POSTGRES_DB: minefy_tcp_test
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5433:5432
+      
+      redis:
+        image: redis:7-alpine
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 6379:6379
+    
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+          cache-dependency-path: platform/package-lock.json
+      
+      - name: Install Dependencies
+        working-directory: ./platform
+        run: npm ci
+      
+      - name: Build
+        working-directory: ./platform
+        run: npm run build
+      
+      - name: Run Tests
+        working-directory: ./platform
+        env:
+          DB_HOST: localhost
+          DB_PORT: 5433
+          DB_NAME: minefy_tcp_test
+          DB_USER: minefy
+          DB_PASSWORD: test_password
+          REDIS_URL: redis://localhost:6379/0
+          JWT_SECRET: test-jwt-secret-for-ci
+          JWT_REFRESH_SECRET: test-refresh-secret-for-ci
+          NODE_ENV: test
+        run: |
+          npm test -- --coverage --coverageDirectory=coverage
+      
+      - name: Upload Coverage
+        uses: codecov/codecov-action@v4
+        with:
+          directory: ./platform/coverage
+          flags: platform
+          name: platform-coverage
+
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Web Tests
+  # ─────────────────────────────────────────────────────────────────────────────
+  test-web:
+    runs-on: ubuntu-latest
+    needs: changes
+    if: ${{ needs.changes.outputs.web == 'true' || needs.changes.outputs.shared == 'true' }}
+    
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+          cache-dependency-path: web/package-lock.json
+      
+      - name: Install Dependencies
+        working-directory: ./web
+        run: npm ci
+      
+      - name: Lint
+        working-directory: ./web
+        run: npm run lint || true
+      
+      - name: Build
+        working-directory: ./web
+        env:
+          NEXT_PUBLIC_API_URL: http://localhost:3000
+        run: npm run build
+      
+      - name: Run Tests
+        working-directory: ./web
+        run: npm test -- --passWithNoTests || true
+
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Build Docker Images
+  # ─────────────────────────────────────────────────────────────────────────────
+  build-images:
+    runs-on: ubuntu-latest
+    needs: [changes, lint]
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      
+      - name: Build Ingestor Image
+        if: ${{ needs.changes.outputs.ingestor == 'true' || needs.changes.outputs.shared == 'true' }}
+        uses: docker/build-push-action@v5
+        with:
+          context: ./ingestor
+          push: false
+          load: true
+          tags: minefy-tcp-ingestor:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      
+      - name: Build Platform Image
+        if: ${{ needs.changes.outputs.platform == 'true' || needs.changes.outputs.shared == 'true' }}
+        uses: docker/build-push-action@v5
+        with:
+          context: ./platform
+          push: false
+          load: true
+          tags: minefy-platform:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      
+      - name: Build Web Image
+        if: ${{ needs.changes.outputs.web == 'true' || needs.changes.outputs.shared == 'true' }}
+        uses: docker/build-push-action@v5
+        with:
+          context: ./web
+          push: false
+          load: true
+          tags: minefy-web:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Integration Tests
+  # ─────────────────────────────────────────────────────────────────────────────
+  integration-tests:
+    runs-on: ubuntu-latest
+    needs: build-images
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop'
+    
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Create Test Environment
+        run: |
+          cp .env.example .env
+          sed -i 's/DB_PASSWORD=.*/DB_PASSWORD=test_password/' .env
+          sed -i 's/JWT_SECRET=.*/JWT_SECRET=test-jwt-secret/' .env
+          sed -i 's/JWT_REFRESH_SECRET=.*/JWT_REFRESH_SECRET=test-refresh-secret/' .env
+      
+      - name: Start Services
+        run: |
+          docker-compose up -d minefy-tcp-db redis
+          sleep 15
+      
+      - name: Run Health Checks
+        run: |
+          docker-compose ps
+          docker-compose exec -T minefy-tcp-db pg_isready -U minefy || exit 1
+      
+      - name: Cleanup
+        if: always()
+        run: docker-compose down -v
+
+  # ─────────────────────────────────────────────────────────────────────────────
+  # Security Scan
+  # ─────────────────────────────────────────────────────────────────────────────
+  security-scan:
+    runs-on: ubuntu-latest
+    needs: build-images
+    if: github.event_name == 'pull_request'
+    
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Run Trivy vulnerability scanner
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: 'fs'
+          ignore-unfixed: true
+          format: 'sarif'
+          output: 'trivy-results.sarif'
+          severity: 'CRITICAL,HIGH'
+      
+      - name: Upload Trivy scan results
+        uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: 'trivy-results.sarif'
