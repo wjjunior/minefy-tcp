@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useState, useCallback, useRef } from 'react';
-import { useSubscription } from '@apollo/client/react';
 import { gql } from '@apollo/client';
+import { useSubscription } from '@apollo/client/react';
 import toast from 'react-hot-toast';
 import { useRouter } from 'next/navigation';
 
@@ -45,6 +45,20 @@ const ALERT_EVENT_UPDATED = gql`
     }
   }
 `;
+
+// Subscription Data Types
+interface AlertEventCreatedData {
+  alertEventCreated: AlertEvent;
+}
+
+interface AlertEventUpdatedData {
+  alertEventUpdated: {
+    id: string;
+    status: string;
+    resolvedBy?: string;
+    resolvedAt?: string;
+  };
+}
 
 // Types
 export interface AlertEvent {

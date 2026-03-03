@@ -20,6 +20,9 @@ import { Geofence } from './entities/geofence.entity';
 import { AlertRule } from './entities/alert-rule.entity';
 import { AlertEvent } from './entities/alert-event.entity';
 import { ConnectionLog } from './entities/connection-log.entity';
+import { Webhook } from './entities/webhook.entity';
+import { WebhookDelivery } from './entities/webhook-delivery.entity';
+import { EmailTemplate } from './entities/email-template.entity';
 import { OperationsModule } from './operations/operations.module';
 import { VehiclesModule } from './vehicles/vehicles.module';
 import { GeofencesModule } from './geofences/geofences.module';
@@ -30,6 +33,7 @@ import { DevicesModule } from './devices/devices.module';
 import { AlertRulesModule } from './alert-rules/alert-rules.module';
 import { AlertEngineModule } from './alert-engine/alert-engine.module';
 import { AlertEventsModule } from './alert-events/alert-events.module';
+import { AlertNotificationsModule } from './alert-notifications/alert-notifications.module';
 import { GraphqlModule } from './graphql/graphql.module';
 import { GraphqlExceptionFilter } from './graphql/filters/graphql-exception.filter';
 
@@ -63,6 +67,9 @@ import { GraphqlExceptionFilter } from './graphql/filters/graphql-exception.filt
           AlertRule,
           AlertEvent,
           ConnectionLog,
+          Webhook,
+          WebhookDelivery,
+          EmailTemplate,
         ],
       }),
     }),
@@ -89,6 +96,7 @@ import { GraphqlExceptionFilter } from './graphql/filters/graphql-exception.filt
     AlertRulesModule,
     AlertEngineModule,
     AlertEventsModule,
+    AlertNotificationsModule,
   ],
   providers: [
     {
