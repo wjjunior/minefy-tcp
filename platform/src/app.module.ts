@@ -1,8 +1,8 @@
 import { Module, MiddlewareConsumer, NestModule } from '@nestjs/common';
 import { APP_GUARD, APP_FILTER } from '@nestjs/core';
-import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
+import { ConfigModule, MinefyConfigService } from './config';
 import { HealthModule } from './health/health.module';
 import { AuthModule } from './auth/auth.module';
 import { UsersModule } from './users/users.module';
@@ -42,22 +42,19 @@ import { AdminModule } from './admin/admin.module';
 
 @Module({
   imports: [
-    ConfigModule.forRoot({
-      isGlobal: true,
-      envFilePath: '.env',
-    }),
+    ConfigModule,
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
-      inject: [ConfigService],
-      useFactory: (config: ConfigService) => ({
+      inject: [MinefyConfigService],
+      useFactory: (config: MinefyConfigService) => ({
         type: 'postgres',
-        host: config.get<string>('DB_HOST', 'localhost'),
-        port: config.get<number>('DB_PORT', 5432),
-        database: config.get<string>('DB_NAME', 'minefy_tcp'),
-        username: config.get<string>('DB_USER', 'minefy'),
-        password: config.get<string>('DB_PASSWORD', ''),
-        synchronize: false,
-        logging: config.get<string>('NODE_ENV') !== 'production',
+        host: config.get('DB_HOST'),
+        port: config.get('DB_PORT'),
+        database: config.get('DB_NAME'),
+        username: config.get('DB_USER'),
+        password: config.get('DB_PASSWORD'),
+        synchronize: config.typeormSynchronize,
+        logging: config.isDevelopment,
         entities: [
           Tenant,
           Contract,
@@ -78,12 +75,16 @@ import { AdminModule } from './admin/admin.module';
         ],
       }),
     }),
-    ThrottlerModule.forRoot([
-      {
-        ttl: 60000, // 60 seconds
-        limit: 100, // 100 requests per minute
-      },
-    ]),
+    ThrottlerModule.forRootAsync({
+      imports: [ConfigModule],
+      inject: [MinefyConfigService],
+      useFactory: (config: MinefyConfigService) => [
+        {
+          ttl: config.throttleTtl * 1000, // convert to ms
+          limit: config.throttleLimit,
+        },
+      ],
+    }),
     GraphqlModule,
     HealthModule,
     AuthModule,
