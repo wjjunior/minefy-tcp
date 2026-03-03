@@ -23,6 +23,8 @@ import { ConnectionLog } from './entities/connection-log.entity';
 import { Webhook } from './entities/webhook.entity';
 import { WebhookDelivery } from './entities/webhook-delivery.entity';
 import { EmailTemplate } from './entities/email-template.entity';
+import { PasswordResetToken } from './entities/password-reset-token.entity';
+import { InviteToken } from './entities/invite-token.entity';
 import { OperationsModule } from './operations/operations.module';
 import { VehiclesModule } from './vehicles/vehicles.module';
 import { GeofencesModule } from './geofences/geofences.module';
@@ -71,6 +73,8 @@ import { AdminModule } from './admin/admin.module';
           Webhook,
           WebhookDelivery,
           EmailTemplate,
+          PasswordResetToken,
+          InviteToken,
         ],
       }),
     }),

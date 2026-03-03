@@ -9,7 +9,9 @@ import { User } from '../entities/user.entity';
 import { Tenant } from '../entities/tenant.entity';
 import { Operation } from '../entities/operation.entity';
 import { PasswordResetToken } from '../entities/password-reset-token.entity';
+import { InviteToken } from '../entities/invite-token.entity';
 import { AuthService } from './auth.service';
+import { UsersService } from '../users/users.service';
 import { AuthController } from './auth.controller';
 import { AuthResolver } from './auth.resolver';
 import { JwtStrategy } from './jwt.strategy';
@@ -19,7 +21,7 @@ import { JwtAuthGuard } from './jwt-auth.guard';
   imports: [
     ThrottlerModule.forRoot([{ ttl: 60000, limit: 60 }]),
     PassportModule,
-    TypeOrmModule.forFeature([User, Tenant, Operation, PasswordResetToken]),
+    TypeOrmModule.forFeature([User, Tenant, Operation, PasswordResetToken, InviteToken]),
     JwtModule.registerAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
@@ -31,6 +33,7 @@ import { JwtAuthGuard } from './jwt-auth.guard';
   ],
   providers: [
     AuthService,
+    UsersService,
     AuthResolver,
     JwtStrategy,
     {

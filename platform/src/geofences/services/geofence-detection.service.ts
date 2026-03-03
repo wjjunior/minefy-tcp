@@ -214,9 +214,20 @@ export class GeofenceDetectionService implements OnModuleInit, OnModuleDestroy {
       const { vehicleId, deviceId, latitude, longitude, timestamp } = telemetry;
 
       if (!vehicleId || latitude === undefined || longitude === undefined) {
-        this.logger.warn('Invalid telemetry message', telemetry);
+        this.logger.warn({ 
+          context: 'GeofenceDetectionService', 
+          vehicleId, 
+          error: 'Invalid telemetry message' 
+        }, 'Invalid telemetry message received');
         return;
       }
+
+      this.logger.debug({ 
+        context: 'GeofenceDetectionService', 
+        vehicleId, 
+        deviceId, 
+        position: { latitude, longitude } 
+      }, `Processing telemetry for vehicle ${vehicleId}`);
 
       // Get current state from Redis
       const stateKey = `geofence:${vehicleId}:state`;
@@ -242,6 +253,13 @@ export class GeofenceDetectionService implements OnModuleInit, OnModuleDestroy {
 
       // Publish entry events
       for (const geofenceId of entryGeofences) {
+        this.logger.log({
+          context: 'GeofenceDetectionService',
+          vehicleId,
+          geofenceId,
+          eventType: 'entry',
+          position: { latitude, longitude }
+        }, `Geofence entry detected: vehicle ${vehicleId} entered geofence ${geofenceId}`);
         await this.publishGeofenceEvent('entry', geofenceId, vehicleId, deviceId, {
           latitude,
           longitude,
@@ -250,6 +268,13 @@ export class GeofenceDetectionService implements OnModuleInit, OnModuleDestroy {
 
       // Publish exit events
       for (const geofenceId of exitGeofences) {
+        this.logger.log({
+          context: 'GeofenceDetectionService',
+          vehicleId,
+          geofenceId,
+          eventType: 'exit',
+          position: { latitude, longitude }
+        }, `Geofence exit detected: vehicle ${vehicleId} exited geofence ${geofenceId}`);
         await this.publishGeofenceEvent('exit', geofenceId, vehicleId, deviceId, {
           latitude,
           longitude,
@@ -265,15 +290,26 @@ export class GeofenceDetectionService implements OnModuleInit, OnModuleDestroy {
 
       const elapsed = Date.now() - startTime;
       if (elapsed > 50) {
-        this.logger.warn(
-          `Slow geofence detection: ${elapsed}ms for vehicle ${vehicleId} ` +
-          `(${currentGeofenceIds.length} geofences, ${entryGeofences.length} entries, ${exitGeofences.length} exits)`,
-        );
+        this.logger.warn({
+          context: 'GeofenceDetectionService',
+          vehicleId,
+          elapsedMs: elapsed,
+          geofenceCount: currentGeofenceIds.length,
+          entryCount: entryGeofences.length,
+          exitCount: exitGeofences.length,
+        }, `Slow geofence detection: ${elapsed}ms for vehicle ${vehicleId}`);
       } else {
-        this.logger.debug(`Processed telemetry in ${elapsed}ms`);
+        this.logger.debug({
+          context: 'GeofenceDetectionService',
+          vehicleId,
+          elapsedMs: elapsed,
+        }, `Processed telemetry in ${elapsed}ms`);
       }
     } catch (error) {
-      this.logger.error('Error processing telemetry', error);
+      this.logger.error({
+        context: 'GeofenceDetectionService',
+        error: error instanceof Error ? error.message : String(error),
+      }, 'Error processing telemetry');
     }
   }
 
@@ -293,7 +329,10 @@ export class GeofenceDetectionService implements OnModuleInit, OnModuleDestroy {
       });
 
       if (!vehicle) {
-        this.logger.warn(`Vehicle ${vehicleId} not found`);
+        this.logger.warn({
+          context: 'GeofenceDetectionService',
+          vehicleId,
+        }, `Vehicle ${vehicleId} not found`);
         return [];
       }
 
@@ -316,10 +355,13 @@ export class GeofenceDetectionService implements OnModuleInit, OnModuleDestroy {
 
       return result.map((row: { id: number }) => row.id);
     } catch (error) {
-      this.logger.error(
-        `Error querying geofences at position (${latitude}, ${longitude})`,
-        error,
-      );
+      this.logger.error({
+        context: 'GeofenceDetectionService',
+        vehicleId,
+        latitude,
+        longitude,
+        error: error instanceof Error ? error.message : String(error),
+      }, `Error querying geofences at position (${latitude}, ${longitude})`);
       return [];
     }
   }
@@ -337,7 +379,12 @@ export class GeofenceDetectionService implements OnModuleInit, OnModuleDestroy {
     try {
       const geofence = this.geofencesCache.get(geofenceId);
       if (!geofence) {
-        this.logger.warn(`Geofence ${geofenceId} not in cache`);
+        this.logger.warn({
+          context: 'GeofenceDetectionService',
+          geofenceId,
+          vehicleId,
+          eventType,
+        }, `Geofence ${geofenceId} not in cache`);
         return;
       }
 
@@ -349,10 +396,13 @@ export class GeofenceDetectionService implements OnModuleInit, OnModuleDestroy {
       );
 
       if (!shouldTrigger) {
-        this.logger.debug(
-          `Skipping ${eventType} event for geofence ${geofenceId} ` +
-          `(vehicle ${vehicleId} not matched by config)`,
-        );
+        this.logger.debug({
+          context: 'GeofenceDetectionService',
+          geofenceId,
+          vehicleId,
+          eventType,
+          reason: 'vehicle not matched by config',
+        }, `Skipping ${eventType} event for geofence ${geofenceId} (vehicle ${vehicleId} not matched by config)`);
         return;
       }
 
@@ -367,12 +417,23 @@ export class GeofenceDetectionService implements OnModuleInit, OnModuleDestroy {
       const channel = `geofence:${eventType}`;
       const published = await this.redis.publish(channel, JSON.stringify(payload));
 
-      this.logger.log(
-        `Published ${eventType} event for geofence ${geofenceId}, vehicle ${vehicleId} ` +
-        `(${published} subscribers)`,
-      );
+      this.logger.log({
+        context: 'GeofenceDetectionService',
+        geofenceId,
+        vehicleId,
+        deviceId,
+        eventType,
+        subscribers: published,
+        channel,
+      }, `Published ${eventType} event for geofence ${geofenceId}, vehicle ${vehicleId} (${published} subscribers)`);
     } catch (error) {
-      this.logger.error(`Error publishing ${eventType} event`, error);
+      this.logger.error({
+        context: 'GeofenceDetectionService',
+        geofenceId,
+        vehicleId,
+        eventType,
+        error: error instanceof Error ? error.message : String(error),
+      }, `Error publishing ${eventType} event`);
     }
   }
 

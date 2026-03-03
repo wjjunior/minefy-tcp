@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, ForbiddenException, BadRequestException, ConflictException } from '@nestjs/common';
+import { Injectable, NotFoundException, ForbiddenException, BadRequestException, ConflictException, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, Between } from 'typeorm';
 import { Vehicle, VehicleStatus, VehicleType } from '../entities/vehicle.entity';
@@ -12,6 +12,8 @@ import { TenantContext } from '../common/tenant/tenant.context';
 
 @Injectable()
 export class VehiclesService {
+  private readonly logger = new Logger(VehiclesService.name);
+
   constructor(
     @InjectRepository(Vehicle) private readonly vehicleRepo: Repository<Vehicle>,
     @InjectRepository(Operation) private readonly opRepo: Repository<Operation>,
@@ -154,6 +156,11 @@ export class VehiclesService {
     const device = await this.deviceRepo.findOne({ where: { id: deviceId } });
     if (!device) throw new NotFoundException('Device not found');
 
+    // Verificar se device está ativo
+    if (!device.isActive) {
+      throw new BadRequestException('Device is not active');
+    }
+
     // Verificar se device está pending/active
     if (![DeviceRegistrationStatus.PENDING, DeviceRegistrationStatus.ACTIVE].includes(device.registrationStatus)) {
       throw new BadRequestException('Device must be in PENDING or ACTIVE status');
@@ -167,6 +174,15 @@ export class VehiclesService {
       }
       if (device.tenantId !== null && device.tenantId !== tenantId) {
         throw new ForbiddenException('Device belongs to another tenant');
+      }
+    }
+
+    // Desvincular device anterior se houver
+    if (vehicle.currentDeviceId && vehicle.currentDeviceId !== deviceId) {
+      const previousDevice = await this.deviceRepo.findOne({ where: { id: vehicle.currentDeviceId } });
+      if (previousDevice) {
+        // Opcional: limpar relação do device anterior
+        this.logger?.debug?.(`Unassigning previous device ${previousDevice.id} from vehicle ${vehicleId}`);
       }
     }
 
