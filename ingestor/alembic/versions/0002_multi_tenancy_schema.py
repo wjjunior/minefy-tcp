@@ -20,54 +20,58 @@ branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
 
-def upgrade() -> None:
-    # --- Enum types ---
-    tenantstatus = sa.Enum("active", "suspended", "cancelled", name="tenantstatus")
-    tenantstatus.create(op.get_bind(), checkfirst=True)
+# --- Enum definitions for column references ---
+def _make_enum(name: str, values: list[str]) -> sa.Enum:
+    """Create SQLAlchemy Enum with given values."""
+    return sa.Enum(*values, name=name)
 
-    contractstatus = sa.Enum("active", "expired", "cancelled", name="contractstatus")
-    contractstatus.create(op.get_bind(), checkfirst=True)
 
-    operationtype = sa.Enum("mining", "factory", "distribution", "other", name="operationtype")
-    operationtype.create(op.get_bind(), checkfirst=True)
-
-    operationstatus = sa.Enum("active", "inactive", name="operationstatus")
-    operationstatus.create(op.get_bind(), checkfirst=True)
-
-    userrole = sa.Enum("super_admin", "owner", "admin", "operator", "viewer", name="userrole")
-    userrole.create(op.get_bind(), checkfirst=True)
-
-    userstatus = sa.Enum("active", "inactive", "invited", name="userstatus")
-    userstatus.create(op.get_bind(), checkfirst=True)
-
-    vehicletype = sa.Enum("truck", "car", "motorcycle", "machine", "other", name="vehicletype")
-    vehicletype.create(op.get_bind(), checkfirst=True)
-
-    vehiclestatus = sa.Enum("active", "maintenance", "inactive", name="vehiclestatus")
-    vehiclestatus.create(op.get_bind(), checkfirst=True)
-
-    deviceregistrationstatus = sa.Enum(
-        "pending", "active", "suspended", "decommissioned", name="deviceregistrationstatus"
+def _create_enum_if_not_exists(name: str, values: list[str]) -> None:
+    """Create PostgreSQL enum type if it doesn't exist."""
+    values_str = ", ".join(f"'{v}'" for v in values)
+    op.execute(
+        f"DO $$ BEGIN "
+        f"IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = '{name}') THEN "
+        f"CREATE TYPE {name} AS ENUM ({values_str}); "
+        f"END IF; "
+        f"END $$;"
     )
-    deviceregistrationstatus.create(op.get_bind(), checkfirst=True)
 
-    geofencetype = sa.Enum("polygon", "circle", name="geofencetype")
-    geofencetype.create(op.get_bind(), checkfirst=True)
 
-    geofencetrigger = sa.Enum("enter", "exit", "both", name="geofencetrigger")
-    geofencetrigger.create(op.get_bind(), checkfirst=True)
+def upgrade() -> None:
+    # --- Create enum types (idempotent) ---
+    _create_enum_if_not_exists("tenantstatus", ["active", "suspended", "cancelled"])
+    _create_enum_if_not_exists("contractstatus", ["active", "expired", "cancelled"])
+    _create_enum_if_not_exists("operationtype", ["mining", "factory", "distribution", "other"])
+    _create_enum_if_not_exists("operationstatus", ["active", "inactive"])
+    _create_enum_if_not_exists("userrole", ["super_admin", "owner", "admin", "operator", "viewer"])
+    _create_enum_if_not_exists("userstatus", ["active", "inactive", "invited"])
+    _create_enum_if_not_exists("vehicletype", ["truck", "car", "motorcycle", "machine", "other"])
+    _create_enum_if_not_exists("vehiclestatus", ["active", "maintenance", "inactive"])
+    _create_enum_if_not_exists("deviceregistrationstatus", ["pending", "active", "suspended", "decommissioned"])
+    _create_enum_if_not_exists("geofencetype", ["polygon", "circle"])
+    _create_enum_if_not_exists("geofencetrigger", ["enter", "exit", "both"])
+    _create_enum_if_not_exists("entitystatus", ["active", "inactive"])
+    _create_enum_if_not_exists("alerttype", ["speed", "geofence", "offline", "battery", "fuel_drop", "coolant"])
+    _create_enum_if_not_exists("vehiclescope", ["all", "specific"])
+    _create_enum_if_not_exists("alerteventstatus", ["new", "seen", "acknowledged", "resolved"])
 
-    entitystatus = sa.Enum("active", "inactive", name="entitystatus")
-    entitystatus.create(op.get_bind(), checkfirst=True)
-
-    alerttype = sa.Enum("speed", "geofence", "offline", "battery", "fuel_drop", "coolant", name="alerttype")
-    alerttype.create(op.get_bind(), checkfirst=True)
-
-    vehiclescope = sa.Enum("all", "specific", name="vehiclescope")
-    vehiclescope.create(op.get_bind(), checkfirst=True)
-
-    alerteventstatus = sa.Enum("new", "seen", "acknowledged", "resolved", name="alerteventstatus")
-    alerteventstatus.create(op.get_bind(), checkfirst=True)
+    # --- Enum references for columns ---
+    tenantstatus = _make_enum("tenantstatus", ["active", "suspended", "cancelled"])
+    contractstatus = _make_enum("contractstatus", ["active", "expired", "cancelled"])
+    operationtype = _make_enum("operationtype", ["mining", "factory", "distribution", "other"])
+    operationstatus = _make_enum("operationstatus", ["active", "inactive"])
+    userrole = _make_enum("userrole", ["super_admin", "owner", "admin", "operator", "viewer"])
+    userstatus = _make_enum("userstatus", ["active", "inactive", "invited"])
+    vehicletype = _make_enum("vehicletype", ["truck", "car", "motorcycle", "machine", "other"])
+    vehiclestatus = _make_enum("vehiclestatus", ["active", "maintenance", "inactive"])
+    deviceregistrationstatus = _make_enum("deviceregistrationstatus", ["pending", "active", "suspended", "decommissioned"])
+    geofencetype = _make_enum("geofencetype", ["polygon", "circle"])
+    geofencetrigger = _make_enum("geofencetrigger", ["enter", "exit", "both"])
+    entitystatus = _make_enum("entitystatus", ["active", "inactive"])
+    alerttype = _make_enum("alerttype", ["speed", "geofence", "offline", "battery", "fuel_drop", "coolant"])
+    vehiclescope = _make_enum("vehiclescope", ["all", "specific"])
+    alerteventstatus = _make_enum("alerteventstatus", ["new", "seen", "acknowledged", "resolved"])
 
     # --- New tables ---
 
@@ -342,4 +346,4 @@ def downgrade() -> None:
         "vehiclestatus", "vehicletype", "userstatus", "userrole",
         "operationstatus", "operationtype", "contractstatus", "tenantstatus",
     ]:
-        sa.Enum(name=name).drop(op.get_bind(), checkfirst=True)
+        op.execute(f"DROP TYPE IF EXISTS {name} CASCADE")
