@@ -53,7 +53,7 @@ function calculateKPIData(telemetry: TelemetryData[]) {
   };
 }
 
-export default function TelemetryDashboard() {
+function TelemetryDashboardContent() {
   const searchParams = useSearchParams();
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
@@ -324,5 +324,15 @@ export default function TelemetryDashboard() {
         </main>
       </div>
     </div>
+  );
+}
+
+export default function TelemetryDashboard() {
+  return (
+    <React.Suspense fallback={<div className="h-screen flex items-center justify-center bg-gray-50">
+      <div className="text-gray-500">Carregando...</div>
+    </div>}>
+      <TelemetryDashboardContent />
+    </React.Suspense>
   );
 }

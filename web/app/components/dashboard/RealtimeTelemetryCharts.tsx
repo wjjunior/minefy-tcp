@@ -119,7 +119,7 @@ function SpeedChart({
             borderRadius: '8px',
             boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
           }}
-          formatter={(value: number) => [`${value.toFixed(1)} km/h`, 'Velocidade']}
+          formatter={(value: number | undefined) => [`${value?.toFixed(1) ?? '0'} km/h`, 'Velocidade'] as [string, string]}
           labelFormatter={(label) => `Horário: ${label}`}
         />
         {avgSpeed !== undefined && avgSpeed > 0 && (
@@ -193,7 +193,7 @@ function TemperatureChart({
             borderRadius: '8px',
             boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
           }}
-          formatter={(value: number) => [`${value.toFixed(1)}°C`, 'Temperatura']}
+          formatter={(value: number | undefined) => [`${value?.toFixed(1) ?? '0'}°C`, 'Temperatura'] as [string, string]}
           labelFormatter={(label) => `Horário: ${label}`}
         />
         {/* Warning threshold */}
@@ -259,7 +259,7 @@ function RPMChart({ data, loading }: { data: TelemetryData[]; loading?: boolean 
             borderRadius: '8px',
             boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
           }}
-          formatter={(value: number) => [`${Math.round(value)} RPM`, 'Rotação']}
+          formatter={(value: number | undefined) => [`${Math.round(value ?? 0)} RPM`, 'Rotação'] as [string, string]}
           labelFormatter={(label) => `Horário: ${label}`}
         />
         <ReferenceLine y={3000} stroke="#f59e0b" strokeDasharray="3 3" label="Alto" />
@@ -327,7 +327,7 @@ function FuelChart({ data, loading }: { data: TelemetryData[]; loading?: boolean
             borderRadius: '8px',
             boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
           }}
-          formatter={(value: number) => [`${value.toFixed(1)}%`, 'Combustível']}
+          formatter={(value: number | undefined) => [`${value?.toFixed(1) ?? '0'}%`, 'Combustível'] as [string, string]}
           labelFormatter={(label) => `Horário: ${label}`}
         />
         <ReferenceLine y={20} stroke="#ef4444" strokeDasharray="3 3" label="Reserva" />
@@ -414,7 +414,7 @@ export function RealtimeTelemetryCharts({
         <ChartCard
           title="Rotação do Motor"
           icon={<Activity className="w-5 h-5 text-purple-500" />}
-          value={telemetry[telemetry.length - 1]?.engineRpm}
+          value={telemetry[telemetry.length - 1]?.engineRpm ?? undefined}
           unit="RPM atual"
         >
           <RPMChart data={telemetry} loading={loading} />

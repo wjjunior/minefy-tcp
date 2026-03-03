@@ -18,4 +18,4 @@ export {
 } from './telemetry-queries';
 
 // Error handling
-export { handleGraphQLError, getErrorMessage } from './error-handling';
+export { getUserFriendlyErrorMessage, extractErrorType, isRetryableError, withRetry, ERROR_MESSAGES } from './error-handling';

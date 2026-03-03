@@ -108,10 +108,10 @@ export function OptimizedGeofenceLayer({
     const bounds = map.getBounds();
     
     // Filter geofences in viewport
-    const visible = geofences.filter(g => isGeofenceInViewport(g, bounds));
+    const visibleGeofences = geofences.filter(g => isGeofenceInViewport(g, bounds));
     
     // Sort by priority and limit count
-    const sorted = visible
+    const sorted = visibleGeofences
       .sort((a, b) => getGeofencePriority(b) - getGeofencePriority(a))
       .slice(0, maxVisibleGeofences);
 
