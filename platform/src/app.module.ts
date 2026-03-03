@@ -36,6 +36,7 @@ import { AlertEventsModule } from './alert-events/alert-events.module';
 import { AlertNotificationsModule } from './alert-notifications/alert-notifications.module';
 import { GraphqlModule } from './graphql/graphql.module';
 import { GraphqlExceptionFilter } from './graphql/filters/graphql-exception.filter';
+import { AdminModule } from './admin/admin.module';
 
 @Module({
   imports: [
@@ -97,6 +98,7 @@ import { GraphqlExceptionFilter } from './graphql/filters/graphql-exception.filt
     AlertEngineModule,
     AlertEventsModule,
     AlertNotificationsModule,
+    AdminModule,
   ],
   providers: [
     {
