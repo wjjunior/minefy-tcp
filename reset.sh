@@ -1,7 +1,7 @@
 #!/bin/bash
 # ═══════════════════════════════════════════════════════════════════════════════
 # reset.sh - Environment Reset Script
-# MNY-66: Complete environment reset with options
+# MNY-70: Complete environment reset with --soft and --hard options
 # ═══════════════════════════════════════════════════════════════════════════════
 
 set -e
@@ -12,6 +12,7 @@ GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
 BLUE='\033[0;34m'
 CYAN='\033[0;36m'
+MAGENTA='\033[0;35m'
 NC='\033[0m' # No Color
 
 # Configuration
@@ -19,184 +20,344 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="${SCRIPT_DIR}"
 
 # Default values
-FULL_RESET=false
+MODE="soft"  # soft, hard, or full
 KEEP_BACKUP=true
 SKIP_CONFIRM=false
 RESTART_AFTER=true
+REMOVE_IMAGES=false
+REMOVE_VOLUMES=false
+CLEAN_BUILD_CACHE=false
 
+# ═══════════════════════════════════════════════════════════════════════════════
+# Helper Functions
+# ═══════════════════════════════════════════════════════════════════════════════
+
+log_info() {
+    echo -e "${BLUE}ℹ️  $1${NC}"
+}
+
+log_success() {
+    echo -e "${GREEN}✅ $1${NC}"
+}
+
+log_warn() {
+    echo -e "${YELLOW}⚠️  $1${NC}"
+}
+
+log_error() {
+    echo -e "${RED}❌ $1${NC}"
+}
+
+log_step() {
+    echo -e "${CYAN}🔧 $1${NC}"
+}
+
+log_danger() {
+    echo -e "${MAGENTA}☠️  $1${NC}"
+}
+
+# ═══════════════════════════════════════════════════════════════════════════════
 # Help
+# ═══════════════════════════════════════════════════════════════════════════════
+
 show_help() {
     cat << EOF
 Minefy TCP - Environment Reset Script
 
 Usage: $0 [OPTIONS]
 
-Options:
-    --full              Full reset including images and volumes
-    --no-backup         Skip automatic backup before reset
+RESET MODES:
+    --soft              Soft reset (default) - Stop containers, keep all data
+    --hard              Hard reset - Stop containers, remove volumes, lose all data
+    --full              Full reset - Everything in --hard + remove images and cache
+
+OPTIONS:
+    --no-backup         Skip automatic backup before hard/full reset
     --force             Skip confirmation prompts
     --no-restart        Don't restart services after reset
     -h, --help          Show this help message
 
-Reset Levels:
-    Default             Stop containers, remove containers and networks
-    --full              + Remove volumes, images, and build cache
+DESCRIPTION:
+    ─────────────────────────────────────────────────────────────────────────
+    SOFT RESET (--soft):
+      • Stop all running containers
+      • Remove containers and networks
+      • ✅ KEEP all volumes (database data preserved)
+      • ✅ KEEP all images
+      • ✅ KEEP build cache
+      • Use when: You want to restart services with clean state
 
-Examples:
-    $0                          # Standard reset (containers only)
-    $0 --full                   # Complete reset (everything)
-    $0 --full --no-backup       # Full reset without backup
-    $0 --force                  # Skip confirmation
+    HARD RESET (--hard):
+      • Stop all running containers
+      • Remove containers and networks
+      • 🗑️  REMOVE all volumes (DATABASE DATA WILL BE LOST!)
+      • 🗑️  Remove database and redis data
+      • ✅ KEEP images and build cache
+      • Use when: You want a clean database state
 
-⚠️  WARNING: This will DELETE data! Use with caution.
+    FULL RESET (--full):
+      • Everything in HARD reset
+      • 🗑️  REMOVE all project images
+      • 🗑️  CLEAR build cache
+      • 🗑️  System prune (dangling images, networks)
+      • Use when: You want to completely start fresh
+    ─────────────────────────────────────────────────────────────────────────
+
+EXAMPLES:
+    $0                          # Soft reset (default)
+    $0 --soft                   # Same as above
+    $0 --hard                   # Hard reset with backup
+    $0 --hard --no-backup       # Hard reset without backup
+    $0 --full --force           # Full reset without confirmation
+    $0 --soft --no-restart      # Soft reset, don't restart services
+
+⚠️  WARNING: --hard and --full will DELETE DATA! Use with caution.
 
 EOF
 }
 
-# Header
+# ═══════════════════════════════════════════════════════════════════════════════
+# Parse Arguments
+# ═══════════════════════════════════════════════════════════════════════════════
+
+parse_arguments() {
+    while [[ $# -gt 0 ]]; do
+        case $1 in
+            --soft)
+                MODE="soft"
+                shift
+                ;;
+            --hard)
+                MODE="hard"
+                REMOVE_VOLUMES=true
+                shift
+                ;;
+            --full)
+                MODE="full"
+                REMOVE_VOLUMES=true
+                REMOVE_IMAGES=true
+                CLEAN_BUILD_CACHE=true
+                shift
+                ;;
+            --no-backup)
+                KEEP_BACKUP=false
+                shift
+                ;;
+            --force)
+                SKIP_CONFIRM=true
+                shift
+                ;;
+            --no-restart)
+                RESTART_AFTER=false
+                shift
+                ;;
+            -h|--help)
+                show_help
+                exit 0
+                ;;
+            *)
+                log_error "Unknown option: $1"
+                show_help
+                exit 1
+                ;;
+        esac
+    done
+}
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# Header & Confirmation
+# ═══════════════════════════════════════════════════════════════════════════════
+
 show_header() {
-    echo -e "${RED}═══════════════════════════════════════════════════════════${NC}"
-    echo -e "${RED}  ⚠️  ENVIRONMENT RESET${NC}"
-    echo -e "${RED}═══════════════════════════════════════════════════════════${NC}"
+    echo ""
+    case $MODE in
+        soft)
+            echo -e "${BLUE}═══════════════════════════════════════════════════════════${NC}"
+            echo -e "${BLUE}  🔄 SOFT RESET${NC}"
+            echo -e "${BLUE}═══════════════════════════════════════════════════════════${NC}"
+            ;;
+        hard)
+            echo -e "${YELLOW}═══════════════════════════════════════════════════════════${NC}"
+            echo -e "${YELLOW}  ⚠️  HARD RESET${NC}"
+            echo -e "${YELLOW}═══════════════════════════════════════════════════════════${NC}"
+            ;;
+        full)
+            echo -e "${MAGENTA}═══════════════════════════════════════════════════════════${NC}"
+            echo -e "${MAGENTA}  ☠️  FULL RESET${NC}"
+            echo -e "${MAGENTA}═══════════════════════════════════════════════════════════${NC}"
+            ;;
+    esac
     echo ""
 }
 
-# Parse arguments
-while [[ $# -gt 0 ]]; do
-    case $1 in
-        --full)
-            FULL_RESET=true
-            shift
-            ;;
-        --no-backup)
-            KEEP_BACKUP=false
-            shift
-            ;;
-        --force)
-            SKIP_CONFIRM=true
-            shift
-            ;;
-        --no-restart)
-            RESTART_AFTER=false
-            shift
-            ;;
-        -h|--help)
-            show_help
-            exit 0
-            ;;
-        *)
-            echo -e "${RED}Unknown option: $1${NC}"
-            show_help
-            exit 1
-            ;;
-    esac
-done
+show_summary() {
+    echo "This will reset your Docker environment:"
+    echo ""
+    
+    # Always applied
+    echo -e "  • ${BLUE}Stop all running containers${NC}"
+    echo -e "  • ${BLUE}Remove containers${NC}"
+    echo -e "  • ${BLUE}Remove networks${NC}"
+    
+    # Mode-specific actions
+    if [ "$REMOVE_VOLUMES" = true ]; then
+        echo -e "  • ${RED}🗑️  REMOVE all volumes (DATA WILL BE LOST!)${NC}"
+        echo -e "  • ${RED}🗑️  DELETE database data${NC}"
+    else
+        echo -e "  • ${GREEN}✅ KEEP volumes (data preserved)${NC}"
+    fi
+    
+    if [ "$REMOVE_IMAGES" = true ]; then
+        echo -e "  • ${RED}🗑️  REMOVE built images${NC}"
+    else
+        echo -e "  • ${GREEN}✅ KEEP images${NC}"
+    fi
+    
+    if [ "$CLEAN_BUILD_CACHE" = true ]; then
+        echo -e "  • ${RED}🗑️  CLEAR build cache${NC}"
+    else
+        echo -e "  • ${GREEN}✅ KEEP build cache${NC}"
+    fi
+    
+    if [ "$KEEP_BACKUP" = true ] && [ "$REMOVE_VOLUMES" = true ]; then
+        echo -e "  • ${BLUE}💾 Create backup before reset${NC}"
+    fi
+    
+    if [ "$RESTART_AFTER" = true ]; then
+        echo -e "  • ${BLUE}🚀 Restart services after reset${NC}"
+    else
+        echo -e "  • ${YELLOW}⏸️  Do NOT restart services${NC}"
+    fi
+    
+    echo ""
+    echo -e "${CYAN}Project:${NC} ${PROJECT_DIR}"
+    echo ""
+}
 
-# Confirmation
 confirm_reset() {
     if [ "$SKIP_CONFIRM" = true ]; then
         return 0
     fi
     
     show_header
+    show_summary
     
-    echo -e "${YELLOW}This will reset your Docker environment:${NC}"
-    echo ""
-    echo -e "  • Stop all running containers"
-    echo -e "  • Remove containers"
-    echo -e "  • Remove networks"
-    
-    if [ "$FULL_RESET" = true ]; then
-        echo -e "  • ${RED}REMOVE all volumes (DATA WILL BE LOST!)${NC}"
-        echo -e "  • ${RED}Remove built images${NC}"
-        echo -e "  • ${RED}Clear build cache${NC}"
-    else
-        echo -e "  • Keep volumes (data preserved)"
-    fi
-    
-    if [ "$KEEP_BACKUP" = true ] && [ "$FULL_RESET" = true ]; then
-        echo -e "  • Create backup before reset"
-    fi
-    
-    echo ""
-    echo -e "${BLUE}Project:${NC} ${PROJECT_DIR}"
-    echo ""
-    
-    if [ "$FULL_RESET" = true ]; then
-        read -p "Type 'RESET-EVERYTHING' to confirm: " confirm
-        if [ "$confirm" != "RESET-EVERYTHING" ]; then
-            echo -e "${YELLOW}Aborted.${NC}"
-            exit 0
-        fi
-    else
-        read -p "Are you sure? (y/N): " confirm
-        if [ "$confirm" != "y" ] && [ "$confirm" != "Y" ]; then
-            echo -e "${YELLOW}Aborted.${NC}"
-            exit 0
-        fi
-    fi
+    case $MODE in
+        soft)
+            read -p "Are you sure? (y/N): " confirm
+            if [ "$confirm" != "y" ] && [ "$confirm" != "Y" ]; then
+                log_warn "Aborted."
+                exit 0
+            fi
+            ;;
+        hard)
+            log_danger "⚠️  WARNING: This will DELETE ALL DATABASE DATA!"
+            echo ""
+            read -p "Type 'DELETE-DATA' to confirm: " confirm
+            if [ "$confirm" != "DELETE-DATA" ]; then
+                log_warn "Aborted."
+                exit 0
+            fi
+            ;;
+        full)
+            log_danger "⚠️  WARNING: This will DELETE EVERYTHING including images!"
+            echo ""
+            read -p "Type 'NUKE-EVERYTHING' to confirm: " confirm
+            if [ "$confirm" != "NUKE-EVERYTHING" ]; then
+                log_warn "Aborted."
+                exit 0
+            fi
+            ;;
+    esac
 }
 
-# Create backup
-backup_data() {
+# ═══════════════════════════════════════════════════════════════════════════════
+# Backup
+# ═══════════════════════════════════════════════════════════════════════════════
+
+create_backup() {
     if [ "$KEEP_BACKUP" = false ]; then
+        log_warn "Skipping backup (--no-backup specified)"
         return 0
     fi
     
-    if [ "$FULL_RESET" = false ]; then
+    if [ "$REMOVE_VOLUMES" = false ]; then
+        # No need for backup in soft mode
         return 0
     fi
     
-    echo -e "${BLUE}💾 Creating pre-reset backup...${NC}"
+    log_step "Creating pre-reset backup..."
     
     local backup_script="${SCRIPT_DIR}/scripts/db-backup.sh"
     if [ -f "$backup_script" ]; then
         bash "$backup_script" backup || {
-            echo -e "${YELLOW}⚠️  Backup failed, continuing with reset...${NC}"
+            log_warn "Backup failed!"
             read -p "Continue anyway? (y/N): " continue
             if [ "$continue" != "y" ] && [ "$continue" != "Y" ]; then
                 exit 0
             fi
         }
     else
-        echo -e "${YELLOW}⚠️  Backup script not found, skipping backup${NC}"
+        log_warn "Backup script not found at $backup_script"
+        log_info "To backup manually later, run: ./scripts/db-backup.sh backup"
+        echo ""
+        read -p "Continue without backup? (y/N): " continue
+        if [ "$continue" != "y" ] && [ "$continue" != "Y" ]; then
+            exit 0
+        fi
     fi
     echo ""
 }
 
-# Stop services
+# ═══════════════════════════════════════════════════════════════════════════════
+# Reset Operations
+# ═══════════════════════════════════════════════════════════════════════════════
+
 stop_services() {
-    echo -e "${BLUE}🛑 Stopping services...${NC}"
+    log_step "Stopping services..."
     cd "$PROJECT_DIR"
-    docker-compose down --remove-orphans 2>/dev/null || true
-    echo -e "${GREEN}✅ Services stopped${NC}"
+    
+    # Determine which docker compose command to use
+    if docker compose version &> /dev/null; then
+        DOCKER_COMPOSE="docker compose"
+    elif command -v docker-compose &> /dev/null; then
+        DOCKER_COMPOSE="docker-compose"
+    else
+        log_error "Docker Compose not found"
+        exit 1
+    fi
+    
+    $DOCKER_COMPOSE down --remove-orphans 2>/dev/null || true
+    log_success "Services stopped"
     echo ""
 }
 
-# Remove volumes
 remove_volumes() {
-    if [ "$FULL_RESET" = false ]; then
+    if [ "$REMOVE_VOLUMES" = false ]; then
+        log_info "Keeping volumes (soft mode)"
         return 0
     fi
     
-    echo -e "${BLUE}🗑️  Removing volumes...${NC}"
+    log_step "Removing volumes..."
     
-    # Remove named volumes
+    # Remove project-specific volumes
     docker volume rm minefy-tcp_pgdata 2>/dev/null || true
     docker volume rm minefy-tcp_redis-data 2>/dev/null || true
     docker volume rm minefy-tcp_nginx-cache 2>/dev/null || true
     
-    echo -e "${GREEN}✅ Volumes removed${NC}"
+    # Also try to remove any dangling volumes
+    docker volume prune -f > /dev/null 2>&1 || true
+    
+    log_success "Volumes removed"
     echo ""
 }
 
-# Remove images
 remove_images() {
-    if [ "$FULL_RESET" = false ]; then
+    if [ "$REMOVE_IMAGES" = false ]; then
         return 0
     fi
     
-    echo -e "${BLUE}🗑️  Removing project images...${NC}"
+    log_step "Removing project images..."
     
     # Get project images
     local images=$(docker images --filter "reference=minefy-*" --format "{{.Repository}}:{{.Tag}}" 2>/dev/null || true)
@@ -208,76 +369,108 @@ remove_images() {
     # Remove dangling images
     docker image prune -f > /dev/null 2>&1 || true
     
-    echo -e "${GREEN}✅ Images removed${NC}"
+    log_success "Images removed"
     echo ""
 }
 
-# Clean build cache
-clean_cache() {
-    if [ "$FULL_RESET" = false ]; then
+clean_build_cache() {
+    if [ "$CLEAN_BUILD_CACHE" = false ]; then
         return 0
     fi
     
-    echo -e "${BLUE}🧹 Cleaning build cache...${NC}"
+    log_step "Cleaning build cache..."
     docker builder prune -f > /dev/null 2>&1 || true
-    echo -e "${GREEN}✅ Build cache cleaned${NC}"
+    log_success "Build cache cleaned"
     echo ""
 }
 
-# System cleanup (optional)
 system_cleanup() {
-    if [ "$FULL_RESET" = false ]; then
+    if [ "$MODE" != "full" ]; then
         return 0
     fi
     
-    echo -e "${BLUE}🧹 System cleanup...${NC}"
+    log_step "Performing system cleanup..."
     docker system prune -f --volumes > /dev/null 2>&1 || true
-    echo -e "${GREEN}✅ System cleaned${NC}"
+    log_success "System cleaned"
     echo ""
 }
 
-# Restart services
 restart_services() {
     if [ "$RESTART_AFTER" = false ]; then
+        log_info "Skipping service restart (--no-restart specified)"
         return 0
     fi
     
-    echo -e "${BLUE}🚀 Restarting services...${NC}"
+    log_step "Restarting services..."
     cd "$PROJECT_DIR"
-    docker-compose up -d
+    $DOCKER_COMPOSE up -d
     echo ""
-    echo -e "${GREEN}✅ Services restarted${NC}"
+    log_success "Services restarted"
     echo ""
-    echo -e "Check status: ${YELLOW}docker-compose ps${NC}"
-    echo -e "View logs: ${YELLOW}docker-compose logs -f${NC}"
+    log_info "Check status: ${CYAN}docker-compose ps${NC}"
+    log_info "View logs:    ${CYAN}docker-compose logs -f${NC}"
 }
 
-# Show summary
-show_summary() {
-    echo -e "${GREEN}═══════════════════════════════════════════════════════════${NC}"
-    echo -e "${GREEN}  ✅ Environment reset complete!${NC}"
-    echo -e "${GREEN}═══════════════════════════════════════════════════════════${NC}"
+# ═══════════════════════════════════════════════════════════════════════════════
+# Summary
+# ═══════════════════════════════════════════════════════════════════════════════
+
+show_final_summary() {
     echo ""
-    
-    if [ "$FULL_RESET" = true ]; then
-        echo -e "${YELLOW}Remember to:${NC}"
-        echo -e "  ${BLUE}•${NC} Run setup: ${CYAN}./scripts/db-setup.sh${NC}"
-        echo -e "  ${BLUE}•${NC} Or restore from backup: ${CYAN}./scripts/db-backup.sh restore -f <file>${NC}"
-    fi
+    case $MODE in
+        soft)
+            echo -e "${GREEN}═══════════════════════════════════════════════════════════${NC}"
+            echo -e "${GREEN}  ✅ Soft reset complete!${NC}"
+            echo -e "${GREEN}═══════════════════════════════════════════════════════════${NC}"
+            echo ""
+            log_info "Your data is preserved. Services are restarting."
+            ;;
+        hard)
+            echo -e "${YELLOW}═══════════════════════════════════════════════════════════${NC}"
+            echo -e "${YELLOW}  ✅ Hard reset complete!${NC}"
+            echo -e "${YELLOW}═══════════════════════════════════════════════════════════${NC}"
+            echo ""
+            log_warn "All data has been deleted!"
+            echo ""
+            log_info "Next steps:"
+            echo -e "  ${BLUE}1.${NC} Run migrations: ${CYAN}./scripts/db-setup.sh${NC}"
+            if [ "$KEEP_BACKUP" = true ]; then
+                echo -e "  ${BLUE}2.${NC} Restore backup: ${CYAN}./scripts/db-backup.sh restore -f <file>${NC}"
+            fi
+            ;;
+        full)
+            echo -e "${MAGENTA}═══════════════════════════════════════════════════════════${NC}"
+            echo -e "${MAGENTA}  ✅ Full reset complete!${NC}"
+            echo -e "${MAGENTA}═══════════════════════════════════════════════════════════${NC}"
+            echo ""
+            log_warn "Everything has been reset to clean state!"
+            echo ""
+            log_info "Next steps:"
+            echo -e "  ${BLUE}1.${NC} Rebuild images: ${CYAN}docker-compose build${NC}"
+            echo -e "  ${BLUE}2.${NC} Run setup:      ${CYAN}./setup.sh${NC}"
+            if [ "$KEEP_BACKUP" = true ]; then
+                echo -e "  ${BLUE}3.${NC} Restore backup: ${CYAN}./scripts/db-backup.sh restore -f <file>${NC}"
+            fi
+            ;;
+    esac
     echo ""
 }
 
+# ═══════════════════════════════════════════════════════════════════════════════
 # Main
+# ═══════════════════════════════════════════════════════════════════════════════
+
 main() {
+    parse_arguments "$@"
     confirm_reset
-    backup_data
+    create_backup
     stop_services
     remove_volumes
     remove_images
-    clean_cache
+    clean_build_cache
     system_cleanup
     restart_services
-    show_summary
+    show_final_summary
 }
 
 main "$@"

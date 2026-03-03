@@ -1,4 +1,4 @@
-import { Injectable, Logger, OnModuleInit, OnModuleDestroy, Inject } from '@nestjs/common';
+import { Injectable, OnModuleInit, OnModuleDestroy, Inject } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -9,6 +9,8 @@ import {
   GeofenceStatus,
 } from '../../entities/geofence.entity';
 import { Vehicle } from '../../entities/vehicle.entity';
+// MNY-124: Structured logging for debugging
+import { StructuredLogger, PerformanceTracker, RequestContext } from '../../common/logger';
 
 /**
  * Payload for geofence entry/exit events
@@ -40,9 +42,18 @@ interface VehicleGeofenceState {
  *
  * Performance target: <50ms per telemetry point even with 20+ geofences
  */
+/**
+ * MNY-124: Service for real-time geofence entry/exit detection
+ * 
+ * Subscribes to telemetry via Redis pub/sub, queries PostGIS ST_Within
+ * to detect transitions, and publishes entry/exit events.
+ * 
+ * Performance target: <50ms per telemetry point even with 20+ geofences
+ */
 @Injectable()
 export class GeofenceDetectionService implements OnModuleInit, OnModuleDestroy {
-  private readonly logger = new Logger(GeofenceDetectionService.name);
+  // MNY-124: Use structured logger for traceable logs
+  private readonly logger = new StructuredLogger(GeofenceDetectionService.name);
   private redis!: Redis;
   private subscriber!: Redis;
   private isSubscribed = false;
@@ -55,6 +66,9 @@ export class GeofenceDetectionService implements OnModuleInit, OnModuleDestroy {
   private reconnectAttempts = 0;
   private readonly MAX_RECONNECT_ATTEMPTS = 5;
 
+  // Redis TTL for vehicle geofence state (configurable, default: 300s)
+  private readonly redisTtlSeconds: number;
+
   constructor(
     @InjectRepository(Geofence)
     private readonly geofenceRepo: Repository<Geofence>,
@@ -66,6 +80,8 @@ export class GeofenceDetectionService implements OnModuleInit, OnModuleDestroy {
   ) {
     this.redis = this.redisMain;
     this.subscriber = this.redisSubscriber;
+    // MNY-129: Configurable Redis TTL for geofence state caching
+    this.redisTtlSeconds = this.configService.get<number>('REDIS_TTL_SECONDS', 300);
   }
 
   private getRedisConfig() {
@@ -82,14 +98,19 @@ export class GeofenceDetectionService implements OnModuleInit, OnModuleDestroy {
   }
 
   async onModuleInit() {
-    this.logger.log('Initializing GeofenceDetectionService');
+    this.logger.log('Initializing GeofenceDetectionService', {
+      requestId: RequestContext.getRequestId(),
+      redisTtl: this.redisTtlSeconds,
+    });
     await this.refreshGeofenceCache();
     this.startCacheRefresh();
     await this.subscribeToTelemetry();
   }
 
   async onModuleDestroy() {
-    this.logger.log('Destroying GeofenceDetectionService');
+    this.logger.log('Destroying GeofenceDetectionService', {
+      requestId: RequestContext.getRequestId(),
+    });
     await this.unsubscribeFromTelemetry();
     this.stopCacheRefresh();
     await this.subscriber.quit();
@@ -104,12 +125,15 @@ export class GeofenceDetectionService implements OnModuleInit, OnModuleDestroy {
     }
 
     try {
-      await this.subscriber.subscribe('telemetry:location', async (err) => {
+      await this.subscriber.subscribe('telemetry:location', (err?: Error | null) => {
         if (err) {
-          this.logger.error('Failed to subscribe to telemetry channel', err);
+          this.logger.error('Failed to subscribe to telemetry channel', err.stack || '', {
+            requestId: RequestContext.getRequestId(),
+            error: err.message,
+          });
           return;
         }
-        this.logger.log('Subscribed to telemetry:location channel');
+        this.logger.log('Subscribed to telemetry:location channel', { requestId: RequestContext.getRequestId() });
       });
 
       this.subscriber.on('message', async (channel, message) => {
@@ -118,20 +142,21 @@ export class GeofenceDetectionService implements OnModuleInit, OnModuleDestroy {
         }
       });
 
-      this.subscriber.on('error', async (err) => {
-        this.logger.error(`Redis subscriber error: ${err.message}`);
+      this.subscriber.on('error', async (err: Error) => {
+        this.logger.error(`Redis subscriber error: ${err.message}`, err.stack || '', { requestId: RequestContext.getRequestId() });
         
         if (this.reconnectAttempts < this.MAX_RECONNECT_ATTEMPTS) {
           this.reconnectAttempts++;
           const delay = Math.min(1000 * Math.pow(2, this.reconnectAttempts), 30000);
           this.logger.warn(
             `Reconnecting in ${delay}ms (attempt ${this.reconnectAttempts}/${this.MAX_RECONNECT_ATTEMPTS})`,
+            { requestId: RequestContext.getRequestId(), reconnectAttempt: this.reconnectAttempts, delayMs: delay }
           );
           
           await new Promise(resolve => setTimeout(resolve, delay));
           await this.subscribeToTelemetry();
         } else {
-          this.logger.error('Max reconnection attempts reached. Manual intervention required.');
+          this.logger.error('Max reconnection attempts reached. Manual intervention required.', undefined, { requestId: RequestContext.getRequestId(), maxAttempts: this.MAX_RECONNECT_ATTEMPTS });
         }
       });
 
@@ -142,7 +167,10 @@ export class GeofenceDetectionService implements OnModuleInit, OnModuleDestroy {
 
       this.isSubscribed = true;
     } catch (error) {
-      this.logger.error('Error subscribing to telemetry', error);
+      this.logger.error('Error subscribing to telemetry', error instanceof Error ? error.stack : undefined, { 
+        requestId: RequestContext.getRequestId(),
+        error: error instanceof Error ? error.message : String(error),
+      });
       throw error;
     }
   }
@@ -160,7 +188,10 @@ export class GeofenceDetectionService implements OnModuleInit, OnModuleDestroy {
       this.isSubscribed = false;
       this.logger.log('Unsubscribed from telemetry:location channel');
     } catch (error) {
-      this.logger.error('Error unsubscribing from telemetry', error);
+      this.logger.error('Error unsubscribing from telemetry', error instanceof Error ? error.stack : undefined, {
+        requestId: RequestContext.getRequestId(),
+        error: error instanceof Error ? error.message : String(error),
+      });
     }
   }
 
@@ -181,7 +212,10 @@ export class GeofenceDetectionService implements OnModuleInit, OnModuleDestroy {
 
       this.logger.debug(`Refreshed geofence cache: ${geofences.length} active geofences`);
     } catch (error) {
-      this.logger.error('Error refreshing geofence cache', error);
+      this.logger.error('Error refreshing geofence cache', error instanceof Error ? error.stack : undefined, {
+        requestId: RequestContext.getRequestId(),
+        error: error instanceof Error ? error.message : String(error),
+      });
     }
   }
 
@@ -205,29 +239,33 @@ export class GeofenceDetectionService implements OnModuleInit, OnModuleDestroy {
 
   /**
    * Process incoming telemetry and detect geofence transitions
+   * MNY-124: Added performance tracking and structured logging
    */
   private async processTelemetry(message: string): Promise<void> {
-    const startTime = Date.now();
+    const tracker = new PerformanceTracker('processTelemetry');
+    const requestId = RequestContext.getRequestId();
 
     try {
       const telemetry = JSON.parse(message);
       const { vehicleId, deviceId, latitude, longitude, timestamp } = telemetry;
 
       if (!vehicleId || latitude === undefined || longitude === undefined) {
-        this.logger.warn({ 
-          context: 'GeofenceDetectionService', 
+        this.logger.warn('Invalid telemetry message received', { 
+          requestId,
           vehicleId, 
-          error: 'Invalid telemetry message' 
-        }, 'Invalid telemetry message received');
+          error: 'Invalid telemetry message',
+          receivedFields: Object.keys(telemetry),
+        });
         return;
       }
 
-      this.logger.debug({ 
-        context: 'GeofenceDetectionService', 
+      this.logger.debug(`Processing telemetry for vehicle ${vehicleId}`, { 
+        requestId,
         vehicleId, 
         deviceId, 
-        position: { latitude, longitude } 
-      }, `Processing telemetry for vehicle ${vehicleId}`);
+        position: { latitude, longitude },
+        timestamp,
+      });
 
       // Get current state from Redis
       const stateKey = `geofence:${vehicleId}:state`;
@@ -253,13 +291,14 @@ export class GeofenceDetectionService implements OnModuleInit, OnModuleDestroy {
 
       // Publish entry events
       for (const geofenceId of entryGeofences) {
-        this.logger.log({
-          context: 'GeofenceDetectionService',
+        this.logger.log(`Geofence entry detected: vehicle ${vehicleId} entered geofence ${geofenceId}`, {
+          requestId,
           vehicleId,
           geofenceId,
           eventType: 'entry',
-          position: { latitude, longitude }
-        }, `Geofence entry detected: vehicle ${vehicleId} entered geofence ${geofenceId}`);
+          position: { latitude, longitude },
+          timestamp: new Date().toISOString(),
+        });
         await this.publishGeofenceEvent('entry', geofenceId, vehicleId, deviceId, {
           latitude,
           longitude,
@@ -268,54 +307,79 @@ export class GeofenceDetectionService implements OnModuleInit, OnModuleDestroy {
 
       // Publish exit events
       for (const geofenceId of exitGeofences) {
-        this.logger.log({
-          context: 'GeofenceDetectionService',
+        this.logger.log(`Geofence exit detected: vehicle ${vehicleId} exited geofence ${geofenceId}`, {
+          requestId,
           vehicleId,
           geofenceId,
           eventType: 'exit',
-          position: { latitude, longitude }
-        }, `Geofence exit detected: vehicle ${vehicleId} exited geofence ${geofenceId}`);
+          position: { latitude, longitude },
+          timestamp: new Date().toISOString(),
+        });
         await this.publishGeofenceEvent('exit', geofenceId, vehicleId, deviceId, {
           latitude,
           longitude,
         });
       }
 
-      // Update state in Redis
+      // Update state in Redis with configurable TTL (MNY-129)
       const newState: VehicleGeofenceState = {
         geofenceIds: currentGeofenceIds,
         lastUpdated: Date.now(),
       };
-      await this.redis.setex(stateKey, 86400, JSON.stringify(newState));
+      await this.redis.setex(stateKey, this.redisTtlSeconds, JSON.stringify(newState));
 
-      const elapsed = Date.now() - startTime;
-      if (elapsed > 50) {
-        this.logger.warn({
-          context: 'GeofenceDetectionService',
-          vehicleId,
-          elapsedMs: elapsed,
-          geofenceCount: currentGeofenceIds.length,
-          entryCount: entryGeofences.length,
-          exitCount: exitGeofences.length,
-        }, `Slow geofence detection: ${elapsed}ms for vehicle ${vehicleId}`);
-      } else {
-        this.logger.debug({
-          context: 'GeofenceDetectionService',
-          vehicleId,
-          elapsedMs: elapsed,
-        }, `Processed telemetry in ${elapsed}ms`);
-      }
+      // MNY-124: Log performance metrics
+      tracker.log(GeofenceDetectionService.name, {
+        requestId,
+        vehicleId,
+        geofenceCount: currentGeofenceIds.length,
+        entryCount: entryGeofences.length,
+        exitCount: exitGeofences.length,
+        previousGeofenceCount: previousState.geofenceIds.length,
+        redisTtl: this.redisTtlSeconds,
+      });
     } catch (error) {
-      this.logger.error({
-        context: 'GeofenceDetectionService',
+      this.logger.error('Error processing telemetry', error instanceof Error ? error.stack : undefined, {
+        requestId,
         error: error instanceof Error ? error.message : String(error),
-      }, 'Error processing telemetry');
+      });
     }
   }
 
   /**
    * Query which geofences contain the given position using PostGIS ST_Within
    * Returns sorted array of geofence IDs for consistent caching
+   * 
+   * MNY-127: PostGIS Spatial Functions Documentation
+   * ──────────────────────────────────────────────────────────────────────────
+   * 
+   * ST_Within(geometry A, geometry B) → boolean
+   *   Returns TRUE if geometry A is completely inside geometry B.
+   *   Equivalent to: ST_Contains(geometry B, geometry A)
+   *   
+   *   Use ST_Within when checking if a POINT is inside a POLYGON/GEOFENCE.
+   *   Example: ST_Within(vehicle_point, geofence_polygon) → is vehicle inside?
+   * 
+   * ST_Contains(geometry A, geometry B) → boolean
+   *   Returns TRUE if geometry A completely contains geometry B.
+   *   Inverse of ST_Within.
+   *   
+   *   Use ST_Contains when checking if a POLYGON/GEOFENCE contains a POINT.
+   *   Example: ST_Contains(geofence_polygon, vehicle_point) → same result, reversed args
+   * 
+   * WHEN TO USE EACH:
+   * ─────────────────
+   * • Use ST_Within(point, polygon) when the subject is the point (vehicle position)
+   *   and you want to know "is this point inside any of these polygons?"
+   *   → This is our use case for geofence detection.
+   * 
+   * • Use ST_Contains(polygon, point) when the subject is the polygon (geofence)
+   *   and you want to know "does this polygon contain this point?"
+   *   → Logically equivalent, but argument order is reversed.
+   * 
+   * PERFORMANCE NOTE:
+   * Both functions use the same spatial index and have identical performance.
+   * The choice is primarily about semantic clarity and argument order preference.
    */
   private async queryGeofencesAtPosition(
     vehicleId: number,
@@ -329,10 +393,10 @@ export class GeofenceDetectionService implements OnModuleInit, OnModuleDestroy {
       });
 
       if (!vehicle) {
-        this.logger.warn({
-          context: 'GeofenceDetectionService',
+        this.logger.warn(`Vehicle ${vehicleId} not found`, {
+          requestId: RequestContext.getRequestId(),
           vehicleId,
-        }, `Vehicle ${vehicleId} not found`);
+        });
         return [];
       }
 
@@ -355,13 +419,13 @@ export class GeofenceDetectionService implements OnModuleInit, OnModuleDestroy {
 
       return result.map((row: { id: number }) => row.id);
     } catch (error) {
-      this.logger.error({
-        context: 'GeofenceDetectionService',
+      this.logger.error(`Error querying geofences at position (${latitude}, ${longitude})`, error instanceof Error ? error.stack : undefined, {
+        requestId: RequestContext.getRequestId(),
         vehicleId,
         latitude,
         longitude,
         error: error instanceof Error ? error.message : String(error),
-      }, `Error querying geofences at position (${latitude}, ${longitude})`);
+      });
       return [];
     }
   }
@@ -379,12 +443,12 @@ export class GeofenceDetectionService implements OnModuleInit, OnModuleDestroy {
     try {
       const geofence = this.geofencesCache.get(geofenceId);
       if (!geofence) {
-        this.logger.warn({
-          context: 'GeofenceDetectionService',
+        this.logger.warn(`Geofence ${geofenceId} not in cache`, {
+          requestId: RequestContext.getRequestId(),
           geofenceId,
           vehicleId,
           eventType,
-        }, `Geofence ${geofenceId} not in cache`);
+        });
         return;
       }
 
@@ -396,13 +460,13 @@ export class GeofenceDetectionService implements OnModuleInit, OnModuleDestroy {
       );
 
       if (!shouldTrigger) {
-        this.logger.debug({
-          context: 'GeofenceDetectionService',
+        this.logger.debug(`Skipping ${eventType} event for geofence ${geofenceId} (vehicle ${vehicleId} not matched by config)`, {
+          requestId: RequestContext.getRequestId(),
           geofenceId,
           vehicleId,
           eventType,
           reason: 'vehicle not matched by config',
-        }, `Skipping ${eventType} event for geofence ${geofenceId} (vehicle ${vehicleId} not matched by config)`);
+        });
         return;
       }
 
@@ -417,23 +481,23 @@ export class GeofenceDetectionService implements OnModuleInit, OnModuleDestroy {
       const channel = `geofence:${eventType}`;
       const published = await this.redis.publish(channel, JSON.stringify(payload));
 
-      this.logger.log({
-        context: 'GeofenceDetectionService',
+      this.logger.log(`Published ${eventType} event for geofence ${geofenceId}, vehicle ${vehicleId} (${published} subscribers)`, {
+        requestId: RequestContext.getRequestId(),
         geofenceId,
         vehicleId,
         deviceId,
         eventType,
         subscribers: published,
         channel,
-      }, `Published ${eventType} event for geofence ${geofenceId}, vehicle ${vehicleId} (${published} subscribers)`);
+      });
     } catch (error) {
-      this.logger.error({
-        context: 'GeofenceDetectionService',
+      this.logger.error(`Error publishing ${eventType} event`, error instanceof Error ? error.stack : undefined, {
+        requestId: RequestContext.getRequestId(),
         geofenceId,
         vehicleId,
         eventType,
         error: error instanceof Error ? error.message : String(error),
-      }, `Error publishing ${eventType} event`);
+      });
     }
   }
 
@@ -498,7 +562,10 @@ export class GeofenceDetectionService implements OnModuleInit, OnModuleDestroy {
         return currentTime >= startTime || currentTime <= endTime;
       }
     } catch (error) {
-      this.logger.warn('Error checking active hours', error);
+      this.logger.warn('Error checking active hours', { 
+        requestId: RequestContext.getRequestId(),
+        error: error instanceof Error ? error.message : String(error),
+      });
       return true;
     }
   }
@@ -516,7 +583,11 @@ export class GeofenceDetectionService implements OnModuleInit, OnModuleDestroy {
       const state: VehicleGeofenceState = JSON.parse(stateData);
       return state.geofenceIds;
     } catch (error) {
-      this.logger.error(`Error getting geofence state for vehicle ${vehicleId}`, error);
+      this.logger.error(`Error getting geofence state for vehicle ${vehicleId}`, error instanceof Error ? error.stack : undefined, {
+        requestId: RequestContext.getRequestId(),
+        vehicleId,
+        error: error instanceof Error ? error.message : String(error),
+      });
       return [];
     }
   }
@@ -532,7 +603,12 @@ export class GeofenceDetectionService implements OnModuleInit, OnModuleDestroy {
     } catch (error) {
       this.logger.error(
         `Error clearing geofence state for vehicle ${vehicleId}`,
-        error,
+        error instanceof Error ? error.stack : undefined,
+        {
+          requestId: RequestContext.getRequestId(),
+          vehicleId,
+          error: error instanceof Error ? error.message : String(error),
+        }
       );
     }
   }

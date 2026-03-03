@@ -108,7 +108,10 @@ export class MapResolver {
       qb.andWhere('op.tenant_id = :tenantId', { tenantId: caller.tenantId });
     }
 
-    // Bounding box filter using PostGIS
+    // Bounding box filter using PostGIS (MNY-127)
+    // ST_Within(geometry, envelope) checks if a geometry is completely inside a bounding box
+    // ST_MakeEnvelope creates a rectangular polygon from min/max coordinates (SRID 4326 = WGS84)
+    // This filters vehicles to only those within the map's visible viewport
     if (filter?.boundingBox) {
       const { minLat, minLng, maxLat, maxLng } = filter.boundingBox;
       qb.andWhere(
