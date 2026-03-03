@@ -20,12 +20,6 @@ branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
 
-# --- Enum definitions for column references ---
-def _make_enum(name: str, values: list[str]) -> sa.Enum:
-    """Create SQLAlchemy Enum with given values."""
-    return sa.Enum(*values, name=name)
-
-
 def _create_enum_if_not_exists(name: str, values: list[str]) -> None:
     """Create PostgreSQL enum type if it doesn't exist."""
     values_str = ", ".join(f"'{v}'" for v in values)
@@ -56,22 +50,22 @@ def upgrade() -> None:
     _create_enum_if_not_exists("vehiclescope", ["all", "specific"])
     _create_enum_if_not_exists("alerteventstatus", ["new", "seen", "acknowledged", "resolved"])
 
-    # --- Enum references for columns ---
-    tenantstatus = _make_enum("tenantstatus", ["active", "suspended", "cancelled"])
-    contractstatus = _make_enum("contractstatus", ["active", "expired", "cancelled"])
-    operationtype = _make_enum("operationtype", ["mining", "factory", "distribution", "other"])
-    operationstatus = _make_enum("operationstatus", ["active", "inactive"])
-    userrole = _make_enum("userrole", ["super_admin", "owner", "admin", "operator", "viewer"])
-    userstatus = _make_enum("userstatus", ["active", "inactive", "invited"])
-    vehicletype = _make_enum("vehicletype", ["truck", "car", "motorcycle", "machine", "other"])
-    vehiclestatus = _make_enum("vehiclestatus", ["active", "maintenance", "inactive"])
-    deviceregistrationstatus = _make_enum("deviceregistrationstatus", ["pending", "active", "suspended", "decommissioned"])
-    geofencetype = _make_enum("geofencetype", ["polygon", "circle"])
-    geofencetrigger = _make_enum("geofencetrigger", ["enter", "exit", "both"])
-    entitystatus = _make_enum("entitystatus", ["active", "inactive"])
-    alerttype = _make_enum("alerttype", ["speed", "geofence", "offline", "battery", "fuel_drop", "coolant"])
-    vehiclescope = _make_enum("vehiclescope", ["all", "specific"])
-    alerteventstatus = _make_enum("alerteventstatus", ["new", "seen", "acknowledged", "resolved"])
+    # --- Enum references for columns (create_type=False since we create them manually above) ---
+    tenantstatus = sa.Enum("active", "suspended", "cancelled", name="tenantstatus", create_type=False)
+    contractstatus = sa.Enum("active", "expired", "cancelled", name="contractstatus", create_type=False)
+    operationtype = sa.Enum("mining", "factory", "distribution", "other", name="operationtype", create_type=False)
+    operationstatus = sa.Enum("active", "inactive", name="operationstatus", create_type=False)
+    userrole = sa.Enum("super_admin", "owner", "admin", "operator", "viewer", name="userrole", create_type=False)
+    userstatus = sa.Enum("active", "inactive", "invited", name="userstatus", create_type=False)
+    vehicletype = sa.Enum("truck", "car", "motorcycle", "machine", "other", name="vehicletype", create_type=False)
+    vehiclestatus = sa.Enum("active", "maintenance", "inactive", name="vehiclestatus", create_type=False)
+    deviceregistrationstatus = sa.Enum("pending", "active", "suspended", "decommissioned", name="deviceregistrationstatus", create_type=False)
+    geofencetype = sa.Enum("polygon", "circle", name="geofencetype", create_type=False)
+    geofencetrigger = sa.Enum("enter", "exit", "both", name="geofencetrigger", create_type=False)
+    entitystatus = sa.Enum("active", "inactive", name="entitystatus", create_type=False)
+    alerttype = sa.Enum("speed", "geofence", "offline", "battery", "fuel_drop", "coolant", name="alerttype", create_type=False)
+    vehiclescope = sa.Enum("all", "specific", name="vehiclescope", create_type=False)
+    alerteventstatus = sa.Enum("new", "seen", "acknowledged", "resolved", name="alerteventstatus", create_type=False)
 
     # --- New tables ---
 
