@@ -26,8 +26,8 @@ export class VehiclesService {
     if (!op) throw new NotFoundException('Operation not found');
 
     if (!TenantContext.isSuperAdmin()) {
-      const tenantId = TenantContext.getTenantId();
-      if (tenantId == null || op.tenantId !== tenantId) throw new ForbiddenException('Not allowed');
+      const userTenantId = TenantContext.getTenantId();
+      if (userTenantId == null || op.tenantId !== userTenantId) throw new ForbiddenException('Not allowed');
     }
 
     // Validar placa única por tenant
@@ -46,8 +46,8 @@ export class VehiclesService {
       if (!device) throw new NotFoundException('Device not found');
       // Ensure device tenant matches (if tenanted)
       if (!TenantContext.isSuperAdmin()) {
-        const tenantId = TenantContext.getTenantId();
-        if (device.tenantId !== null && device.tenantId !== tenantId) {
+        const userTenantId = TenantContext.getTenantId();
+        if (device.tenantId !== null && device.tenantId !== userTenantId) {
           throw new ForbiddenException('Device belongs to another tenant');
         }
       }
@@ -87,8 +87,8 @@ export class VehiclesService {
     qb.leftJoinAndSelect('v.currentDevice', 'device');
 
     if (!TenantContext.isSuperAdmin()) {
-      const tenantId = TenantContext.getTenantId();
-      if (tenantId != null) qb.andWhere('op.tenant_id = :tid', { tid: tenantId });
+      const userTenantId = TenantContext.getTenantId();
+      if (userTenantId != null) qb.andWhere('op.tenant_id = :tid', { tid: userTenantId });
     }
 
     const page = query?.page ?? 1;
@@ -103,8 +103,8 @@ export class VehiclesService {
     if (!v) throw new NotFoundException('Vehicle not found');
 
     if (!TenantContext.isSuperAdmin()) {
-      const tenantId = TenantContext.getTenantId();
-      if (tenantId == null || v.operation?.tenantId !== tenantId) throw new ForbiddenException('Not allowed');
+      const userTenantId = TenantContext.getTenantId();
+      if (userTenantId == null || v.operation?.tenantId !== userTenantId) throw new ForbiddenException('Not allowed');
     }
 
     return v;
@@ -118,16 +118,16 @@ export class VehiclesService {
     if (!op) throw new NotFoundException('Operation not found');
 
     if (!TenantContext.isSuperAdmin()) {
-      const tenantId = TenantContext.getTenantId();
-      if (tenantId == null || op.tenantId !== tenantId) throw new ForbiddenException('Not allowed');
+      const userTenantId = TenantContext.getTenantId();
+      if (userTenantId == null || op.tenantId !== userTenantId) throw new ForbiddenException('Not allowed');
     }
 
     if (dto.currentDeviceId) {
       const device = await this.deviceRepo.findOne({ where: { id: dto.currentDeviceId } });
       if (!device) throw new NotFoundException('Device not found');
       if (!TenantContext.isSuperAdmin()) {
-        const tenantId = TenantContext.getTenantId();
-        if (device.tenantId !== null && device.tenantId !== tenantId) {
+        const userTenantId = TenantContext.getTenantId();
+        if (device.tenantId !== null && device.tenantId !== userTenantId) {
           throw new ForbiddenException('Device belongs to another tenant');
         }
       }
@@ -142,8 +142,8 @@ export class VehiclesService {
     if (!v) throw new NotFoundException('Vehicle not found');
 
     if (!TenantContext.isSuperAdmin()) {
-      const tenantId = TenantContext.getTenantId();
-      if (tenantId == null || v.operation?.tenantId !== tenantId) throw new ForbiddenException('Not allowed');
+      const userTenantId = TenantContext.getTenantId();
+      if (userTenantId == null || v.operation?.tenantId !== userTenantId) throw new ForbiddenException('Not allowed');
     }
 
     await this.vehicleRepo.remove(v);
@@ -167,12 +167,12 @@ export class VehiclesService {
     }
 
     // Validar tenant
-    const tenantId = TenantContext.isSuperAdmin() ? null : TenantContext.getTenantId();
-    if (tenantId != null) {
-      if (vehicle.operation?.tenantId !== tenantId) {
+    const contextTenantId = TenantContext.isSuperAdmin() ? null : TenantContext.getTenantId();
+    if (contextTenantId != null) {
+      if (vehicle.operation?.tenantId !== contextTenantId) {
         throw new ForbiddenException('Vehicle belongs to another tenant');
       }
-      if (device.tenantId !== null && device.tenantId !== tenantId) {
+      if (device.tenantId !== null && device.tenantId !== contextTenantId) {
         throw new ForbiddenException('Device belongs to another tenant');
       }
     }
@@ -225,8 +225,8 @@ export class VehiclesService {
 
     // Tenant check
     if (!TenantContext.isSuperAdmin()) {
-      const tenantId = TenantContext.getTenantId();
-      if (tenantId == null || vehicle.operation?.tenantId !== tenantId) {
+      const userTenantId = TenantContext.getTenantId();
+      if (userTenantId == null || vehicle.operation?.tenantId !== userTenantId) {
         throw new ForbiddenException('Not allowed');
       }
     }
