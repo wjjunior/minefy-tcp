@@ -45,12 +45,6 @@ export class AdminUserType {
 
   @Field()
   updatedAt!: Date;
-
-  @Field(() => AdminTenantType, { nullable: true })
-  tenant?: AdminTenantType;
-
-  @Field(() => [AdminOperationType], { nullable: true })
-  operations?: AdminOperationType[];
 }
 
 @ObjectType('AdminTenant')
@@ -81,12 +75,6 @@ export class AdminTenantType {
 
   @Field()
   updatedAt!: Date;
-
-  @Field(() => [AdminUserType], { nullable: true })
-  users?: AdminUserType[];
-
-  @Field(() => [AdminOperationType], { nullable: true })
-  operations?: AdminOperationType[];
 }
 
 @ObjectType('AdminOperation')
@@ -117,15 +105,6 @@ export class AdminOperationType {
 
   @Field()
   updatedAt!: Date;
-
-  @Field(() => AdminTenantType, { nullable: true })
-  tenant?: AdminTenantType;
-
-  @Field(() => [AdminVehicleType], { nullable: true })
-  vehicles?: AdminVehicleType[];
-
-  @Field(() => [AdminUserType], { nullable: true })
-  users?: AdminUserType[];
 }
 
 @ObjectType('AdminVehicle')
@@ -165,12 +144,6 @@ export class AdminVehicleType {
 
   @Field()
   updatedAt!: Date;
-
-  @Field(() => AdminOperationType, { nullable: true })
-  operation?: AdminOperationType;
-
-  @Field(() => AdminDeviceType, { nullable: true })
-  currentDevice?: AdminDeviceType;
 }
 
 @ObjectType('AdminDevice')
@@ -207,12 +180,6 @@ export class AdminDeviceType {
 
   @Field()
   updatedAt!: Date;
-
-  @Field(() => AdminTenantType, { nullable: true })
-  tenant?: AdminTenantType;
-
-  @Field(() => AdminVehicleType, { nullable: true })
-  vehicle?: AdminVehicleType;
 }
 
 // Pagination types
