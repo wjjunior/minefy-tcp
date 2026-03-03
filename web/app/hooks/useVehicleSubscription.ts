@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useSubscription, gql } from '@apollo/client';
+import { useSubscription } from '@apollo/client/react';
+import { gql } from '@apollo/client';
 import { VehiclePosition, VehicleTelemetry } from '../types/vehicle';
 
 const VEHICLE_TELEMETRY_SUBSCRIPTION = gql`
