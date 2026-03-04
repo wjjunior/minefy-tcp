@@ -12,10 +12,10 @@ const RadioGroup = ({ value, onValueChange, children, className }: RadioGroupPro
   return (
     <div className={cn('grid gap-2', className)}>
       {React.Children.map(children, (child) => {
-        if (!React.isValidElement(child)) return child;
-        return React.cloneElement(child as React.ReactElement, {
+        if (!React.isValidElement<RadioGroupItemProps>(child)) return child;
+        return React.cloneElement(child, {
           checked: child.props.value === value,
-          onCheckedChange: () => onValueChange?.(child.props.value),
+          onCheckedChange: () => onValueChange?.(child.props.value as string),
         });
       })}
     </div>
