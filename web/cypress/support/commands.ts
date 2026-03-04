@@ -34,7 +34,12 @@ declare global {
        * Login as Admin
        */
       loginAsAdmin(): Chainable<void>
-      
+
+      /**
+       * Login as Viewer
+       */
+      loginAsViewer(): Chainable<void>
+
       /**
        * Mock GraphQL API responses
        */
@@ -188,6 +193,17 @@ Cypress.Commands.add('loginAsAdmin', () => {
     cy.visit('/admin/login')
     cy.get('input[name="email"]').type('admin@mineracao-xyz.com')
     cy.get('input[name="password"]').type('admin123')
+    cy.get('button[type="submit"]').click()
+    cy.url().should('include', '/admin')
+  })
+})
+
+// Login as Viewer
+Cypress.Commands.add('loginAsViewer', () => {
+  cy.session('viewer', () => {
+    cy.visit('/admin/login')
+    cy.get('input[name="email"]').type('viewer@construtora-abc.com')
+    cy.get('input[name="password"]').type('viewer123')
     cy.get('button[type="submit"]').click()
     cy.url().should('include', '/admin')
   })
