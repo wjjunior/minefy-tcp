@@ -88,6 +88,15 @@ export const mockUsers = [
     tenant: { id: 2, name: 'Construtora ABC' },
     lastLogin: '2024-02-15T11:00:00Z',
   },
+  {
+    id: 6,
+    name: 'Test Viewer',
+    email: 'viewer@construtora-abc.com',
+    role: 'viewer',
+    status: 'active',
+    tenant: { id: 2, name: 'Construtora ABC' },
+    lastLogin: '2024-03-03T10:00:00Z',
+  },
 ];
 
 /**
