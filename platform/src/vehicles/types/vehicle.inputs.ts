@@ -84,6 +84,96 @@ export class ListVehiclesInput {
 }
 
 /**
+ * Input para criar um vehicle
+ */
+@InputType()
+export class CreateVehicleInput {
+  @Field(() => ID)
+  operationId!: number;
+
+  @Field()
+  @IsString()
+  plate!: string;
+
+  @Field({ nullable: true })
+  @IsString()
+  @IsOptional()
+  model?: string;
+
+  @Field({ nullable: true })
+  @IsOptional()
+  year?: number;
+
+  @Field(() => VehicleType, { nullable: true })
+  @IsEnum(VehicleType)
+  @IsOptional()
+  type?: VehicleType;
+
+  @Field({ nullable: true })
+  @IsString()
+  @IsOptional()
+  color?: string;
+
+  @Field({ nullable: true })
+  @IsString()
+  @IsOptional()
+  chassis?: string;
+
+  @Field(() => ID, { nullable: true })
+  @IsOptional()
+  currentDeviceId?: number;
+
+  @Field(() => VehicleStatus, { nullable: true })
+  @IsEnum(VehicleStatus)
+  @IsOptional()
+  status?: VehicleStatus;
+}
+
+/**
+ * Input para atualizar um vehicle
+ */
+@InputType()
+export class UpdateVehicleInput {
+  @Field({ nullable: true })
+  @IsString()
+  @IsOptional()
+  plate?: string;
+
+  @Field({ nullable: true })
+  @IsString()
+  @IsOptional()
+  model?: string;
+
+  @Field({ nullable: true })
+  @IsOptional()
+  year?: number;
+
+  @Field(() => VehicleType, { nullable: true })
+  @IsEnum(VehicleType)
+  @IsOptional()
+  type?: VehicleType;
+
+  @Field({ nullable: true })
+  @IsString()
+  @IsOptional()
+  color?: string;
+
+  @Field({ nullable: true })
+  @IsString()
+  @IsOptional()
+  chassis?: string;
+
+  @Field(() => ID, { nullable: true })
+  @IsOptional()
+  currentDeviceId?: number;
+
+  @Field(() => VehicleStatus, { nullable: true })
+  @IsEnum(VehicleStatus)
+  @IsOptional()
+  status?: VehicleStatus;
+}
+
+/**
  * Input para atribuir um device a um vehicle
  */
 @InputType()

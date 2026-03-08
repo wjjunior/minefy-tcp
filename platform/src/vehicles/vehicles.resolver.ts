@@ -11,7 +11,7 @@ import { UseGuards, BadRequestException, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Vehicle, VehicleConnection } from './types/vehicle.types';
-import { ListVehiclesInput, AssignDeviceToVehicleInput } from './types/vehicle.inputs';
+import { ListVehiclesInput, AssignDeviceToVehicleInput, CreateVehicleInput, UpdateVehicleInput } from './types/vehicle.inputs';
 import { Vehicle as VehicleEntity, VehicleStatus, VehicleType } from '../entities/vehicle.entity';
 import { Operation as OperationEntity } from '../entities/operation.entity';
 import { Device as DeviceEntity } from '../entities/device.entity';
@@ -168,7 +168,7 @@ export class VehiclesResolver {
   @Mutation(() => Vehicle, { name: 'createVehicle' })
   @Roles(UserRole.OWNER, UserRole.ADMIN)
   async createVehicle(
-    @Args('input') input: { operationId: number; plate: string; model?: string; year?: number; type?: VehicleType; color?: string; chassis?: string; currentDeviceId?: number; status?: VehicleStatus },
+    @Args('input') input: CreateVehicleInput,
     @CurrentUser() caller?: CallerInfo,
   ): Promise<Vehicle> {
     if (caller && caller.role !== UserRole.SUPER_ADMIN) {
@@ -197,7 +197,7 @@ export class VehiclesResolver {
   @Roles(UserRole.OWNER, UserRole.ADMIN)
   async updateVehicle(
     @Args('id', { type: () => ID }) id: number,
-    @Args('input') input: { plate?: string; model?: string; year?: number; type?: VehicleType; color?: string; chassis?: string; currentDeviceId?: number; status?: VehicleStatus },
+    @Args('input') input: UpdateVehicleInput,
     @CurrentUser() caller?: CallerInfo,
   ): Promise<Vehicle> {
     const qb = this.buildBaseQuery(caller);
