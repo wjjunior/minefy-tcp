@@ -11,16 +11,16 @@ export class CreateEmailTemplateInput {
   @Field(() => Int)
   operationId!: number;
 
-  @Field()
+  @Field(() => String)
   name!: string;
 
-  @Field()
+  @Field(() => String)
   subject!: string;
 
-  @Field()
+  @Field(() => String)
   htmlContent!: string;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   textContent?: string;
 
   @Field(() => EmailTemplateStatus, { nullable: true })
@@ -29,16 +29,16 @@ export class CreateEmailTemplateInput {
 
 @InputType()
 export class UpdateEmailTemplateInput {
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   name?: string;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   subject?: string;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   htmlContent?: string;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   textContent?: string;
 
   @Field(() => EmailTemplateStatus, { nullable: true })

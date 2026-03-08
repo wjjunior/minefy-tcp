@@ -11,7 +11,7 @@ export class CreateWebhookInput {
   @Field(() => Int)
   operationId!: number;
 
-  @Field()
+  @Field(() => String)
   url!: string;
 
   @Field(() => [String], { nullable: true })
@@ -26,7 +26,7 @@ export class CreateWebhookInput {
 
 @InputType()
 export class UpdateWebhookInput {
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   url?: string;
 
   @Field(() => [String], { nullable: true })

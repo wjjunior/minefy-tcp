@@ -1,4 +1,4 @@
-import { InputType, Field, ID } from '@nestjs/graphql';
+import { InputType, Field, ID, Int } from '@nestjs/graphql';
 import {
   IsString,
   IsOptional,
@@ -91,16 +91,16 @@ export class CreateVehicleInput {
   @Field(() => ID)
   operationId!: number;
 
-  @Field()
+  @Field(() => String)
   @IsString()
   plate!: string;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   @IsString()
   @IsOptional()
   model?: string;
 
-  @Field({ nullable: true })
+  @Field(() => Int, { nullable: true })
   @IsOptional()
   year?: number;
 
@@ -109,12 +109,12 @@ export class CreateVehicleInput {
   @IsOptional()
   type?: VehicleType;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   @IsString()
   @IsOptional()
   color?: string;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   @IsString()
   @IsOptional()
   chassis?: string;
@@ -134,17 +134,17 @@ export class CreateVehicleInput {
  */
 @InputType()
 export class UpdateVehicleInput {
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   @IsString()
   @IsOptional()
   plate?: string;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   @IsString()
   @IsOptional()
   model?: string;
 
-  @Field({ nullable: true })
+  @Field(() => Int, { nullable: true })
   @IsOptional()
   year?: number;
 
@@ -153,12 +153,12 @@ export class UpdateVehicleInput {
   @IsOptional()
   type?: VehicleType;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   @IsString()
   @IsOptional()
   color?: string;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   @IsString()
   @IsOptional()
   chassis?: string;

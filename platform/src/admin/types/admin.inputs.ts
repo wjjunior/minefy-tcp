@@ -28,19 +28,19 @@ export class AdminUserFilterInput {
   @Field(() => ID, { nullable: true })
   tenantId?: number;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   search?: string;
 }
 
 @InputType('AdminCreateUserInput')
 export class AdminCreateUserInput {
-  @Field()
+  @Field(() => String)
   name!: string;
 
-  @Field()
+  @Field(() => String)
   email!: string;
 
-  @Field()
+  @Field(() => String)
   password!: string;
 
   @Field(() => AdminUserRole)
@@ -49,19 +49,19 @@ export class AdminCreateUserInput {
   @Field(() => ID, { nullable: true })
   tenantId?: number;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   phone?: string;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   avatar?: string;
 }
 
 @InputType('AdminUpdateUserInput')
 export class AdminUpdateUserInput {
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   name?: string;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   email?: string;
 
   @Field(() => AdminUserRole, { nullable: true })
@@ -73,19 +73,19 @@ export class AdminUpdateUserInput {
   @Field(() => ID, { nullable: true })
   tenantId?: number;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   phone?: string;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   avatar?: string;
 }
 
 @InputType('AdminResetPasswordInput')
 export class AdminResetPasswordInput {
-  @Field()
+  @Field(() => String)
   newPassword!: string;
 
-  @Field({ nullable: true })
+  @Field(() => Boolean, { nullable: true })
   sendEmail?: boolean;
 }
 
@@ -94,46 +94,46 @@ export class AdminTenantFilterInput {
   @Field(() => AdminTenantStatus, { nullable: true })
   status?: AdminTenantStatus;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   search?: string;
 }
 
 @InputType('AdminCreateTenantInput')
 export class AdminCreateTenantInput {
-  @Field()
+  @Field(() => String)
   name!: string;
 
-  @Field()
+  @Field(() => String)
   cnpj!: string;
 
-  @Field()
+  @Field(() => String)
   email!: string;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   phone?: string;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   logo?: string;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   settings?: string;
 }
 
 @InputType('AdminUpdateTenantInput')
 export class AdminUpdateTenantInput {
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   name?: string;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   email?: string;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   phone?: string;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   logo?: string;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   settings?: string;
 
   @Field(() => AdminTenantStatus, { nullable: true })
@@ -148,7 +148,7 @@ export class AdminOperationFilterInput {
   @Field(() => ID, { nullable: true })
   tenantId?: number;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   search?: string;
 }
 
@@ -157,55 +157,55 @@ export class AdminCreateOperationInput {
   @Field(() => ID)
   tenantId!: number;
 
-  @Field()
+  @Field(() => String)
   name!: string;
 
-  @Field()
+  @Field(() => String)
   type!: string;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   address?: string;
 
-  @Field()
+  @Field(() => String)
   timezone!: string;
 
   @Field(() => AdminOperationStatus, { nullable: true })
   status?: AdminOperationStatus;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   centerPoint?: string;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   area?: string;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   settings?: string;
 }
 
 @InputType('AdminUpdateOperationInput')
 export class AdminUpdateOperationInput {
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   name?: string;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   type?: string;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   address?: string;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   timezone?: string;
 
   @Field(() => AdminOperationStatus, { nullable: true })
   status?: AdminOperationStatus;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   centerPoint?: string;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   area?: string;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   settings?: string;
 }
 
@@ -229,16 +229,16 @@ export class AdminVehicleFilterInput {
   @Field(() => ID, { nullable: true })
   tenantId?: number;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   search?: string;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   plate?: string;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   model?: string;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   type?: string;
 }
 
@@ -247,22 +247,22 @@ export class AdminCreateVehicleInput {
   @Field(() => ID)
   operationId!: number;
 
-  @Field()
+  @Field(() => String)
   plate!: string;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   model?: string;
 
   @Field(() => Int, { nullable: true })
   year?: number;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   type?: string;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   color?: string;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   chassis?: string;
 
   @Field(() => AdminVehicleStatus, { nullable: true })
@@ -271,22 +271,22 @@ export class AdminCreateVehicleInput {
 
 @InputType('AdminUpdateVehicleInput')
 export class AdminUpdateVehicleInput {
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   plate?: string;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   model?: string;
 
   @Field(() => Int, { nullable: true })
   year?: number;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   type?: string;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   color?: string;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   chassis?: string;
 
   @Field(() => AdminVehicleStatus, { nullable: true })
@@ -322,19 +322,19 @@ export class AdminDeviceFilterInput {
   @Field(() => ID, { nullable: true })
   tenantId?: number;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   search?: string;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   imei?: string;
 
-  @Field({ nullable: true })
+  @Field(() => Boolean, { nullable: true })
   isActive?: boolean;
 }
 
 @InputType('AdminCreateDeviceInput')
 export class AdminCreateDeviceInput {
-  @Field()
+  @Field(() => String)
   imei!: string;
 
   @Field(() => ID, { nullable: true })
@@ -361,7 +361,7 @@ export class AdminUpdateDeviceInput {
   @Field(() => AdminDeviceStatus, { nullable: true })
   registrationStatus?: AdminDeviceStatus;
 
-  @Field({ nullable: true })
+  @Field(() => Boolean, { nullable: true })
   isActive?: boolean;
 }
 

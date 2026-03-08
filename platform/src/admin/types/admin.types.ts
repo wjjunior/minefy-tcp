@@ -1,4 +1,4 @@
-import { Field, ID, ObjectType, registerEnumType } from '@nestjs/graphql';
+import { Field, ID, Int, ObjectType, registerEnumType } from '@nestjs/graphql';
 import { AdminUserStatus, AdminUserRole } from './admin.enums';
 
 registerEnumType(AdminUserRole, {
@@ -19,10 +19,10 @@ export class AdminUserType {
   @Field(() => ID, { nullable: true })
   tenantId!: number | null;
 
-  @Field()
+  @Field(() => String)
   name!: string;
 
-  @Field()
+  @Field(() => String)
   email!: string;
 
   @Field(() => AdminUserRole)
@@ -31,19 +31,19 @@ export class AdminUserType {
   @Field(() => AdminUserStatus)
   status!: AdminUserStatus;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   phone!: string | null;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   avatar!: string | null;
 
-  @Field({ nullable: true })
+  @Field(() => Date, { nullable: true })
   lastLogin!: Date | null;
 
-  @Field()
+  @Field(() => Date)
   createdAt!: Date;
 
-  @Field()
+  @Field(() => Date)
   updatedAt!: Date;
 }
 
@@ -52,28 +52,28 @@ export class AdminTenantType {
   @Field(() => ID)
   id!: number;
 
-  @Field()
+  @Field(() => String)
   name!: string;
 
-  @Field()
+  @Field(() => String)
   cnpj!: string;
 
-  @Field()
+  @Field(() => String)
   email!: string;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   phone!: string | null;
 
-  @Field()
+  @Field(() => String)
   status!: string;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   logo!: string | null;
 
-  @Field()
+  @Field(() => Date)
   createdAt!: Date;
 
-  @Field()
+  @Field(() => Date)
   updatedAt!: Date;
 }
 
@@ -85,25 +85,25 @@ export class AdminOperationType {
   @Field(() => ID)
   tenantId!: number;
 
-  @Field()
+  @Field(() => String)
   name!: string;
 
-  @Field()
+  @Field(() => String)
   type!: string;
 
-  @Field()
+  @Field(() => String)
   status!: string;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   address!: string | null;
 
-  @Field()
+  @Field(() => String)
   timezone!: string;
 
-  @Field()
+  @Field(() => Date)
   createdAt!: Date;
 
-  @Field()
+  @Field(() => Date)
   updatedAt!: Date;
 }
 
@@ -115,34 +115,34 @@ export class AdminVehicleType {
   @Field(() => ID)
   operationId!: number;
 
-  @Field()
+  @Field(() => String)
   plate!: string;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   model!: string | null;
 
-  @Field({ nullable: true })
+  @Field(() => Int, { nullable: true })
   year!: number | null;
 
-  @Field()
+  @Field(() => String)
   type!: string;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   color!: string | null;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   chassis!: string | null;
 
-  @Field()
+  @Field(() => String)
   status!: string;
 
   @Field(() => ID, { nullable: true })
   currentDeviceId!: number | null;
 
-  @Field()
+  @Field(() => Date)
   createdAt!: Date;
 
-  @Field()
+  @Field(() => Date)
   updatedAt!: Date;
 }
 
@@ -151,53 +151,53 @@ export class AdminDeviceType {
   @Field(() => ID)
   id!: number;
 
-  @Field()
+  @Field(() => String)
   imei!: string;
 
   @Field(() => ID, { nullable: true })
   tenantId!: number | null;
 
-  @Field({ nullable: true })
+  @Field(() => Int, { nullable: true })
   hwVersion!: number | null;
 
-  @Field({ nullable: true })
+  @Field(() => Int, { nullable: true })
   fwVersion!: number | null;
 
-  @Field()
+  @Field(() => String)
   registrationStatus!: string;
 
-  @Field()
+  @Field(() => Boolean)
   isActive!: boolean;
 
-  @Field({ nullable: true })
+  @Field(() => Date, { nullable: true })
   firstSeen!: Date | null;
 
-  @Field({ nullable: true })
+  @Field(() => Date, { nullable: true })
   lastSeen!: Date | null;
 
-  @Field()
+  @Field(() => Date)
   createdAt!: Date;
 
-  @Field()
+  @Field(() => Date)
   updatedAt!: Date;
 }
 
 // Pagination types
 @ObjectType('PageInfo')
 export class PageInfoType {
-  @Field()
+  @Field(() => Boolean)
   hasNextPage!: boolean;
 
-  @Field()
+  @Field(() => Boolean)
   hasPreviousPage!: boolean;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   startCursor!: string | null;
 
-  @Field({ nullable: true })
+  @Field(() => String, { nullable: true })
   endCursor!: string | null;
 
-  @Field()
+  @Field(() => Int)
   totalCount!: number;
 }
 
@@ -206,7 +206,7 @@ export class AdminUserEdgeType {
   @Field(() => AdminUserType)
   node!: AdminUserType;
 
-  @Field()
+  @Field(() => String)
   cursor!: string;
 }
 
@@ -224,7 +224,7 @@ export class AdminVehicleEdgeType {
   @Field(() => AdminVehicleType)
   node!: AdminVehicleType;
 
-  @Field()
+  @Field(() => String)
   cursor!: string;
 }
 
@@ -242,7 +242,7 @@ export class AdminDeviceEdgeType {
   @Field(() => AdminDeviceType)
   node!: AdminDeviceType;
 
-  @Field()
+  @Field(() => String)
   cursor!: string;
 }
 
@@ -260,7 +260,7 @@ export class AdminOperationEdgeType {
   @Field(() => AdminOperationType)
   node!: AdminOperationType;
 
-  @Field()
+  @Field(() => String)
   cursor!: string;
 }
 
@@ -276,13 +276,13 @@ export class AdminOperationConnectionType {
 // Bulk operation result
 @ObjectType('BulkOperationResult')
 export class BulkOperationResultType {
-  @Field()
+  @Field(() => Boolean)
   success!: boolean;
 
-  @Field()
+  @Field(() => Int)
   processedCount!: number;
 
-  @Field()
+  @Field(() => Int)
   successCount!: number;
 
   @Field(() => [String])
