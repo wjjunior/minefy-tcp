@@ -3,7 +3,7 @@
 # deploy.sh — Build, migrate, and (re)start the application
 #
 # Usage:  bash scripts/deploy.sh
-# Run from the project root (/opt/minefy-tcp)
+# Run from the project root (/root/projects/minefy-tcp)
 # ─────────────────────────────────────────────────────────────
 set -euo pipefail
 

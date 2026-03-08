@@ -147,7 +147,7 @@ jobs:
           
           ssh $USER@$HOST << EOF
             set -e
-            cd /opt/minefy-tcp
+            cd /root/projects/minefy-tcp
             
             # Pull latest changes
             git fetch origin
@@ -213,7 +213,7 @@ jobs:
           USER: ${{ secrets.PRODUCTION_USER }}
         run: |
           echo "💾 Creating pre-deployment backup..."
-          ssh $USER@$HOST "cd /opt/minefy-tcp && ./scripts/db-backup.sh backup" || true
+          ssh $USER@$HOST "cd /root/projects/minefy-tcp && ./scripts/db-backup.sh backup" || true
       
       - name: Deploy to Production
         env:
@@ -225,7 +225,7 @@ jobs:
           
           ssh $USER@$HOST << EOF
             set -e
-            cd /opt/minefy-tcp
+            cd /root/projects/minefy-tcp
             
             # Create deployment marker
             echo "$VERSION - $(date)" > .deployment
@@ -294,7 +294,7 @@ jobs:
           USER: ${{ secrets.PRODUCTION_USER }}
         run: |
           echo "❌ Deployment failed! Initiating rollback..."
-          ssh $USER@$HOST "cd /opt/minefy-tcp && docker-compose down && docker-compose up -d" || true
+          ssh $USER@$HOST "cd /root/projects/minefy-tcp && docker-compose down && docker-compose up -d" || true
           
           # Send notification (customize as needed)
           echo "Deployment failed for version $VERSION" | \

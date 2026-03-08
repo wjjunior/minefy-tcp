@@ -265,7 +265,7 @@ git commit -m "feat(web): add /api/health endpoint for Docker healthcheck"
 # deploy.sh - Full-stack deploy: Ingestor + Platform + Web
 #
 # Usage:  bash scripts/deploy.sh
-# Run from the project root (/opt/minefy-tcp)
+# Run from the project root (/root/projects/minefy-tcp)
 # ═══════════════════════════════════════════════════════════════
 set -euo pipefail
 
@@ -553,7 +553,7 @@ After all changes are committed, display:
    ssh deploy@187.77.54.150
 
 2. Navigate to project:
-   cd /opt/minefy-tcp
+   cd /root/projects/minefy-tcp
 
 3. Pull latest changes:
    git pull
