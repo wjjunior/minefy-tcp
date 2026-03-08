@@ -195,17 +195,17 @@ run_platform_migrations() {
     docker-compose build platform
     
     # Run migrations - using TypeORM CLI
-    docker-compose run --rm platform npx typeorm migration:run -d dist/data-source.js 2>/dev/null || \
+    docker-compose run --rm platform npx typeorm migration:run -d dist/datasource.js 2>/dev/null || \
     docker-compose run --rm platform node -e "
-        const { DataSource } = require('typeorm');
-        const { config } = require('./dist/config/database.config');
-        const AppDataSource = new DataSource(config);
-        AppDataSource.initialize().then(async (ds) => {
-            await ds.runMigrations();
+        const ds = require('./dist/datasource.js');
+        const dataSource = ds.AppDataSource;
+        (async () => {
+            if (!dataSource.isInitialized) await dataSource.initialize();
+            await dataSource.runMigrations();
             console.log('Migrations completed');
-            await ds.destroy();
+            await dataSource.destroy();
             process.exit(0);
-        }).catch(err => {
+        })().catch(err => {
             console.error('Migration error:', err);
             process.exit(1);
         });

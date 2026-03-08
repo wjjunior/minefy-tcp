@@ -33,6 +33,6 @@ export const AppDataSource = new DataSource({
     AlertEvent,
     ConnectionLog,
   ],
-  migrations: ['platform/src/migrations/*.ts'],
+  migrations: [__dirname + '/src/migrations/*.{ts,js}'],
   migrationsTableName: 'migrations',
 });

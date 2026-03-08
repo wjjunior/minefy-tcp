@@ -133,14 +133,13 @@ info "Ingestor migrations applied successfully"
 # ==============================================================================
 step "9/10 - Running platform migrations (TypeORM)"
 
-if docker compose run --rm platform npx typeorm migration:run -d dist/data-source.js; then
+if docker compose run --rm platform npx typeorm migration:run -d dist/datasource.js; then
     info "Platform migrations applied successfully"
 else
-    warn "Standard TypeORM migration command failed, trying fallback..."
+    warn "TypeORM CLI migration failed, trying programmatic fallback..."
     if docker compose run --rm platform node -e "
-        const { DataSource } = require('typeorm');
-        const ds = require('./dist/data-source.js');
-        const dataSource = ds.default || ds.AppDataSource || ds;
+        const ds = require('./dist/datasource.js');
+        const dataSource = ds.AppDataSource;
         (async () => {
             if (!dataSource.isInitialized) await dataSource.initialize();
             await dataSource.runMigrations();
