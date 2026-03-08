@@ -7,6 +7,7 @@ COPY package*.json ./
 RUN npm ci --only=production=false --legacy-peer-deps
 
 COPY tsconfig*.json ./
+COPY datasource.ts ./
 COPY src/ ./src/
 
 RUN npm run build
