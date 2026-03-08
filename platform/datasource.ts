@@ -10,6 +10,11 @@ import { Contract } from './src/entities/contract.entity';
 import { Telemetry } from './src/entities/telemetry.entity';
 import { Geofence } from './src/entities/geofence.entity';
 import { ConnectionLog } from './src/entities/connection-log.entity';
+import { Webhook } from './src/entities/webhook.entity';
+import { WebhookDelivery } from './src/entities/webhook-delivery.entity';
+import { EmailTemplate } from './src/entities/email-template.entity';
+import { PasswordResetToken } from './src/entities/password-reset-token.entity';
+import { InviteToken } from './src/entities/invite-token.entity';
 
 export const AppDataSource = new DataSource({
   type: 'postgres',
@@ -32,6 +37,11 @@ export const AppDataSource = new DataSource({
     AlertRule,
     AlertEvent,
     ConnectionLog,
+    Webhook,
+    WebhookDelivery,
+    EmailTemplate,
+    PasswordResetToken,
+    InviteToken,
   ],
   migrations: [__dirname + '/src/migrations/*.{ts,js}'],
   migrationsTableName: 'migrations',
