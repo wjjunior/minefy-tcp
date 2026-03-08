@@ -25,8 +25,10 @@ import {
   LogoutInput,
 } from './types/auth.inputs';
 import { User as UserEntity } from '../entities/user.entity';
-import { Tenant } from '../entities/tenant.entity';
-import { Operation } from '../entities/operation.entity';
+import { Tenant as TenantEntity } from '../entities/tenant.entity';
+import { Operation as OperationEntity } from '../entities/operation.entity';
+import { Tenant as TenantGQL } from '../tenants/types/tenant.types';
+import { Operation as OperationGQL } from '../operations/types/operation.types';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { JwtPayload } from './jwt.strategy';
@@ -54,10 +56,10 @@ export class AuthResolver {
     private readonly jwtService: JwtService,
     @InjectRepository(UserEntity)
     private readonly userRepo: Repository<UserEntity>,
-    @InjectRepository(Tenant)
-    private readonly tenantRepo: Repository<Tenant>,
-    @InjectRepository(Operation)
-    private readonly operationRepo: Repository<Operation>,
+    @InjectRepository(TenantEntity)
+    private readonly tenantRepo: Repository<TenantEntity>,
+    @InjectRepository(OperationEntity)
+    private readonly operationRepo: Repository<OperationEntity>,
   ) {}
 
   /**
@@ -173,8 +175,8 @@ export class AuthResolver {
   /**
    * Field Resolver: tenant do usuário
    */
-  @ResolveField(() => Tenant, { nullable: true })
-  async tenant(@Parent() user: UserEntity): Promise<Tenant | null> {
+  @ResolveField(() => TenantGQL, { nullable: true })
+  async tenant(@Parent() user: UserEntity): Promise<TenantEntity | null> {
     if (!user.tenantId) return null;
     return this.tenantRepo.findOne({ where: { id: user.tenantId } });
   }
@@ -182,8 +184,8 @@ export class AuthResolver {
   /**
    * Field Resolver: operations do usuário
    */
-  @ResolveField(() => [Operation])
-  async operations(@Parent() user: UserEntity): Promise<Operation[]> {
+  @ResolveField(() => [OperationGQL])
+  async operations(@Parent() user: UserEntity): Promise<OperationEntity[]> {
     // Carregar relações já foram carregadas na query principal? Vamos garantir.
     if (user.operations && Array.isArray(user.operations)) {
       return user.operations;

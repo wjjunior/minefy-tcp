@@ -1,8 +1,5 @@
 import { ObjectType, Field, ID, registerEnumType } from '@nestjs/graphql';
 import { OperationType, OperationStatus } from '../../entities/operation.entity';
-import { Vehicle } from '../../entities/vehicle.entity';
-import { Geofence } from '../../entities/geofence.entity';
-import { AlertRule } from '../../entities/alert-rule.entity';
 
 // Register enums for GraphQL
 registerEnumType(OperationType, {
@@ -103,15 +100,6 @@ export class Operation {
   @Field(() => Date, { nullable: true })
   deletedAt?: Date | null;
 
-  // Field resolvers
-  @Field(() => [Vehicle], { nullable: true })
-  vehicles?: Vehicle[];
-
-  @Field(() => [Geofence], { nullable: true })
-  geofences?: Geofence[];
-
-  @Field(() => [AlertRule], { nullable: true })
-  alertRules?: AlertRule[];
 }
 
 /**

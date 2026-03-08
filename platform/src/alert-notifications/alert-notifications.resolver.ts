@@ -12,12 +12,14 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { Webhook, WebhookStatus } from '../entities/webhook.entity';
-import { WebhookDelivery, WebhookDeliveryStatus } from '../entities/webhook-delivery.entity';
+import { WebhookDelivery } from '../entities/webhook-delivery.entity';
 import { EmailTemplate, EmailTemplateStatus } from '../entities/email-template.entity';
+import { WebhookGQL, WebhookDeliveryGQL } from './types/webhook.types';
+import { EmailTemplateGQL } from './types/email-template.types';
 import { CreateWebhookInput, UpdateWebhookInput } from './types/webhook.inputs';
 import { CreateEmailTemplateInput, UpdateEmailTemplateInput } from './types/email-template.inputs';
 
-@Resolver('Webhook')
+@Resolver(() => WebhookGQL)
 @UseGuards(JwtAuthGuard)
 export class WebhooksResolver {
   constructor(
@@ -27,7 +29,7 @@ export class WebhooksResolver {
     private readonly deliveryRepo: Repository<WebhookDelivery>,
   ) {}
 
-  @Query(() => [Webhook])
+  @Query(() => [WebhookGQL])
   async webhooks(
     @Args('operationId', { type: () => Int }) operationId: number,
   ): Promise<Webhook[]> {
@@ -37,14 +39,14 @@ export class WebhooksResolver {
     });
   }
 
-  @Query(() => Webhook)
+  @Query(() => WebhookGQL)
   async webhook(
     @Args('id', { type: () => Int }) id: number,
   ): Promise<Webhook> {
     return this.webhookRepo.findOneOrFail({ where: { id } });
   }
 
-  @Mutation(() => Webhook)
+  @Mutation(() => WebhookGQL)
   async createWebhook(
     @Args('input') input: CreateWebhookInput,
   ): Promise<Webhook> {
@@ -60,7 +62,7 @@ export class WebhooksResolver {
     return this.webhookRepo.save(webhook);
   }
 
-  @Mutation(() => Webhook)
+  @Mutation(() => WebhookGQL)
   async updateWebhook(
     @Args('id', { type: () => Int }) id: number,
     @Args('input') input: UpdateWebhookInput,
@@ -77,7 +79,7 @@ export class WebhooksResolver {
     return result.affected ? result.affected > 0 : false;
   }
 
-  @Mutation(() => Webhook)
+  @Mutation(() => WebhookGQL)
   async regenerateWebhookSecret(
     @Args('id', { type: () => Int }) id: number,
   ): Promise<Webhook> {
@@ -85,7 +87,7 @@ export class WebhooksResolver {
     return this.webhookRepo.findOneOrFail({ where: { id } });
   }
 
-  @Query(() => [WebhookDelivery])
+  @Query(() => [WebhookDeliveryGQL])
   async webhookDeliveries(
     @Args('webhookId', { type: () => Int }) webhookId: number,
     @Args('limit', { type: () => Int, nullable: true }) limit?: number,
@@ -97,8 +99,8 @@ export class WebhooksResolver {
     });
   }
 
-  @ResolveField('recentDeliveries')
-  async getRecentDeliveries(
+  @ResolveField(() => [WebhookDeliveryGQL])
+  async recentDeliveries(
     @Parent() webhook: Webhook,
     @Args('limit', { type: () => Int, nullable: true }) limit?: number,
   ): Promise<WebhookDelivery[]> {
@@ -119,7 +121,7 @@ export class WebhooksResolver {
   }
 }
 
-@Resolver('EmailTemplate')
+@Resolver(() => EmailTemplateGQL)
 @UseGuards(JwtAuthGuard)
 export class EmailTemplatesResolver {
   constructor(
@@ -127,7 +129,7 @@ export class EmailTemplatesResolver {
     private readonly templateRepo: Repository<EmailTemplate>,
   ) {}
 
-  @Query(() => [EmailTemplate])
+  @Query(() => [EmailTemplateGQL])
   async emailTemplates(
     @Args('operationId', { type: () => Int }) operationId: number,
   ): Promise<EmailTemplate[]> {
@@ -137,14 +139,14 @@ export class EmailTemplatesResolver {
     });
   }
 
-  @Query(() => EmailTemplate)
+  @Query(() => EmailTemplateGQL)
   async emailTemplate(
     @Args('id', { type: () => Int }) id: number,
   ): Promise<EmailTemplate> {
     return this.templateRepo.findOneOrFail({ where: { id } });
   }
 
-  @Mutation(() => EmailTemplate)
+  @Mutation(() => EmailTemplateGQL)
   async createEmailTemplate(
     @Args('input') input: CreateEmailTemplateInput,
   ): Promise<EmailTemplate> {
@@ -160,7 +162,7 @@ export class EmailTemplatesResolver {
     return this.templateRepo.save(template);
   }
 
-  @Mutation(() => EmailTemplate)
+  @Mutation(() => EmailTemplateGQL)
   async updateEmailTemplate(
     @Args('id', { type: () => Int }) id: number,
     @Args('input') input: UpdateEmailTemplateInput,

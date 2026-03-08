@@ -15,6 +15,8 @@ import { ListVehiclesInput, AssignDeviceToVehicleInput, CreateVehicleInput, Upda
 import { Vehicle as VehicleEntity, VehicleStatus, VehicleType } from '../entities/vehicle.entity';
 import { Operation as OperationEntity } from '../entities/operation.entity';
 import { Device as DeviceEntity } from '../entities/device.entity';
+import { Operation as OperationGQL } from '../operations/types/operation.types';
+import { Device as DeviceGQL } from '../devices/types/device.types';
 import { Roles } from '../common/rbac/roles.decorator';
 import { UserRole } from '../entities/user.entity';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
@@ -265,7 +267,7 @@ export class VehiclesResolver {
   /**
    * Field Resolver: operation do veículo
    */
-  @ResolveField(() => OperationEntity, { nullable: true })
+  @ResolveField(() => OperationGQL, { nullable: true })
   async operation(@Parent() vehicle: VehicleEntity): Promise<OperationEntity | null> {
     if (!vehicle.operationId) return null;
     if (vehicle.operation) return vehicle.operation;
@@ -275,7 +277,7 @@ export class VehiclesResolver {
   /**
    * Field Resolver: currentDevice do veículo
    */
-  @ResolveField(() => DeviceEntity, { nullable: true })
+  @ResolveField(() => DeviceGQL, { nullable: true })
   async currentDevice(@Parent() vehicle: VehicleEntity): Promise<DeviceEntity | null> {
     if (!vehicle.currentDeviceId) return null;
     if (vehicle.currentDevice) return vehicle.currentDevice;
