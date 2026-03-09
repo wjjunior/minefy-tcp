@@ -22,7 +22,8 @@ import { AdminLayout } from '../../components/AdminLayout';
 import { PermissionGuard } from '../../components/PermissionGuard';
 import { GET_DEVICE, GET_VEHICLES } from '../../graphql/queries';
 import { ACTIVATE_DEVICE, DEACTIVATE_DEVICE, ADMIN_ASSIGN_DEVICE_TO_VEHICLE } from '../../graphql/mutations';
-import { Permission } from '../../types/rbac';
+import { Permission, UserRole } from '../../types/rbac';
+import { useAuth } from '../../context/AuthContext';
 import type { Vehicle } from '../../types';
 
 const statusConfig: Record<string, { label: string; color: string; icon: typeof CheckCircle }> = {
@@ -39,6 +40,33 @@ function formatDate(dateStr?: string | null): string {
   return new Date(dateStr).toLocaleString('pt-BR');
 }
 
+interface TelemetryData {
+  id: string;
+  recordedAt: string;
+  receivedAt?: string;
+  latitude?: number;
+  longitude?: number;
+  satellites?: number;
+  gpsValid?: boolean;
+  speed?: number;
+  direction?: number;
+  elevation?: number;
+  hdop?: number;
+  fuelLevel?: number;
+  coolantTemp?: number;
+  engineRpm?: number;
+  fuelUsed?: number;
+  mileage?: number;
+  ecoAccel?: number;
+  ecoBrake?: number;
+  ecoCornering?: number;
+  geofenceId?: number;
+  cycleStartAt?: string;
+  queueTimeSecs?: number;
+  loadingTimeSecs?: number;
+  cycleEndAt?: string;
+}
+
 interface DeviceData {
   device: {
     id: number;
@@ -50,7 +78,7 @@ interface DeviceData {
     tenantId?: number;
     tenant?: { id: number; name: string };
     vehicle?: { id: number; plate: string; model?: string };
-    latestTelemetry?: { id: string; recordedAt: string; latitude?: number; longitude?: number; speed?: number };
+    latestTelemetry?: TelemetryData;
     firstSeen?: string;
     lastSeen?: string;
     createdAt: string;
@@ -62,8 +90,11 @@ export default function DeviceDetailPage() {
   const params = useParams();
   const deviceId = params.id as string;
 
+  const { user } = useAuth();
+  const isSuperAdmin = user?.role === UserRole.SUPER_ADMIN;
   const [assignModalOpen, setAssignModalOpen] = useState(false);
   const [selectedVehicleId, setSelectedVehicleId] = useState<string>('');
+  const [telemetryExpanded, setTelemetryExpanded] = useState(false);
 
   const { data, loading, error, refetch } = useQuery<DeviceData>(GET_DEVICE, {
     variables: { id: deviceId },
@@ -300,6 +331,28 @@ export default function DeviceDetailPage() {
             <p className="text-gray-500 text-sm">Nenhum veiculo vinculado.</p>
           )}
         </div>
+
+        {/* Raw Telemetry Debug — Super Admin only */}
+        {isSuperAdmin && device.latestTelemetry && (
+          <div className="bg-gray-900 rounded-xl border border-gray-700 p-6">
+            <button
+              onClick={() => setTelemetryExpanded(!telemetryExpanded)}
+              className="flex items-center justify-between w-full text-left"
+            >
+              <h2 className="text-lg font-semibold text-green-400 font-mono">
+                Ultimo Registro de Telemetria (Debug)
+              </h2>
+              <span className="text-gray-400 text-sm">
+                {telemetryExpanded ? '▼ Recolher' : '▶ Expandir'}
+              </span>
+            </button>
+            {telemetryExpanded && (
+              <pre className="mt-4 text-sm text-green-300 font-mono overflow-x-auto whitespace-pre-wrap break-words">
+                {JSON.stringify(device.latestTelemetry, null, 2)}
+              </pre>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Assign Vehicle Modal */}

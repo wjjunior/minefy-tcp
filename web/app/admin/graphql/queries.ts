@@ -412,9 +412,28 @@ export const GET_DEVICE = gql`
       latestTelemetry {
         id
         recordedAt
+        receivedAt
         latitude
         longitude
+        satellites
+        gpsValid
         speed
+        direction
+        elevation
+        hdop
+        fuelLevel
+        coolantTemp
+        engineRpm
+        fuelUsed
+        mileage
+        ecoAccel
+        ecoBrake
+        ecoCornering
+        geofenceId
+        cycleStartAt
+        queueTimeSecs
+        loadingTimeSecs
+        cycleEndAt
       }
       firstSeen
       lastSeen
