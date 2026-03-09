@@ -82,8 +82,21 @@ class TcpServer:
                 for packet in packets:
                     try:
                         result = parse_packet(packet)
-                        for record in result.records:
+                        logger.info(
+                            f"[{client_address}] Parsed packet: "
+                            f"{len(packet)} bytes, type={result.packet_type.name}, "
+                            f"records={len(result.records)}"
+                        )
+                        for idx, record in enumerate(result.records):
                             imei = record.get("imei")
+                            has_gps = record.get("latitude") is not None
+                            has_speed = record.get("speed") is not None
+                            record_keys = list(record.keys())
+                            logger.info(
+                                f"[{client_address}] Record {idx}: "
+                                f"imei={imei}, has_gps={has_gps}, has_speed={has_speed}, "
+                                f"keys={record_keys}"
+                            )
                             if imei:
                                 # Publish device:connected on first IMEI seen
                                 if connection_imei is None:

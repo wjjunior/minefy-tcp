@@ -996,6 +996,7 @@ type Mutation {
   adminDeactivateUser(id: ID!): AdminUser!
   adminDeleteOperation(id: ID!): Boolean!
   adminDeleteVehicle(id: ID!): Boolean!
+  adminImpersonateUser(id: ID!): AuthPayload!
   adminInviteUser(input: AdminCreateUserInput!): AdminUser!
   adminResetPassword(id: ID!, input: AdminResetPasswordInput!): AdminUser!
   adminTransferVehicle(input: AdminTransferVehicleInput!): AdminVehicle!
