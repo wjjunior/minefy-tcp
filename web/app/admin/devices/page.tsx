@@ -158,7 +158,7 @@ export default function DevicesListPage() {
   };
 
   // Count stats
-  const pendingCount = devices.filter(d => d.registrationStatus === 'pending').length;
+  const pendingCount = devices.filter(d => d.registrationStatus?.toLowerCase() === 'pending').length;
   const onlineCount = devices.filter(d => isDeviceOnline(d.lastSeen)).length;
 
   return (
@@ -391,7 +391,7 @@ export default function DevicesListPage() {
                                   </button>
                                 </PermissionGuard>
 
-                                {device.registrationStatus === 'active' && (
+                                {device.registrationStatus?.toLowerCase() === 'active' && (
                                   <PermissionGuard permission={Permission.DEVICE_SUSPEND}>
                                     <button
                                       onClick={() => handleDeactivate(device)}

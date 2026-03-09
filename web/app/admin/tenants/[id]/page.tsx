@@ -166,7 +166,8 @@ export default function TenantDetailsPage() {
     );
   }
 
-  const status = statusConfig[tenant.status as keyof typeof statusConfig] || statusConfig.active;
+  const tenantStatus = tenant.status?.toLowerCase() as keyof typeof statusConfig;
+  const status = statusConfig[tenantStatus] || statusConfig.active;
   const StatusIcon = status.icon;
 
   return (
@@ -225,7 +226,7 @@ export default function TenantDetailsPage() {
                       onClick={() => setMenuOpen(false)}
                     />
                     <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 z-20 py-1">
-                      {tenant.status === 'active' && (
+                      {tenant.status?.toLowerCase() === 'active' && (
                         <button
                           onClick={handleSuspend}
                           className="w-full flex items-center gap-2 px-4 py-2 text-sm text-yellow-600 hover:bg-yellow-50"
@@ -235,7 +236,7 @@ export default function TenantDetailsPage() {
                         </button>
                       )}
 
-                      {tenant.status !== 'cancelled' && (
+                      {tenant.status?.toLowerCase() !== 'cancelled' && (
                         <button
                           onClick={handleCancel}
                           className="w-full flex items-center gap-2 px-4 py-2 text-sm text-orange-600 hover:bg-orange-50"
@@ -309,8 +310,8 @@ export default function TenantDetailsPage() {
                     <p className="text-sm text-gray-500">{user.email}</p>
                   </div>
                   <span className={`px-2 py-1 rounded text-xs font-medium ${
-                    user.status === 'active' ? 'bg-green-100 text-green-700' :
-                    user.status === 'inactive' ? 'bg-gray-100 text-gray-700' :
+                    user.status?.toLowerCase() === 'active' ? 'bg-green-100 text-green-700' :
+                    user.status?.toLowerCase() === 'inactive' ? 'bg-gray-100 text-gray-700' :
                     'bg-blue-100 text-blue-700'
                   }`}>
                     {user.role}
@@ -353,7 +354,7 @@ export default function TenantDetailsPage() {
                     <p className="text-sm text-gray-500">{operation.type}</p>
                   </div>
                   <span className={`px-2 py-1 rounded text-xs font-medium ${
-                    operation.status === 'active' ? 'bg-green-100 text-green-700' :
+                    operation.status?.toLowerCase() === 'active' ? 'bg-green-100 text-green-700' :
                     'bg-gray-100 text-gray-700'
                   }`}>
                     {operation.status}
@@ -386,8 +387,8 @@ export default function TenantDetailsPage() {
                   <div className="flex items-center justify-between mb-1">
                     <span className="font-medium text-gray-900">Contrato #{contract.id}</span>
                     <span className={`px-2 py-1 rounded text-xs font-medium ${
-                      contract.status === 'active' ? 'bg-green-100 text-green-700' :
-                      contract.status === 'expired' ? 'bg-red-100 text-red-700' :
+                      contract.status?.toLowerCase() === 'active' ? 'bg-green-100 text-green-700' :
+                      contract.status?.toLowerCase() === 'expired' ? 'bg-red-100 text-red-700' :
                       'bg-yellow-100 text-yellow-700'
                     }`}>
                       {contract.status}

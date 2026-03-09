@@ -220,7 +220,8 @@ export default function TenantsListPage() {
                   </thead>
                   <tbody className="divide-y divide-gray-200">
                     {tenants.map((tenant) => {
-                      const status = statusConfig[tenant.status as keyof typeof statusConfig] || statusConfig.active;
+                      const tenantStatus = tenant.status?.toLowerCase() as keyof typeof statusConfig;
+                      const status = statusConfig[tenantStatus] || statusConfig.active;
                       const StatusIcon = status.icon;
 
                       return (
@@ -266,7 +267,8 @@ export default function TenantsListPage() {
               {/* Mobile Cards */}
               <div className="lg:hidden divide-y divide-gray-200">
                 {tenants.map((tenant) => {
-                  const status = statusConfig[tenant.status as keyof typeof statusConfig] || statusConfig.active;
+                  const tenantStatus = tenant.status?.toLowerCase() as keyof typeof statusConfig;
+                  const status = statusConfig[tenantStatus] || statusConfig.active;
                   const StatusIcon = status.icon;
 
                   return (
@@ -334,7 +336,7 @@ export default function TenantsListPage() {
               </button>
             </PermissionGuard>
 
-            {menuTenant.status === 'active' && (
+            {menuTenant.status?.toLowerCase() === 'active' && (
               <button
                 onClick={() => { handleSuspend(menuTenant.id); setMenuOpen(null); }}
                 className="w-full flex items-center gap-2 px-4 py-2 text-sm text-yellow-600 hover:bg-yellow-50"
@@ -344,7 +346,7 @@ export default function TenantsListPage() {
               </button>
             )}
 
-            {menuTenant.status !== 'cancelled' && (
+            {menuTenant.status?.toLowerCase() !== 'cancelled' && (
               <button
                 onClick={() => { handleCancel(menuTenant.id); setMenuOpen(null); }}
                 className="w-full flex items-center gap-2 px-4 py-2 text-sm text-orange-600 hover:bg-orange-50"

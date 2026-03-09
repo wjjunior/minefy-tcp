@@ -212,7 +212,7 @@ export default function UsersListPage() {
               </thead>
               <tbody className="divide-y divide-gray-200">
                 {users.map((user) => {
-                  const status = statusConfig[user.status as keyof typeof statusConfig] || statusConfig.active;
+                  const status = statusConfig[user.status?.toLowerCase() as keyof typeof statusConfig] || statusConfig.active;
                   const StatusIcon = status.icon;
 
                   return (

@@ -27,9 +27,9 @@ import { Permission } from '../types/rbac';
 import type { Vehicle, Operation } from '../types';
 
 const statusConfig: Record<string, { label: string; color: string; icon: typeof CheckCircle }> = {
-  ACTIVE: { label: 'Ativo', color: 'bg-green-100 text-green-700', icon: CheckCircle },
-  INACTIVE: { label: 'Inativo', color: 'bg-gray-100 text-gray-700', icon: XCircle },
-  MAINTENANCE: { label: 'Manutenção', color: 'bg-yellow-100 text-yellow-700', icon: Clock },
+  active: { label: 'Ativo', color: 'bg-green-100 text-green-700', icon: CheckCircle },
+  inactive: { label: 'Inativo', color: 'bg-gray-100 text-gray-700', icon: XCircle },
+  maintenance: { label: 'Manutenção', color: 'bg-yellow-100 text-yellow-700', icon: Clock },
 };
 
 export default function VehiclesListPage() {
@@ -246,7 +246,7 @@ export default function VehiclesListPage() {
               </thead>
               <tbody className="divide-y divide-gray-200">
                 {vehicles.map((vehicle) => {
-                  const status = statusConfig[vehicle.status] || statusConfig.ACTIVE;
+                  const status = statusConfig[vehicle.status?.toLowerCase()] || statusConfig.active;
                   const StatusIcon = status.icon;
                   const isSelected = selectedVehicles.has(vehicle.id);
                   

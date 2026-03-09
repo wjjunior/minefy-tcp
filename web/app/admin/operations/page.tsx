@@ -26,9 +26,7 @@ import type { Operation } from '../types';
 
 const statusConfig: Record<string, { label: string; color: string; icon: typeof CheckCircle }> = {
   active: { label: 'Ativo', color: 'bg-green-100 text-green-700', icon: CheckCircle },
-  ACTIVE: { label: 'Ativo', color: 'bg-green-100 text-green-700', icon: CheckCircle },
   inactive: { label: 'Inativo', color: 'bg-gray-100 text-gray-700', icon: XCircle },
-  INACTIVE: { label: 'Inativo', color: 'bg-gray-100 text-gray-700', icon: XCircle },
 };
 
 const typeLabels: Record<string, string> = {
@@ -164,7 +162,7 @@ export default function OperationsListPage() {
               </thead>
               <tbody className="divide-y divide-gray-200">
                 {filteredOperations.map((operation) => {
-                  const status = statusConfig[operation.status] || statusConfig.active;
+                  const status = statusConfig[operation.status?.toLowerCase()] || statusConfig.active;
                   const StatusIcon = status.icon;
 
                   return (
