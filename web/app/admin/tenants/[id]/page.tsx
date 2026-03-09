@@ -112,7 +112,7 @@ export default function TenantDetailsPage() {
                   {status.label}
                 </span>
               </div>
-              <p className="text-gray-500">{tenant.slug} • {tenant.document || 'Sem documento'}</p>
+              <p className="text-gray-500">{tenant.cnpj} • {tenant.email}</p>
             </div>
           </div>
           <PermissionGuard permission={Permission.TENANT_UPDATE}>

@@ -146,7 +146,7 @@ export default function TenantsListPage() {
               <thead className="bg-gray-50 border-b border-gray-200">
                 <tr>
                   <th className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider px-6 py-4">Nome</th>
-                  <th className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider px-6 py-4">Slug</th>
+                  <th className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider px-6 py-4">Email</th>
                   <th className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider px-6 py-4">Status</th>
                   <th className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider px-6 py-4">Usuários</th>
                   <th className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider px-6 py-4">Operações</th>
@@ -166,10 +166,10 @@ export default function TenantsListPage() {
                           <Link href={`/admin/tenants/${tenant.id}`} className="font-medium text-gray-900 hover:text-blue-600">
                             {tenant.name}
                           </Link>
-                          <p className="text-sm text-gray-500">{tenant.document || 'Sem documento'}</p>
+                          <p className="text-sm text-gray-500">{tenant.cnpj || 'Sem CNPJ'}</p>
                         </div>
                       </td>
-                      <td className="px-6 py-4 text-gray-600">{tenant.slug}</td>
+                      <td className="px-6 py-4 text-gray-600">{tenant.email}</td>
                       <td className="px-6 py-4">
                         <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${status.color}`}>
                           <StatusIcon className="w-3 h-3" />

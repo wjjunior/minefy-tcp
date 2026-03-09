@@ -10,9 +10,11 @@ import { UserRole, UserStatus } from './rbac';
 export interface Tenant {
   id: number;
   name: string;
-  slug: string;
-  document: string;
-  status: 'active' | 'suspended' | 'cancelled' | 'trial';
+  cnpj: string;
+  email: string;
+  phone?: string;
+  logo?: string;
+  status: 'active' | 'suspended' | 'cancelled';
   settings?: string;
   createdAt: string;
   updatedAt: string;
@@ -25,23 +27,25 @@ export interface Tenant {
 export interface TenantSummary {
   id: number;
   name: string;
-  slug: string;
   status: string;
 }
 
 export interface CreateTenantInput {
   name: string;
-  slug: string;
-  document?: string;
-  settings?: Record<string, unknown>;
+  cnpj: string;
+  email: string;
+  phone?: string;
+  logo?: string;
+  settings?: string;
 }
 
 export interface UpdateTenantInput {
   name?: string;
-  slug?: string;
-  document?: string;
-  status?: 'active' | 'suspended' | 'cancelled' | 'trial';
-  settings?: Record<string, unknown>;
+  email?: string;
+  phone?: string;
+  logo?: string;
+  status?: 'active' | 'suspended' | 'cancelled';
+  settings?: string;
 }
 
 export interface TenantFilter {
@@ -235,18 +239,15 @@ export interface VehicleFilter {
 export interface Device {
   id: number;
   imei: string;
-  serialNumber?: string;
-  model?: string;
-  manufacturer?: string;
-  firmwareVersion?: string;
+  hwVersion?: number;
+  fwVersion?: number;
   isActive: boolean;
   registrationStatus: string;
   tenantId?: number;
   tenant?: TenantSummary;
-  vehicleId?: number;
   vehicle?: VehicleSummary;
-  lastConnection?: string;
-  metadata?: Record<string, unknown>;
+  firstSeen?: string;
+  lastSeen?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -260,20 +261,17 @@ export interface DeviceSummary {
 
 export interface CreateDeviceInput {
   imei: string;
-  serialNumber?: string;
-  model?: string;
-  manufacturer?: string;
-  firmwareVersion?: string;
+  hwVersion?: number;
+  fwVersion?: number;
   tenantId?: number;
-  metadata?: Record<string, unknown>;
 }
 
 export interface UpdateDeviceInput {
-  serialNumber?: string;
-  model?: string;
-  manufacturer?: string;
-  firmwareVersion?: string;
-  metadata?: Record<string, unknown>;
+  hwVersion?: number;
+  fwVersion?: number;
+  isActive?: boolean;
+  registrationStatus?: string;
+  tenantId?: number;
 }
 
 export interface ActivateDeviceInput {

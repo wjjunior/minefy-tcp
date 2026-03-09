@@ -1,5 +1,10 @@
 /**
  * Admin GraphQL Queries
+ *
+ * These queries use the admin-specific schema types (adminTenants, adminUsers, etc.)
+ * which require SUPER_ADMIN role and provide cross-tenant access.
+ * For non-admin queries (tenants, operations, etc.) we use the regular schema
+ * where the admin types don't yet have full support (e.g. nested relations).
  */
 
 import { gql } from '@apollo/client';
@@ -152,6 +157,12 @@ export const GET_OPERATIONS = gql`
       timezone
       tenantId
       contractId
+      vehicles {
+        id
+        plate
+        model
+        status
+      }
       centerPoint {
         type
         coordinates
@@ -208,11 +219,44 @@ export const GET_OPERATION = gql`
       }
       alertRules {
         id
-        name
-        isActive
+        type
+        status
       }
       createdAt
       updatedAt
+    }
+  }
+`;
+
+// Admin operations query — includes tenant relation
+export const GET_ADMIN_OPERATIONS = gql`
+  query GetAdminOperations($filter: AdminOperationFilterInput, $pagination: AdminPaginationInput) {
+    adminAllOperations(filter: $filter, pagination: $pagination) {
+      edges {
+        node {
+          id
+          name
+          type
+          status
+          address
+          timezone
+          tenantId
+          tenant {
+            id
+            name
+          }
+          createdAt
+          updatedAt
+        }
+        cursor
+      }
+      pageInfo {
+        hasNextPage
+        hasPreviousPage
+        startCursor
+        endCursor
+        totalCount
+      }
     }
   }
 `;

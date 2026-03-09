@@ -107,13 +107,15 @@ export default function VehiclesListPage() {
 
   const handleBulkTransfer = async () => {
     if (!targetOperationId) return;
-    
-    const promises = Array.from(selectedVehicles).map(id => 
-      transferVehicle({ 
-        variables: { 
-          vehicleId: id.toString(),
-          targetOperationId: targetOperationId
-        } 
+
+    const promises = Array.from(selectedVehicles).map(id =>
+      transferVehicle({
+        variables: {
+          input: {
+            vehicleId: id.toString(),
+            targetOperationId: targetOperationId,
+          }
+        }
       })
     );
     await Promise.all(promises);

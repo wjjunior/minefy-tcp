@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import { AdminLayout } from '../components/AdminLayout';
 import { PermissionGuard } from '../components/PermissionGuard';
-import { GET_OPERATIONS } from '../graphql/queries';
+import { GET_ADMIN_OPERATIONS } from '../graphql/queries';
 import { DELETE_OPERATION } from '../graphql/mutations';
 import { Permission } from '../types/rbac';
 import type { Operation } from '../types';
@@ -44,18 +44,25 @@ export default function OperationsListPage() {
   const [statusFilter, setStatusFilter] = useState<string>('');
   const [menuOpen, setMenuOpen] = useState<number | null>(null);
 
-  const { data, loading, error, refetch } = useQuery(GET_OPERATIONS);
+  const { data, loading, error, refetch } = useQuery(GET_ADMIN_OPERATIONS, {
+    variables: {
+      filter: {
+        search: search || undefined,
+        status: statusFilter ? statusFilter.toUpperCase() : undefined,
+      },
+      pagination: { page: 1, limit: 50 },
+    },
+  });
 
   const [deleteOperation] = useMutation(DELETE_OPERATION, {
     onCompleted: () => refetch(),
   });
 
-  const operations: Operation[] = (data as { operations?: Operation[] })?.operations || [];
+  const operations: Operation[] = (data as { adminAllOperations?: { edges?: { node: Operation }[] } })?.adminAllOperations?.edges?.map((e: { node: Operation }) => e.node) || [];
 
   const filteredOperations = operations.filter(op => {
     if (search && !op.name.toLowerCase().includes(search.toLowerCase())) return false;
     if (typeFilter && op.type !== typeFilter) return false;
-    if (statusFilter && op.status !== statusFilter) return false;
     return true;
   });
 

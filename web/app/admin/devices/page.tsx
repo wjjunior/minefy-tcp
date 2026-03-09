@@ -15,13 +15,12 @@ import {
   AlertCircle,
   CheckCircle,
   XCircle,
-  Building2,
   Car,
   Activity
 } from 'lucide-react';
 import { AdminLayout } from '../components/AdminLayout';
 import { PermissionGuard } from '../components/PermissionGuard';
-import { GET_DEVICES, GET_TENANTS } from '../graphql/queries';
+import { GET_DEVICES } from '../graphql/queries';
 import { DELETE_DEVICE, ACTIVATE_DEVICE, DEACTIVATE_DEVICE } from '../graphql/mutations';
 import { Permission } from '../types/rbac';
 import type { Device } from '../types';
@@ -39,7 +38,6 @@ export default function DevicesListPage() {
   const [menuOpen, setMenuOpen] = useState<number | null>(null);
   const [activateModalOpen, setActivateModalOpen] = useState(false);
   const [selectedDevice, setSelectedDevice] = useState<Device | null>(null);
-  const [selectedTenantId, setSelectedTenantId] = useState<string>('');
 
   const { data, loading, error, refetch } = useQuery(GET_DEVICES, {
     variables: {
@@ -51,8 +49,6 @@ export default function DevicesListPage() {
     },
   });
 
-  const { data: tenantsData } = useQuery(GET_TENANTS);
-
   const [deleteDevice] = useMutation(DELETE_DEVICE, {
     onCompleted: () => refetch(),
   });
@@ -62,7 +58,6 @@ export default function DevicesListPage() {
       refetch();
       setActivateModalOpen(false);
       setSelectedDevice(null);
-      setSelectedTenantId('');
     },
   });
 
@@ -85,19 +80,14 @@ export default function DevicesListPage() {
   };
 
   const handleActivate = async () => {
-    if (!selectedDevice || !selectedTenantId) return;
-    await activateDevice({
-      variables: {
-        deviceId: selectedDevice.id.toString(),
-        tenantId: selectedTenantId,
-      },
-    });
+    if (!selectedDevice) return;
+    await activateDevice({ variables: { id: selectedDevice.id.toString() } });
   };
 
   const handleDeactivate = async (device: Device) => {
     if (confirm('Tem certeza que deseja desativar este dispositivo?')) {
       await deactivateDevice({
-        variables: { deviceId: device.id.toString() },
+        variables: { id: device.id.toString() },
       });
     }
     setMenuOpen(null);
@@ -181,7 +171,7 @@ export default function DevicesListPage() {
               <thead className="bg-gray-50 border-b border-gray-200">
                 <tr>
                   <th className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider px-6 py-4">IMEI</th>
-                  <th className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider px-6 py-4">Modelo</th>
+                  <th className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider px-6 py-4">Versão</th>
                   <th className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider px-6 py-4">Status</th>
                   <th className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider px-6 py-4">Tenant</th>
                   <th className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider px-6 py-4">Veículo</th>
@@ -201,15 +191,12 @@ export default function DevicesListPage() {
                           <Link href={`/admin/devices/${device.id}`} className="font-medium text-gray-900 hover:text-blue-600 font-mono">
                             {device.imei}
                           </Link>
-                          {device.serialNumber && (
-                            <p className="text-xs text-gray-500 font-mono">SN: {device.serialNumber}</p>
-                          )}
                         </div>
                       </td>
                       <td className="px-6 py-4">
                         <div>
-                          <p className="text-gray-900">{device.model || '-'}</p>
-                          <p className="text-xs text-gray-500">{device.manufacturer}</p>
+                          <p className="text-gray-900">HW: {device.hwVersion ?? '-'}</p>
+                          <p className="text-xs text-gray-500">FW: {device.fwVersion ?? '-'}</p>
                         </div>
                       </td>
                       <td className="px-6 py-4">
@@ -243,10 +230,10 @@ export default function DevicesListPage() {
                         )}
                       </td>
                       <td className="px-6 py-4 text-gray-600">
-                        {device.lastConnection ? (
+                        {device.lastSeen ? (
                           <div className="flex items-center gap-1">
                             <Activity className="w-4 h-4 text-green-500" />
-                            {new Date(device.lastConnection).toLocaleString('pt-BR')}
+                            {new Date(device.lastSeen).toLocaleString('pt-BR')}
                           </div>
                         ) : (
                           <span className="text-gray-400">Nunca</span>
@@ -337,32 +324,17 @@ export default function DevicesListPage() {
           <div className="bg-white rounded-xl max-w-md w-full p-6">
             <h2 className="text-xl font-bold text-gray-900 mb-2">Ativar Dispositivo</h2>
             <p className="text-gray-600 mb-4">
-              Ativar dispositivo <span className="font-mono font-medium">{selectedDevice.imei}</span>:
+              Tem certeza que deseja ativar o dispositivo <span className="font-mono font-medium">{selectedDevice.imei}</span>?
             </p>
-            
-            <div className="mb-4">
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                <Building2 className="w-4 h-4 inline mr-1" />
-                Selecione o Tenant
-              </label>
-              <select
-                value={selectedTenantId}
-                onChange={(e) => setSelectedTenantId(e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-              >
-                <option value="">Selecione um tenant</option>
-                {(tenantsData as { tenants?: {id: number; name: string}[] })?.tenants?.map((tenant: {id: number; name: string}) => (
-                  <option key={tenant.id} value={tenant.id}>{tenant.name}</option>
-                ))}
-              </select>
-            </div>
+            <p className="text-sm text-gray-500 mb-6">
+              O dispositivo sera marcado como ativo e com status de registro ACTIVE.
+            </p>
 
             <div className="flex justify-end gap-3">
               <button
                 onClick={() => {
                   setActivateModalOpen(false);
                   setSelectedDevice(null);
-                  setSelectedTenantId('');
                 }}
                 className="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg"
               >
@@ -370,8 +342,7 @@ export default function DevicesListPage() {
               </button>
               <button
                 onClick={handleActivate}
-                disabled={!selectedTenantId}
-                className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50"
+                className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
               >
                 Ativar
               </button>

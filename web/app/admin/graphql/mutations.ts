@@ -1,5 +1,8 @@
 /**
  * Admin GraphQL Mutations
+ *
+ * Uses both regular and admin-specific mutations.
+ * Admin mutations (adminXxx) require SUPER_ADMIN role.
  */
 
 import { gql } from '@apollo/client';
@@ -115,8 +118,12 @@ export const ASSIGN_OPERATIONS_TO_USER = gql`
 `;
 
 export const RESET_USER_PASSWORD = gql`
-  mutation ResetUserPassword($userId: ID!, $newPassword: String!) {
-    resetUserPassword(userId: $userId, newPassword: $newPassword)
+  mutation ResetUserPassword($id: ID!, $input: AdminResetPasswordInput!) {
+    adminResetPassword(id: $id, input: $input) {
+      id
+      name
+      email
+    }
   }
 `;
 
@@ -187,8 +194,8 @@ export const DELETE_OPERATION = gql`
 `;
 
 export const ASSIGN_TENANT_TO_OPERATION = gql`
-  mutation AssignTenantToOperation($operationId: ID!, $tenantId: ID!) {
-    assignTenantToOperation(operationId: $operationId, tenantId: $tenantId) {
+  mutation AssignTenantToOperation($input: AdminAssignTenantToOperationInput!) {
+    adminAssignTenantToOperation(input: $input) {
       id
       tenantId
     }
@@ -243,14 +250,10 @@ export const DELETE_VEHICLE = gql`
 `;
 
 export const TRANSFER_VEHICLE = gql`
-  mutation TransferVehicle($vehicleId: ID!, $targetOperationId: ID!) {
-    transferVehicle(vehicleId: $vehicleId, targetOperationId: $targetOperationId) {
+  mutation TransferVehicle($input: AdminTransferVehicleInput!) {
+    adminTransferVehicle(input: $input) {
       id
       operationId
-      operation {
-        id
-        name
-      }
     }
   }
 `;
@@ -308,8 +311,8 @@ export const DELETE_DEVICE = gql`
 `;
 
 export const ACTIVATE_DEVICE = gql`
-  mutation ActivateDevice($deviceId: ID!, $tenantId: ID!) {
-    activateDevice(deviceId: $deviceId, tenantId: $tenantId) {
+  mutation ActivateDevice($id: ID!) {
+    adminActivateDevice(id: $id) {
       id
       isActive
       registrationStatus
@@ -319,8 +322,8 @@ export const ACTIVATE_DEVICE = gql`
 `;
 
 export const DEACTIVATE_DEVICE = gql`
-  mutation DeactivateDevice($deviceId: ID!) {
-    deactivateDevice(deviceId: $deviceId) {
+  mutation DeactivateDevice($id: ID!) {
+    adminDeactivateDevice(id: $id) {
       id
       isActive
       registrationStatus

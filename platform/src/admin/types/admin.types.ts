@@ -77,6 +77,15 @@ export class AdminTenantType {
   updatedAt!: Date;
 }
 
+@ObjectType('AdminOperationTenant')
+export class AdminOperationTenantType {
+  @Field(() => ID)
+  id!: number;
+
+  @Field(() => String)
+  name!: string;
+}
+
 @ObjectType('AdminOperation')
 export class AdminOperationType {
   @Field(() => ID)
@@ -99,6 +108,9 @@ export class AdminOperationType {
 
   @Field(() => String)
   timezone!: string;
+
+  @Field(() => AdminOperationTenantType, { nullable: true })
+  tenant?: AdminOperationTenantType;
 
   @Field(() => Date)
   createdAt!: Date;
