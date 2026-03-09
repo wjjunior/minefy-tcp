@@ -1,17 +1,18 @@
 'use client';
 
-import { ApolloClient, InMemoryCache, createHttpLink, split } from '@apollo/client';
+import { ApolloClient, InMemoryCache, createHttpLink, from } from '@apollo/client';
 import { setContext } from '@apollo/client/link/context';
-import { GraphQLWsLink } from '@apollo/client/link/subscriptions';
-import { getMainDefinition } from '@apollo/client/utilities';
-import { createClient } from 'graphql-ws';
+import { ErrorLink } from '@apollo/client/link/error';
+import { CombinedGraphQLErrors } from '@apollo/client/errors';
+import { Observable } from 'rxjs';
+
+const GRAPHQL_URL = process.env.NEXT_PUBLIC_GRAPHQL_URL || '/graphql';
 
 const httpLink = createHttpLink({
-  uri: process.env.NEXT_PUBLIC_GRAPHQL_URL || '/graphql',
+  uri: GRAPHQL_URL,
 });
 
 const authLink = setContext((_, { headers }) => {
-  // Get token from localStorage or other storage
   const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
 
   return {
@@ -22,44 +23,130 @@ const authLink = setContext((_, { headers }) => {
   };
 });
 
-// WebSocket link for subscriptions (only on client side)
-const wsLink = typeof window !== 'undefined'
-  ? new GraphQLWsLink(
-      createClient({
-        url: process.env.NEXT_PUBLIC_GRAPHQL_WS_URL || `ws://${typeof window !== 'undefined' ? window.location.host : 'localhost'}/socket.io/`,
-        connectionParams: () => {
-          const token = localStorage.getItem('token');
-          return {
-            authorization: token ? `Bearer ${token}` : '',
-          };
-        },
-      })
-    )
-  : null;
+// Track whether a token refresh is in progress to avoid concurrent refreshes
+let isRefreshing = false;
+let pendingRequests: Array<() => void> = [];
 
-// Split link based on operation type
-const splitLink = wsLink
-  ? split(
-      ({ query }) => {
-        const definition = getMainDefinition(query);
-        return (
-          definition.kind === 'OperationDefinition' &&
-          definition.operation === 'subscription'
-        );
-      },
-      wsLink,
-      authLink.concat(httpLink),
-    )
-  : authLink.concat(httpLink);
+function resolvePendingRequests() {
+  pendingRequests.forEach((callback) => callback());
+  pendingRequests = [];
+}
+
+async function refreshAccessToken(): Promise<string | null> {
+  const refreshToken = typeof window !== 'undefined' ? localStorage.getItem('refresh_token') : null;
+  if (!refreshToken) return null;
+
+  try {
+    const response = await fetch(GRAPHQL_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        query: `
+          mutation RefreshToken($input: RefreshTokenInput!) {
+            refreshToken(input: $input) {
+              accessToken
+              refreshToken
+            }
+          }
+        `,
+        variables: { input: { token: refreshToken } },
+      }),
+    });
+
+    const data = await response.json();
+
+    if (data.errors || !data.data?.refreshToken) {
+      return null;
+    }
+
+    const { accessToken, refreshToken: newRefreshToken } = data.data.refreshToken;
+    localStorage.setItem('token', accessToken);
+    localStorage.setItem('refresh_token', newRefreshToken);
+    return accessToken;
+  } catch {
+    return null;
+  }
+}
+
+function clearAuthAndRedirect() {
+  localStorage.removeItem('token');
+  localStorage.removeItem('refresh_token');
+  localStorage.removeItem('user_data');
+  window.location.href = '/admin/login';
+}
+
+const errorLink = new ErrorLink(({ error, operation, forward }) => {
+  if (typeof window === 'undefined') return;
+
+  // Only handle GraphQL UNAUTHENTICATED errors
+  if (!CombinedGraphQLErrors.is(error)) return;
+
+  const hasAuthError = error.errors.some(
+    (err) => err.extensions?.code === 'UNAUTHENTICATED'
+  );
+
+  if (!hasAuthError) return;
+
+  // If already refreshing, queue this request
+  if (isRefreshing) {
+    return new Observable((observer) => {
+      pendingRequests.push(() => {
+        const token = localStorage.getItem('token');
+        const oldHeaders = operation.getContext().headers;
+        operation.setContext({
+          headers: {
+            ...oldHeaders,
+            authorization: token ? `Bearer ${token}` : '',
+          },
+        });
+        forward(operation).subscribe(observer);
+      });
+    });
+  }
+
+  isRefreshing = true;
+
+  return new Observable((observer) => {
+    refreshAccessToken()
+      .then((newToken) => {
+        if (!newToken) {
+          clearAuthAndRedirect();
+          observer.error(error);
+          return;
+        }
+
+        // Update the failed operation's headers
+        const oldHeaders = operation.getContext().headers;
+        operation.setContext({
+          headers: {
+            ...oldHeaders,
+            authorization: `Bearer ${newToken}`,
+          },
+        });
+
+        // Resolve any queued requests
+        resolvePendingRequests();
+
+        // Retry the original operation
+        forward(operation).subscribe(observer);
+      })
+      .catch(() => {
+        clearAuthAndRedirect();
+        observer.error(error);
+      })
+      .finally(() => {
+        isRefreshing = false;
+      });
+  });
+});
 
 export const apolloClient = new ApolloClient({
-  link: splitLink,
+  link: from([errorLink, authLink, httpLink]),
   cache: new InMemoryCache({
     typePolicies: {
       Query: {
         fields: {
           geofences: {
-            // Merge function for geofences list
             merge(existing = [], incoming) {
               return incoming;
             },

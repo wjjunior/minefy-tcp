@@ -180,5 +180,6 @@ export interface AuthContextType {
   isLoading: boolean;
   login: (email: string, password: string) => Promise<void>;
   logout: () => void;
+  refreshToken: () => Promise<boolean>;
   hasPermission: (permission: Permission) => boolean;
 }
