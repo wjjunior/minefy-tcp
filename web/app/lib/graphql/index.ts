@@ -6,6 +6,9 @@ export {
   GET_GEOFENCES,
   GET_GEOFENCE,
   GET_VEHICLES_ON_MAP,
+  GET_DASHBOARD_STATS,
+  GET_FLEET_OVERVIEW,
+  GET_RECENT_ALERT_EVENTS,
 } from './queries';
 
 // Telemetry queries

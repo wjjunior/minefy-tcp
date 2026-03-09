@@ -89,3 +89,134 @@ export const GET_VEHICLES_ON_MAP = gql`
     }
   }
 `;
+
+/**
+ * Query: Get dashboard stats with filters
+ * Used by the monitoring dashboard for KPIs and charts
+ */
+export const GET_DASHBOARD_STATS = gql`
+  query GetDashboardStats($filter: DashboardFilterInput) {
+    dashboardStats(filter: $filter) {
+      vehicles {
+        totalVehicles
+        activeVehicles
+        maintenanceVehicles
+        inactiveVehicles
+        onlineVehicles
+        offlineVehicles
+      }
+      devices {
+        totalDevices
+        pendingDevices
+        activeDevices
+        suspendedDevices
+        onlineDevices
+        offlineDevices
+      }
+      telemetry {
+        totalRecords
+        avgSpeed
+        maxSpeed
+        totalDistance
+        avgFuelConsumption
+        movingHours
+        stoppedHours
+      }
+      alerts {
+        totalAlerts
+        lowCount
+        mediumCount
+        highCount
+        criticalCount
+        resolvedCount
+        pendingCount
+      }
+      geofences {
+        totalGeofences
+        entriesCount
+        exitsCount
+        violationsCount
+      }
+      kmByDay {
+        name
+        data {
+          timestamp
+          value
+          label
+        }
+      }
+      alertsByDay {
+        name
+        data {
+          timestamp
+          value
+          label
+        }
+      }
+      lastUpdated
+      period
+    }
+  }
+`;
+
+/**
+ * Query: Get fleet overview for a specific operation
+ * Used for quick KPI summary
+ */
+export const GET_FLEET_OVERVIEW = gql`
+  query GetFleetOverview($operationId: ID!) {
+    fleetOverview(operationId: $operationId) {
+      totalVehicles
+      vehiclesOnline
+      vehiclesOffline
+      vehiclesByStatus {
+        active
+        maintenance
+        inactive
+      }
+      totalDevices
+      devicesOnline
+      devicesOffline
+      devicesByStatus {
+        pending
+        active
+        suspended
+        decommissioned
+      }
+      activeAlerts
+      alertsByStatus {
+        new
+        seen
+        acknowledged
+        resolved
+      }
+      activeGeofences
+      totalKmToday
+      averageSpeed
+    }
+  }
+`;
+
+/**
+ * Query: Get alert events (for dashboard recent alerts)
+ */
+export const GET_RECENT_ALERT_EVENTS = gql`
+  query GetRecentAlertEvents($filter: AlertEventFilter, $pagination: AlertEventPaginationInput) {
+    alertEvents(filter: $filter, pagination: $pagination) {
+      items {
+        id
+        alertRuleId
+        vehicleId
+        deviceId
+        triggeredAt
+        triggerValue
+        status
+        createdAt
+      }
+      total
+      page
+      limit
+      hasMore
+    }
+  }
+`;

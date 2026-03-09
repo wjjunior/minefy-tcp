@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useQuery } from '@apollo/client/react';
 import { Menu, RefreshCw, Activity, Car, Zap, Thermometer, Navigation } from 'lucide-react';
@@ -14,7 +14,7 @@ import {
   useRealtimeTelemetry,
   type TelemetryData,
 } from '../../hooks';
-import { GET_MY_OPERATIONS } from '../../lib/graphql';
+import { GET_MY_OPERATIONS, GET_VEHICLES_ON_MAP } from '../../lib/graphql';
 
 /**
  * Calculate KPI data from telemetry
@@ -49,7 +49,40 @@ function TelemetryDashboardContent() {
 
   const { data: operationsData, loading: operationsLoading } = useQuery<{ operations: { id: string; name: string }[] }>(GET_MY_OPERATIONS);
   const operations = operationsData?.operations ?? [];
-  const vehicles: { id: string; plate: string; deviceId: string; name: string }[] = []; /* TODO: fetch vehicles from API */
+
+  // Auto-select first operation
+  useEffect(() => {
+    if (!selectedOperationId && operations.length > 0) {
+      setSelectedOperationId(operations[0].id);
+    }
+  }, [operations, selectedOperationId]);
+
+  // Fetch vehicles for the selected operation
+  const { data: vehiclesData } = useQuery<{
+    vehiclesOnMap: Array<{
+      id: string;
+      plate: string;
+      model: string | null;
+      currentDeviceId: string | null;
+    }>;
+  }>(GET_VEHICLES_ON_MAP, {
+    variables: {
+      filter: selectedOperationId ? { operationIds: [selectedOperationId] } : undefined,
+    },
+    skip: !selectedOperationId,
+  });
+
+  const vehicles = useMemo(() => {
+    return (vehiclesData?.vehiclesOnMap ?? [])
+      .filter((v) => v.currentDeviceId)
+      .map((v) => ({
+        id: v.id,
+        plate: v.plate,
+        deviceId: v.currentDeviceId!,
+        name: v.model || v.plate,
+      }));
+  }, [vehiclesData]);
+
   const [selectedVehicleId, setSelectedVehicleId] = useState<string | null>(null);
   const [selectedDeviceId, setSelectedDeviceId] = useState<string | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);

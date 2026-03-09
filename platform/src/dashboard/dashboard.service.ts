@@ -352,7 +352,7 @@ export class DashboardService implements OnModuleInit, OnModuleDestroy {
    * Estatísticas de veículos agregadas
    */
   private async getVehicleStatsAggregate(operationIds?: number[]): Promise<VehicleStatsAggregate> {
-    let whereClause = 'WHERE v.deleted_at IS NULL';
+    let whereClause = 'WHERE 1=1';
     const params: (number | number[])[] = [];
 
     if (operationIds && operationIds.length > 0) {
@@ -393,7 +393,7 @@ export class DashboardService implements OnModuleInit, OnModuleDestroy {
    * Estatísticas de dispositivos agregadas
    */
   private async getDeviceStatsAggregate(operationIds?: number[]): Promise<DeviceStatsAggregate> {
-    let whereClause = 'WHERE v.deleted_at IS NULL';
+    let whereClause = 'WHERE 1=1';
     const params: (number | number[])[] = [];
 
     if (operationIds && operationIds.length > 0) {
@@ -451,9 +451,19 @@ export class DashboardService implements OnModuleInit, OnModuleDestroy {
         COUNT(t.id) AS total_records,
         AVG(t.speed) AS avg_speed,
         MAX(t.speed) AS max_speed,
-        SUM(t.mileage_delta) AS total_distance,
         AVG(t.fuel_level) AS avg_fuel,
-        COUNT(CASE WHEN t.speed > 0 THEN 1 END) AS moving_count
+        COUNT(CASE WHEN t.speed > 0 THEN 1 END) AS moving_count,
+        COALESCE((
+          SELECT SUM(device_km) FROM (
+            SELECT t2.device_id, MAX(t2.mileage) - MIN(t2.mileage) AS device_km
+            FROM telemetry t2
+            INNER JOIN vehicles v2 ON v2.current_device_id = t2.device_id
+            WHERE t2.recorded_at BETWEEN $1 AND $2
+              AND t2.mileage IS NOT NULL
+              ${operationIds && operationIds.length > 0 ? `AND v2.operation_id = ANY($3::int[])` : ''}
+            GROUP BY t2.device_id
+          ) sub
+        ), 0) AS total_distance
       FROM telemetry t
       INNER JOIN vehicles v ON v.current_device_id = t.device_id
       ${whereClause}
@@ -496,15 +506,15 @@ export class DashboardService implements OnModuleInit, OnModuleDestroy {
     const query = `
       SELECT
         COUNT(ae.id) AS total,
-        COUNT(CASE WHEN ar.severity = 'low' THEN 1 END) AS low,
-        COUNT(CASE WHEN ar.severity = 'medium' THEN 1 END) AS medium,
-        COUNT(CASE WHEN ar.severity = 'high' THEN 1 END) AS high,
-        COUNT(CASE WHEN ar.severity = 'critical' THEN 1 END) AS critical,
+        COUNT(CASE WHEN ar.type IN ('battery', 'offline') THEN 1 END) AS low,
+        COUNT(CASE WHEN ar.type IN ('fuel_drop', 'geofence') THEN 1 END) AS medium,
+        COUNT(CASE WHEN ar.type IN ('rpm', 'coolant') THEN 1 END) AS high,
+        COUNT(CASE WHEN ar.type = 'speed' THEN 1 END) AS critical,
         COUNT(CASE WHEN ae.status = 'resolved' THEN 1 END) AS resolved,
         COUNT(CASE WHEN ae.status IN ('new', 'seen') THEN 1 END) AS pending
       FROM alert_events ae
       INNER JOIN vehicles v ON v.id = ae.vehicle_id
-      INNER JOIN alert_rules ar ON ar.id = ae.rule_id
+      INNER JOIN alert_rules ar ON ar.id = ae.alert_rule_id
       ${whereClause}
     `;
 
@@ -575,13 +585,19 @@ export class DashboardService implements OnModuleInit, OnModuleDestroy {
     }
 
     const query = `
-      SELECT
-        DATE(t.recorded_at) AS day,
-        SUM(t.mileage_delta) AS km
-      FROM telemetry t
-      INNER JOIN vehicles v ON v.current_device_id = t.device_id
-      ${whereClause}
-      GROUP BY DATE(t.recorded_at)
+      SELECT day, SUM(device_km) AS km
+      FROM (
+        SELECT
+          DATE(t.recorded_at) AS day,
+          t.device_id,
+          MAX(t.mileage) - MIN(t.mileage) AS device_km
+        FROM telemetry t
+        INNER JOIN vehicles v ON v.current_device_id = t.device_id
+        ${whereClause}
+          AND t.mileage IS NOT NULL
+        GROUP BY DATE(t.recorded_at), t.device_id
+      ) sub
+      GROUP BY day
       ORDER BY day ASC
     `;
 
