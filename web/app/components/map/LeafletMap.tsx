@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState, useCallback, useEffect } from 'react';
 import { MapContainer as LeafletMapContainer, TileLayer, LayersControl, FeatureGroup, useMap } from 'react-leaflet';
 import type { Map as LeafletMapType } from 'leaflet';
-import { Geofence } from '../../types/geofence';
+import { Geofence, GeofenceType } from '../../types/geofence';
 import { Vehicle } from '../../types/vehicle';
 import { GeofenceLayer } from './GeofenceLayer';
 import { DrawingControl } from './DrawingControl';
@@ -49,7 +49,7 @@ function calculateBounds(
     const coords = geofence.geometry.coordinates;
     if (!coords) continue;
 
-    if (geofence.type === 'polygon') {
+    if (geofence.type === GeofenceType.POLYGON) {
       const polygonCoords = coords as number[][][];
       if (polygonCoords[0]) {
         for (const [lng, lat] of polygonCoords[0]) {
@@ -60,7 +60,7 @@ function calculateBounds(
           hasCoords = true;
         }
       }
-    } else if (geofence.type === 'circle') {
+    } else if (geofence.type === GeofenceType.CIRCLE) {
       const pointCoords = coords as number[];
       const lng = pointCoords[0];
       const lat = pointCoords[1];

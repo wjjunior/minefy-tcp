@@ -61,41 +61,8 @@ export const GET_GEOFENCE = gql`
   }
 `;
 
-export const GEOFENCE_CREATED_SUBSCRIPTION = gql`
-  subscription OnGeofenceCreated($operationId: ID!) {
-    geofenceCreated(operationId: $operationId) {
-      id
-      operationId
-      name
-      type
-      geometry {
-        type
-        coordinates
-      }
-      color
-      triggerOn
-      status
-    }
-  }
-`;
-
-export const GEOFENCE_UPDATED_SUBSCRIPTION = gql`
-  subscription OnGeofenceUpdated($operationId: ID!) {
-    geofenceUpdated(operationId: $operationId) {
-      id
-      operationId
-      name
-      type
-      geometry {
-        type
-        coordinates
-      }
-      color
-      triggerOn
-      status
-    }
-  }
-`;
+// Note: Geofence subscriptions (geofenceCreated, geofenceUpdated) are not yet
+// available in the backend schema. Real-time updates use polling as fallback.
 
 /**
  * Query: Get vehicles on map with their latest positions

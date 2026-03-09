@@ -216,7 +216,7 @@ export default function DashboardPage() {
           startTime: formData.startTime,
           endTime: formData.endTime,
         } : null,
-        vehicleIds: formData.specificVehiclesEnabled ? formData.vehicleIds : null,
+        vehicleIds: formData.specificVehiclesEnabled ? formData.vehicleIds.map(String) : null,
       };
 
       if (isEditMode && editingGeofenceId) {

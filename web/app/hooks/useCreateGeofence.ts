@@ -85,10 +85,25 @@ export interface CreateGeofenceInput {
     startTime?: string;
     endTime?: string;
   } | null;
-  vehicleIds?: number[] | null;
+  vehicleIds?: string[] | null;
+  status?: import('../types/geofence').GeofenceStatus;
 }
 
-export interface UpdateGeofenceInput extends Partial<CreateGeofenceInput> {
+export interface UpdateGeofenceInput {
+  name?: string;
+  type?: GeofenceType;
+  geometry?: {
+    type: string;
+    coordinates: number[][][] | number[];
+  };
+  color?: string;
+  triggerOn?: GeofenceTriggerOn;
+  activeHours?: {
+    days?: string[];
+    startTime?: string;
+    endTime?: string;
+  } | null;
+  vehicleIds?: string[] | null;
   status?: import('../types/geofence').GeofenceStatus;
 }
 
