@@ -3,25 +3,24 @@
 import { useState } from 'react';
 import { useQuery, useMutation } from '@apollo/client/react';
 import Link from 'next/link';
-import { 
-  Plus, 
-  Search, 
-  MoreVertical, 
-  Edit, 
-  Trash2, 
+import {
+  Search,
+  MoreVertical,
+  Edit,
+  Trash2,
   UserPlus,
-  Mail,
   Key,
   Users,
   AlertCircle,
   CheckCircle,
   XCircle,
-  Clock
+  Clock,
+  X
 } from 'lucide-react';
 import { AdminLayout } from '../components/AdminLayout';
 import { PermissionGuard } from '../components/PermissionGuard';
 import { GET_USERS } from '../graphql/queries';
-import { DEACTIVATE_USER, RESET_USER_PASSWORD } from '../graphql/mutations';
+import { DEACTIVATE_USER, RESET_USER_PASSWORD, UPDATE_USER } from '../graphql/mutations';
 import { Permission, UserRole, UserStatus } from '../types/rbac';
 import type { User } from '../types';
 
@@ -47,6 +46,10 @@ export default function UsersListPage() {
   const [inviteModalOpen, setInviteModalOpen] = useState(false);
   const [resetPasswordModalOpen, setResetPasswordModalOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
+  const [editModalOpen, setEditModalOpen] = useState(false);
+  const [editingUser, setEditingUser] = useState<User | null>(null);
+  const [editForm, setEditForm] = useState({ name: '', phone: '', role: '' });
+  const [editError, setEditError] = useState('');
 
   const { data, loading, error, refetch } = useQuery(GET_USERS, {
     variables: {
@@ -64,6 +67,18 @@ export default function UsersListPage() {
 
   const [resetUserPassword] = useMutation(RESET_USER_PASSWORD);
 
+  const [updateUser, { loading: updating }] = useMutation(UPDATE_USER, {
+    onCompleted: () => {
+      refetch();
+      setEditModalOpen(false);
+      setEditingUser(null);
+      setEditError('');
+    },
+    onError: (err) => {
+      setEditError(err.message);
+    },
+  });
+
   const users: User[] = (data as { users?: User[] })?.users || [];
 
   const handleDeactivate = async (id: number) => {
@@ -76,6 +91,34 @@ export default function UsersListPage() {
     setSelectedUser(user);
     setResetPasswordModalOpen(true);
     setMenuOpen(null);
+  };
+
+  const openEditModal = (user: User) => {
+    setEditingUser(user);
+    setEditForm({
+      name: user.name,
+      phone: user.phone || '',
+      role: user.role,
+    });
+    setEditError('');
+    setEditModalOpen(true);
+    setMenuOpen(null);
+  };
+
+  const handleEditSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingUser) return;
+
+    await updateUser({
+      variables: {
+        id: editingUser.id.toString(),
+        input: {
+          name: editForm.name || undefined,
+          phone: editForm.phone || undefined,
+          role: editForm.role ? editForm.role.toUpperCase() : undefined,
+        },
+      },
+    });
   };
 
   return (
@@ -91,6 +134,8 @@ export default function UsersListPage() {
             <button
               onClick={() => setInviteModalOpen(true)}
               className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+              title="Em breve"
+              disabled
             >
               <UserPlus className="w-4 h-4" />
               Convidar Usuário
@@ -169,7 +214,7 @@ export default function UsersListPage() {
                 {users.map((user) => {
                   const status = statusConfig[user.status as keyof typeof statusConfig] || statusConfig.active;
                   const StatusIcon = status.icon;
-                  
+
                   return (
                     <tr key={user.id} className="hover:bg-gray-50">
                       <td className="px-6 py-4">
@@ -200,14 +245,14 @@ export default function UsersListPage() {
                       </td>
                       <td className="px-6 py-4 text-gray-600">{user.tenant?.name || '-'}</td>
                       <td className="px-6 py-4 text-gray-600">
-                        {user.lastLogin 
+                        {user.lastLogin
                           ? new Date(user.lastLogin).toLocaleDateString('pt-BR')
                           : 'Nunca'
                         }
                       </td>
                       <td className="px-6 py-4 text-right">
                         <div className="relative inline-block">
-                          <PermissionGuard 
+                          <PermissionGuard
                             permissions={[Permission.USER_UPDATE, Permission.USER_DELETE]}
                             hideOnDeny
                           >
@@ -218,25 +263,24 @@ export default function UsersListPage() {
                               <MoreVertical className="w-4 h-4 text-gray-500" />
                             </button>
                           </PermissionGuard>
-                          
+
                           {menuOpen === user.id && (
                             <>
-                              <div 
+                              <div
                                 className="fixed inset-0 z-10"
                                 onClick={() => setMenuOpen(null)}
                               />
                               <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 z-20 py-1">
                                 <PermissionGuard permission={Permission.USER_UPDATE}>
-                                  <Link
-                                    href={`/admin/users/${user.id}/edit`}
-                                    className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
-                                    onClick={() => setMenuOpen(null)}
+                                  <button
+                                    onClick={() => openEditModal(user)}
+                                    className="w-full flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
                                   >
                                     <Edit className="w-4 h-4" />
                                     Editar
-                                  </Link>
+                                  </button>
                                 </PermissionGuard>
-                                
+
                                 <PermissionGuard permission={Permission.USER_UPDATE}>
                                   <button
                                     onClick={() => { openResetPasswordModal(user); }}
@@ -246,7 +290,7 @@ export default function UsersListPage() {
                                     Resetar Senha
                                   </button>
                                 </PermissionGuard>
-                                
+
                                 {user.status !== 'inactive' && (
                                   <PermissionGuard permission={Permission.USER_DELETE}>
                                     <button
@@ -272,28 +316,104 @@ export default function UsersListPage() {
         </div>
       </div>
 
-      {/* Invite Modal - Will be implemented separately */}
+      {/* Edit User Modal */}
+      {editModalOpen && editingUser && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-xl max-w-md w-full p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-xl font-bold text-gray-900">Editar Usuário</h2>
+              <button
+                onClick={() => { setEditModalOpen(false); setEditingUser(null); setEditError(''); }}
+                className="p-1 hover:bg-gray-100 rounded"
+              >
+                <X className="w-5 h-5 text-gray-500" />
+              </button>
+            </div>
+
+            {editError && (
+              <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
+                {editError}
+              </div>
+            )}
+
+            <form onSubmit={handleEditSubmit} className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Nome</label>
+                <input
+                  type="text"
+                  value={editForm.name}
+                  onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Telefone</label>
+                <input
+                  type="text"
+                  value={editForm.phone}
+                  onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Papel</label>
+                <select
+                  value={editForm.role}
+                  onChange={(e) => setEditForm({ ...editForm, role: e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                >
+                  <option value="owner">Proprietário</option>
+                  <option value="admin">Administrador</option>
+                  <option value="operator">Operador</option>
+                  <option value="viewer">Visualizador</option>
+                </select>
+              </div>
+
+              <div className="flex justify-end gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => { setEditModalOpen(false); setEditingUser(null); setEditError(''); }}
+                  className="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  disabled={updating}
+                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
+                >
+                  {updating ? 'Salvando...' : 'Salvar'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Invite Modal - Em breve */}
       {inviteModalOpen && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-xl max-w-md w-full p-6">
-            <h2 className="text-xl font-bold text-gray-900 mb-4">Convidar Usuário</h2>
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-xl font-bold text-gray-900">Convidar Usuário</h2>
+              <button
+                onClick={() => setInviteModalOpen(false)}
+                className="p-1 hover:bg-gray-100 rounded"
+              >
+                <X className="w-5 h-5 text-gray-500" />
+              </button>
+            </div>
             <p className="text-gray-600 mb-6">
-              Modal de convite será implementado em componente separado.
+              Funcionalidade de convite de usuários estará disponível em breve.
             </p>
-            <div className="flex justify-end gap-3">
+            <div className="flex justify-end">
               <button
                 onClick={() => setInviteModalOpen(false)}
                 className="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg"
               >
-                Cancelar
+                Fechar
               </button>
-              <Link
-                href="/admin/users/invite"
-                onClick={() => setInviteModalOpen(false)}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
-              >
-                Ir para página de convite
-              </Link>
             </div>
           </div>
         </div>

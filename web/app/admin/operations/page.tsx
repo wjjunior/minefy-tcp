@@ -3,12 +3,13 @@
 import { useState } from 'react';
 import { useQuery, useMutation } from '@apollo/client/react';
 import Link from 'next/link';
-import { 
-  Plus, 
-  Search, 
-  MoreVertical, 
-  Edit, 
-  Trash2, 
+import { useRouter } from 'next/navigation';
+import {
+  Plus,
+  Search,
+  MoreVertical,
+  Edit,
+  Trash2,
   MapPin,
   Building2,
   AlertCircle,
@@ -43,6 +44,7 @@ export default function OperationsListPage() {
   const [typeFilter, setTypeFilter] = useState<string>('');
   const [statusFilter, setStatusFilter] = useState<string>('');
   const [menuOpen, setMenuOpen] = useState<number | null>(null);
+  const router = useRouter();
 
   const { data, loading, error, refetch } = useQuery(GET_ADMIN_OPERATIONS, {
     variables: {
@@ -219,14 +221,13 @@ export default function OperationsListPage() {
                               />
                               <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 z-20 py-1">
                                 <PermissionGuard permission={Permission.OPERATION_UPDATE}>
-                                  <Link
-                                    href={`/admin/operations/${operation.id}/edit`}
-                                    className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
-                                    onClick={() => setMenuOpen(null)}
+                                  <button
+                                    onClick={() => { setMenuOpen(null); router.push(`/admin/operations/${operation.id}`); }}
+                                    className="w-full flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
                                   >
                                     <Edit className="w-4 h-4" />
                                     Editar
-                                  </Link>
+                                  </button>
                                 </PermissionGuard>
                                 
                                 <PermissionGuard role="super_admin">

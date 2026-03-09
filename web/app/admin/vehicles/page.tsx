@@ -3,12 +3,13 @@
 import { useState } from 'react';
 import { useQuery, useMutation } from '@apollo/client/react';
 import Link from 'next/link';
-import { 
-  Plus, 
-  Search, 
-  MoreVertical, 
-  Edit, 
-  Trash2, 
+import { useRouter } from 'next/navigation';
+import {
+  Plus,
+  Search,
+  MoreVertical,
+  Edit,
+  Trash2,
   Car,
   AlertCircle,
   CheckCircle,
@@ -16,8 +17,7 @@ import {
   Clock,
   ArrowRightLeft,
   CheckSquare,
-  Square,
-  Filter
+  Square
 } from 'lucide-react';
 import { AdminLayout } from '../components/AdminLayout';
 import { PermissionGuard } from '../components/PermissionGuard';
@@ -37,6 +37,7 @@ export default function VehiclesListPage() {
   const [statusFilter, setStatusFilter] = useState<string>('');
   const [selectedVehicles, setSelectedVehicles] = useState<Set<number>>(new Set());
   const [menuOpen, setMenuOpen] = useState<number | null>(null);
+  const router = useRouter();
   const [bulkActionOpen, setBulkActionOpen] = useState(false);
   const [transferModalOpen, setTransferModalOpen] = useState(false);
   const [targetOperationId, setTargetOperationId] = useState<string>('');
@@ -319,14 +320,13 @@ export default function VehiclesListPage() {
                               />
                               <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 z-20 py-1">
                                 <PermissionGuard permission={Permission.VEHICLE_UPDATE}>
-                                  <Link
-                                    href={`/admin/vehicles/${vehicle.id}/edit`}
-                                    className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
-                                    onClick={() => setMenuOpen(null)}
+                                  <button
+                                    onClick={() => { setMenuOpen(null); router.push(`/admin/vehicles/${vehicle.id}`); }}
+                                    className="w-full flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
                                   >
                                     <Edit className="w-4 h-4" />
                                     Editar
-                                  </Link>
+                                  </button>
                                   <button
                                     onClick={() => { 
                                       setSelectedVehicles(new Set([vehicle.id]));

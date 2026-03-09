@@ -3,12 +3,13 @@
 import { useState } from 'react';
 import { useQuery, useMutation } from '@apollo/client/react';
 import Link from 'next/link';
-import { 
-  Plus, 
-  Search, 
-  MoreVertical, 
-  Edit, 
-  Trash2, 
+import { useRouter } from 'next/navigation';
+import {
+  Plus,
+  Search,
+  MoreVertical,
+  Edit,
+  Trash2,
   Cpu,
   Power,
   PowerOff,
@@ -35,6 +36,7 @@ export default function DevicesListPage() {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('');
   const [activeFilter, setActiveFilter] = useState<string>('');
+  const router = useRouter();
   const [menuOpen, setMenuOpen] = useState<number | null>(null);
   const [activateModalOpen, setActivateModalOpen] = useState(false);
   const [selectedDevice, setSelectedDevice] = useState<Device | null>(null);
@@ -261,14 +263,13 @@ export default function DevicesListPage() {
                               />
                               <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 z-20 py-1">
                                 <PermissionGuard permission={Permission.DEVICE_UPDATE}>
-                                  <Link
-                                    href={`/admin/devices/${device.id}/edit`}
-                                    className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
-                                    onClick={() => setMenuOpen(null)}
+                                  <button
+                                    onClick={() => { setMenuOpen(null); router.push(`/admin/devices/${device.id}`); }}
+                                    className="w-full flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
                                   >
                                     <Edit className="w-4 h-4" />
                                     Editar
-                                  </Link>
+                                  </button>
                                 </PermissionGuard>
                                 
                                 {device.registrationStatus !== 'active' && (
