@@ -906,9 +906,16 @@ export class AdminService {
         throw new NotFoundException('Vehicle not found');
       }
 
-      // Check if vehicle already has a device
+      // Check if vehicle already has a different device
       if (vehicle.currentDeviceId && vehicle.currentDeviceId !== deviceId) {
         throw new BadRequestException('Vehicle already has a different device assigned');
+      }
+
+      // Unassign device from previous vehicle (if any)
+      const previousVehicle = await this.vehicleRepo.findOne({ where: { currentDeviceId: deviceId } });
+      if (previousVehicle && previousVehicle.id !== vehicleId) {
+        previousVehicle.currentDeviceId = null;
+        await this.vehicleRepo.save(previousVehicle);
       }
 
       // Derive tenant from vehicle -> operation -> tenant
