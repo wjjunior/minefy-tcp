@@ -10,7 +10,7 @@
 const { Client } = require('pg');
 const bcrypt = require('bcrypt');
 
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@minefy.com';
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'wagner.junior30@gmail.com';
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'Admin@123456';
 const ADMIN_NAME = process.env.ADMIN_NAME || 'Super Admin';
 const BCRYPT_ROUNDS = 12;
