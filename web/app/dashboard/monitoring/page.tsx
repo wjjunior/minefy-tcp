@@ -111,7 +111,7 @@ export default function MonitoringDashboard() {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [selectedOperationId, setSelectedOperationId] = useState<string>('');
 
-  const { data: operationsData, loading: operationsLoading } = useQuery<{ operations: { id: string; name: string }[] }>(GET_MY_OPERATIONS);
+  const { data: operationsData } = useQuery<{ operations: { id: string; name: string }[] }>(GET_MY_OPERATIONS);
   const operations = operationsData?.operations ?? [];
 
   // Auto-select first operation
