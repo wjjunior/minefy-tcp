@@ -74,10 +74,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken);
 
       // Create JWT payload
+      // GraphQL returns enum keys (SUPER_ADMIN), normalize to lowercase (super_admin)
       const payload: JwtPayload = {
         sub: userData.id,
         email: userData.email,
-        role: userData.role,
+        role: (userData.role as string).toLowerCase() as JwtPayload['role'],
         tenantId: userData.tenantId,
         type: 'access',
       };
@@ -155,7 +156,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const payload: JwtPayload = {
           sub: userData.id,
           email: userData.email,
-          role: userData.role,
+          role: (userData.role as string).toLowerCase() as JwtPayload['role'],
           tenantId: userData.tenantId,
           type: 'access',
         };
