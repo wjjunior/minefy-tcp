@@ -75,8 +75,8 @@ export const ACTIVATE_TENANT = gql`
 // ==================== USER MUTATIONS ====================
 
 export const INVITE_USER = gql`
-  mutation InviteUser($input: InviteUserInput!) {
-    inviteUser(input: $input) {
+  mutation AdminInviteUser($input: AdminCreateUserInput!) {
+    adminInviteUser(input: $input) {
       id
       name
       email

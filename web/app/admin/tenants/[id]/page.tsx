@@ -316,7 +316,7 @@ export default function TenantDetailsPage() {
               <h2 className="font-semibold text-gray-900">Usuários</h2>
               <PermissionGuard permission={Permission.USER_CREATE}>
                 <Link 
-                  href="/admin/users/new"
+                  href="/admin/users/invite"
                   className="text-sm text-blue-600 hover:text-blue-700"
                 >
                   + Adicionar

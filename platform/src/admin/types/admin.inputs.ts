@@ -3,6 +3,7 @@ import {
   IsString,
   IsEmail,
   IsOptional,
+  IsNotEmpty,
   IsInt,
   IsBoolean,
   IsArray,
@@ -241,6 +242,7 @@ export class AdminOperationFilterInput {
 @InputType('AdminCreateOperationInput')
 export class AdminCreateOperationInput {
   @Field(() => ID)
+  @IsNotEmpty()
   tenantId!: number;
 
   @Field(() => String)
@@ -328,9 +330,11 @@ export class AdminUpdateOperationInput {
 @InputType('AdminAssignTenantToOperationInput')
 export class AdminAssignTenantToOperationInput {
   @Field(() => ID)
+  @IsNotEmpty()
   operationId!: number;
 
   @Field(() => ID)
+  @IsNotEmpty()
   tenantId!: number;
 }
 
@@ -373,6 +377,7 @@ export class AdminVehicleFilterInput {
 @InputType('AdminCreateVehicleInput')
 export class AdminCreateVehicleInput {
   @Field(() => ID)
+  @IsNotEmpty()
   operationId!: number;
 
   @Field(() => String)
@@ -466,9 +471,11 @@ export class AdminBulkVehicleOperationInput {
 @InputType('AdminTransferVehicleInput')
 export class AdminTransferVehicleInput {
   @Field(() => ID)
+  @IsNotEmpty()
   vehicleId!: number;
 
   @Field(() => ID)
+  @IsNotEmpty()
   targetOperationId!: number;
 }
 
@@ -550,6 +557,7 @@ export class AdminUpdateDeviceInput {
 @InputType('AdminAssignDeviceToVehicleInput')
 export class AdminAssignDeviceToVehicleInput {
   @Field(() => ID)
+  @IsNotEmpty()
   deviceId!: number;
 
   @Field(() => ID, { nullable: true })
