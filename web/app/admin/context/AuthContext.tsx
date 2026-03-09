@@ -34,15 +34,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const login = useCallback(async (email: string, password: string) => {
     try {
-      const response = await fetch(process.env.NEXT_PUBLIC_GRAPHQL_URL || 'http://localhost:3000/graphql', {
+      const graphqlUrl = process.env.NEXT_PUBLIC_GRAPHQL_URL || '/graphql';
+      const response = await fetch(graphqlUrl, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
           query: `
-            mutation Login($email: String!, $password: String!) {
-              login(email: $email, password: $password) {
+            mutation Login($input: LoginInput!) {
+              login(input: $input) {
                 accessToken
                 refreshToken
                 user {
@@ -55,7 +56,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               }
             }
           `,
-          variables: { email, password },
+          variables: { input: { email, password } },
         }),
       });
 

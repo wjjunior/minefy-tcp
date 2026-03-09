@@ -7,7 +7,7 @@ import { getMainDefinition } from '@apollo/client/utilities';
 import { createClient } from 'graphql-ws';
 
 const httpLink = createHttpLink({
-  uri: process.env.NEXT_PUBLIC_GRAPHQL_URL || 'http://localhost:3000/graphql',
+  uri: process.env.NEXT_PUBLIC_GRAPHQL_URL || '/graphql',
 });
 
 const authLink = setContext((_, { headers }) => {
@@ -26,7 +26,7 @@ const authLink = setContext((_, { headers }) => {
 const wsLink = typeof window !== 'undefined'
   ? new GraphQLWsLink(
       createClient({
-        url: process.env.NEXT_PUBLIC_GRAPHQL_WS_URL || 'ws://localhost:3000/graphql',
+        url: process.env.NEXT_PUBLIC_GRAPHQL_WS_URL || `ws://${typeof window !== 'undefined' ? window.location.host : 'localhost'}/socket.io/`,
         connectionParams: () => {
           const token = localStorage.getItem('token');
           return {
