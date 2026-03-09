@@ -193,6 +193,31 @@ export const DELETE_OPERATION = gql`
   }
 `;
 
+export const ADMIN_CREATE_OPERATION = gql`
+  mutation AdminCreateOperation($input: AdminCreateOperationInput!) {
+    adminCreateOperation(input: $input) {
+      id
+      name
+      type
+      status
+      address
+      timezone
+      tenantId
+      tenant {
+        id
+        name
+      }
+      createdAt
+    }
+  }
+`;
+
+export const ADMIN_DELETE_OPERATION = gql`
+  mutation AdminDeleteOperation($id: ID!) {
+    adminDeleteOperation(id: $id)
+  }
+`;
+
 export const ASSIGN_TENANT_TO_OPERATION = gql`
   mutation AssignTenantToOperation($input: AdminAssignTenantToOperationInput!) {
     adminAssignTenantToOperation(input: $input) {
