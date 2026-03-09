@@ -96,3 +96,29 @@ export const GEOFENCE_UPDATED_SUBSCRIPTION = gql`
     }
   }
 `;
+
+/**
+ * Query: Get vehicles on map with their latest positions
+ * Used by the dashboard map to show real vehicle markers
+ */
+export const GET_VEHICLES_ON_MAP = gql`
+  query GetVehiclesOnMap($filter: MapFilterInput) {
+    vehiclesOnMap(filter: $filter) {
+      id
+      plate
+      model
+      type
+      status
+      operationId
+      operationName
+      currentDeviceId
+      position {
+        latitude
+        longitude
+        speed
+        direction
+        recordedAt
+      }
+    }
+  }
+`;

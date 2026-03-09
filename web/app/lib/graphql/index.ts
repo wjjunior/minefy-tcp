@@ -7,6 +7,7 @@ export {
   GET_GEOFENCE,
   GEOFENCE_CREATED_SUBSCRIPTION,
   GEOFENCE_UPDATED_SUBSCRIPTION,
+  GET_VEHICLES_ON_MAP,
 } from './queries';
 
 // Telemetry queries

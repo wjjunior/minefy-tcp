@@ -2,59 +2,20 @@
 
 import { ReactNode } from 'react';
 import { Toaster } from 'react-hot-toast';
-import { NotificationBadge } from '../components/NotificationBadge';
-import { useAlertNotifications } from '../hooks/useAlertNotifications';
 
 interface DashboardLayoutProps {
   children: ReactNode;
 }
 
-function DashboardHeader() {
-  // TODO (Task 4.2): Replace with operation selector context/state
-  const operationId: string | null = null;
-
-  const {
-    unreadCount,
-    resetUnreadCount,
-    hasNewAlert,
-    clearNewAlertFlag,
-  } = useAlertNotifications({ operationId: operationId ?? '', enabled: !!operationId });
-
-  const handleBadgeClick = () => {
-    resetUnreadCount();
-    clearNewAlertFlag();
-  };
-
-  return (
-    <header className="bg-white shadow-sm border-b border-gray-200">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
-          <div className="flex items-center">
-            <h1 className="text-xl font-semibold text-gray-900">
-              Minefy TCP
-            </h1>
-          </div>
-          <div className="flex items-center space-x-4">
-            <NotificationBadge
-              count={unreadCount}
-              hasNewAlert={hasNewAlert}
-              onClick={handleBadgeClick}
-            />
-            {/* TODO: Adicionar OperationSelector aqui */}
-          </div>
-        </div>
-      </div>
-    </header>
-  );
-}
-
+/**
+ * Dashboard Layout
+ * Provides toast notifications for the dashboard pages.
+ * The dashboard page manages its own header and operation selection.
+ */
 export default function DashboardLayout({ children }: DashboardLayoutProps) {
   return (
     <div className="min-h-screen bg-gray-50">
-      <DashboardHeader />
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        {children}
-      </main>
+      {children}
       <Toaster
         position="top-right"
         toastOptions={{
