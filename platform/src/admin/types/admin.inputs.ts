@@ -162,13 +162,15 @@ export class AdminCreateTenantInput {
   @MinLength(2)
   name!: string;
 
-  @Field(() => String)
+  @Field(() => String, { nullable: true })
+  @IsOptional()
   @IsString()
-  cnpj!: string;
+  cnpj?: string;
 
-  @Field(() => String)
+  @Field(() => String, { nullable: true })
+  @IsOptional()
   @IsEmail()
-  email!: string;
+  email?: string;
 
   @Field(() => String, { nullable: true })
   @IsOptional()

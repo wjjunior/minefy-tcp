@@ -307,16 +307,18 @@ export class AdminService {
   async createTenant(input: any): Promise<Tenant> {
     this.ensureSuperAdmin();
 
-    // Check if CNPJ already exists
-    const existingTenant = await this.tenantRepo.findOne({ where: { cnpj: input.cnpj } });
-    if (existingTenant) {
-      throw new ConflictException('Tenant with this CNPJ already exists');
+    // Check if CNPJ already exists (if provided)
+    if (input.cnpj) {
+      const existingTenant = await this.tenantRepo.findOne({ where: { cnpj: input.cnpj } });
+      if (existingTenant) {
+        throw new ConflictException('Tenant with this CNPJ already exists');
+      }
     }
 
     const tenant = this.tenantRepo.create({
       name: input.name,
-      cnpj: input.cnpj,
-      email: input.email,
+      cnpj: input.cnpj ?? null,
+      email: input.email ?? null,
       phone: input.phone ?? null,
       logo: input.logo ?? null,
       settings: input.settings ? JSON.parse(input.settings) : null,
