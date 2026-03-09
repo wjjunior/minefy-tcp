@@ -78,6 +78,8 @@ import { AdminModule } from './admin/admin.module';
           PasswordResetToken,
           InviteToken,
         ],
+        migrations: [__dirname + '/migrations/*.{ts,js}'],
+        migrationsRun: true,
       }),
     }),
     ThrottlerModule.forRoot([
