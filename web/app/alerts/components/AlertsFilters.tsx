@@ -1,6 +1,6 @@
 'use client';
 
-import { AlertEventFilter, AlertEventStatus, AlertSeverity } from '../types/alerts';
+import { AlertEventFilter, AlertEventStatus } from '../types/alerts';
 import { ALERT_STATUS_LABELS } from '../hooks/useAlerts';
 
 interface AlertsFiltersProps {
@@ -19,14 +19,6 @@ const STATUS_OPTIONS = [
   { value: AlertEventStatus.RESOLVED, label: ALERT_STATUS_LABELS[AlertEventStatus.RESOLVED] },
 ];
 
-const SEVERITY_OPTIONS = [
-  { value: '', label: 'Todas' },
-  { value: AlertSeverity.LOW, label: 'Baixa' },
-  { value: AlertSeverity.MEDIUM, label: 'Média' },
-  { value: AlertSeverity.HIGH, label: 'Alta' },
-  { value: AlertSeverity.CRITICAL, label: 'Crítica' },
-];
-
 export function AlertsFilters({
   filter,
   onFilterChange,
@@ -35,7 +27,7 @@ export function AlertsFilters({
   totalCount,
 }: AlertsFiltersProps) {
   const hasActiveFilters = Boolean(
-    filter.status || filter.severity || filter.fromDate || filter.toDate
+    filter.status || filter.fromDate || filter.toDate
   );
 
   return (
@@ -61,24 +53,6 @@ export function AlertsFilters({
             </select>
           </div>
 
-          {/* Severity Filter */}
-          <div className="flex items-center gap-2">
-            <label className="text-sm font-medium text-gray-700 whitespace-nowrap">
-              Severidade:
-            </label>
-            <select
-              value={filter.severity || ''}
-              onChange={(e) => onFilterChange({ severity: e.target.value as AlertSeverity || undefined })}
-              className="block w-full sm:w-auto pl-3 pr-10 py-2 text-sm border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md border"
-            >
-              {SEVERITY_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-          </div>
-
           {/* Date Range */}
           <div className="flex items-center gap-2">
             <label className="text-sm font-medium text-gray-700 whitespace-nowrap">
@@ -94,7 +68,7 @@ export function AlertsFilters({
 
           <div className="flex items-center gap-2">
             <label className="text-sm font-medium text-gray-700 whitespace-nowrap">
-              Até:
+              Ate:
             </label>
             <input
               type="date"
@@ -110,7 +84,7 @@ export function AlertsFilters({
           <span className="text-sm text-gray-500">
             {resultCount} de {totalCount} alertas
           </span>
-          
+
           {hasActiveFilters && (
             <button
               onClick={onReset}

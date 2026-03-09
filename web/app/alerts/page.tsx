@@ -215,7 +215,7 @@ export default function AlertsPage() {
   }, [handleScroll]);
 
   const hasActiveFilters = Boolean(
-    filter.status || filter.severity || filter.fromDate || filter.toDate
+    filter.status || filter.fromDate || filter.toDate
   );
 
   return (
