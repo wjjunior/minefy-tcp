@@ -104,9 +104,34 @@ export const UPDATE_USER = gql`
   }
 `;
 
+export const ADMIN_UPDATE_USER = gql`
+  mutation AdminUpdateUser($id: ID!, $input: AdminUpdateUserInput!) {
+    adminUpdateUser(id: $id, input: $input) {
+      id
+      name
+      email
+      role
+      status
+      phone
+      avatar
+      tenantId
+      updatedAt
+    }
+  }
+`;
+
 export const DEACTIVATE_USER = gql`
-  mutation DeactivateUser($id: ID!) {
-    deactivateUser(id: $id) {
+  mutation AdminDeactivateUser($id: ID!) {
+    adminDeactivateUser(id: $id) {
+      id
+      status
+    }
+  }
+`;
+
+export const ACTIVATE_USER = gql`
+  mutation AdminActivateUser($id: ID!) {
+    adminActivateUser(id: $id) {
       id
       status
     }
@@ -217,6 +242,25 @@ export const ADMIN_CREATE_OPERATION = gql`
         name
       }
       createdAt
+    }
+  }
+`;
+
+export const ADMIN_UPDATE_OPERATION = gql`
+  mutation AdminUpdateOperation($id: ID!, $input: AdminUpdateOperationInput!) {
+    adminUpdateOperation(id: $id, input: $input) {
+      id
+      name
+      type
+      status
+      address
+      timezone
+      tenantId
+      tenant {
+        id
+        name
+      }
+      updatedAt
     }
   }
 `;
@@ -345,8 +389,8 @@ export const DELETE_DEVICE = gql`
 `;
 
 export const ACTIVATE_DEVICE = gql`
-  mutation ActivateDevice($id: ID!) {
-    adminActivateDevice(id: $id) {
+  mutation ActivateDevice($input: AdminActivateDeviceInput!) {
+    adminActivateDevice(input: $input) {
       id
       isActive
       registrationStatus

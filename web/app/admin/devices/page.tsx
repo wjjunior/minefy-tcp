@@ -5,11 +5,8 @@ import { useQuery, useMutation } from '@apollo/client/react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
-  Plus,
   Search,
   MoreVertical,
-  Edit,
-  Trash2,
   Cpu,
   Power,
   PowerOff,
@@ -20,11 +17,12 @@ import {
   Activity,
   Clock,
   Link as LinkIcon,
+  Eye,
 } from 'lucide-react';
 import { AdminLayout } from '../components/AdminLayout';
 import { PermissionGuard } from '../components/PermissionGuard';
 import { GET_DEVICES, GET_VEHICLES } from '../graphql/queries';
-import { DELETE_DEVICE, ACTIVATE_DEVICE, DEACTIVATE_DEVICE, ADMIN_ASSIGN_DEVICE_TO_VEHICLE } from '../graphql/mutations';
+import { ACTIVATE_DEVICE, DEACTIVATE_DEVICE, ADMIN_ASSIGN_DEVICE_TO_VEHICLE } from '../graphql/mutations';
 import { Permission } from '../types/rbac';
 import type { Device, Vehicle } from '../types';
 
@@ -37,15 +35,24 @@ const statusConfig = {
 
 const ONLINE_THRESHOLD_MS = 5 * 60 * 1000; // 5 minutes
 
-function isDeviceOnline(lastSeen?: string | null): boolean {
-  if (!lastSeen) return false;
-  const diff = Date.now() - new Date(lastSeen).getTime();
+function getLastActivity(device: Device): string | null {
+  // Prefer latestTelemetry.recordedAt as the most accurate last activity
+  if (device.latestTelemetry?.recordedAt) return device.latestTelemetry.recordedAt;
+  if (device.lastSeen) return device.lastSeen;
+  return null;
+}
+
+function isDeviceOnline(device: Device): boolean {
+  const lastActivity = getLastActivity(device);
+  if (!lastActivity) return false;
+  const diff = Date.now() - new Date(lastActivity).getTime();
   return diff <= ONLINE_THRESHOLD_MS;
 }
 
-function formatLastSeen(lastSeen?: string | null): string {
-  if (!lastSeen) return 'Nunca';
-  const date = new Date(lastSeen);
+function formatLastSeen(device: Device): string {
+  const lastActivity = getLastActivity(device);
+  if (!lastActivity) return 'Nunca';
+  const date = new Date(lastActivity);
   const diffMs = Date.now() - date.getTime();
   const diffMin = Math.floor(diffMs / 60000);
   if (diffMin < 1) return 'Agora';
@@ -58,7 +65,6 @@ function formatLastSeen(lastSeen?: string | null): string {
 export default function DevicesListPage() {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('');
-  const [activeFilter, setActiveFilter] = useState<string>('');
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState<number | null>(null);
   const [menuPos, setMenuPos] = useState<{ top: number; right: number }>({ top: 0, right: 0 });
@@ -72,19 +78,14 @@ export default function DevicesListPage() {
       filter: {
         search: search || undefined,
         registrationStatus: statusFilter ? statusFilter.toUpperCase() : undefined,
-        isActive: activeFilter === '' ? undefined : activeFilter === 'true',
       },
     },
   });
 
-  // Fetch vehicles for the assign modal
+  // Fetch vehicles for the activate/assign modals
   const { data: vehiclesData } = useQuery(GET_VEHICLES, {
     variables: { input: { filter: { status: 'ACTIVE' }, pagination: { first: 100 } } },
-    skip: !assignModalOpen,
-  });
-
-  const [deleteDevice] = useMutation(DELETE_DEVICE, {
-    onCompleted: () => refetch(),
+    skip: !activateModalOpen && !assignModalOpen,
   });
 
   const [activateDevice, { loading: activating }] = useMutation(ACTIVATE_DEVICE, {
@@ -92,6 +93,7 @@ export default function DevicesListPage() {
       refetch();
       setActivateModalOpen(false);
       setSelectedDevice(null);
+      setSelectedVehicleId('');
     },
   });
 
@@ -113,12 +115,6 @@ export default function DevicesListPage() {
     (e: { node: Vehicle }) => e.node
   ) || [];
 
-  const handleDelete = async (id: number) => {
-    if (confirm('Tem certeza que deseja excluir este dispositivo?')) {
-      await deleteDevice({ variables: { id: id.toString() } });
-    }
-  };
-
   const toggleMenu = useCallback((deviceId: number, e: React.MouseEvent<HTMLButtonElement>) => {
     if (menuOpen === deviceId) {
       setMenuOpen(null);
@@ -134,6 +130,7 @@ export default function DevicesListPage() {
 
   const openActivateModal = (device: Device) => {
     setSelectedDevice(device);
+    setSelectedVehicleId('');
     setActivateModalOpen(true);
     setMenuOpen(null);
   };
@@ -146,8 +143,15 @@ export default function DevicesListPage() {
   };
 
   const handleActivate = async () => {
-    if (!selectedDevice) return;
-    await activateDevice({ variables: { id: selectedDevice.id.toString() } });
+    if (!selectedDevice || !selectedVehicleId) return;
+    await activateDevice({
+      variables: {
+        input: {
+          deviceId: selectedDevice.id.toString(),
+          vehicleId: selectedVehicleId,
+        },
+      },
+    });
   };
 
   const handleDeactivate = async (device: Device) => {
@@ -173,7 +177,7 @@ export default function DevicesListPage() {
 
   // Count stats
   const pendingCount = devices.filter(d => d.registrationStatus?.toLowerCase() === 'pending').length;
-  const onlineCount = devices.filter(d => isDeviceOnline(d.lastSeen)).length;
+  const onlineCount = devices.filter(d => isDeviceOnline(d)).length;
 
   const menuDevice = menuOpen !== null ? devices.find(d => d.id === menuOpen) : null;
 
@@ -193,15 +197,6 @@ export default function DevicesListPage() {
               )}
             </p>
           </div>
-          <PermissionGuard permission={Permission.DEVICE_CREATE}>
-            <Link
-              href="/admin/devices/new"
-              className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-            >
-              <Plus className="w-4 h-4" />
-              Novo Dispositivo
-            </Link>
-          </PermissionGuard>
         </div>
 
         {/* Filters */}
@@ -227,15 +222,6 @@ export default function DevicesListPage() {
             <option value="SUSPENDED">Suspenso</option>
             <option value="DECOMMISSIONED">Desativado</option>
           </select>
-          <select
-            value={activeFilter}
-            onChange={(e) => setActiveFilter(e.target.value)}
-            className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-          >
-            <option value="">Todos</option>
-            <option value="true">Ativo</option>
-            <option value="false">Inativo</option>
-          </select>
         </div>
 
         {/* Pending devices banner */}
@@ -245,7 +231,7 @@ export default function DevicesListPage() {
               <AlertCircle className="w-5 h-5 text-yellow-600" />
               <p className="text-yellow-800">
                 <strong>{pendingCount}</strong> dispositivo{pendingCount > 1 ? 's' : ''} aguardando aprovacao.
-                Ative-os pelo menu de acoes para comecar a receber telemetria.
+                Vincule-os a um veiculo para ativa-los e comecar a receber telemetria.
               </p>
             </div>
           </div>
@@ -269,7 +255,7 @@ export default function DevicesListPage() {
             <div className="p-8 text-center">
               <Cpu className="w-12 h-12 text-gray-300 mx-auto mb-4" />
               <h3 className="text-lg font-medium text-gray-900 mb-1">Nenhum dispositivo encontrado</h3>
-              <p className="text-gray-500">Dispositivos aparecem aqui quando se conectam ao servidor TCP ou sao criados manualmente.</p>
+              <p className="text-gray-500">Dispositivos aparecem aqui automaticamente quando se conectam ao servidor TCP.</p>
             </div>
           ) : (
             <>
@@ -292,7 +278,7 @@ export default function DevicesListPage() {
                       const regStatus = (device.registrationStatus || 'pending').toLowerCase();
                       const status = statusConfig[regStatus as keyof typeof statusConfig] || statusConfig.pending;
                       const StatusIcon = status.icon;
-                      const online = isDeviceOnline(device.lastSeen);
+                      const online = isDeviceOnline(device);
 
                       return (
                         <tr key={device.id} className={`hover:bg-gray-50 ${regStatus === 'pending' ? 'bg-yellow-50/30' : ''}`}>
@@ -327,7 +313,7 @@ export default function DevicesListPage() {
                                 )}
                               </span>
                               <span className="text-xs text-gray-400">
-                                {formatLastSeen(device.lastSeen)}
+                                {formatLastSeen(device)}
                               </span>
                             </div>
                           </td>
@@ -359,7 +345,7 @@ export default function DevicesListPage() {
                             )}
 
                             <PermissionGuard
-                              permissions={[Permission.DEVICE_UPDATE, Permission.DEVICE_DELETE]}
+                              permission={Permission.DEVICE_READ}
                               hideOnDeny
                             >
                               <button
@@ -383,7 +369,7 @@ export default function DevicesListPage() {
                   const regStatus = (device.registrationStatus || 'pending').toLowerCase();
                   const status = statusConfig[regStatus as keyof typeof statusConfig] || statusConfig.pending;
                   const StatusIcon = status.icon;
-                  const online = isDeviceOnline(device.lastSeen);
+                  const online = isDeviceOnline(device);
 
                   return (
                     <div key={device.id} className={`p-4 space-y-3 ${regStatus === 'pending' ? 'bg-yellow-50/30' : ''}`}>
@@ -434,7 +420,7 @@ export default function DevicesListPage() {
                         </div>
                       </div>
                       <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-gray-500">
-                        <span>{formatLastSeen(device.lastSeen)}</span>
+                        <span>{formatLastSeen(device)}</span>
                         {device.tenant?.name && <span>{device.tenant.name}</span>}
                         {device.vehicle && (
                           <span className="flex items-center gap-1">
@@ -463,15 +449,13 @@ export default function DevicesListPage() {
             className="fixed z-40 w-52 bg-white rounded-lg shadow-lg border border-gray-200 py-1"
             style={{ top: menuPos.top, right: menuPos.right }}
           >
-            <PermissionGuard permission={Permission.DEVICE_UPDATE}>
-              <button
-                onClick={() => { setMenuOpen(null); router.push(`/admin/devices/${menuDevice.id}`); }}
-                className="w-full flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
-              >
-                <Edit className="w-4 h-4" />
-                Editar
-              </button>
-            </PermissionGuard>
+            <button
+              onClick={() => { setMenuOpen(null); router.push(`/admin/devices/${menuDevice.id}`); }}
+              className="w-full flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
+            >
+              <Eye className="w-4 h-4" />
+              Detalhes
+            </button>
 
             {(menuDevice.registrationStatus || 'pending').toLowerCase() !== 'active' && (
               <PermissionGuard permission={Permission.DEVICE_ACTIVATE}>
@@ -507,15 +491,6 @@ export default function DevicesListPage() {
               </PermissionGuard>
             )}
 
-            <PermissionGuard permission={Permission.DEVICE_DELETE}>
-              <button
-                onClick={() => { handleDelete(menuDevice.id); setMenuOpen(null); }}
-                className="w-full flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50"
-              >
-                <Trash2 className="w-4 h-4" />
-                Excluir
-              </button>
-            </PermissionGuard>
           </div>
         </>
       )}
@@ -526,7 +501,7 @@ export default function DevicesListPage() {
           <div className="bg-white rounded-xl max-w-md w-full p-6">
             <h2 className="text-xl font-bold text-gray-900 mb-2">Aprovar Dispositivo</h2>
             <p className="text-gray-600 mb-4">
-              Aprovar o dispositivo <span className="font-mono font-medium">{selectedDevice.imei}</span>?
+              Aprovar o dispositivo <span className="font-mono font-medium">{selectedDevice.imei}</span> e vincula-lo a um veiculo.
             </p>
 
             <div className="bg-gray-50 rounded-lg p-3 mb-4 text-sm space-y-1">
@@ -544,15 +519,34 @@ export default function DevicesListPage() {
               </div>
             </div>
 
-            <p className="text-sm text-gray-500 mb-6">
-              O dispositivo sera marcado como ativo com status de registro ACTIVE e podera receber telemetria.
-            </p>
+            <div className="mb-4">
+              <label htmlFor="activateVehicleSelect" className="block text-sm font-medium text-gray-700 mb-1">
+                Veiculo <span className="text-red-500">*</span>
+              </label>
+              <select
+                id="activateVehicleSelect"
+                value={selectedVehicleId}
+                onChange={(e) => setSelectedVehicleId(e.target.value)}
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              >
+                <option value="">Selecione um veiculo...</option>
+                {vehicles.filter((v) => !v.currentDeviceId).map((v) => (
+                  <option key={v.id} value={v.id.toString()}>
+                    {v.plate} {v.model ? `- ${v.model}` : ''}
+                  </option>
+                ))}
+              </select>
+              <p className="text-xs text-gray-400 mt-1">
+                O dispositivo sera ativado e vinculado ao veiculo selecionado.
+              </p>
+            </div>
 
             <div className="flex justify-end gap-3">
               <button
                 onClick={() => {
                   setActivateModalOpen(false);
                   setSelectedDevice(null);
+                  setSelectedVehicleId('');
                 }}
                 className="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg"
               >
@@ -560,7 +554,7 @@ export default function DevicesListPage() {
               </button>
               <button
                 onClick={handleActivate}
-                disabled={activating}
+                disabled={activating || !selectedVehicleId}
                 className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:opacity-50"
               >
                 {activating ? 'Ativando...' : 'Aprovar e Ativar'}
