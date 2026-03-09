@@ -36,6 +36,7 @@ import {
   AdminCreateDeviceInput,
   AdminUpdateDeviceInput,
   AdminAssignDeviceToVehicleInput,
+  AdminActivateDeviceInput,
 } from './types/admin.inputs';
 import { Roles } from '../common/rbac/roles.decorator';
 import { UserRole } from '../entities/user.entity';
@@ -156,6 +157,14 @@ export class AdminResolver {
     @Args('id', { type: () => ID }) id: number,
   ): Promise<AdminUserType> {
     return this.adminService.deactivateUser(id) as any;
+  }
+
+  @Mutation(() => AdminUserType, { name: 'adminActivateUser' })
+  @Roles(UserRole.SUPER_ADMIN)
+  async activateAdminUser(
+    @Args('id', { type: () => ID }) id: number,
+  ): Promise<AdminUserType> {
+    return this.adminService.activateUser(id) as any;
   }
 
   @Mutation(() => AdminUserType, { name: 'adminResetPassword' })
@@ -338,9 +347,9 @@ export class AdminResolver {
   @Mutation(() => AdminDeviceType, { name: 'adminActivateDevice' })
   @Roles(UserRole.SUPER_ADMIN)
   async activateAdminDevice(
-    @Args('id', { type: () => ID }) id: number,
+    @Args('input') input: AdminActivateDeviceInput,
   ): Promise<AdminDeviceType> {
-    return this.adminService.activateDevice(id) as any;
+    return this.adminService.activateDevice(input.deviceId, input.vehicleId) as any;
   }
 
   @Mutation(() => AdminDeviceType, { name: 'adminDeactivateDevice' })

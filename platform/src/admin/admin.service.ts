@@ -219,6 +219,18 @@ export class AdminService {
     return this.userRepo.save(user);
   }
 
+  async activateUser(id: number): Promise<User> {
+    this.ensureSuperAdmin();
+
+    const user = await this.userRepo.findOne({ where: { id } });
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    user.status = UserStatus.ACTIVE;
+    return this.userRepo.save(user);
+  }
+
   async resetPassword(id: number, newPassword: string): Promise<User> {
     this.ensureSuperAdmin();
 
@@ -833,14 +845,29 @@ export class AdminService {
     return this.deviceRepo.save(device);
   }
 
-  async activateDevice(id: number): Promise<Device> {
+  async activateDevice(deviceId: number, vehicleId: number): Promise<Device> {
     this.ensureSuperAdmin();
 
-    const device = await this.deviceRepo.findOne({ where: { id } });
+    const device = await this.deviceRepo.findOne({ where: { id: deviceId } });
     if (!device) {
       throw new NotFoundException('Device not found');
     }
 
+    const vehicle = await this.vehicleRepo.findOne({ where: { id: vehicleId } });
+    if (!vehicle) {
+      throw new NotFoundException('Vehicle not found');
+    }
+
+    // Check if vehicle already has a different device
+    if (vehicle.currentDeviceId && vehicle.currentDeviceId !== deviceId) {
+      throw new BadRequestException('Vehicle already has a different device assigned');
+    }
+
+    // Assign device to vehicle
+    vehicle.currentDeviceId = deviceId;
+    await this.vehicleRepo.save(vehicle);
+
+    // Activate device
     device.isActive = true;
     device.registrationStatus = DeviceRegistrationStatus.ACTIVE;
     return this.deviceRepo.save(device);
@@ -880,6 +907,10 @@ export class AdminService {
 
       vehicle.currentDeviceId = deviceId;
       await this.vehicleRepo.save(vehicle);
+
+      // Auto-activate when linked to vehicle
+      device.isActive = true;
+      device.registrationStatus = DeviceRegistrationStatus.ACTIVE;
     } else {
       // Unassign device from any vehicle
       const vehicle = await this.vehicleRepo.findOne({ where: { currentDeviceId: deviceId } });
@@ -887,9 +918,12 @@ export class AdminService {
         vehicle.currentDeviceId = null;
         await this.vehicleRepo.save(vehicle);
       }
+
+      // Revert to pending when unlinked
+      device.registrationStatus = DeviceRegistrationStatus.PENDING;
     }
 
-    return device;
+    return this.deviceRepo.save(device);
   }
 
   // ==================== DASHBOARD STATS ====================

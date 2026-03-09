@@ -564,3 +564,14 @@ export class AdminAssignDeviceToVehicleInput {
   @IsOptional()
   vehicleId?: number;
 }
+
+@InputType('AdminActivateDeviceInput')
+export class AdminActivateDeviceInput {
+  @Field(() => ID)
+  @IsNotEmpty()
+  deviceId!: number;
+
+  @Field(() => ID)
+  @IsNotEmpty()
+  vehicleId!: number;
+}
