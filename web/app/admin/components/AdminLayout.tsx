@@ -4,6 +4,7 @@ import { ReactNode, useState } from 'react';
 import { Toaster } from 'react-hot-toast';
 import { AdminSidebar } from './AdminSidebar';
 import { AdminHeader } from './AdminHeader';
+import { ImpersonateBanner } from '../../components/ImpersonateBanner';
 
 interface AdminLayoutProps {
   children: ReactNode;
@@ -14,7 +15,9 @@ export function AdminLayout({ children, breadcrumbs }: AdminLayoutProps) {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   return (
-    <div className="h-screen flex bg-gray-50">
+    <div className="h-screen flex flex-col bg-gray-50">
+      <ImpersonateBanner />
+      <div className="flex-1 flex min-h-0">
       {/* Sidebar */}
       <AdminSidebar
         isCollapsed={sidebarCollapsed}
@@ -30,6 +33,7 @@ export function AdminLayout({ children, breadcrumbs }: AdminLayoutProps) {
         </main>
       </div>
       <Toaster position="top-right" />
+      </div>
     </div>
   );
 }

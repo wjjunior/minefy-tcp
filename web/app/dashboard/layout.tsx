@@ -2,6 +2,7 @@
 
 import { ReactNode } from 'react';
 import { Toaster } from 'react-hot-toast';
+import { ImpersonateBanner } from '../components/ImpersonateBanner';
 
 interface DashboardLayoutProps {
   children: ReactNode;
@@ -15,6 +16,7 @@ interface DashboardLayoutProps {
 export default function DashboardLayout({ children }: DashboardLayoutProps) {
   return (
     <>
+      <ImpersonateBanner />
       {children}
       <Toaster
         position="top-right"

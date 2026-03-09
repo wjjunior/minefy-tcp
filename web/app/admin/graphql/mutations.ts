@@ -7,6 +7,25 @@
 
 import { gql } from '@apollo/client';
 
+// ==================== IMPERSONATE ====================
+
+export const IMPERSONATE_USER = gql`
+  mutation ImpersonateUser($id: ID!) {
+    adminImpersonateUser(id: $id) {
+      accessToken
+      refreshToken
+      user {
+        id
+        name
+        email
+        role
+        tenantId
+      }
+      expiresIn
+    }
+  }
+`;
+
 // ==================== TENANT MUTATIONS ====================
 
 export const CREATE_TENANT = gql`

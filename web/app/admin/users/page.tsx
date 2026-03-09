@@ -20,9 +20,12 @@ import {
 import { AdminLayout } from '../components/AdminLayout';
 import { PermissionGuard } from '../components/PermissionGuard';
 import { GET_USERS } from '../graphql/queries';
-import { DEACTIVATE_USER, ACTIVATE_USER, RESET_USER_PASSWORD, ADMIN_UPDATE_USER } from '../graphql/mutations';
+import { DEACTIVATE_USER, ACTIVATE_USER, RESET_USER_PASSWORD, ADMIN_UPDATE_USER, IMPERSONATE_USER } from '../graphql/mutations';
 import { GET_TENANTS } from '../graphql/queries';
 import { Permission, UserRole, UserStatus } from '../types/rbac';
+import { useAuth } from '../context/AuthContext';
+import { Eye } from 'lucide-react';
+import toast from 'react-hot-toast';
 import type { User } from '../types';
 
 const statusConfig = {
@@ -40,6 +43,7 @@ const roleLabels: Record<string, string> = {
 };
 
 export default function UsersListPage() {
+  const { impersonate, user: currentUser } = useAuth();
   const [search, setSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState<string>('');
   const [statusFilter, setStatusFilter] = useState<string>('');
@@ -89,6 +93,21 @@ export default function UsersListPage() {
       setEditError(err.message);
     },
   });
+
+  const [impersonateUser] = useMutation(IMPERSONATE_USER, {
+    onError: (err) => {
+      toast.error(err.message || 'Erro ao impersonar usuario');
+    },
+  });
+
+  const handleImpersonate = async (userId: number) => {
+    setMenuOpen(null);
+    const result = await impersonateUser({ variables: { id: userId.toString() } });
+    const impersonateData = (result.data as Record<string, any>)?.adminImpersonateUser;
+    if (impersonateData) {
+      impersonate(impersonateData.accessToken, impersonateData.refreshToken, impersonateData.user);
+    }
+  };
 
   const users: User[] = (data as { users?: User[] })?.users || [];
 
@@ -414,6 +433,16 @@ export default function UsersListPage() {
                 Resetar Senha
               </button>
             </PermissionGuard>
+
+            {currentUser?.role === 'super_admin' && menuUser.role?.toLowerCase() !== 'super_admin' && menuUser.status?.toLowerCase() === 'active' && (
+              <button
+                onClick={() => handleImpersonate(menuUser.id)}
+                className="w-full flex items-center gap-2 px-4 py-2 text-sm text-amber-600 hover:bg-amber-50"
+              >
+                <Eye className="w-4 h-4" />
+                Impersonar
+              </button>
+            )}
 
             {menuUser.status?.toLowerCase() === 'inactive' ? (
               <PermissionGuard permission={Permission.USER_UPDATE}>

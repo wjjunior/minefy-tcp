@@ -1,6 +1,8 @@
 import { Resolver, Query, Mutation, Args, ID, Int } from '@nestjs/graphql';
 import { UseGuards } from '@nestjs/common';
 import { AdminService } from './admin.service';
+import { AuthService } from '../auth/auth.service';
+import { AuthPayload } from '../auth/types/auth.types';
 import {
   AdminUserType,
   AdminTenantType,
@@ -58,7 +60,27 @@ import { RolesGuard } from '../common/rbac/roles.guard';
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Resolver()
 export class AdminResolver {
-  constructor(private readonly adminService: AdminService) {}
+  constructor(
+    private readonly adminService: AdminService,
+    private readonly authService: AuthService,
+  ) {}
+
+  // ==================== IMPERSONATE ====================
+
+  @Mutation(() => AuthPayload, { name: 'adminImpersonateUser' })
+  @Roles(UserRole.SUPER_ADMIN)
+  async impersonateUser(
+    @Args('id', { type: () => ID }) id: number,
+  ): Promise<AuthPayload> {
+    const authResponse = await this.authService.impersonate(id);
+    const user = await this.adminService.findUserById(id);
+    return {
+      accessToken: authResponse.accessToken,
+      refreshToken: authResponse.refreshToken,
+      user: user as any,
+      expiresIn: authResponse.expiresIn,
+    };
+  }
 
   // ==================== DASHBOARD STATS ====================
 
