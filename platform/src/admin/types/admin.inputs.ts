@@ -525,6 +525,11 @@ export class AdminCreateDeviceInput {
   @IsOptional()
   @IsInt()
   fwVersion?: number;
+
+  @Field(() => Boolean, { nullable: true })
+  @IsOptional()
+  @IsBoolean()
+  hasCan?: boolean;
 }
 
 @InputType('AdminUpdateDeviceInput')
@@ -552,6 +557,11 @@ export class AdminUpdateDeviceInput {
   @IsOptional()
   @IsBoolean()
   isActive?: boolean;
+
+  @Field(() => Boolean, { nullable: true })
+  @IsOptional()
+  @IsBoolean()
+  hasCan?: boolean;
 }
 
 @InputType('AdminAssignDeviceToVehicleInput')

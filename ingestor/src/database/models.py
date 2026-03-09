@@ -273,6 +273,7 @@ class Device(TimestampMixin, Base):
         DateTime(timezone=True), server_default=func.now()
     )
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+    has_can: Mapped[bool] = mapped_column(Boolean, default=False)
 
     # Relationships
     tenant = relationship("Tenant", back_populates="devices")
@@ -345,6 +346,13 @@ class Telemetry(Base):
     eco_accel: Mapped[Optional[float]] = mapped_column(Float)
     eco_brake: Mapped[Optional[float]] = mapped_column(Float)
     eco_cornering: Mapped[Optional[float]] = mapped_column(Float)
+
+    # Mining Cycle (UserArray tag 0xEA)
+    geofence_id: Mapped[Optional[int]] = mapped_column(Integer)
+    cycle_start_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+    queue_time_secs: Mapped[Optional[int]] = mapped_column(Integer)
+    loading_time_secs: Mapped[Optional[int]] = mapped_column(Integer)
+    cycle_end_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
 
     # Raw/Extended
     extended_data: Mapped[Optional[dict]] = mapped_column(JSONB, default=dict)

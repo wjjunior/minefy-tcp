@@ -46,6 +46,7 @@ describe('DevicesService', () => {
     firstSeen: new Date('2024-01-01'),
     lastSeen: new Date('2024-01-15'),
     isActive: true,
+    hasCan: false,
     createdAt: new Date('2024-01-01'),
     updatedAt: new Date('2024-01-15'),
     tenant: {} as any,

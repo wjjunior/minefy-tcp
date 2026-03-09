@@ -181,6 +181,9 @@ export class AdminDeviceType {
   @Field(() => Boolean)
   isActive!: boolean;
 
+  @Field(() => Boolean)
+  hasCan!: boolean;
+
   @Field(() => Date, { nullable: true })
   firstSeen!: Date | null;
 

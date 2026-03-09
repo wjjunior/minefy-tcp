@@ -41,6 +41,7 @@ input AdminBulkVehicleOperationInput {
 
 input AdminCreateDeviceInput {
   fwVersion: Int
+  hasCan: Boolean
   hwVersion: Int
   imei: String!
   tenantId: ID
@@ -100,6 +101,7 @@ type AdminDevice {
   createdAt: DateTime!
   firstSeen: DateTime
   fwVersion: Int
+  hasCan: Boolean!
   hwVersion: Int
   id: ID!
   imei: String!
@@ -222,6 +224,7 @@ input AdminTransferVehicleInput {
 
 input AdminUpdateDeviceInput {
   fwVersion: Int
+  hasCan: Boolean
   hwVersion: Int
   isActive: Boolean
   registrationStatus: AdminDeviceStatusInput

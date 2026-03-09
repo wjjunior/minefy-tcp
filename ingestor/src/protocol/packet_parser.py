@@ -128,15 +128,28 @@ def _extract_tags_from_payload(payload: bytes) -> list[dict]:
 
         tag_length = tag_meta["length"]
 
-        if i + tag_length > len(payload):
-            logger.warning(
-                f"Tag 0x{tag_id:02X} ({tag_meta['description']}) needs {tag_length} bytes "
-                f"but only {len(payload) - i} remain at offset {i}"
-            )
-            break
+        # Variable-length tags: consume up to tag_length or remaining bytes
+        if tag_meta.get("variable"):
+            remaining = len(payload) - i
+            actual_length = min(tag_length, remaining)
+            if actual_length < 4:  # need at least one uint32
+                logger.warning(
+                    f"Tag 0x{tag_id:02X} ({tag_meta['description']}) variable: "
+                    f"only {remaining} bytes remain, skipping"
+                )
+                break
+            tag_data = payload[i:i + actual_length]
+            i += actual_length
+        else:
+            if i + tag_length > len(payload):
+                logger.warning(
+                    f"Tag 0x{tag_id:02X} ({tag_meta['description']}) needs {tag_length} bytes "
+                    f"but only {len(payload) - i} remain at offset {i}"
+                )
+                break
 
-        tag_data = payload[i:i + tag_length]
-        i += tag_length
+            tag_data = payload[i:i + tag_length]
+            i += tag_length
 
         # If we encounter a new IMEI tag and already have data, start a new record
         if tag_id == 0x03 and current_record and "imei" in current_record:
