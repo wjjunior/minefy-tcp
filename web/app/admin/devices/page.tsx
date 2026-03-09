@@ -24,6 +24,7 @@ import { PermissionGuard } from '../components/PermissionGuard';
 import { GET_DEVICES, GET_ADMIN_VEHICLES } from '../graphql/queries';
 import { ACTIVATE_DEVICE, DEACTIVATE_DEVICE, ADMIN_ASSIGN_DEVICE_TO_VEHICLE } from '../graphql/mutations';
 import { Permission } from '../types/rbac';
+import toast from 'react-hot-toast';
 import type { Device, Vehicle } from '../types';
 
 const statusConfig = {
@@ -90,23 +91,37 @@ export default function DevicesListPage() {
 
   const [activateDevice, { loading: activating }] = useMutation(ACTIVATE_DEVICE, {
     onCompleted: () => {
+      toast.success('Dispositivo aprovado e vinculado ao veiculo com sucesso');
       refetch();
       setActivateModalOpen(false);
       setSelectedDevice(null);
       setSelectedVehicleId('');
     },
+    onError: (err) => {
+      toast.error(err.message || 'Erro ao aprovar dispositivo');
+    },
   });
 
   const [deactivateDevice] = useMutation(DEACTIVATE_DEVICE, {
-    onCompleted: () => refetch(),
+    onCompleted: () => {
+      toast.success('Dispositivo desativado com sucesso');
+      refetch();
+    },
+    onError: (err) => {
+      toast.error(err.message || 'Erro ao desativar dispositivo');
+    },
   });
 
   const [assignDeviceToVehicle, { loading: assigning }] = useMutation(ADMIN_ASSIGN_DEVICE_TO_VEHICLE, {
     onCompleted: () => {
+      toast.success('Veiculo vinculado com sucesso');
       refetch();
       setAssignModalOpen(false);
       setSelectedDevice(null);
       setSelectedVehicleId('');
+    },
+    onError: (err) => {
+      toast.error(err.message || 'Erro ao vincular veiculo');
     },
   });
 

@@ -1,6 +1,7 @@
 'use client';
 
 import { ReactNode, useState } from 'react';
+import { Toaster } from 'react-hot-toast';
 import { AdminSidebar } from './AdminSidebar';
 import { AdminHeader } from './AdminHeader';
 
@@ -28,6 +29,7 @@ export function AdminLayout({ children, breadcrumbs }: AdminLayoutProps) {
           {children}
         </main>
       </div>
+      <Toaster position="top-right" />
     </div>
   );
 }
