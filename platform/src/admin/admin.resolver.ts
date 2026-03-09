@@ -38,6 +38,8 @@ import {
 } from './types/admin.inputs';
 import { Roles } from '../common/rbac/roles.decorator';
 import { UserRole } from '../entities/user.entity';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { RolesGuard } from '../common/rbac/roles.guard';
 
 /**
  * Admin GraphQL Resolver
@@ -51,7 +53,7 @@ import { UserRole } from '../entities/user.entity';
  *
  * All operations require SUPER_ADMIN role.
  */
-@UseGuards()
+@UseGuards(JwtAuthGuard, RolesGuard)
 @Resolver()
 export class AdminResolver {
   constructor(private readonly adminService: AdminService) {}
