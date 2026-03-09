@@ -9,6 +9,7 @@ import { AuthModule } from './auth/auth.module';
 import { UsersModule } from './users/users.module';
 import { TenantModule, TenantInterceptor } from './common/tenant';
 import { RolesGuard } from './common/rbac';
+import { JwtAuthGuard } from './auth/jwt-auth.guard';
 import { WebSocketModule } from './websocket/websocket.module';
 import { Tenant } from './entities/tenant.entity';
 import { Contract } from './entities/contract.entity';
@@ -113,6 +114,10 @@ import { AdminModule } from './admin/admin.module';
     {
       provide: APP_GUARD,
       useClass: GqlThrottlerGuard,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: JwtAuthGuard,
     },
     {
       provide: APP_GUARD,
