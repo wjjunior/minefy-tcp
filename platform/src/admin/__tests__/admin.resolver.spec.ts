@@ -1,6 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { AdminResolver } from '../admin.resolver';
 import { AdminService } from '../admin.service';
+import { AuthService } from '../../auth/auth.service';
 import { UserRole, UserStatus } from '../../entities/user.entity';
 import { TenantStatus } from '../../entities/tenant.entity';
 import { OperationStatus, OperationType } from '../../entities/operation.entity';
@@ -54,11 +55,16 @@ describe('AdminResolver', () => {
     assignDeviceToVehicle: jest.fn(),
   };
 
+  const mockAuthService = {
+    impersonate: jest.fn(),
+  };
+
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         AdminResolver,
         { provide: AdminService, useValue: mockAdminService },
+        { provide: AuthService, useValue: mockAuthService },
       ],
     }).compile();
 
@@ -232,8 +238,9 @@ describe('AdminResolver', () => {
       const device = { id: 1, imei: '123456789012345', isActive: true, registrationStatus: DeviceRegistrationStatus.ACTIVE };
       mockAdminService.activateDevice.mockResolvedValue(device);
 
-      const result = await resolver.activateAdminDevice(1);
+      const result = await resolver.activateAdminDevice({ deviceId: 1, vehicleId: 10 });
       expect(result.isActive).toBe(true);
+      expect(mockAdminService.activateDevice).toHaveBeenCalledWith(1, 10);
     });
 
     it('should assign device to vehicle', async () => {
