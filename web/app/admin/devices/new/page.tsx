@@ -3,9 +3,9 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useMutation } from '@apollo/client/react';
-import { 
-  ArrowLeft, 
-  Cpu, 
+import {
+  ArrowLeft,
+  Cpu,
   Save,
   AlertCircle
 } from 'lucide-react';
@@ -19,10 +19,8 @@ export default function CreateDevicePage() {
   const router = useRouter();
   const [formData, setFormData] = useState({
     imei: '',
-    serialNumber: '',
-    model: '',
-    manufacturer: '',
-    firmwareVersion: '',
+    hwVersion: '',
+    fwVersion: '',
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -31,11 +29,19 @@ export default function CreateDevicePage() {
 
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
-    
+
     if (!formData.imei.trim()) {
-      newErrors.imei = 'IMEI é obrigatório';
+      newErrors.imei = 'IMEI e obrigatorio';
     } else if (!/^\d{15}$/.test(formData.imei.replace(/[^\d]/g, ''))) {
-      newErrors.imei = 'IMEI deve ter 15 dígitos';
+      newErrors.imei = 'IMEI deve ter 15 digitos';
+    }
+
+    if (formData.hwVersion && isNaN(Number(formData.hwVersion))) {
+      newErrors.hwVersion = 'Versao de hardware deve ser um numero';
+    }
+
+    if (formData.fwVersion && isNaN(Number(formData.fwVersion))) {
+      newErrors.fwVersion = 'Versao de firmware deve ser um numero';
     }
 
     setErrors(newErrors);
@@ -44,20 +50,18 @@ export default function CreateDevicePage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!validateForm()) return;
 
     setIsSubmitting(true);
-    
+
     try {
       const input: Record<string, unknown> = {
         imei: formData.imei.replace(/[^\d]/g, ''),
       };
 
-      if (formData.serialNumber) input.serialNumber = formData.serialNumber;
-      if (formData.model) input.model = formData.model;
-      if (formData.manufacturer) input.manufacturer = formData.manufacturer;
-      if (formData.firmwareVersion) input.firmwareVersion = formData.firmwareVersion;
+      if (formData.hwVersion) input.hwVersion = Number(formData.hwVersion);
+      if (formData.fwVersion) input.fwVersion = Number(formData.fwVersion);
 
       await createDevice({ variables: { input } });
       router.push('/admin/devices');
@@ -79,18 +83,18 @@ export default function CreateDevicePage() {
       { label: 'Dispositivos', href: '/admin/devices' },
       { label: 'Novo' }
     ]}>
-      <PermissionGuard 
+      <PermissionGuard
         permission={Permission.DEVICE_CREATE}
         fallback={
           <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-            <p className="text-red-800">Você não tem permissão para criar dispositivos.</p>
+            <p className="text-red-800">Voce nao tem permissao para criar dispositivos.</p>
           </div>
         }
       >
         <div className="max-w-2xl mx-auto">
           {/* Header */}
           <div className="flex items-center gap-4 mb-6">
-            <Link 
+            <Link
               href="/admin/devices"
               className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
             >
@@ -135,70 +139,50 @@ export default function CreateDevicePage() {
                   {errors.imei ? (
                     <p className="text-sm text-red-600">{errors.imei}</p>
                   ) : (
-                    <p className="text-xs text-gray-500">15 dígitos numéricos</p>
+                    <p className="text-xs text-gray-500">15 digitos numericos</p>
                   )}
                   <p className="text-xs text-gray-400">{formData.imei.length}/15</p>
                 </div>
               </div>
 
-              {/* Serial Number */}
-              <div>
-                <label htmlFor="serialNumber" className="block text-sm font-medium text-gray-700 mb-1">
-                  Número de Série
-                </label>
-                <input
-                  type="text"
-                  id="serialNumber"
-                  value={formData.serialNumber}
-                  onChange={(e) => setFormData(prev => ({ ...prev, serialNumber: e.target.value }))}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                  placeholder="Ex: SN123456789"
-                />
-              </div>
-
-              {/* Manufacturer and Model */}
+              {/* HW Version and FW Version */}
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label htmlFor="manufacturer" className="block text-sm font-medium text-gray-700 mb-1">
-                    Fabricante
+                  <label htmlFor="hwVersion" className="block text-sm font-medium text-gray-700 mb-1">
+                    Versao Hardware
                   </label>
                   <input
                     type="text"
-                    id="manufacturer"
-                    value={formData.manufacturer}
-                    onChange={(e) => setFormData(prev => ({ ...prev, manufacturer: e.target.value }))}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                    placeholder="Ex: Queclink"
+                    id="hwVersion"
+                    value={formData.hwVersion}
+                    onChange={(e) => setFormData(prev => ({ ...prev, hwVersion: e.target.value }))}
+                    className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
+                      errors.hwVersion ? 'border-red-300' : 'border-gray-300'
+                    }`}
+                    placeholder="Ex: 1"
                   />
+                  {errors.hwVersion && (
+                    <p className="text-sm text-red-600 mt-1">{errors.hwVersion}</p>
+                  )}
                 </div>
                 <div>
-                  <label htmlFor="model" className="block text-sm font-medium text-gray-700 mb-1">
-                    Modelo
+                  <label htmlFor="fwVersion" className="block text-sm font-medium text-gray-700 mb-1">
+                    Versao Firmware
                   </label>
                   <input
                     type="text"
-                    id="model"
-                    value={formData.model}
-                    onChange={(e) => setFormData(prev => ({ ...prev, model: e.target.value }))}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                    placeholder="Ex: GV300"
+                    id="fwVersion"
+                    value={formData.fwVersion}
+                    onChange={(e) => setFormData(prev => ({ ...prev, fwVersion: e.target.value }))}
+                    className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
+                      errors.fwVersion ? 'border-red-300' : 'border-gray-300'
+                    }`}
+                    placeholder="Ex: 3"
                   />
+                  {errors.fwVersion && (
+                    <p className="text-sm text-red-600 mt-1">{errors.fwVersion}</p>
+                  )}
                 </div>
-              </div>
-
-              {/* Firmware Version */}
-              <div>
-                <label htmlFor="firmwareVersion" className="block text-sm font-medium text-gray-700 mb-1">
-                  Versão do Firmware
-                </label>
-                <input
-                  type="text"
-                  id="firmwareVersion"
-                  value={formData.firmwareVersion}
-                  onChange={(e) => setFormData(prev => ({ ...prev, firmwareVersion: e.target.value }))}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                  placeholder="Ex: 1.2.3"
-                />
               </div>
             </div>
 
@@ -207,10 +191,11 @@ export default function CreateDevicePage() {
               <div className="flex items-start gap-3">
                 <Cpu className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
                 <div>
-                  <p className="text-sm font-medium text-blue-900">Próximos passos</p>
+                  <p className="text-sm font-medium text-blue-900">Proximos passos</p>
                   <p className="text-sm text-blue-700 mt-1">
-                    Após criar o dispositivo, você precisará ativá-lo e associá-lo a um tenant 
-                    e veículo para começar a receber telemetria.
+                    Apos criar o dispositivo, voce precisara ativa-lo e associa-lo a um
+                    veiculo para comecar a receber telemetria. Dispositivos que se conectam
+                    ao servidor TCP sao registrados automaticamente com status pendente.
                   </p>
                 </div>
               </div>

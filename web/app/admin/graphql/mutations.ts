@@ -355,3 +355,14 @@ export const DEACTIVATE_DEVICE = gql`
     }
   }
 `;
+
+export const ADMIN_ASSIGN_DEVICE_TO_VEHICLE = gql`
+  mutation AdminAssignDeviceToVehicle($input: AdminAssignDeviceToVehicleInput!) {
+    adminAssignDeviceToVehicle(input: $input) {
+      id
+      isActive
+      registrationStatus
+      tenantId
+    }
+  }
+`;
