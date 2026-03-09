@@ -2,6 +2,8 @@
 
 import { AdminLayout } from './components/AdminLayout';
 import { usePermissions } from './hooks/usePermissions';
+import { useQuery } from '@apollo/client/react';
+import { GET_ADMIN_DASHBOARD_STATS } from './graphql/queries';
 import {
   Building2,
   Users,
@@ -9,6 +11,7 @@ import {
   Car,
   Cpu,
   TrendingUp,
+  Loader2,
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -20,18 +23,25 @@ interface StatCardProps {
   href: string;
   trend?: string;
   trendUp?: boolean;
+  loading?: boolean;
 }
 
-function StatCard({ title, value, description, icon, href, trend, trendUp }: StatCardProps) {
+function StatCard({ title, value, description, icon, href, trend, trendUp, loading }: StatCardProps) {
   return (
-    <Link 
+    <Link
       href={href}
       className="bg-white rounded-xl border border-gray-200 p-6 hover:shadow-md transition-shadow"
     >
       <div className="flex items-start justify-between">
         <div>
           <p className="text-sm font-medium text-gray-500">{title}</p>
-          <h3 className="text-2xl font-bold text-gray-900 mt-1">{value}</h3>
+          <h3 className="text-2xl font-bold text-gray-900 mt-1">
+            {loading ? (
+              <Loader2 className="w-6 h-6 animate-spin text-gray-400" />
+            ) : (
+              value
+            )}
+          </h3>
           {description && (
             <p className="text-sm text-gray-500 mt-1">{description}</p>
           )}
@@ -59,7 +69,7 @@ interface QuickActionProps {
 
 function QuickAction({ title, description, href, icon }: QuickActionProps) {
   return (
-    <Link 
+    <Link
       href={href}
       className="flex items-center gap-4 p-4 bg-white rounded-lg border border-gray-200 hover:border-blue-300 hover:shadow-sm transition-all"
     >
@@ -77,6 +87,18 @@ function QuickAction({ title, description, href, icon }: QuickActionProps) {
 export default function AdminDashboardPage() {
   const { isSuperAdmin, isOwner, isAdmin } = usePermissions();
 
+  const { data, loading } = useQuery(GET_ADMIN_DASHBOARD_STATS, {
+    fetchPolicy: 'cache-and-network',
+  });
+
+  const stats = (data as { adminDashboardStats?: {
+    totalTenants: number;
+    totalUsers: number;
+    totalOperations: number;
+    totalVehicles: number;
+    totalDevices: number;
+  } })?.adminDashboardStats;
+
   return (
     <AdminLayout>
       <div className="space-y-8">
@@ -88,48 +110,53 @@ export default function AdminDashboardPage() {
           </p>
         </div>
 
-        {/* Stats Grid — values will be connected to real queries in Task 2.2 */}
+        {/* Stats Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           {isSuperAdmin() && (
             <StatCard
               title="Tenants"
-              value="\u2014"
+              value={stats?.totalTenants ?? "\u2014"}
               description="Total de organizações"
               icon={<Building2 className="w-6 h-6 text-blue-600" />}
               href="/admin/tenants"
+              loading={loading}
             />
           )}
 
           <StatCard
             title="Usuários"
-            value="\u2014"
-            description="Usuários ativos"
+            value={stats?.totalUsers ?? "\u2014"}
+            description="Usuários cadastrados"
             icon={<Users className="w-6 h-6 text-blue-600" />}
             href="/admin/users"
+            loading={loading}
           />
 
           <StatCard
             title="Operações"
-            value="\u2014"
-            description="Operações ativas"
+            value={stats?.totalOperations ?? "\u2014"}
+            description="Operações cadastradas"
             icon={<MapPin className="w-6 h-6 text-blue-600" />}
             href="/admin/operations"
+            loading={loading}
           />
 
           <StatCard
             title="Veículos"
-            value="\u2014"
+            value={stats?.totalVehicles ?? "\u2014"}
             description="Veículos monitorados"
             icon={<Car className="w-6 h-6 text-blue-600" />}
             href="/admin/vehicles"
+            loading={loading}
           />
 
           <StatCard
             title="Dispositivos"
-            value="\u2014"
+            value={stats?.totalDevices ?? "\u2014"}
             description="Dispositivos conectados"
             icon={<Cpu className="w-6 h-6 text-blue-600" />}
             href="/admin/devices"
+            loading={loading}
           />
         </div>
 
@@ -145,7 +172,7 @@ export default function AdminDashboardPage() {
                 icon={<Building2 className="w-5 h-5 text-gray-600" />}
               />
             )}
-            
+
             {(isSuperAdmin() || isOwner() || isAdmin()) && (
               <QuickAction
                 title="Convidar Usuário"
@@ -154,21 +181,21 @@ export default function AdminDashboardPage() {
                 icon={<Users className="w-5 h-5 text-gray-600" />}
               />
             )}
-            
+
             <QuickAction
               title="Nova Operação"
               description="Criar nova operação de rastreamento"
               href="/admin/operations/new"
               icon={<MapPin className="w-5 h-5 text-gray-600" />}
             />
-            
+
             <QuickAction
               title="Adicionar Veículo"
               description="Cadastrar novo veículo na frota"
               href="/admin/vehicles/new"
               icon={<Car className="w-5 h-5 text-gray-600" />}
             />
-            
+
             {(isSuperAdmin() || isOwner() || isAdmin()) && (
               <QuickAction
                 title="Ativar Dispositivo"

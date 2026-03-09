@@ -9,6 +9,20 @@
 
 import { gql } from '@apollo/client';
 
+// ==================== DASHBOARD STATS ====================
+
+export const GET_ADMIN_DASHBOARD_STATS = gql`
+  query GetAdminDashboardStats {
+    adminDashboardStats {
+      totalTenants
+      totalUsers
+      totalOperations
+      totalVehicles
+      totalDevices
+    }
+  }
+`;
+
 // ==================== TENANT QUERIES ====================
 
 export const GET_TENANTS = gql`

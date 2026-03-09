@@ -890,6 +890,29 @@ export class AdminService {
     return device;
   }
 
+  // ==================== DASHBOARD STATS ====================
+
+  async getDashboardStats(): Promise<{
+    totalTenants: number;
+    totalUsers: number;
+    totalOperations: number;
+    totalVehicles: number;
+    totalDevices: number;
+  }> {
+    this.ensureSuperAdmin();
+
+    const [totalTenants, totalUsers, totalOperations, totalVehicles, totalDevices] =
+      await Promise.all([
+        this.tenantRepo.count(),
+        this.userRepo.count(),
+        this.operationRepo.count({ where: { deletedAt: IsNull() } }),
+        this.vehicleRepo.count(),
+        this.deviceRepo.count(),
+      ]);
+
+    return { totalTenants, totalUsers, totalOperations, totalVehicles, totalDevices };
+  }
+
   // ==================== HELPERS ====================
 
   private ensureSuperAdmin(): void {

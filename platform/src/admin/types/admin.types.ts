@@ -285,6 +285,25 @@ export class AdminOperationConnectionType {
   pageInfo!: PageInfoType;
 }
 
+// Dashboard stats
+@ObjectType('AdminDashboardStats')
+export class AdminDashboardStatsType {
+  @Field(() => Int)
+  totalTenants!: number;
+
+  @Field(() => Int)
+  totalUsers!: number;
+
+  @Field(() => Int)
+  totalOperations!: number;
+
+  @Field(() => Int)
+  totalVehicles!: number;
+
+  @Field(() => Int)
+  totalDevices!: number;
+}
+
 // Bulk operation result
 @ObjectType('BulkOperationResult')
 export class BulkOperationResultType {

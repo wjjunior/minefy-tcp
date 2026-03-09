@@ -11,6 +11,7 @@ import {
   AdminOperationConnectionType,
   AdminVehicleConnectionType,
   AdminDeviceConnectionType,
+  AdminDashboardStatsType,
   BulkOperationResultType,
 } from './types/admin.types';
 import {
@@ -57,6 +58,14 @@ import { RolesGuard } from '../common/rbac/roles.guard';
 @Resolver()
 export class AdminResolver {
   constructor(private readonly adminService: AdminService) {}
+
+  // ==================== DASHBOARD STATS ====================
+
+  @Query(() => AdminDashboardStatsType, { name: 'adminDashboardStats' })
+  @Roles(UserRole.SUPER_ADMIN)
+  async getAdminDashboardStats(): Promise<AdminDashboardStatsType> {
+    return this.adminService.getDashboardStats() as any;
+  }
 
   // ==================== TENANT ADMIN (MNY-153) ====================
 
