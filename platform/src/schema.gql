@@ -54,8 +54,8 @@ input AdminCreateOperationInput {
 }
 
 input AdminCreateTenantInput {
-  cnpj: String!
-  email: String!
+  cnpj: String
+  email: String
   logo: String
   name: String!
   phone: String
@@ -188,9 +188,9 @@ input AdminResetPasswordInput {
 }
 
 type AdminTenant {
-  cnpj: String!
+  cnpj: String
   createdAt: DateTime!
-  email: String!
+  email: String
   id: ID!
   logo: String
   name: String!
@@ -603,8 +603,8 @@ input CreateOperationInput {
 }
 
 input CreateTenantInput {
-  cnpj: String!
-  email: String!
+  cnpj: String
+  email: String
   logo: String
   name: String!
   phone: String
@@ -1275,11 +1275,11 @@ type TelemetryStats {
 }
 
 type Tenant {
-  cnpj: String!
+  cnpj: String
   contracts: [Contract!]!
   createdAt: DateTime!
   devices: [TenantDevice!]!
-  email: String!
+  email: String
   id: ID!
   logo: String
   name: String!

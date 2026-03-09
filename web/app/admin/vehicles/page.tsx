@@ -47,7 +47,7 @@ export default function VehiclesListPage() {
       input: {
         filter: {
           search: search || undefined,
-          status: statusFilter || undefined,
+          status: statusFilter ? statusFilter.toUpperCase() : undefined,
         },
       },
     },

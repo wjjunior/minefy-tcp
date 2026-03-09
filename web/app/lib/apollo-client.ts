@@ -78,11 +78,21 @@ function clearAuthAndRedirect() {
 const errorLink = new ErrorLink(({ error, operation, forward }) => {
   if (typeof window === 'undefined') return;
 
-  // Only handle GraphQL UNAUTHENTICATED errors
+  // Check for network-level 401 errors
+  if ('statusCode' in error && (error as any).statusCode === 401) {
+    clearAuthAndRedirect();
+    return;
+  }
+
+  // Check for GraphQL auth errors (UNAUTHENTICATED or UNAUTHORIZED = 401)
   if (!CombinedGraphQLErrors.is(error)) return;
 
   const hasAuthError = error.errors.some(
-    (err) => err.extensions?.code === 'UNAUTHENTICATED'
+    (err) => {
+      const code = err.extensions?.code as string;
+      const statusCode = err.extensions?.statusCode as number;
+      return code === 'UNAUTHENTICATED' || code === 'UNAUTHORIZED' || statusCode === 401;
+    }
   );
 
   if (!hasAuthError) return;

@@ -54,8 +54,8 @@ export default function UsersListPage() {
   const { data, loading, error, refetch } = useQuery(GET_USERS, {
     variables: {
       filter: {
-        role: roleFilter || undefined,
-        status: statusFilter || undefined,
+        role: roleFilter ? roleFilter.toUpperCase() : undefined,
+        status: statusFilter ? statusFilter.toUpperCase() : undefined,
         search: search || undefined,
       },
     },

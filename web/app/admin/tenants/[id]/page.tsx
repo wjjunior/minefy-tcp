@@ -1,23 +1,30 @@
 'use client';
 
+import { useState } from 'react';
 import { useParams } from 'next/navigation';
-import { useQuery } from '@apollo/client/react';
+import { useQuery, useMutation } from '@apollo/client/react';
 import Link from 'next/link';
-import { 
-  ArrowLeft, 
-  Building2, 
-  Users, 
-  MapPin, 
+import { useRouter } from 'next/navigation';
+import {
+  ArrowLeft,
+  Building2,
+  Users,
+  MapPin,
   Cpu,
   FileText,
   Edit,
   CheckCircle,
   Clock,
-  XCircle
+  XCircle,
+  X,
+  MoreVertical,
+  Power,
+  Trash2
 } from 'lucide-react';
 import { AdminLayout } from '../../components/AdminLayout';
 import { PermissionGuard } from '../../components/PermissionGuard';
 import { GET_TENANT } from '../../graphql/queries';
+import { UPDATE_TENANT, DELETE_TENANT, SUSPEND_TENANT, CANCEL_TENANT } from '../../graphql/mutations';
 import { Permission } from '../../types/rbac';
 import type { Tenant } from '../../types';
 
@@ -52,13 +59,86 @@ function InfoCard({ title, value, icon }: InfoCardProps) {
 
 export default function TenantDetailsPage() {
   const params = useParams();
+  const router = useRouter();
   const tenantId = params.id as string;
+  const [editModalOpen, setEditModalOpen] = useState(false);
+  const [editForm, setEditForm] = useState({ name: '', email: '', phone: '' });
+  const [editError, setEditError] = useState('');
+  const [menuOpen, setMenuOpen] = useState(false);
 
-  const { data, loading, error } = useQuery(GET_TENANT, {
+  const { data, loading, error, refetch } = useQuery(GET_TENANT, {
     variables: { id: tenantId },
   });
 
+  const [updateTenant, { loading: updating }] = useMutation(UPDATE_TENANT, {
+    onCompleted: () => {
+      refetch();
+      setEditModalOpen(false);
+      setEditError('');
+    },
+    onError: (err) => {
+      setEditError(err.message);
+    },
+  });
+
+  const [deleteTenant] = useMutation(DELETE_TENANT, {
+    onCompleted: () => router.push('/admin/tenants'),
+  });
+
+  const [suspendTenant] = useMutation(SUSPEND_TENANT, {
+    onCompleted: () => refetch(),
+  });
+
+  const [cancelTenant] = useMutation(CANCEL_TENANT, {
+    onCompleted: () => refetch(),
+  });
+
   const tenant: Tenant | undefined = (data as { tenant?: Tenant })?.tenant;
+
+  const handleDelete = async () => {
+    if (confirm('Tem certeza que deseja excluir este tenant?')) {
+      await deleteTenant({ variables: { id: tenantId } });
+    }
+  };
+
+  const handleSuspend = async () => {
+    if (confirm('Tem certeza que deseja suspender este tenant?')) {
+      await suspendTenant({ variables: { id: tenantId } });
+    }
+    setMenuOpen(false);
+  };
+
+  const handleCancel = async () => {
+    if (confirm('Tem certeza que deseja cancelar este tenant?')) {
+      await cancelTenant({ variables: { id: tenantId } });
+    }
+    setMenuOpen(false);
+  };
+
+  const openEditModal = () => {
+    if (!tenant) return;
+    setEditForm({
+      name: tenant.name,
+      email: tenant.email || '',
+      phone: tenant.phone || '',
+    });
+    setEditError('');
+    setEditModalOpen(true);
+  };
+
+  const handleEditSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await updateTenant({
+      variables: {
+        id: tenantId,
+        input: {
+          name: editForm.name || undefined,
+          email: editForm.email || undefined,
+          phone: editForm.phone || undefined,
+        },
+      },
+    });
+  };
 
   if (loading) {
     return (
@@ -115,15 +195,71 @@ export default function TenantDetailsPage() {
               <p className="text-gray-500">{tenant.cnpj} • {tenant.email}</p>
             </div>
           </div>
-          <PermissionGuard permission={Permission.TENANT_UPDATE}>
-            <Link
-              href={`/admin/tenants/${tenant.id}/edit`}
-              className="inline-flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+          <div className="flex items-center gap-2">
+            <PermissionGuard permission={Permission.TENANT_UPDATE}>
+              <button
+                onClick={openEditModal}
+                className="inline-flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+              >
+                <Edit className="w-4 h-4" />
+                Editar
+              </button>
+            </PermissionGuard>
+
+            <PermissionGuard
+              permissions={[Permission.TENANT_UPDATE, Permission.TENANT_DELETE]}
+              hideOnDeny
             >
-              <Edit className="w-4 h-4" />
-              Editar
-            </Link>
-          </PermissionGuard>
+              <div className="relative">
+                <button
+                  onClick={() => setMenuOpen(!menuOpen)}
+                  className="p-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                >
+                  <MoreVertical className="w-4 h-4 text-gray-500" />
+                </button>
+
+                {menuOpen && (
+                  <>
+                    <div
+                      className="fixed inset-0 z-10"
+                      onClick={() => setMenuOpen(false)}
+                    />
+                    <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 z-20 py-1">
+                      {tenant.status === 'active' && (
+                        <button
+                          onClick={handleSuspend}
+                          className="w-full flex items-center gap-2 px-4 py-2 text-sm text-yellow-600 hover:bg-yellow-50"
+                        >
+                          <Power className="w-4 h-4" />
+                          Suspender
+                        </button>
+                      )}
+
+                      {tenant.status !== 'cancelled' && (
+                        <button
+                          onClick={handleCancel}
+                          className="w-full flex items-center gap-2 px-4 py-2 text-sm text-orange-600 hover:bg-orange-50"
+                        >
+                          <XCircle className="w-4 h-4" />
+                          Cancelar
+                        </button>
+                      )}
+
+                      <PermissionGuard permission={Permission.TENANT_DELETE}>
+                        <button
+                          onClick={() => { handleDelete(); setMenuOpen(false); }}
+                          className="w-full flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                          Excluir
+                        </button>
+                      </PermissionGuard>
+                    </div>
+                  </>
+                )}
+              </div>
+            </PermissionGuard>
+          </div>
         </div>
 
         {/* Info Cards */}
@@ -313,6 +449,77 @@ export default function TenantDetailsPage() {
           </div>
         </div>
       </div>
+
+      {/* Edit Tenant Modal */}
+      {editModalOpen && tenant && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-xl max-w-md w-full p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-xl font-bold text-gray-900">Editar Tenant</h2>
+              <button
+                onClick={() => { setEditModalOpen(false); setEditError(''); }}
+                className="p-1 hover:bg-gray-100 rounded"
+              >
+                <X className="w-5 h-5 text-gray-500" />
+              </button>
+            </div>
+
+            {editError && (
+              <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
+                {editError}
+              </div>
+            )}
+
+            <form onSubmit={handleEditSubmit} className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Nome</label>
+                <input
+                  type="text"
+                  value={editForm.name}
+                  onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                <input
+                  type="email"
+                  value={editForm.email}
+                  onChange={(e) => setEditForm({ ...editForm, email: e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Telefone</label>
+                <input
+                  type="text"
+                  value={editForm.phone}
+                  onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                />
+              </div>
+
+              <div className="flex justify-end gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => { setEditModalOpen(false); setEditError(''); }}
+                  className="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  disabled={updating}
+                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
+                >
+                  {updating ? 'Salvando...' : 'Salvar'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </AdminLayout>
   );
 }

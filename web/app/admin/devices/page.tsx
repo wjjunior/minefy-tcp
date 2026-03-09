@@ -70,7 +70,7 @@ export default function DevicesListPage() {
     variables: {
       filter: {
         search: search || undefined,
-        registrationStatus: statusFilter || undefined,
+        registrationStatus: statusFilter ? statusFilter.toUpperCase() : undefined,
         isActive: activeFilter === '' ? undefined : activeFilter === 'true',
       },
     },
