@@ -10,15 +10,15 @@ interface DashboardLayoutProps {
 }
 
 function DashboardHeader() {
-  // TODO: Obter operationId do contexto ou estado global
-  const operationId = '1'; // Placeholder - deve vir do contexto da operação selecionada
+  // TODO (Task 4.2): Replace with operation selector context/state
+  const operationId: string | null = null;
 
   const {
     unreadCount,
     resetUnreadCount,
     hasNewAlert,
     clearNewAlertFlag,
-  } = useAlertNotifications({ operationId, enabled: !!operationId });
+  } = useAlertNotifications({ operationId: operationId ?? '', enabled: !!operationId });
 
   const handleBadgeClick = () => {
     resetUnreadCount();

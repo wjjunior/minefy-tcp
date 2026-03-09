@@ -2,6 +2,7 @@
 
 // Geofence queries
 export {
+  GET_MY_OPERATIONS,
   GET_GEOFENCES,
   GET_GEOFENCE,
   GEOFENCE_CREATED_SUBSCRIPTION,

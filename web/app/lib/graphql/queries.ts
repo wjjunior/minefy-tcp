@@ -1,5 +1,14 @@
 import { gql } from '@apollo/client';
 
+export const GET_MY_OPERATIONS = gql`
+  query GetMyOperations {
+    operations {
+      id
+      name
+    }
+  }
+`;
+
 export const GET_GEOFENCES = gql`
   query GetGeofences($operationId: ID!) {
     geofences(operationId: $operationId) {

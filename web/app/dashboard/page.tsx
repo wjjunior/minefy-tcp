@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useCallback, useEffect, useRef } from 'react';
+import { useQuery } from '@apollo/client/react';
 import { MapContainer } from '../components/map/MapContainer';
 import { OperationSelector } from '../components/ui/OperationSelector';
 import { LayerControl } from '../components/ui/LayerControl';
@@ -9,22 +10,8 @@ import { DrawingTools } from '../components/ui/DrawingTools';
 import { GeofenceFormModal, GeofenceFormData } from '../components/ui/GeofenceFormModal';
 import { useGeofences, useDrawing, useCreateGeofence, DrawnGeometry } from '../hooks';
 import { GeofenceTriggerOn, GeofenceType } from '../types/geofence';
+import { GET_MY_OPERATIONS } from '../lib/graphql';
 import { Layer } from 'leaflet';
-
-// Mock operations - in production, this would come from an API
-const MOCK_OPERATIONS = [
-  { id: '1', name: 'Mina Norte - Setor A' },
-  { id: '2', name: 'Mina Norte - Setor B' },
-  { id: '3', name: 'Mina Sul - Setor C' },
-];
-
-// Mock vehicles - in production, this would come from an API
-const MOCK_VEHICLES = [
-  { id: 1, name: 'Caminhão 01', plate: 'ABC-1234' },
-  { id: 2, name: 'Caminhão 02', plate: 'ABC-1235' },
-  { id: 3, name: 'Escavadeira 01', plate: 'DEF-5678' },
-  { id: 4, name: 'Retroescavadeira 01', plate: 'GHI-9012' },
-];
 
 /**
  * Dashboard Page Component
@@ -37,7 +24,10 @@ export default function DashboardPage() {
   const [isFormModalOpen, setIsFormModalOpen] = useState(false);
   const [isEditMode, setIsEditMode] = useState(false);
   const [editingGeofenceId, setEditingGeofenceId] = useState<string | null>(null);
-  
+
+  const { data: operationsData, loading: operationsLoading } = useQuery<{ operations: { id: string; name: string }[] }>(GET_MY_OPERATIONS);
+  const operations = operationsData?.operations ?? [];
+
   const { geofences, loading, error, refetch } = useGeofences(selectedOperationId);
   const { 
     isDrawing, 
@@ -226,10 +216,10 @@ export default function DashboardPage() {
         <aside className="w-80 bg-gray-50 border-r border-gray-200 p-4 space-y-4 overflow-y-auto">
           {/* Operation Selector */}
           <OperationSelector
-            operations={MOCK_OPERATIONS}
+            operations={operations}
             selectedOperationId={selectedOperationId}
             onSelectOperation={handleSelectOperation}
-            loading={loading}
+            loading={operationsLoading}
           />
 
           {/* Drawing Tools - Only show when operation is selected */}
@@ -312,7 +302,7 @@ export default function DashboardPage() {
         onSubmit={handleFormSubmit}
         onCancel={handleFormCancel}
         geometry={drawnGeometry}
-        availableVehicles={MOCK_VEHICLES}
+        availableVehicles={[] /* TODO: fetch vehicles from API when operation is selected */}
         isEditing={isEditMode}
       />
     </div>
