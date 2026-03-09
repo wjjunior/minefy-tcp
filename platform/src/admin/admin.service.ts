@@ -863,13 +863,19 @@ export class AdminService {
       throw new BadRequestException('Vehicle already has a different device assigned');
     }
 
+    // Derive tenant from vehicle -> operation -> tenant
+    const operation = await this.operationRepo.findOne({ where: { id: vehicle.operationId } });
+
     // Assign device to vehicle
     vehicle.currentDeviceId = deviceId;
     await this.vehicleRepo.save(vehicle);
 
-    // Activate device
+    // Activate device and set tenant
     device.isActive = true;
     device.registrationStatus = DeviceRegistrationStatus.ACTIVE;
+    if (operation) {
+      device.tenantId = operation.tenantId;
+    }
     return this.deviceRepo.save(device);
   }
 
@@ -905,12 +911,18 @@ export class AdminService {
         throw new BadRequestException('Vehicle already has a different device assigned');
       }
 
+      // Derive tenant from vehicle -> operation -> tenant
+      const operation = await this.operationRepo.findOne({ where: { id: vehicle.operationId } });
+
       vehicle.currentDeviceId = deviceId;
       await this.vehicleRepo.save(vehicle);
 
-      // Auto-activate when linked to vehicle
+      // Auto-activate when linked to vehicle and set tenant
       device.isActive = true;
       device.registrationStatus = DeviceRegistrationStatus.ACTIVE;
+      if (operation) {
+        device.tenantId = operation.tenantId;
+      }
     } else {
       // Unassign device from any vehicle
       const vehicle = await this.vehicleRepo.findOne({ where: { currentDeviceId: deviceId } });
@@ -919,8 +931,9 @@ export class AdminService {
         await this.vehicleRepo.save(vehicle);
       }
 
-      // Revert to pending when unlinked
+      // Revert to pending when unlinked, clear tenant
       device.registrationStatus = DeviceRegistrationStatus.PENDING;
+      device.tenantId = null;
     }
 
     return this.deviceRepo.save(device);
