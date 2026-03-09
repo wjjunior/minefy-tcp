@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { useQuery } from '@apollo/client/react';
 import { Menu, RefreshCw } from 'lucide-react';
 import {
   KPICards,
@@ -13,21 +14,18 @@ import {
   mockDistanceData,
   mockStatusData,
 } from '../../components/dashboard';
-
-// Mock operations
-const MOCK_OPERATIONS = [
-  { id: '1', name: 'Mina Norte - Setor A' },
-  { id: '2', name: 'Mina Norte - Setor B' },
-  { id: '3', name: 'Mina Sul - Setor C' },
-];
+import { GET_MY_OPERATIONS } from '../../lib/graphql';
 
 export default function MonitoringDashboard() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
-  const [selectedOperationId, setSelectedOperationId] = useState<string>('1');
+  const [selectedOperationId, setSelectedOperationId] = useState<string>('');
   const [loading, setLoading] = useState(true);
   const [lastUpdate, setLastUpdate] = useState<Date>(new Date());
   const [isRefreshing, setIsRefreshing] = useState(false);
+
+  const { data: operationsData, loading: operationsLoading } = useQuery<{ operations: { id: string; name: string }[] }>(GET_MY_OPERATIONS);
+  const operations = operationsData?.operations ?? [];
 
   // Simulate initial loading
   useEffect(() => {
@@ -105,7 +103,7 @@ export default function MonitoringDashboard() {
                 onChange={(e) => setSelectedOperationId(e.target.value)}
                 className="hidden sm:block px-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white"
               >
-                {MOCK_OPERATIONS.map((op) => (
+                {operations.map((op) => (
                   <option key={op.id} value={op.id}>
                     {op.name}
                   </option>
@@ -171,7 +169,7 @@ export default function MonitoringDashboard() {
                 onChange={(e) => setSelectedOperationId(e.target.value)}
                 className="w-full px-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white"
               >
-                {MOCK_OPERATIONS.map((op) => (
+                {operations.map((op) => (
                   <option key={op.id} value={op.id}>
                     {op.name}
                   </option>

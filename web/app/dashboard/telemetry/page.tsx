@@ -2,40 +2,28 @@
 
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
+import { useQuery } from '@apollo/client/react';
 import { Menu, RefreshCw, Activity, Car, Zap, Thermometer, Navigation } from 'lucide-react';
-import { 
-  RealtimeTelemetryCharts, 
+import {
+  RealtimeTelemetryCharts,
   Sidebar,
   KPICards,
 } from '../../components/dashboard';
-import { 
-  useTelemetryHistory, 
+import {
+  useTelemetryHistory,
   useRealtimeTelemetry,
   type TelemetryData,
 } from '../../hooks';
-
-// Mock operations - in production, this would come from an API
-const MOCK_OPERATIONS = [
-  { id: '1', name: 'Mina Norte - Setor A' },
-  { id: '2', name: 'Mina Norte - Setor B' },
-  { id: '3', name: 'Mina Sul - Setor C' },
-];
-
-// Mock devices/vehicles - in production, this would come from an API
-const MOCK_VEHICLES = [
-  { id: '1', plate: 'ABC-1234', deviceId: '1', name: 'Caminhão 01' },
-  { id: '2', plate: 'ABC-1235', deviceId: '2', name: 'Caminhão 02' },
-  { id: '3', plate: 'DEF-5678', deviceId: '3', name: 'Escavadeira 01' },
-];
+import { GET_MY_OPERATIONS } from '../../lib/graphql';
 
 /**
  * Calculate KPI data from telemetry
  */
-function calculateKPIData(telemetry: TelemetryData[]) {
+function calculateKPIData(telemetry: TelemetryData[], vehicleCount: number) {
   if (telemetry.length === 0) {
     return {
       online: 0,
-      offline: MOCK_VEHICLES.length,
+      offline: vehicleCount,
       moving: 0,
       alerts: 0,
     };
@@ -47,7 +35,7 @@ function calculateKPIData(telemetry: TelemetryData[]) {
 
   return {
     online,
-    offline: MOCK_VEHICLES.length - online,
+    offline: vehicleCount - online,
     moving,
     alerts,
   };
@@ -57,7 +45,11 @@ function TelemetryDashboardContent() {
   const searchParams = useSearchParams();
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
-  const [selectedOperationId, setSelectedOperationId] = useState<string>('1');
+  const [selectedOperationId, setSelectedOperationId] = useState<string>('');
+
+  const { data: operationsData, loading: operationsLoading } = useQuery<{ operations: { id: string; name: string }[] }>(GET_MY_OPERATIONS);
+  const operations = operationsData?.operations ?? [];
+  const vehicles: { id: string; plate: string; deviceId: string; name: string }[] = []; /* TODO: fetch vehicles from API */
   const [selectedVehicleId, setSelectedVehicleId] = useState<string | null>(null);
   const [selectedDeviceId, setSelectedDeviceId] = useState<string | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -103,7 +95,7 @@ function TelemetryDashboardContent() {
   // Handle vehicle selection
   const handleVehicleChange = (vehicleId: string) => {
     setSelectedVehicleId(vehicleId);
-    const vehicle = MOCK_VEHICLES.find(v => v.id === vehicleId);
+    const vehicle = vehicles.find(v => v.id === vehicleId);
     setSelectedDeviceId(vehicle?.deviceId || null);
   };
 
@@ -127,7 +119,7 @@ function TelemetryDashboardContent() {
     refetch();
   }, [from, to, refetch]);
 
-  const kpiData = calculateKPIData(combinedTelemetry);
+  const kpiData = calculateKPIData(combinedTelemetry, vehicles.length);
 
   return (
     <div className="h-screen flex bg-gray-50">
@@ -211,7 +203,7 @@ function TelemetryDashboardContent() {
                     onChange={(e) => setSelectedOperationId(e.target.value)}
                     className="w-full px-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white"
                   >
-                    {MOCK_OPERATIONS.map((op) => (
+                    {operations.map((op) => (
                       <option key={op.id} value={op.id}>
                         {op.name}
                       </option>
@@ -230,7 +222,7 @@ function TelemetryDashboardContent() {
                     className="w-full px-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white"
                   >
                     <option value="">Selecione um veículo</option>
-                    {MOCK_VEHICLES.map((v) => (
+                    {vehicles.map((v) => (
                       <option key={v.id} value={v.id}>
                         {v.plate} - {v.name}
                       </option>
