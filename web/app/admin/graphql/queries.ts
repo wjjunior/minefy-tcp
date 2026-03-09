@@ -316,6 +316,21 @@ export const GET_VEHICLES = gql`
   }
 `;
 
+export const GET_ADMIN_VEHICLES = gql`
+  query GetAdminVehicles($filter: AdminVehicleFilterInput, $pagination: AdminPaginationInput) {
+    adminAllVehicles(filter: $filter, pagination: $pagination) {
+      edges {
+        node {
+          id
+          plate
+          model
+          currentDeviceId
+        }
+      }
+    }
+  }
+`;
+
 export const GET_VEHICLE = gql`
   query GetVehicle($id: ID!) {
     vehicle(id: $id) {
@@ -362,6 +377,10 @@ export const GET_DEVICES = gql`
       vehicle {
         id
         plate
+      }
+      latestTelemetry {
+        id
+        recordedAt
       }
       firstSeen
       lastSeen

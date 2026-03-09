@@ -21,7 +21,7 @@ import {
 } from 'lucide-react';
 import { AdminLayout } from '../components/AdminLayout';
 import { PermissionGuard } from '../components/PermissionGuard';
-import { GET_DEVICES, GET_VEHICLES } from '../graphql/queries';
+import { GET_DEVICES, GET_ADMIN_VEHICLES } from '../graphql/queries';
 import { ACTIVATE_DEVICE, DEACTIVATE_DEVICE, ADMIN_ASSIGN_DEVICE_TO_VEHICLE } from '../graphql/mutations';
 import { Permission } from '../types/rbac';
 import type { Device, Vehicle } from '../types';
@@ -83,8 +83,8 @@ export default function DevicesListPage() {
   });
 
   // Fetch vehicles for the activate/assign modals
-  const { data: vehiclesData } = useQuery(GET_VEHICLES, {
-    variables: { input: { filter: { status: 'ACTIVE' }, pagination: { first: 100 } } },
+  const { data: vehiclesData } = useQuery(GET_ADMIN_VEHICLES, {
+    variables: { pagination: { page: 1, limit: 100 } },
     skip: !activateModalOpen && !assignModalOpen,
   });
 
@@ -111,7 +111,7 @@ export default function DevicesListPage() {
   });
 
   const devices: Device[] = (data as { devices?: Device[] })?.devices || [];
-  const vehicles: Vehicle[] = (vehiclesData as { vehicles?: { edges?: { node: Vehicle }[] } })?.vehicles?.edges?.map(
+  const vehicles: Vehicle[] = (vehiclesData as { adminAllVehicles?: { edges?: { node: Vehicle }[] } })?.adminAllVehicles?.edges?.map(
     (e: { node: Vehicle }) => e.node
   ) || [];
 
