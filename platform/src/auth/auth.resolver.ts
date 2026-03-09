@@ -3,8 +3,6 @@ import {
   Query,
   Mutation,
   Args,
-  ResolveField,
-  Parent,
   Context,
 } from '@nestjs/graphql';
 import { UseGuards } from '@nestjs/common';
@@ -25,10 +23,6 @@ import {
   LogoutInput,
 } from './types/auth.inputs';
 import { User as UserEntity } from '../entities/user.entity';
-import { Tenant as TenantEntity } from '../entities/tenant.entity';
-import { Operation as OperationEntity } from '../entities/operation.entity';
-import { Tenant as TenantGQL } from '../tenants/types/tenant.types';
-import { Operation as OperationGQL } from '../operations/types/operation.types';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { JwtPayload } from './jwt.strategy';
@@ -46,6 +40,8 @@ import { Logger } from '@nestjs/common';
  * - forgotPassword(input: ForgotPasswordInput!): Boolean!
  * - resetPassword(input: ResetPasswordInput!): Boolean!
  * - logout(input: LogoutInput!): Boolean!
+ *
+ * Note: User field resolvers (tenant, operations) are in UsersResolver
  */
 @Resolver(() => User)
 export class AuthResolver {
@@ -56,10 +52,6 @@ export class AuthResolver {
     private readonly jwtService: JwtService,
     @InjectRepository(UserEntity)
     private readonly userRepo: Repository<UserEntity>,
-    @InjectRepository(TenantEntity)
-    private readonly tenantRepo: Repository<TenantEntity>,
-    @InjectRepository(OperationEntity)
-    private readonly operationRepo: Repository<OperationEntity>,
   ) {}
 
   /**
@@ -115,7 +107,6 @@ export class AuthResolver {
   @Public()
   async refreshToken(@Args('input') input: RefreshTokenInput): Promise<AuthPayload> {
     const authResponse = await this.authService.refresh(input.token);
-    // Decode access token to get userId
     const payload = this.jwtService.decode(authResponse.accessToken) as JwtPayload;
     if (!payload || !payload.sub) {
       throw new Error('Invalid token payload');
@@ -167,33 +158,7 @@ export class AuthResolver {
   ): Promise<boolean> {
     const req = context.req as Request & { user: JwtPayload };
     const userId = req.user.sub;
-    // TODO: implementar invalidar refresh token (adicionar a uma blacklist)
     this.logger.log(`User logout [userId=${userId}, allDevices=${input.allDevices}]`);
     return true;
-  }
-
-  /**
-   * Field Resolver: tenant do usuário
-   */
-  @ResolveField(() => TenantGQL, { nullable: true })
-  async tenant(@Parent() user: UserEntity): Promise<TenantEntity | null> {
-    if (!user.tenantId) return null;
-    return this.tenantRepo.findOne({ where: { id: user.tenantId } });
-  }
-
-  /**
-   * Field Resolver: operations do usuário
-   */
-  @ResolveField(() => [OperationGQL])
-  async operations(@Parent() user: UserEntity): Promise<OperationEntity[]> {
-    // Carregar relações já foram carregadas na query principal? Vamos garantir.
-    if (user.operations && Array.isArray(user.operations)) {
-      return user.operations;
-    }
-    const userWithOps = await this.userRepo.findOne({
-      where: { id: user.id },
-      relations: ['operations'],
-    });
-    return userWithOps?.operations || [];
   }
 }

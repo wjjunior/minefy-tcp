@@ -10,7 +10,7 @@ registerEnumType(DeviceRegistrationStatus, {
 /**
  * Vehicle GraphQL Type (simplified for relations)
  */
-@ObjectType()
+@ObjectType('DeviceVehicle')
 export class Vehicle {
   @Field(() => ID)
   id!: number;
@@ -25,7 +25,7 @@ export class Vehicle {
 /**
  * Telemetry GraphQL Type (simplified for relations)
  */
-@ObjectType()
+@ObjectType('DeviceTelemetry')
 export class Telemetry {
   @Field(() => ID)
   id!: string;
@@ -82,7 +82,7 @@ export class Telemetry {
 /**
  * Tenant GraphQL Type (simplified for relations)
  */
-@ObjectType()
+@ObjectType('DeviceTenant')
 export class Tenant {
   @Field(() => ID)
   id!: number;
@@ -132,13 +132,5 @@ export class Device {
   @Field(() => Date)
   updatedAt!: Date;
 
-  // Field resolvers will be implemented in the resolver
-  @Field(() => Vehicle, { nullable: true })
-  vehicle?: Vehicle;
-
-  @Field(() => Telemetry, { nullable: true })
-  latestTelemetry?: Telemetry;
-
-  @Field(() => Tenant, { nullable: true })
-  tenant?: Tenant | null;
+  // vehicle, latestTelemetry, tenant resolved via @ResolveField in devices.resolver
 }

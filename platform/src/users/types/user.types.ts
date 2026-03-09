@@ -1,7 +1,7 @@
 import { ObjectType, Field, ID, registerEnumType } from '@nestjs/graphql';
 import { UserRole, UserStatus } from '../../entities/user.entity';
 
-// Register enums for GraphQL (if not already registered)
+// Register enums for GraphQL
 registerEnumType(UserRole, {
   name: 'UserRole',
   description: 'Perfil de usuário (super_admin, owner, admin, operator, viewer)',
@@ -11,30 +11,6 @@ registerEnumType(UserStatus, {
   name: 'UserStatus',
   description: 'Status do usuário (active, inactive, invited)',
 });
-
-/**
- * Tenant GraphQL Type (simplified)
- */
-@ObjectType()
-export class Tenant {
-  @Field(() => ID)
-  id!: number;
-
-  @Field(() => String)
-  name!: string;
-}
-
-/**
- * Operation GraphQL Type (simplified)
- */
-@ObjectType()
-export class Operation {
-  @Field(() => ID)
-  id!: number;
-
-  @Field(() => String)
-  name!: string;
-}
 
 /**
  * User GraphQL Type
@@ -75,10 +51,5 @@ export class User {
   @Field(() => Date)
   updatedAt!: Date;
 
-  // Field resolvers
-  @Field(() => Tenant, { nullable: true })
-  tenant?: Tenant | null;
-
-  @Field(() => [Operation])
-  operations?: Operation[];
+  // tenant and operations are resolved via @ResolveField in users.resolver
 }

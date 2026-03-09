@@ -1,59 +1,8 @@
-import { ObjectType, Field, ID, registerEnumType } from '@nestjs/graphql';
-import { UserRole, UserStatus } from '../../entities/user.entity';
+import { ObjectType, Field } from '@nestjs/graphql';
+import { User } from '../../users/types/user.types';
 
-// Register enums for GraphQL
-registerEnumType(UserRole, {
-  name: 'UserRole',
-  description: 'Perfil de usuário (super_admin, owner, admin, operator, viewer)',
-});
-
-registerEnumType(UserStatus, {
-  name: 'UserStatus',
-  description: 'Status do usuário (active, inactive, invited)',
-});
-
-/**
- * User GraphQL Type
- * Exclui campos sensíveis como passwordHash
- */
-@ObjectType()
-export class User {
-  @Field(() => ID)
-  id!: number;
-
-  @Field(() => ID, { nullable: true })
-  tenantId!: number | null;
-
-  @Field(() => String)
-  name!: string;
-
-  @Field(() => String)
-  email!: string;
-
-  @Field(() => UserRole)
-  role!: UserRole;
-
-  @Field(() => String, { nullable: true })
-  phone!: string | null;
-
-  @Field(() => String, { nullable: true })
-  avatar!: string | null;
-
-  @Field(() => UserStatus)
-  status!: UserStatus;
-
-  @Field(() => Date, { nullable: true })
-  lastLogin!: Date | null;
-
-  @Field(() => Date)
-  createdAt!: Date;
-
-  @Field(() => Date)
-  updatedAt!: Date;
-
-  // Field resolvers serão adicionados via decorators no resolver
-  // tenant, operations
-}
+// Re-export User so existing imports continue to work
+export { User };
 
 /**
  * AuthPayload GraphQL Type
@@ -71,5 +20,5 @@ export class AuthPayload {
   user!: User;
 
   @Field(() => Number)
-  expiresIn!: number; // segundos até expiração do access token
+  expiresIn!: number;
 }

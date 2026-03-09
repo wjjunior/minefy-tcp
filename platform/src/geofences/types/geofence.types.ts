@@ -90,7 +90,7 @@ export class Geofence {
 /**
  * Operation GraphQL Type (simplified for relations)
  */
-@ObjectType()
+@ObjectType('GeofenceOperation')
 export class Operation {
   @Field(() => ID)
   id!: number;

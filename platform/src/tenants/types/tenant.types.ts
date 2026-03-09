@@ -43,23 +43,13 @@ export class Tenant {
   updatedAt!: Date;
 
   // Field resolvers will be implemented in the resolver
-  @Field(() => [User], { nullable: true })
-  users?: User[];
-
-  @Field(() => [Operation], { nullable: true })
-  operations?: Operation[];
-
-  @Field(() => [Contract], { nullable: true })
-  contracts?: Contract[];
-
-  @Field(() => [Device], { nullable: true })
-  devices?: Device[];
+  // users, operations, contracts, devices resolved via @ResolveField in tenants.resolver
 }
 
 /**
- * User GraphQL Type (simplified for relations)
+ * User GraphQL Type (simplified for tenant relations)
  */
-@ObjectType()
+@ObjectType('TenantUser')
 export class User {
   @Field(() => ID)
   id!: number;
@@ -74,7 +64,7 @@ export class User {
 /**
  * Operation GraphQL Type (simplified for relations)
  */
-@ObjectType()
+@ObjectType('TenantOperation')
 export class Operation {
   @Field(() => ID)
   id!: number;
@@ -113,7 +103,7 @@ export class Contract {
 /**
  * Device GraphQL Type (simplified for relations)
  */
-@ObjectType()
+@ObjectType('TenantDevice')
 export class Device {
   @Field(() => ID)
   id!: number;

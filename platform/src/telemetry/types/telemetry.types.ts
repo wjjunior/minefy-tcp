@@ -13,9 +13,9 @@ export class Position {
 }
 
 /**
- * Device GraphQL Type (simplified for relations)
+ * Device GraphQL Type (simplified for telemetry relations)
  */
-@ObjectType()
+@ObjectType('TelemetryDevice')
 export class Device {
   @Field(() => ID)
   id!: number;

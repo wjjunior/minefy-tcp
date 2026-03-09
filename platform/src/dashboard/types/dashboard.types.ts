@@ -133,9 +133,9 @@ export class AlertSeverityCount {
 }
 
 /**
- * Fleet Overview Type
+ * Fleet Overview Type (dashboard variant)
  */
-@ObjectType()
+@ObjectType('DashboardFleetOverview')
 export class FleetOverview {
   @Field(() => Int)
   totalVehicles!: number;
@@ -169,9 +169,9 @@ export class FleetOverview {
 }
 
 /**
- * Route Point for replay
+ * Route Point for replay (dashboard variant)
  */
-@ObjectType()
+@ObjectType('DashboardRoutePoint')
 export class RoutePoint {
   @Field(() => Date)
   timestamp!: Date;

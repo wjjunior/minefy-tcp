@@ -12,7 +12,9 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { randomUUID } from 'crypto';
 import { UsersService } from './users.service';
-import { User, Tenant, Operation as OperationType } from './types/user.types';
+import { User } from './types/user.types';
+import { Tenant as TenantGQL } from '../tenants/types/tenant.types';
+import { Operation as OperationGQL } from '../operations/types/operation.types';
 import { Operation } from '../entities/operation.entity';
 import {
   InviteUserInput,
@@ -214,7 +216,7 @@ export class UsersResolver {
    * Field Resolver: tenant do usuário
    * Uses DataLoader to batch and cache queries
    */
-  @ResolveField(() => Tenant, { nullable: true })
+  @ResolveField(() => TenantGQL, { nullable: true })
   async tenant(@Parent() user: UserEntity) {
     if (!user.tenantId) return null;
     if (user.tenant) return user.tenant;
@@ -227,7 +229,7 @@ export class UsersResolver {
    * Field Resolver: operations do usuário
    * Uses DataLoader to batch and cache queries
    */
-  @ResolveField(() => [OperationType])
+  @ResolveField(() => [OperationGQL])
   async operations(@Parent() user: UserEntity) {
     if (user.operations && Array.isArray(user.operations)) {
       return user.operations;
