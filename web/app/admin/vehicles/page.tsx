@@ -9,7 +9,6 @@ import {
   Search,
   MoreVertical,
   Edit,
-  Trash2,
   Car,
   AlertCircle,
   CheckCircle,
@@ -17,12 +16,14 @@ import {
   Clock,
   ArrowRightLeft,
   CheckSquare,
-  Square
+  Square,
+  Power,
+  PowerOff
 } from 'lucide-react';
 import { AdminLayout } from '../components/AdminLayout';
 import { PermissionGuard } from '../components/PermissionGuard';
 import { GET_VEHICLES, GET_OPERATIONS } from '../graphql/queries';
-import { DELETE_VEHICLE, TRANSFER_VEHICLE } from '../graphql/mutations';
+import { UPDATE_VEHICLE, TRANSFER_VEHICLE } from '../graphql/mutations';
 import { Permission } from '../types/rbac';
 import type { Vehicle, Operation } from '../types';
 
@@ -56,7 +57,7 @@ export default function VehiclesListPage() {
 
   const { data: operationsData } = useQuery(GET_OPERATIONS);
 
-  const [deleteVehicle] = useMutation(DELETE_VEHICLE, {
+  const [updateVehicle] = useMutation(UPDATE_VEHICLE, {
     onCompleted: () => {
       refetch();
       setSelectedVehicles(new Set());
@@ -92,16 +93,22 @@ export default function VehiclesListPage() {
     setSelectedVehicles(newSelected);
   };
 
-  const handleDelete = async (id: number) => {
-    if (confirm('Tem certeza que deseja excluir este veículo?')) {
-      await deleteVehicle({ variables: { id: id.toString() } });
+  const handleDeactivate = async (id: number) => {
+    if (confirm('Tem certeza que deseja desativar este veículo?')) {
+      await updateVehicle({ variables: { id: id.toString(), input: { status: 'INACTIVE' } } });
     }
   };
 
-  const handleBulkDelete = async () => {
-    if (confirm(`Tem certeza que deseja excluir ${selectedVehicles.size} veículos?`)) {
+  const handleReactivate = async (id: number) => {
+    if (confirm('Deseja reativar este veículo?')) {
+      await updateVehicle({ variables: { id: id.toString(), input: { status: 'ACTIVE' } } });
+    }
+  };
+
+  const handleBulkDeactivate = async () => {
+    if (confirm(`Tem certeza que deseja desativar ${selectedVehicles.size} veículos?`)) {
       const promises = Array.from(selectedVehicles).map(id =>
-        deleteVehicle({ variables: { id: id.toString() } })
+        updateVehicle({ variables: { id: id.toString(), input: { status: 'INACTIVE' } } })
       );
       await Promise.all(promises);
     }
@@ -179,13 +186,13 @@ export default function VehiclesListPage() {
                   Transferir
                 </button>
               </PermissionGuard>
-              <PermissionGuard permission={Permission.VEHICLE_DELETE}>
+              <PermissionGuard permission={Permission.VEHICLE_UPDATE}>
                 <button
-                  onClick={handleBulkDelete}
+                  onClick={handleBulkDeactivate}
                   className="flex items-center gap-2 px-3 py-1.5 bg-red-600 text-white rounded-lg hover:bg-red-700 text-sm"
                 >
-                  <Trash2 className="w-4 h-4" />
-                  Excluir
+                  <PowerOff className="w-4 h-4" />
+                  Desativar
                 </button>
               </PermissionGuard>
             </div>
@@ -435,14 +442,24 @@ export default function VehiclesListPage() {
               </button>
             </PermissionGuard>
 
-            <PermissionGuard permission={Permission.VEHICLE_DELETE}>
-              <button
-                onClick={() => { handleDelete(menuVehicle.id); setMenuOpen(null); }}
-                className="w-full flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50"
-              >
-                <Trash2 className="w-4 h-4" />
-                Excluir
-              </button>
+            <PermissionGuard permission={Permission.VEHICLE_UPDATE}>
+              {menuVehicle.status?.toLowerCase() === 'inactive' ? (
+                <button
+                  onClick={() => { handleReactivate(menuVehicle.id); setMenuOpen(null); }}
+                  className="w-full flex items-center gap-2 px-4 py-2 text-sm text-green-600 hover:bg-green-50"
+                >
+                  <Power className="w-4 h-4" />
+                  Reativar
+                </button>
+              ) : (
+                <button
+                  onClick={() => { handleDeactivate(menuVehicle.id); setMenuOpen(null); }}
+                  className="w-full flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50"
+                >
+                  <PowerOff className="w-4 h-4" />
+                  Desativar
+                </button>
+              )}
             </PermissionGuard>
           </div>
         </>

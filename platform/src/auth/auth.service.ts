@@ -82,6 +82,9 @@ export class AuthService {
       throw new UnauthorizedException('Invalid credentials');
     }
 
+    user.lastLogin = new Date();
+    await this.userRepo.save(user);
+
     return this.issueTokens(user);
   }
 

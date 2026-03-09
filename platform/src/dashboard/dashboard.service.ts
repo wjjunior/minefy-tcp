@@ -215,10 +215,10 @@ export class DashboardService implements OnModuleInit, OnModuleDestroy {
   }> {
     const query = `
       SELECT
-        COUNT(CASE WHEN ae.status = 'new' THEN 1 END) AS status_new,
-        COUNT(CASE WHEN ae.status = 'seen' THEN 1 END) AS status_seen,
-        COUNT(CASE WHEN ae.status = 'acknowledged' THEN 1 END) AS status_acknowledged,
-        COUNT(CASE WHEN ae.status = 'resolved' THEN 1 END) AS status_resolved
+        COUNT(CASE WHEN ae.status::text = 'new' THEN 1 END) AS status_new,
+        COUNT(CASE WHEN ae.status::text = 'seen' THEN 1 END) AS status_seen,
+        COUNT(CASE WHEN ae.status::text = 'acknowledged' THEN 1 END) AS status_acknowledged,
+        COUNT(CASE WHEN ae.status::text = 'resolved' THEN 1 END) AS status_resolved
       FROM alert_events ae
       INNER JOIN vehicles v ON v.id = ae.vehicle_id
       WHERE v.operation_id = $1
@@ -506,12 +506,12 @@ export class DashboardService implements OnModuleInit, OnModuleDestroy {
     const query = `
       SELECT
         COUNT(ae.id) AS total,
-        COUNT(CASE WHEN ar.type IN ('battery', 'offline') THEN 1 END) AS low,
-        COUNT(CASE WHEN ar.type IN ('fuel_drop', 'geofence') THEN 1 END) AS medium,
-        COUNT(CASE WHEN ar.type IN ('rpm', 'coolant') THEN 1 END) AS high,
-        COUNT(CASE WHEN ar.type = 'speed' THEN 1 END) AS critical,
-        COUNT(CASE WHEN ae.status = 'resolved' THEN 1 END) AS resolved,
-        COUNT(CASE WHEN ae.status IN ('new', 'seen') THEN 1 END) AS pending
+        COUNT(CASE WHEN ar.type::text IN ('battery', 'offline') THEN 1 END) AS low,
+        COUNT(CASE WHEN ar.type::text IN ('fuel_drop', 'geofence') THEN 1 END) AS medium,
+        COUNT(CASE WHEN ar.type::text IN ('rpm', 'coolant') THEN 1 END) AS high,
+        COUNT(CASE WHEN ar.type::text = 'speed' THEN 1 END) AS critical,
+        COUNT(CASE WHEN ae.status::text = 'resolved' THEN 1 END) AS resolved,
+        COUNT(CASE WHEN ae.status::text IN ('new', 'seen') THEN 1 END) AS pending
       FROM alert_events ae
       INNER JOIN vehicles v ON v.id = ae.vehicle_id
       INNER JOIN alert_rules ar ON ar.id = ae.alert_rule_id

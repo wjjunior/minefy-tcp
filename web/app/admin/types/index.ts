@@ -236,6 +236,11 @@ export interface VehicleFilter {
 
 // ==================== DEVICE TYPES ====================
 
+export interface DeviceLatestTelemetry {
+  id: string;
+  recordedAt: string;
+}
+
 export interface Device {
   id: number;
   imei: string;
@@ -246,6 +251,7 @@ export interface Device {
   tenantId?: number;
   tenant?: TenantSummary;
   vehicle?: VehicleSummary;
+  latestTelemetry?: DeviceLatestTelemetry;
   firstSeen?: string;
   lastSeen?: string;
   createdAt: string;

@@ -20,7 +20,8 @@ import {
 import { AdminLayout } from '../components/AdminLayout';
 import { PermissionGuard } from '../components/PermissionGuard';
 import { GET_USERS } from '../graphql/queries';
-import { DEACTIVATE_USER, RESET_USER_PASSWORD, UPDATE_USER } from '../graphql/mutations';
+import { DEACTIVATE_USER, ACTIVATE_USER, RESET_USER_PASSWORD, ADMIN_UPDATE_USER } from '../graphql/mutations';
+import { GET_TENANTS } from '../graphql/queries';
 import { Permission, UserRole, UserStatus } from '../types/rbac';
 import type { User } from '../types';
 
@@ -44,13 +45,15 @@ export default function UsersListPage() {
   const [statusFilter, setStatusFilter] = useState<string>('');
   const [menuOpen, setMenuOpen] = useState<number | null>(null);
   const [menuPos, setMenuPos] = useState<{ top: number; right: number }>({ top: 0, right: 0 });
-  const [inviteModalOpen, setInviteModalOpen] = useState(false);
   const [resetPasswordModalOpen, setResetPasswordModalOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [editingUser, setEditingUser] = useState<User | null>(null);
-  const [editForm, setEditForm] = useState({ name: '', phone: '', role: '' });
+  const [editForm, setEditForm] = useState({ name: '', phone: '', role: '', tenantId: '' });
   const [editError, setEditError] = useState('');
+  const [resetPasswordForm, setResetPasswordForm] = useState({ newPassword: '' });
+  const [resetPasswordError, setResetPasswordError] = useState('');
+  const [resetPasswordSuccess, setResetPasswordSuccess] = useState(false);
 
   const { data, loading, error, refetch } = useQuery(GET_USERS, {
     variables: {
@@ -66,9 +69,16 @@ export default function UsersListPage() {
     onCompleted: () => refetch(),
   });
 
-  const [resetUserPassword] = useMutation(RESET_USER_PASSWORD);
+  const [activateUser] = useMutation(ACTIVATE_USER, {
+    onCompleted: () => refetch(),
+  });
 
-  const [updateUser, { loading: updating }] = useMutation(UPDATE_USER, {
+  const [resetUserPassword, { loading: resettingPassword }] = useMutation(RESET_USER_PASSWORD);
+
+  const { data: tenantsData } = useQuery(GET_TENANTS);
+  const tenants = (tenantsData as { tenants?: { id: number; name: string }[] })?.tenants || [];
+
+  const [updateUser, { loading: updating }] = useMutation(ADMIN_UPDATE_USER, {
     onCompleted: () => {
       refetch();
       setEditModalOpen(false);
@@ -103,10 +113,39 @@ export default function UsersListPage() {
     }
   };
 
+  const handleActivate = async (id: number) => {
+    if (confirm('Tem certeza que deseja reativar este usuário?')) {
+      await activateUser({ variables: { id: id.toString() } });
+    }
+  };
+
   const openResetPasswordModal = (user: User) => {
     setSelectedUser(user);
+    setResetPasswordForm({ newPassword: '' });
+    setResetPasswordError('');
+    setResetPasswordSuccess(false);
     setResetPasswordModalOpen(true);
     setMenuOpen(null);
+  };
+
+  const handleResetPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedUser) return;
+    if (resetPasswordForm.newPassword.length < 6) {
+      setResetPasswordError('Senha deve ter no mínimo 6 caracteres');
+      return;
+    }
+    try {
+      await resetUserPassword({
+        variables: {
+          id: selectedUser.id.toString(),
+          input: { newPassword: resetPasswordForm.newPassword },
+        },
+      });
+      setResetPasswordSuccess(true);
+    } catch (err: any) {
+      setResetPasswordError(err?.message || 'Erro ao resetar senha');
+    }
   };
 
   const openEditModal = (user: User) => {
@@ -115,6 +154,7 @@ export default function UsersListPage() {
       name: user.name,
       phone: user.phone || '',
       role: user.role,
+      tenantId: user.tenantId ? user.tenantId.toString() : '',
     });
     setEditError('');
     setEditModalOpen(true);
@@ -132,6 +172,7 @@ export default function UsersListPage() {
           name: editForm.name || undefined,
           phone: editForm.phone || undefined,
           role: editForm.role ? editForm.role.toUpperCase() : undefined,
+          tenantId: editForm.tenantId ? parseInt(editForm.tenantId) : undefined,
         },
       },
     });
@@ -147,15 +188,13 @@ export default function UsersListPage() {
             <p className="text-gray-500 mt-1">Gerencie os usuários do sistema</p>
           </div>
           <PermissionGuard permissions={[Permission.USER_CREATE]}>
-            <button
-              onClick={() => setInviteModalOpen(true)}
+            <Link
+              href="/admin/users/invite"
               className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-              title="Em breve"
-              disabled
             >
               <UserPlus className="w-4 h-4" />
               Convidar Usuário
-            </button>
+            </Link>
           </PermissionGuard>
         </div>
 
@@ -376,7 +415,17 @@ export default function UsersListPage() {
               </button>
             </PermissionGuard>
 
-            {menuUser.status !== 'inactive' && (
+            {menuUser.status?.toLowerCase() === 'inactive' ? (
+              <PermissionGuard permission={Permission.USER_UPDATE}>
+                <button
+                  onClick={() => { handleActivate(menuUser.id); setMenuOpen(null); }}
+                  className="w-full flex items-center gap-2 px-4 py-2 text-sm text-green-600 hover:bg-green-50"
+                >
+                  <CheckCircle className="w-4 h-4" />
+                  Reativar
+                </button>
+              </PermissionGuard>
+            ) : (
               <PermissionGuard permission={Permission.USER_DELETE}>
                 <button
                   onClick={() => { handleDeactivate(menuUser.id); setMenuOpen(null); }}
@@ -444,6 +493,19 @@ export default function UsersListPage() {
                   <option value="viewer">Visualizador</option>
                 </select>
               </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Tenant</label>
+                <select
+                  value={editForm.tenantId}
+                  onChange={(e) => setEditForm({ ...editForm, tenantId: e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                >
+                  <option value="">Sem tenant</option>
+                  {tenants.map((t) => (
+                    <option key={t.id} value={t.id}>{t.name}</option>
+                  ))}
+                </select>
+              </div>
 
               <div className="flex justify-end gap-3 pt-2">
                 <button
@@ -466,30 +528,77 @@ export default function UsersListPage() {
         </div>
       )}
 
-      {/* Invite Modal - Em breve */}
-      {inviteModalOpen && (
+      {/* Reset Password Modal */}
+      {resetPasswordModalOpen && selectedUser && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-xl max-w-md w-full p-6">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-xl font-bold text-gray-900">Convidar Usuário</h2>
+              <h2 className="text-xl font-bold text-gray-900">Resetar Senha</h2>
               <button
-                onClick={() => setInviteModalOpen(false)}
+                onClick={() => { setResetPasswordModalOpen(false); setSelectedUser(null); }}
                 className="p-1 hover:bg-gray-100 rounded"
               >
                 <X className="w-5 h-5 text-gray-500" />
               </button>
             </div>
-            <p className="text-gray-600 mb-6">
-              Funcionalidade de convite de usuários estará disponível em breve.
-            </p>
-            <div className="flex justify-end">
-              <button
-                onClick={() => setInviteModalOpen(false)}
-                className="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg"
-              >
-                Fechar
-              </button>
-            </div>
+
+            {resetPasswordSuccess ? (
+              <div className="space-y-4">
+                <div className="p-3 bg-green-50 border border-green-200 rounded-lg text-sm text-green-700">
+                  Senha de <strong>{selectedUser.name}</strong> resetada com sucesso.
+                </div>
+                <div className="flex justify-end">
+                  <button
+                    onClick={() => { setResetPasswordModalOpen(false); setSelectedUser(null); }}
+                    className="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg"
+                  >
+                    Fechar
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <form onSubmit={handleResetPassword} className="space-y-4">
+                <p className="text-sm text-gray-600">
+                  Definir nova senha para <strong>{selectedUser.name}</strong> ({selectedUser.email})
+                </p>
+
+                {resetPasswordError && (
+                  <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
+                    {resetPasswordError}
+                  </div>
+                )}
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Nova Senha</label>
+                  <input
+                    type="password"
+                    value={resetPasswordForm.newPassword}
+                    onChange={(e) => setResetPasswordForm({ newPassword: e.target.value })}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    placeholder="Mínimo 6 caracteres"
+                    required
+                    minLength={6}
+                  />
+                </div>
+
+                <div className="flex justify-end gap-3 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => { setResetPasswordModalOpen(false); setSelectedUser(null); }}
+                    className="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg"
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={resettingPassword}
+                    className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
+                  >
+                    {resettingPassword ? 'Resetando...' : 'Resetar Senha'}
+                  </button>
+                </div>
+              </form>
+            )}
           </div>
         </div>
       )}

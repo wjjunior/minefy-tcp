@@ -92,6 +92,7 @@ export class UserFilter {
 @InputType()
 export class AssignOperationsToUserInput {
   @Field(() => ID)
+  @IsNotEmpty()
   userId!: number;
 
   @Field(() => [ID])

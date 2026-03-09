@@ -32,6 +32,13 @@ function applyFieldFilter<T extends ObjectLiteral>(
 ): void {
   if (!filter) return;
 
+  // If the filter is a primitive (string, number, boolean), treat it as an equality check
+  if (typeof filter !== 'object') {
+    const param = `p${paramIndex.value++}`;
+    qb.andWhere(`${alias}.${column} = :${param}`, { [param]: filter });
+    return;
+  }
+
   const f = filter as Record<string, unknown>;
 
   if (f.eq !== undefined) {
@@ -104,6 +111,14 @@ export function applyFilters<T extends ObjectLiteral>(
         const config = allowedFields[fieldName];
         if (!config) continue;
 
+        // Handle primitive values (enum/string/number passed directly)
+        if (typeof fieldFilter !== 'object' || fieldFilter === null) {
+          const param = `p${paramIndex.value++}`;
+          whereParts.push(`${alias}.${config.column} = :${param}`);
+          orParams[param] = fieldFilter;
+          continue;
+        }
+
         const ff = fieldFilter as Record<string, unknown>;
 
         if (ff.eq !== undefined) {
@@ -175,6 +190,13 @@ export function applyFilters<T extends ObjectLiteral>(
 
       const config = allowedFields[fieldName];
       if (!config) continue;
+
+      // Handle primitive values (enum/string/number passed directly)
+      if (typeof fieldFilter !== 'object' || fieldFilter === null) {
+        const param = `p${paramIndex.value++}`;
+        qb.andWhere(`${alias}.${config.column} != :${param}`, { [param]: fieldFilter });
+        continue;
+      }
 
       const ff = fieldFilter as Record<string, unknown>;
 

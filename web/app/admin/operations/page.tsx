@@ -3,7 +3,6 @@
 import { useState, useCallback } from 'react';
 import { useQuery, useMutation } from '@apollo/client/react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import {
   Plus,
   Search,
@@ -15,12 +14,12 @@ import {
   AlertCircle,
   CheckCircle,
   XCircle,
-  Clock
+  X
 } from 'lucide-react';
 import { AdminLayout } from '../components/AdminLayout';
 import { PermissionGuard } from '../components/PermissionGuard';
-import { GET_ADMIN_OPERATIONS } from '../graphql/queries';
-import { ADMIN_DELETE_OPERATION } from '../graphql/mutations';
+import { GET_ADMIN_OPERATIONS, GET_TENANTS } from '../graphql/queries';
+import { ADMIN_DELETE_OPERATION, ADMIN_UPDATE_OPERATION, ASSIGN_TENANT_TO_OPERATION } from '../graphql/mutations';
 import { Permission } from '../types/rbac';
 import type { Operation } from '../types';
 
@@ -46,8 +45,14 @@ export default function OperationsListPage() {
   const [statusFilter, setStatusFilter] = useState<string>('');
   const [menuOpen, setMenuOpen] = useState<number | null>(null);
   const [menuPos, setMenuPos] = useState<{ top: number; right: number }>({ top: 0, right: 0 });
-  const router = useRouter();
-
+  const [editModalOpen, setEditModalOpen] = useState(false);
+  const [editingOp, setEditingOp] = useState<Operation | null>(null);
+  const [editForm, setEditForm] = useState({ name: '', type: '', address: '', timezone: '', status: '' });
+  const [editError, setEditError] = useState('');
+  const [assignTenantModalOpen, setAssignTenantModalOpen] = useState(false);
+  const [assigningOp, setAssigningOp] = useState<Operation | null>(null);
+  const [assignTenantId, setAssignTenantId] = useState('');
+  const [assignError, setAssignError] = useState('');
   const { data, loading, error, refetch } = useQuery(GET_ADMIN_OPERATIONS, {
     variables: {
       filter: {
@@ -58,8 +63,31 @@ export default function OperationsListPage() {
     },
   });
 
+  const { data: tenantsData } = useQuery(GET_TENANTS);
+  const tenants = (tenantsData as { tenants?: { id: number; name: string }[] })?.tenants || [];
+
   const [deleteOperation] = useMutation(ADMIN_DELETE_OPERATION, {
     onCompleted: () => refetch(),
+  });
+
+  const [updateOperation, { loading: updating }] = useMutation(ADMIN_UPDATE_OPERATION, {
+    onCompleted: () => {
+      refetch();
+      setEditModalOpen(false);
+      setEditingOp(null);
+      setEditError('');
+    },
+    onError: (err) => setEditError(err.message),
+  });
+
+  const [assignTenantToOperation, { loading: assigning }] = useMutation(ASSIGN_TENANT_TO_OPERATION, {
+    onCompleted: () => {
+      refetch();
+      setAssignTenantModalOpen(false);
+      setAssigningOp(null);
+      setAssignError('');
+    },
+    onError: (err) => setAssignError(err.message),
   });
 
   const operations: Operation[] = (data as { adminAllOperations?: { edges?: { node: Operation }[] } })?.adminAllOperations?.edges?.map((e: { node: Operation }) => e.node) || [];
@@ -73,6 +101,58 @@ export default function OperationsListPage() {
     if (confirm('Tem certeza que deseja excluir esta operacao?')) {
       await deleteOperation({ variables: { id: id.toString() } });
     }
+  };
+
+  const openEditModal = (op: Operation) => {
+    setEditingOp(op);
+    setEditForm({
+      name: op.name,
+      type: op.type,
+      address: op.address || '',
+      timezone: op.timezone,
+      status: op.status?.toLowerCase() || 'active',
+    });
+    setEditError('');
+    setEditModalOpen(true);
+    setMenuOpen(null);
+  };
+
+  const handleEditSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingOp) return;
+    await updateOperation({
+      variables: {
+        id: editingOp.id.toString(),
+        input: {
+          name: editForm.name || undefined,
+          type: editForm.type || undefined,
+          address: editForm.address || undefined,
+          timezone: editForm.timezone || undefined,
+          status: editForm.status ? editForm.status.toUpperCase() : undefined,
+        },
+      },
+    });
+  };
+
+  const openAssignTenantModal = (op: Operation) => {
+    setAssigningOp(op);
+    setAssignTenantId(op.tenantId ? op.tenantId.toString() : '');
+    setAssignError('');
+    setAssignTenantModalOpen(true);
+    setMenuOpen(null);
+  };
+
+  const handleAssignTenant = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!assigningOp || !assignTenantId) return;
+    await assignTenantToOperation({
+      variables: {
+        input: {
+          operationId: assigningOp.id,
+          tenantId: parseInt(assignTenantId),
+        },
+      },
+    });
   };
 
   const toggleMenu = useCallback((operationId: number, e: React.MouseEvent<HTMLButtonElement>) => {
@@ -289,7 +369,7 @@ export default function OperationsListPage() {
           >
             <PermissionGuard permission={Permission.OPERATION_UPDATE}>
               <button
-                onClick={() => { setMenuOpen(null); router.push(`/admin/operations/${menuItem.id}`); }}
+                onClick={() => openEditModal(menuItem)}
                 className="w-full flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
               >
                 <Edit className="w-4 h-4" />
@@ -299,7 +379,7 @@ export default function OperationsListPage() {
 
             <PermissionGuard role="super_admin">
               <button
-                onClick={() => setMenuOpen(null)}
+                onClick={() => openAssignTenantModal(menuItem)}
                 className="w-full flex items-center gap-2 px-4 py-2 text-sm text-blue-600 hover:bg-blue-50"
               >
                 <Building2 className="w-4 h-4" />
@@ -318,6 +398,164 @@ export default function OperationsListPage() {
             </PermissionGuard>
           </div>
         </>
+      )}
+      {/* Edit Operation Modal */}
+      {editModalOpen && editingOp && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-xl max-w-md w-full p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-xl font-bold text-gray-900">Editar Operacao</h2>
+              <button
+                onClick={() => { setEditModalOpen(false); setEditingOp(null); setEditError(''); }}
+                className="p-1 hover:bg-gray-100 rounded"
+              >
+                <X className="w-5 h-5 text-gray-500" />
+              </button>
+            </div>
+
+            {editError && (
+              <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
+                {editError}
+              </div>
+            )}
+
+            <form onSubmit={handleEditSubmit} className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Nome</label>
+                <input
+                  type="text"
+                  value={editForm.name}
+                  onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Tipo</label>
+                <select
+                  value={editForm.type}
+                  onChange={(e) => setEditForm({ ...editForm, type: e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                >
+                  <option value="MINING">Mineracao</option>
+                  <option value="FACTORY">Fabrica</option>
+                  <option value="DISTRIBUTION">Distribuicao</option>
+                  <option value="OTHER">Outro</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Endereco</label>
+                <input
+                  type="text"
+                  value={editForm.address}
+                  onChange={(e) => setEditForm({ ...editForm, address: e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Timezone</label>
+                <input
+                  type="text"
+                  value={editForm.timezone}
+                  onChange={(e) => setEditForm({ ...editForm, timezone: e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
+                <select
+                  value={editForm.status}
+                  onChange={(e) => setEditForm({ ...editForm, status: e.target.value })}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                >
+                  <option value="active">Ativo</option>
+                  <option value="inactive">Inativo</option>
+                </select>
+              </div>
+
+              <div className="flex justify-end gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => { setEditModalOpen(false); setEditingOp(null); setEditError(''); }}
+                  className="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  disabled={updating}
+                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
+                >
+                  {updating ? 'Salvando...' : 'Salvar'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Assign Tenant Modal */}
+      {assignTenantModalOpen && assigningOp && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-xl max-w-md w-full p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-xl font-bold text-gray-900">Atribuir Tenant</h2>
+              <button
+                onClick={() => { setAssignTenantModalOpen(false); setAssigningOp(null); setAssignError(''); }}
+                className="p-1 hover:bg-gray-100 rounded"
+              >
+                <X className="w-5 h-5 text-gray-500" />
+              </button>
+            </div>
+
+            <p className="text-sm text-gray-600 mb-4">
+              Atribuir tenant para a operacao <strong>{assigningOp.name}</strong>
+              {assigningOp.tenant && (
+                <span> (atual: <strong>{assigningOp.tenant.name}</strong>)</span>
+              )}
+            </p>
+
+            {assignError && (
+              <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
+                {assignError}
+              </div>
+            )}
+
+            <form onSubmit={handleAssignTenant} className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Tenant</label>
+                <select
+                  value={assignTenantId}
+                  onChange={(e) => setAssignTenantId(e.target.value)}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  required
+                >
+                  <option value="">Selecione um tenant</option>
+                  {tenants.map((t) => (
+                    <option key={t.id} value={t.id}>{t.name}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="flex justify-end gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => { setAssignTenantModalOpen(false); setAssigningOp(null); setAssignError(''); }}
+                  className="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  disabled={assigning || !assignTenantId}
+                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
+                >
+                  {assigning ? 'Atribuindo...' : 'Atribuir'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
       )}
     </AdminLayout>
   );
