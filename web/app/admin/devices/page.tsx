@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { useQuery, useMutation } from '@apollo/client/react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -61,6 +61,7 @@ export default function DevicesListPage() {
   const [activeFilter, setActiveFilter] = useState<string>('');
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState<number | null>(null);
+  const [menuPos, setMenuPos] = useState<{ top: number; right: number }>({ top: 0, right: 0 });
   const [activateModalOpen, setActivateModalOpen] = useState(false);
   const [assignModalOpen, setAssignModalOpen] = useState(false);
   const [selectedDevice, setSelectedDevice] = useState<Device | null>(null);
@@ -118,6 +119,19 @@ export default function DevicesListPage() {
     }
   };
 
+  const toggleMenu = useCallback((deviceId: number, e: React.MouseEvent<HTMLButtonElement>) => {
+    if (menuOpen === deviceId) {
+      setMenuOpen(null);
+      return;
+    }
+    const rect = e.currentTarget.getBoundingClientRect();
+    setMenuPos({
+      top: rect.bottom + 4,
+      right: window.innerWidth - rect.right,
+    });
+    setMenuOpen(deviceId);
+  }, [menuOpen]);
+
   const openActivateModal = (device: Device) => {
     setSelectedDevice(device);
     setActivateModalOpen(true);
@@ -160,6 +174,8 @@ export default function DevicesListPage() {
   // Count stats
   const pendingCount = devices.filter(d => d.registrationStatus?.toLowerCase() === 'pending').length;
   const onlineCount = devices.filter(d => isDeviceOnline(d.lastSeen)).length;
+
+  const menuDevice = menuOpen !== null ? devices.find(d => d.id === menuOpen) : null;
 
   return (
     <AdminLayout breadcrumbs={[{ label: 'Dispositivos' }]}>
@@ -245,8 +261,8 @@ export default function DevicesListPage() {
           </div>
         )}
 
-        {/* Table */}
-        <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+        {/* Content */}
+        <div className="bg-white rounded-xl border border-gray-200">
           {loading ? (
             <div className="p-8 text-center text-gray-500">Carregando...</div>
           ) : devices.length === 0 ? (
@@ -256,19 +272,113 @@ export default function DevicesListPage() {
               <p className="text-gray-500">Dispositivos aparecem aqui quando se conectam ao servidor TCP ou sao criados manualmente.</p>
             </div>
           ) : (
-            <table className="w-full">
-              <thead className="bg-gray-50 border-b border-gray-200">
-                <tr>
-                  <th className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider px-6 py-4">IMEI</th>
-                  <th className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider px-6 py-4">Versao</th>
-                  <th className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider px-6 py-4">Status</th>
-                  <th className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider px-6 py-4">Conexao</th>
-                  <th className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider px-6 py-4">Tenant</th>
-                  <th className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider px-6 py-4">Veiculo</th>
-                  <th className="text-right text-xs font-semibold text-gray-500 uppercase tracking-wider px-6 py-4">Acoes</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-200">
+            <>
+              {/* Desktop Table */}
+              <div className="hidden lg:block overflow-x-auto">
+                <table className="w-full">
+                  <thead className="bg-gray-50 border-b border-gray-200">
+                    <tr>
+                      <th className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider px-6 py-4">IMEI</th>
+                      <th className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider px-6 py-4">Versao</th>
+                      <th className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider px-6 py-4">Status</th>
+                      <th className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider px-6 py-4">Conexao</th>
+                      <th className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider px-6 py-4">Tenant</th>
+                      <th className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider px-6 py-4">Veiculo</th>
+                      <th className="text-right text-xs font-semibold text-gray-500 uppercase tracking-wider px-6 py-4">Acoes</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-200">
+                    {devices.map((device) => {
+                      const regStatus = (device.registrationStatus || 'pending').toLowerCase();
+                      const status = statusConfig[regStatus as keyof typeof statusConfig] || statusConfig.pending;
+                      const StatusIcon = status.icon;
+                      const online = isDeviceOnline(device.lastSeen);
+
+                      return (
+                        <tr key={device.id} className={`hover:bg-gray-50 ${regStatus === 'pending' ? 'bg-yellow-50/30' : ''}`}>
+                          <td className="px-6 py-4">
+                            <div>
+                              <Link href={`/admin/devices/${device.id}`} className="font-medium text-gray-900 hover:text-blue-600 font-mono">
+                                {device.imei}
+                              </Link>
+                            </div>
+                          </td>
+                          <td className="px-6 py-4">
+                            <div>
+                              <p className="text-gray-900 text-sm">HW: {device.hwVersion ?? '-'}</p>
+                              <p className="text-xs text-gray-500">FW: {device.fwVersion ?? '-'}</p>
+                            </div>
+                          </td>
+                          <td className="px-6 py-4">
+                            <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${status.color} w-fit`}>
+                              <StatusIcon className="w-3 h-3" />
+                              {status.label}
+                            </span>
+                          </td>
+                          <td className="px-6 py-4">
+                            <div className="flex flex-col gap-1">
+                              <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs w-fit ${
+                                online ? 'bg-green-50 text-green-600' : 'bg-gray-50 text-gray-500'
+                              }`}>
+                                {online ? (
+                                  <><Activity className="w-3 h-3" /> Online</>
+                                ) : (
+                                  <><Clock className="w-3 h-3" /> Offline</>
+                                )}
+                              </span>
+                              <span className="text-xs text-gray-400">
+                                {formatLastSeen(device.lastSeen)}
+                              </span>
+                            </div>
+                          </td>
+                          <td className="px-6 py-4 text-gray-600 text-sm">
+                            {device.tenant?.name || <span className="text-gray-400">-</span>}
+                          </td>
+                          <td className="px-6 py-4">
+                            {device.vehicle ? (
+                              <div className="flex items-center gap-1">
+                                <Car className="w-4 h-4 text-gray-400" />
+                                <span className="text-sm text-gray-700">{device.vehicle.plate}</span>
+                              </div>
+                            ) : (
+                              <span className="text-sm text-gray-400">-</span>
+                            )}
+                          </td>
+                          <td className="px-6 py-4 text-right">
+                            {/* Quick approve button for pending devices */}
+                            {regStatus === 'pending' && (
+                              <PermissionGuard permission={Permission.DEVICE_ACTIVATE} hideOnDeny>
+                                <button
+                                  onClick={() => openActivateModal(device)}
+                                  className="mr-2 inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+                                >
+                                  <CheckCircle className="w-3 h-3" />
+                                  Aprovar
+                                </button>
+                              </PermissionGuard>
+                            )}
+
+                            <PermissionGuard
+                              permissions={[Permission.DEVICE_UPDATE, Permission.DEVICE_DELETE]}
+                              hideOnDeny
+                            >
+                              <button
+                                onClick={(e) => toggleMenu(device.id, e)}
+                                className="p-2 hover:bg-gray-100 rounded-lg"
+                              >
+                                <MoreVertical className="w-4 h-4 text-gray-500" />
+                              </button>
+                            </PermissionGuard>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Mobile Cards */}
+              <div className="lg:hidden divide-y divide-gray-200">
                 {devices.map((device) => {
                   const regStatus = (device.registrationStatus || 'pending').toLowerCase();
                   const status = statusConfig[regStatus as keyof typeof statusConfig] || statusConfig.pending;
@@ -276,155 +386,139 @@ export default function DevicesListPage() {
                   const online = isDeviceOnline(device.lastSeen);
 
                   return (
-                    <tr key={device.id} className={`hover:bg-gray-50 ${regStatus === 'pending' ? 'bg-yellow-50/30' : ''}`}>
-                      <td className="px-6 py-4">
-                        <div>
+                    <div key={device.id} className={`p-4 space-y-3 ${regStatus === 'pending' ? 'bg-yellow-50/30' : ''}`}>
+                      <div className="flex items-start justify-between">
+                        <div className="min-w-0 flex-1">
                           <Link href={`/admin/devices/${device.id}`} className="font-medium text-gray-900 hover:text-blue-600 font-mono">
                             {device.imei}
                           </Link>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div>
-                          <p className="text-gray-900 text-sm">HW: {device.hwVersion ?? '-'}</p>
-                          <p className="text-xs text-gray-500">FW: {device.fwVersion ?? '-'}</p>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${status.color} w-fit`}>
-                          <StatusIcon className="w-3 h-3" />
-                          {status.label}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4">
-                        <div className="flex flex-col gap-1">
-                          <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs w-fit ${
-                            online ? 'bg-green-50 text-green-600' : 'bg-gray-50 text-gray-500'
-                          }`}>
-                            {online ? (
-                              <><Activity className="w-3 h-3" /> Online</>
-                            ) : (
-                              <><Clock className="w-3 h-3" /> Offline</>
-                            )}
-                          </span>
-                          <span className="text-xs text-gray-400">
-                            {formatLastSeen(device.lastSeen)}
-                          </span>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4 text-gray-600 text-sm">
-                        {device.tenant?.name || <span className="text-gray-400">-</span>}
-                      </td>
-                      <td className="px-6 py-4">
-                        {device.vehicle ? (
-                          <div className="flex items-center gap-1">
-                            <Car className="w-4 h-4 text-gray-400" />
-                            <span className="text-sm text-gray-700">{device.vehicle.plate}</span>
+                          <div className="flex items-center gap-2 mt-1">
+                            <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${status.color}`}>
+                              <StatusIcon className="w-3 h-3" />
+                              {status.label}
+                            </span>
+                            <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs ${
+                              online ? 'bg-green-50 text-green-600' : 'bg-gray-50 text-gray-500'
+                            }`}>
+                              {online ? (
+                                <><Activity className="w-3 h-3" /> Online</>
+                              ) : (
+                                <><Clock className="w-3 h-3" /> Offline</>
+                              )}
+                            </span>
                           </div>
-                        ) : (
-                          <span className="text-sm text-gray-400">-</span>
-                        )}
-                      </td>
-                      <td className="px-6 py-4 text-right">
-                        <div className="relative inline-block">
-                          {/* Quick approve button for pending devices */}
+                        </div>
+                        <div className="flex items-center gap-2 ml-2 shrink-0">
                           {regStatus === 'pending' && (
                             <PermissionGuard permission={Permission.DEVICE_ACTIVATE} hideOnDeny>
                               <button
                                 onClick={() => openActivateModal(device)}
-                                className="mr-2 inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
+                                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
                               >
                                 <CheckCircle className="w-3 h-3" />
                                 Aprovar
                               </button>
                             </PermissionGuard>
                           )}
-
                           <PermissionGuard
                             permissions={[Permission.DEVICE_UPDATE, Permission.DEVICE_DELETE]}
                             hideOnDeny
                           >
                             <button
-                              onClick={() => setMenuOpen(menuOpen === device.id ? null : device.id)}
+                              onClick={(e) => toggleMenu(device.id, e)}
                               className="p-2 hover:bg-gray-100 rounded-lg"
                             >
                               <MoreVertical className="w-4 h-4 text-gray-500" />
                             </button>
                           </PermissionGuard>
-
-                          {menuOpen === device.id && (
-                            <>
-                              <div
-                                className="fixed inset-0 z-10"
-                                onClick={() => setMenuOpen(null)}
-                              />
-                              <div className="absolute right-0 mt-2 w-52 bg-white rounded-lg shadow-lg border border-gray-200 z-20 py-1">
-                                <PermissionGuard permission={Permission.DEVICE_UPDATE}>
-                                  <button
-                                    onClick={() => { setMenuOpen(null); router.push(`/admin/devices/${device.id}`); }}
-                                    className="w-full flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
-                                  >
-                                    <Edit className="w-4 h-4" />
-                                    Editar
-                                  </button>
-                                </PermissionGuard>
-
-                                {regStatus !== 'active' && (
-                                  <PermissionGuard permission={Permission.DEVICE_ACTIVATE}>
-                                    <button
-                                      onClick={() => openActivateModal(device)}
-                                      className="w-full flex items-center gap-2 px-4 py-2 text-sm text-green-600 hover:bg-green-50"
-                                    >
-                                      <Power className="w-4 h-4" />
-                                      Ativar
-                                    </button>
-                                  </PermissionGuard>
-                                )}
-
-                                <PermissionGuard permission={Permission.DEVICE_UPDATE}>
-                                  <button
-                                    onClick={() => openAssignModal(device)}
-                                    className="w-full flex items-center gap-2 px-4 py-2 text-sm text-blue-600 hover:bg-blue-50"
-                                  >
-                                    <LinkIcon className="w-4 h-4" />
-                                    Vincular Veiculo
-                                  </button>
-                                </PermissionGuard>
-
-                                {device.registrationStatus?.toLowerCase() === 'active' && (
-                                  <PermissionGuard permission={Permission.DEVICE_SUSPEND}>
-                                    <button
-                                      onClick={() => handleDeactivate(device)}
-                                      className="w-full flex items-center gap-2 px-4 py-2 text-sm text-yellow-600 hover:bg-yellow-50"
-                                    >
-                                      <PowerOff className="w-4 h-4" />
-                                      Desativar
-                                    </button>
-                                  </PermissionGuard>
-                                )}
-
-                                <PermissionGuard permission={Permission.DEVICE_DELETE}>
-                                  <button
-                                    onClick={() => { handleDelete(device.id); setMenuOpen(null); }}
-                                    className="w-full flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50"
-                                  >
-                                    <Trash2 className="w-4 h-4" />
-                                    Excluir
-                                  </button>
-                                </PermissionGuard>
-                              </div>
-                            </>
-                          )}
                         </div>
-                      </td>
-                    </tr>
+                      </div>
+                      <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-gray-500">
+                        <span>{formatLastSeen(device.lastSeen)}</span>
+                        {device.tenant?.name && <span>{device.tenant.name}</span>}
+                        {device.vehicle && (
+                          <span className="flex items-center gap-1">
+                            <Car className="w-3 h-3" />
+                            {device.vehicle.plate}
+                          </span>
+                        )}
+                      </div>
+                    </div>
                   );
                 })}
-              </tbody>
-            </table>
+              </div>
+            </>
           )}
         </div>
       </div>
+
+      {/* Actions Dropdown (fixed position, never clipped) */}
+      {menuDevice && (
+        <>
+          <div
+            className="fixed inset-0 z-30"
+            onClick={() => setMenuOpen(null)}
+          />
+          <div
+            className="fixed z-40 w-52 bg-white rounded-lg shadow-lg border border-gray-200 py-1"
+            style={{ top: menuPos.top, right: menuPos.right }}
+          >
+            <PermissionGuard permission={Permission.DEVICE_UPDATE}>
+              <button
+                onClick={() => { setMenuOpen(null); router.push(`/admin/devices/${menuDevice.id}`); }}
+                className="w-full flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
+              >
+                <Edit className="w-4 h-4" />
+                Editar
+              </button>
+            </PermissionGuard>
+
+            {(menuDevice.registrationStatus || 'pending').toLowerCase() !== 'active' && (
+              <PermissionGuard permission={Permission.DEVICE_ACTIVATE}>
+                <button
+                  onClick={() => openActivateModal(menuDevice)}
+                  className="w-full flex items-center gap-2 px-4 py-2 text-sm text-green-600 hover:bg-green-50"
+                >
+                  <Power className="w-4 h-4" />
+                  Ativar
+                </button>
+              </PermissionGuard>
+            )}
+
+            <PermissionGuard permission={Permission.DEVICE_UPDATE}>
+              <button
+                onClick={() => openAssignModal(menuDevice)}
+                className="w-full flex items-center gap-2 px-4 py-2 text-sm text-blue-600 hover:bg-blue-50"
+              >
+                <LinkIcon className="w-4 h-4" />
+                Vincular Veiculo
+              </button>
+            </PermissionGuard>
+
+            {menuDevice.registrationStatus?.toLowerCase() === 'active' && (
+              <PermissionGuard permission={Permission.DEVICE_SUSPEND}>
+                <button
+                  onClick={() => handleDeactivate(menuDevice)}
+                  className="w-full flex items-center gap-2 px-4 py-2 text-sm text-yellow-600 hover:bg-yellow-50"
+                >
+                  <PowerOff className="w-4 h-4" />
+                  Desativar
+                </button>
+              </PermissionGuard>
+            )}
+
+            <PermissionGuard permission={Permission.DEVICE_DELETE}>
+              <button
+                onClick={() => { handleDelete(menuDevice.id); setMenuOpen(null); }}
+                className="w-full flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50"
+              >
+                <Trash2 className="w-4 h-4" />
+                Excluir
+              </button>
+            </PermissionGuard>
+          </div>
+        </>
+      )}
 
       {/* Activate/Approve Modal */}
       {activateModalOpen && selectedDevice && (

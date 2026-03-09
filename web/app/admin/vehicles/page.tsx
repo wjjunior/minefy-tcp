@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { useQuery, useMutation } from '@apollo/client/react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -37,6 +37,7 @@ export default function VehiclesListPage() {
   const [statusFilter, setStatusFilter] = useState<string>('');
   const [selectedVehicles, setSelectedVehicles] = useState<Set<number>>(new Set());
   const [menuOpen, setMenuOpen] = useState<number | null>(null);
+  const [menuPos, setMenuPos] = useState<{ top: number; right: number }>({ top: 0, right: 0 });
   const router = useRouter();
   const [bulkActionOpen, setBulkActionOpen] = useState(false);
   const [transferModalOpen, setTransferModalOpen] = useState(false);
@@ -99,7 +100,7 @@ export default function VehiclesListPage() {
 
   const handleBulkDelete = async () => {
     if (confirm(`Tem certeza que deseja excluir ${selectedVehicles.size} veículos?`)) {
-      const promises = Array.from(selectedVehicles).map(id => 
+      const promises = Array.from(selectedVehicles).map(id =>
         deleteVehicle({ variables: { id: id.toString() } })
       );
       await Promise.all(promises);
@@ -123,6 +124,21 @@ export default function VehiclesListPage() {
     setTransferModalOpen(false);
     setTargetOperationId('');
   };
+
+  const toggleMenu = useCallback((vehicleId: number, e: React.MouseEvent<HTMLButtonElement>) => {
+    if (menuOpen === vehicleId) {
+      setMenuOpen(null);
+      return;
+    }
+    const rect = e.currentTarget.getBoundingClientRect();
+    setMenuPos({
+      top: rect.bottom + 4,
+      right: window.innerWidth - rect.right,
+    });
+    setMenuOpen(vehicleId);
+  }, [menuOpen]);
+
+  const menuVehicle = menuOpen !== null ? vehicles.find(v => v.id === menuOpen) : null;
 
   return (
     <AdminLayout breadcrumbs={[{ label: 'Veículos' }]}>
@@ -210,8 +226,8 @@ export default function VehiclesListPage() {
           </div>
         )}
 
-        {/* Table */}
-        <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+        {/* Content */}
+        <div className="bg-white rounded-xl border border-gray-200">
           {loading ? (
             <div className="p-8 text-center text-gray-500">Carregando...</div>
           ) : vehicles.length === 0 ? (
@@ -221,147 +237,216 @@ export default function VehiclesListPage() {
               <p className="text-gray-500">Crie um novo veículo para começar</p>
             </div>
           ) : (
-            <table className="w-full">
-              <thead className="bg-gray-50 border-b border-gray-200">
-                <tr>
-                  <th className="px-4 py-4 w-10">
-                    <button
-                      onClick={handleSelectAll}
-                      className="flex items-center justify-center"
-                    >
-                      {selectedVehicles.size === vehicles.length ? (
-                        <CheckSquare className="w-5 h-5 text-blue-600" />
-                      ) : (
-                        <Square className="w-5 h-5 text-gray-400" />
-                      )}
-                    </button>
-                  </th>
-                  <th className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider px-4 py-4">Placa</th>
-                  <th className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider px-4 py-4">Modelo</th>
-                  <th className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider px-4 py-4">Status</th>
-                  <th className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider px-4 py-4">Operação</th>
-                  <th className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider px-4 py-4">Dispositivo</th>
-                  <th className="text-right text-xs font-semibold text-gray-500 uppercase tracking-wider px-4 py-4">Ações</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-200">
-                {vehicles.map((vehicle) => {
-                  const status = statusConfig[vehicle.status?.toLowerCase()] || statusConfig.active;
-                  const StatusIcon = status.icon;
-                  const isSelected = selectedVehicles.has(vehicle.id);
-                  
-                  return (
-                    <tr key={vehicle.id} className={`hover:bg-gray-50 ${isSelected ? 'bg-blue-50' : ''}`}>
-                      <td className="px-4 py-4">
+            <>
+              {/* Desktop Table */}
+              <div className="hidden lg:block overflow-x-auto">
+                <table className="w-full">
+                  <thead className="bg-gray-50 border-b border-gray-200">
+                    <tr>
+                      <th className="px-4 py-4 w-10">
                         <button
-                          onClick={() => handleSelectVehicle(vehicle.id)}
+                          onClick={handleSelectAll}
                           className="flex items-center justify-center"
                         >
-                          {isSelected ? (
+                          {selectedVehicles.size === vehicles.length ? (
                             <CheckSquare className="w-5 h-5 text-blue-600" />
                           ) : (
                             <Square className="w-5 h-5 text-gray-400" />
                           )}
                         </button>
-                      </td>
-                      <td className="px-4 py-4">
-                        <Link href={`/admin/vehicles/${vehicle.id}`} className="font-medium text-gray-900 hover:text-blue-600 font-mono">
-                          {vehicle.plate}
-                        </Link>
-                        {vehicle.chassis && (
-                          <p className="text-xs text-gray-500 font-mono">{vehicle.chassis}</p>
-                        )}
-                      </td>
-                      <td className="px-4 py-4">
-                        <div>
-                          <p className="text-gray-900">{vehicle.model || '-'}</p>
-                          <p className="text-xs text-gray-500">
-                            {vehicle.year} {vehicle.color && `• ${vehicle.color}`}
-                          </p>
+                      </th>
+                      <th className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider px-4 py-4">Placa</th>
+                      <th className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider px-4 py-4">Modelo</th>
+                      <th className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider px-4 py-4">Status</th>
+                      <th className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider px-4 py-4">Operação</th>
+                      <th className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider px-4 py-4">Dispositivo</th>
+                      <th className="text-right text-xs font-semibold text-gray-500 uppercase tracking-wider px-4 py-4">Ações</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-200">
+                    {vehicles.map((vehicle) => {
+                      const status = statusConfig[vehicle.status?.toLowerCase()] || statusConfig.active;
+                      const StatusIcon = status.icon;
+                      const isSelected = selectedVehicles.has(vehicle.id);
+
+                      return (
+                        <tr key={vehicle.id} className={`hover:bg-gray-50 ${isSelected ? 'bg-blue-50' : ''}`}>
+                          <td className="px-4 py-4">
+                            <button
+                              onClick={() => handleSelectVehicle(vehicle.id)}
+                              className="flex items-center justify-center"
+                            >
+                              {isSelected ? (
+                                <CheckSquare className="w-5 h-5 text-blue-600" />
+                              ) : (
+                                <Square className="w-5 h-5 text-gray-400" />
+                              )}
+                            </button>
+                          </td>
+                          <td className="px-4 py-4">
+                            <Link href={`/admin/vehicles/${vehicle.id}`} className="font-medium text-gray-900 hover:text-blue-600 font-mono">
+                              {vehicle.plate}
+                            </Link>
+                            {vehicle.chassis && (
+                              <p className="text-xs text-gray-500 font-mono">{vehicle.chassis}</p>
+                            )}
+                          </td>
+                          <td className="px-4 py-4">
+                            <div>
+                              <p className="text-gray-900">{vehicle.model || '-'}</p>
+                              <p className="text-xs text-gray-500">
+                                {vehicle.year} {vehicle.color && `• ${vehicle.color}`}
+                              </p>
+                            </div>
+                          </td>
+                          <td className="px-4 py-4">
+                            <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${status.color}`}>
+                              <StatusIcon className="w-3 h-3" />
+                              {status.label}
+                            </span>
+                          </td>
+                          <td className="px-4 py-4 text-gray-600">
+                            {vehicle.operation?.name || '-'}
+                          </td>
+                          <td className="px-4 py-4">
+                            {vehicle.currentDevice ? (
+                              <span className="text-sm font-mono text-gray-600">
+                                {vehicle.currentDevice.imei}
+                              </span>
+                            ) : (
+                              <span className="text-sm text-gray-400">-</span>
+                            )}
+                          </td>
+                          <td className="px-4 py-4 text-right">
+                            <PermissionGuard
+                              permissions={[Permission.VEHICLE_UPDATE, Permission.VEHICLE_DELETE]}
+                              hideOnDeny
+                            >
+                              <button
+                                onClick={(e) => toggleMenu(vehicle.id, e)}
+                                className="p-2 hover:bg-gray-100 rounded-lg"
+                              >
+                                <MoreVertical className="w-4 h-4 text-gray-500" />
+                              </button>
+                            </PermissionGuard>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Mobile Cards */}
+              <div className="lg:hidden divide-y divide-gray-200">
+                {vehicles.map((vehicle) => {
+                  const status = statusConfig[vehicle.status?.toLowerCase()] || statusConfig.active;
+                  const StatusIcon = status.icon;
+                  const isSelected = selectedVehicles.has(vehicle.id);
+
+                  return (
+                    <div key={vehicle.id} className={`p-4 space-y-3 ${isSelected ? 'bg-blue-50' : ''}`}>
+                      <div className="flex items-start justify-between">
+                        <div className="flex items-start gap-3 min-w-0 flex-1">
+                          <button
+                            onClick={() => handleSelectVehicle(vehicle.id)}
+                            className="flex items-center justify-center mt-0.5 shrink-0"
+                          >
+                            {isSelected ? (
+                              <CheckSquare className="w-5 h-5 text-blue-600" />
+                            ) : (
+                              <Square className="w-5 h-5 text-gray-400" />
+                            )}
+                          </button>
+                          <div className="min-w-0 flex-1">
+                            <Link href={`/admin/vehicles/${vehicle.id}`} className="font-medium text-gray-900 hover:text-blue-600 font-mono">
+                              {vehicle.plate}
+                            </Link>
+                            {vehicle.chassis && (
+                              <p className="text-xs text-gray-500 font-mono truncate">{vehicle.chassis}</p>
+                            )}
+                            <p className="text-sm text-gray-600">
+                              {vehicle.model || '-'} {vehicle.year && `(${vehicle.year})`} {vehicle.color && `• ${vehicle.color}`}
+                            </p>
+                          </div>
                         </div>
-                      </td>
-                      <td className="px-4 py-4">
-                        <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${status.color}`}>
-                          <StatusIcon className="w-3 h-3" />
-                          {status.label}
-                        </span>
-                      </td>
-                      <td className="px-4 py-4 text-gray-600">
-                        {vehicle.operation?.name || '-'}
-                      </td>
-                      <td className="px-4 py-4">
-                        {vehicle.currentDevice ? (
-                          <span className="text-sm font-mono text-gray-600">
-                            {vehicle.currentDevice.imei}
+                        <div className="flex items-center gap-2 ml-2 shrink-0">
+                          <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${status.color}`}>
+                            <StatusIcon className="w-3 h-3" />
+                            {status.label}
                           </span>
-                        ) : (
-                          <span className="text-sm text-gray-400">-</span>
-                        )}
-                      </td>
-                      <td className="px-4 py-4 text-right">
-                        <div className="relative inline-block">
-                          <PermissionGuard 
+                          <PermissionGuard
                             permissions={[Permission.VEHICLE_UPDATE, Permission.VEHICLE_DELETE]}
                             hideOnDeny
                           >
                             <button
-                              onClick={() => setMenuOpen(menuOpen === vehicle.id ? null : vehicle.id)}
+                              onClick={(e) => toggleMenu(vehicle.id, e)}
                               className="p-2 hover:bg-gray-100 rounded-lg"
                             >
                               <MoreVertical className="w-4 h-4 text-gray-500" />
                             </button>
                           </PermissionGuard>
-                          
-                          {menuOpen === vehicle.id && (
-                            <>
-                              <div 
-                                className="fixed inset-0 z-10"
-                                onClick={() => setMenuOpen(null)}
-                              />
-                              <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 z-20 py-1">
-                                <PermissionGuard permission={Permission.VEHICLE_UPDATE}>
-                                  <button
-                                    onClick={() => { setMenuOpen(null); router.push(`/admin/vehicles/${vehicle.id}`); }}
-                                    className="w-full flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
-                                  >
-                                    <Edit className="w-4 h-4" />
-                                    Editar
-                                  </button>
-                                  <button
-                                    onClick={() => { 
-                                      setSelectedVehicles(new Set([vehicle.id]));
-                                      setTransferModalOpen(true);
-                                      setMenuOpen(null);
-                                    }}
-                                    className="w-full flex items-center gap-2 px-4 py-2 text-sm text-blue-600 hover:bg-blue-50"
-                                  >
-                                    <ArrowRightLeft className="w-4 h-4" />
-                                    Transferir
-                                  </button>
-                                </PermissionGuard>
-                                
-                                <PermissionGuard permission={Permission.VEHICLE_DELETE}>
-                                  <button
-                                    onClick={() => { handleDelete(vehicle.id); setMenuOpen(null); }}
-                                    className="w-full flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50"
-                                  >
-                                    <Trash2 className="w-4 h-4" />
-                                    Excluir
-                                  </button>
-                                </PermissionGuard>
-                              </div>
-                            </>
-                          )}
                         </div>
-                      </td>
-                    </tr>
+                      </div>
+                      <div className="flex gap-4 text-sm text-gray-500 ml-8">
+                        <span>{vehicle.operation?.name || 'Sem operação'}</span>
+                        {vehicle.currentDevice && (
+                          <span className="font-mono">{vehicle.currentDevice.imei}</span>
+                        )}
+                      </div>
+                    </div>
                   );
                 })}
-              </tbody>
-            </table>
+              </div>
+            </>
           )}
         </div>
       </div>
+
+      {/* Actions Dropdown (fixed position, never clipped) */}
+      {menuVehicle && (
+        <>
+          <div
+            className="fixed inset-0 z-30"
+            onClick={() => setMenuOpen(null)}
+          />
+          <div
+            className="fixed z-40 w-48 bg-white rounded-lg shadow-lg border border-gray-200 py-1"
+            style={{ top: menuPos.top, right: menuPos.right }}
+          >
+            <PermissionGuard permission={Permission.VEHICLE_UPDATE}>
+              <button
+                onClick={() => { setMenuOpen(null); router.push(`/admin/vehicles/${menuVehicle.id}`); }}
+                className="w-full flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
+              >
+                <Edit className="w-4 h-4" />
+                Editar
+              </button>
+              <button
+                onClick={() => {
+                  setSelectedVehicles(new Set([menuVehicle.id]));
+                  setTransferModalOpen(true);
+                  setMenuOpen(null);
+                }}
+                className="w-full flex items-center gap-2 px-4 py-2 text-sm text-blue-600 hover:bg-blue-50"
+              >
+                <ArrowRightLeft className="w-4 h-4" />
+                Transferir
+              </button>
+            </PermissionGuard>
+
+            <PermissionGuard permission={Permission.VEHICLE_DELETE}>
+              <button
+                onClick={() => { handleDelete(menuVehicle.id); setMenuOpen(null); }}
+                className="w-full flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50"
+              >
+                <Trash2 className="w-4 h-4" />
+                Excluir
+              </button>
+            </PermissionGuard>
+          </div>
+        </>
+      )}
 
       {/* Transfer Modal */}
       {transferModalOpen && (
@@ -371,7 +456,7 @@ export default function VehiclesListPage() {
             <p className="text-gray-600 mb-4">
               Transferir {selectedVehicles.size} veículo(s) para outra operação:
             </p>
-            
+
             <select
               value={targetOperationId}
               onChange={(e) => setTargetOperationId(e.target.value)}

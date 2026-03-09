@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { useQuery, useMutation } from '@apollo/client/react';
 import Link from 'next/link';
 import {
@@ -43,6 +43,7 @@ export default function UsersListPage() {
   const [roleFilter, setRoleFilter] = useState<string>('');
   const [statusFilter, setStatusFilter] = useState<string>('');
   const [menuOpen, setMenuOpen] = useState<number | null>(null);
+  const [menuPos, setMenuPos] = useState<{ top: number; right: number }>({ top: 0, right: 0 });
   const [inviteModalOpen, setInviteModalOpen] = useState(false);
   const [resetPasswordModalOpen, setResetPasswordModalOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
@@ -80,6 +81,21 @@ export default function UsersListPage() {
   });
 
   const users: User[] = (data as { users?: User[] })?.users || [];
+
+  const toggleMenu = useCallback((userId: number, e: React.MouseEvent<HTMLButtonElement>) => {
+    if (menuOpen === userId) {
+      setMenuOpen(null);
+      return;
+    }
+    const rect = e.currentTarget.getBoundingClientRect();
+    setMenuPos({
+      top: rect.bottom + 4,
+      right: window.innerWidth - rect.right,
+    });
+    setMenuOpen(userId);
+  }, [menuOpen]);
+
+  const menuUser = menuOpen !== null ? users.find(u => u.id === menuOpen) : null;
 
   const handleDeactivate = async (id: number) => {
     if (confirm('Tem certeza que deseja desativar este usuário?')) {
@@ -188,8 +204,8 @@ export default function UsersListPage() {
           </div>
         )}
 
-        {/* Table */}
-        <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+        {/* Content */}
+        <div className="bg-white rounded-xl border border-gray-200">
           {loading ? (
             <div className="p-8 text-center text-gray-500">Carregando...</div>
           ) : users.length === 0 ? (
@@ -199,122 +215,181 @@ export default function UsersListPage() {
               <p className="text-gray-500">Convide um novo usuário para começar</p>
             </div>
           ) : (
-            <table className="w-full">
-              <thead className="bg-gray-50 border-b border-gray-200">
-                <tr>
-                  <th className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider px-6 py-4">Usuário</th>
-                  <th className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider px-6 py-4">Papel</th>
-                  <th className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider px-6 py-4">Status</th>
-                  <th className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider px-6 py-4">Tenant</th>
-                  <th className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider px-6 py-4">Último Login</th>
-                  <th className="text-right text-xs font-semibold text-gray-500 uppercase tracking-wider px-6 py-4">Ações</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-200">
+            <>
+              {/* Desktop Table */}
+              <div className="hidden lg:block overflow-x-auto">
+                <table className="w-full">
+                  <thead className="bg-gray-50 border-b border-gray-200">
+                    <tr>
+                      <th className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider px-6 py-4">Usuário</th>
+                      <th className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider px-6 py-4">Papel</th>
+                      <th className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider px-6 py-4">Status</th>
+                      <th className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider px-6 py-4">Tenant</th>
+                      <th className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider px-6 py-4">Último Login</th>
+                      <th className="text-right text-xs font-semibold text-gray-500 uppercase tracking-wider px-6 py-4">Ações</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-200">
+                    {users.map((user) => {
+                      const status = statusConfig[user.status?.toLowerCase() as keyof typeof statusConfig] || statusConfig.active;
+                      const StatusIcon = status.icon;
+
+                      return (
+                        <tr key={user.id} className="hover:bg-gray-50">
+                          <td className="px-6 py-4">
+                            <div className="flex items-center gap-3">
+                              <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                                <span className="text-blue-700 font-medium">
+                                  {user.name.charAt(0).toUpperCase()}
+                                </span>
+                              </div>
+                              <div>
+                                <Link href={`/admin/users/${user.id}`} className="font-medium text-gray-900 hover:text-blue-600">
+                                  {user.name}
+                                </Link>
+                                <p className="text-sm text-gray-500">{user.email}</p>
+                              </div>
+                            </div>
+                          </td>
+                          <td className="px-6 py-4">
+                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-700">
+                              {roleLabels[user.role] || user.role}
+                            </span>
+                          </td>
+                          <td className="px-6 py-4">
+                            <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${status.color}`}>
+                              <StatusIcon className="w-3 h-3" />
+                              {status.label}
+                            </span>
+                          </td>
+                          <td className="px-6 py-4 text-gray-600">{user.tenant?.name || '-'}</td>
+                          <td className="px-6 py-4 text-gray-600">
+                            {user.lastLogin
+                              ? new Date(user.lastLogin).toLocaleDateString('pt-BR')
+                              : 'Nunca'
+                            }
+                          </td>
+                          <td className="px-6 py-4 text-right">
+                            <PermissionGuard
+                              permissions={[Permission.USER_UPDATE, Permission.USER_DELETE]}
+                              hideOnDeny
+                            >
+                              <button
+                                onClick={(e) => toggleMenu(user.id, e)}
+                                className="p-2 hover:bg-gray-100 rounded-lg"
+                              >
+                                <MoreVertical className="w-4 h-4 text-gray-500" />
+                              </button>
+                            </PermissionGuard>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Mobile Cards */}
+              <div className="lg:hidden divide-y divide-gray-200">
                 {users.map((user) => {
                   const status = statusConfig[user.status?.toLowerCase() as keyof typeof statusConfig] || statusConfig.active;
                   const StatusIcon = status.icon;
 
                   return (
-                    <tr key={user.id} className="hover:bg-gray-50">
-                      <td className="px-6 py-4">
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
-                            <span className="text-blue-700 font-medium">
-                              {user.name.charAt(0).toUpperCase()}
-                            </span>
-                          </div>
-                          <div>
-                            <Link href={`/admin/users/${user.id}`} className="font-medium text-gray-900 hover:text-blue-600">
-                              {user.name}
-                            </Link>
-                            <p className="text-sm text-gray-500">{user.email}</p>
+                    <div key={user.id} className="p-4 space-y-3">
+                      <div className="flex items-start justify-between">
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center shrink-0">
+                              <span className="text-blue-700 font-medium">
+                                {user.name.charAt(0).toUpperCase()}
+                              </span>
+                            </div>
+                            <div className="min-w-0">
+                              <Link href={`/admin/users/${user.id}`} className="font-medium text-gray-900 hover:text-blue-600">
+                                {user.name}
+                              </Link>
+                              <p className="text-sm text-gray-500 truncate">{user.email}</p>
+                            </div>
                           </div>
                         </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-700">
-                          {roleLabels[user.role] || user.role}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4">
-                        <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${status.color}`}>
-                          <StatusIcon className="w-3 h-3" />
-                          {status.label}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4 text-gray-600">{user.tenant?.name || '-'}</td>
-                      <td className="px-6 py-4 text-gray-600">
-                        {user.lastLogin
-                          ? new Date(user.lastLogin).toLocaleDateString('pt-BR')
-                          : 'Nunca'
-                        }
-                      </td>
-                      <td className="px-6 py-4 text-right">
-                        <div className="relative inline-block">
+                        <div className="flex items-center gap-2 ml-2 shrink-0">
+                          <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${status.color}`}>
+                            <StatusIcon className="w-3 h-3" />
+                            {status.label}
+                          </span>
                           <PermissionGuard
                             permissions={[Permission.USER_UPDATE, Permission.USER_DELETE]}
                             hideOnDeny
                           >
                             <button
-                              onClick={() => setMenuOpen(menuOpen === user.id ? null : user.id)}
+                              onClick={(e) => toggleMenu(user.id, e)}
                               className="p-2 hover:bg-gray-100 rounded-lg"
                             >
                               <MoreVertical className="w-4 h-4 text-gray-500" />
                             </button>
                           </PermissionGuard>
-
-                          {menuOpen === user.id && (
-                            <>
-                              <div
-                                className="fixed inset-0 z-10"
-                                onClick={() => setMenuOpen(null)}
-                              />
-                              <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 z-20 py-1">
-                                <PermissionGuard permission={Permission.USER_UPDATE}>
-                                  <button
-                                    onClick={() => openEditModal(user)}
-                                    className="w-full flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
-                                  >
-                                    <Edit className="w-4 h-4" />
-                                    Editar
-                                  </button>
-                                </PermissionGuard>
-
-                                <PermissionGuard permission={Permission.USER_UPDATE}>
-                                  <button
-                                    onClick={() => { openResetPasswordModal(user); }}
-                                    className="w-full flex items-center gap-2 px-4 py-2 text-sm text-blue-600 hover:bg-blue-50"
-                                  >
-                                    <Key className="w-4 h-4" />
-                                    Resetar Senha
-                                  </button>
-                                </PermissionGuard>
-
-                                {user.status !== 'inactive' && (
-                                  <PermissionGuard permission={Permission.USER_DELETE}>
-                                    <button
-                                      onClick={() => { handleDeactivate(user.id); setMenuOpen(null); }}
-                                      className="w-full flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50"
-                                    >
-                                      <Trash2 className="w-4 h-4" />
-                                      Desativar
-                                    </button>
-                                  </PermissionGuard>
-                                )}
-                              </div>
-                            </>
-                          )}
                         </div>
-                      </td>
-                    </tr>
+                      </div>
+                      <div className="flex gap-4 text-sm text-gray-500">
+                        <span>{roleLabels[user.role] || user.role}</span>
+                        <span>{user.tenant?.name || '-'}</span>
+                        <span>{user.lastLogin ? new Date(user.lastLogin).toLocaleDateString('pt-BR') : 'Nunca'}</span>
+                      </div>
+                    </div>
                   );
                 })}
-              </tbody>
-            </table>
+              </div>
+            </>
           )}
         </div>
       </div>
+
+      {/* Actions Dropdown (fixed position, never clipped) */}
+      {menuUser && (
+        <>
+          <div
+            className="fixed inset-0 z-30"
+            onClick={() => setMenuOpen(null)}
+          />
+          <div
+            className="fixed z-40 w-48 bg-white rounded-lg shadow-lg border border-gray-200 py-1"
+            style={{ top: menuPos.top, right: menuPos.right }}
+          >
+            <PermissionGuard permission={Permission.USER_UPDATE}>
+              <button
+                onClick={() => openEditModal(menuUser)}
+                className="w-full flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
+              >
+                <Edit className="w-4 h-4" />
+                Editar
+              </button>
+            </PermissionGuard>
+
+            <PermissionGuard permission={Permission.USER_UPDATE}>
+              <button
+                onClick={() => { openResetPasswordModal(menuUser); }}
+                className="w-full flex items-center gap-2 px-4 py-2 text-sm text-blue-600 hover:bg-blue-50"
+              >
+                <Key className="w-4 h-4" />
+                Resetar Senha
+              </button>
+            </PermissionGuard>
+
+            {menuUser.status !== 'inactive' && (
+              <PermissionGuard permission={Permission.USER_DELETE}>
+                <button
+                  onClick={() => { handleDeactivate(menuUser.id); setMenuOpen(null); }}
+                  className="w-full flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50"
+                >
+                  <Trash2 className="w-4 h-4" />
+                  Desativar
+                </button>
+              </PermissionGuard>
+            )}
+          </div>
+        </>
+      )}
 
       {/* Edit User Modal */}
       {editModalOpen && editingUser && (

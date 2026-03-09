@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { useQuery, useMutation } from '@apollo/client/react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -45,6 +45,7 @@ export default function OperationsListPage() {
   const [typeFilter, setTypeFilter] = useState<string>('');
   const [statusFilter, setStatusFilter] = useState<string>('');
   const [menuOpen, setMenuOpen] = useState<number | null>(null);
+  const [menuPos, setMenuPos] = useState<{ top: number; right: number }>({ top: 0, right: 0 });
   const router = useRouter();
 
   const { data, loading, error, refetch } = useQuery(GET_ADMIN_OPERATIONS, {
@@ -73,6 +74,21 @@ export default function OperationsListPage() {
       await deleteOperation({ variables: { id: id.toString() } });
     }
   };
+
+  const toggleMenu = useCallback((operationId: number, e: React.MouseEvent<HTMLButtonElement>) => {
+    if (menuOpen === operationId) {
+      setMenuOpen(null);
+      return;
+    }
+    const rect = e.currentTarget.getBoundingClientRect();
+    setMenuPos({
+      top: rect.bottom + 4,
+      right: window.innerWidth - rect.right,
+    });
+    setMenuOpen(operationId);
+  }, [menuOpen]);
+
+  const menuItem = menuOpen !== null ? filteredOperations.find(op => op.id === menuOpen) : null;
 
   return (
     <AdminLayout breadcrumbs={[{ label: 'Operacoes' }]}>
@@ -138,8 +154,8 @@ export default function OperationsListPage() {
           </div>
         )}
 
-        {/* Table */}
-        <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+        {/* Content */}
+        <div className="bg-white rounded-xl border border-gray-200">
           {loading ? (
             <div className="p-8 text-center text-gray-500">Carregando...</div>
           ) : filteredOperations.length === 0 ? (
@@ -149,110 +165,160 @@ export default function OperationsListPage() {
               <p className="text-gray-500">Crie uma nova operacao para comecar</p>
             </div>
           ) : (
-            <table className="w-full">
-              <thead className="bg-gray-50 border-b border-gray-200">
-                <tr>
-                  <th className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider px-6 py-4">Nome</th>
-                  <th className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider px-6 py-4">Tipo</th>
-                  <th className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider px-6 py-4">Status</th>
-                  <th className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider px-6 py-4">Tenant</th>
-                  <th className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider px-6 py-4">Timezone</th>
-                  <th className="text-right text-xs font-semibold text-gray-500 uppercase tracking-wider px-6 py-4">Acoes</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-200">
+            <>
+              {/* Desktop Table */}
+              <div className="hidden lg:block overflow-x-auto">
+                <table className="w-full">
+                  <thead className="bg-gray-50 border-b border-gray-200">
+                    <tr>
+                      <th className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider px-6 py-4">Nome</th>
+                      <th className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider px-6 py-4">Tipo</th>
+                      <th className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider px-6 py-4">Status</th>
+                      <th className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider px-6 py-4">Tenant</th>
+                      <th className="text-left text-xs font-semibold text-gray-500 uppercase tracking-wider px-6 py-4">Timezone</th>
+                      <th className="text-right text-xs font-semibold text-gray-500 uppercase tracking-wider px-6 py-4">Acoes</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-200">
+                    {filteredOperations.map((operation) => {
+                      const status = statusConfig[operation.status?.toLowerCase()] || statusConfig.active;
+                      const StatusIcon = status.icon;
+
+                      return (
+                        <tr key={operation.id} className="hover:bg-gray-50">
+                          <td className="px-6 py-4">
+                            <div>
+                              <Link href={`/admin/operations/${operation.id}`} className="font-medium text-gray-900 hover:text-blue-600">
+                                {operation.name}
+                              </Link>
+                              <p className="text-sm text-gray-500">{operation.address || 'Sem endereco'}</p>
+                            </div>
+                          </td>
+                          <td className="px-6 py-4">
+                            <span className="text-gray-600">
+                              {typeLabels[operation.type] || operation.type}
+                            </span>
+                          </td>
+                          <td className="px-6 py-4">
+                            <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${status.color}`}>
+                              <StatusIcon className="w-3 h-3" />
+                              {status.label}
+                            </span>
+                          </td>
+                          <td className="px-6 py-4 text-gray-600">
+                            {operation.tenant?.name || '-'}
+                          </td>
+                          <td className="px-6 py-4 text-gray-600">{operation.timezone}</td>
+                          <td className="px-6 py-4 text-right">
+                            <PermissionGuard
+                              permissions={[Permission.OPERATION_UPDATE, Permission.OPERATION_DELETE]}
+                              hideOnDeny
+                            >
+                              <button
+                                onClick={(e) => toggleMenu(operation.id, e)}
+                                className="p-2 hover:bg-gray-100 rounded-lg"
+                              >
+                                <MoreVertical className="w-4 h-4 text-gray-500" />
+                              </button>
+                            </PermissionGuard>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Mobile Cards */}
+              <div className="lg:hidden divide-y divide-gray-200">
                 {filteredOperations.map((operation) => {
                   const status = statusConfig[operation.status?.toLowerCase()] || statusConfig.active;
                   const StatusIcon = status.icon;
 
                   return (
-                    <tr key={operation.id} className="hover:bg-gray-50">
-                      <td className="px-6 py-4">
-                        <div>
+                    <div key={operation.id} className="p-4 space-y-3">
+                      <div className="flex items-start justify-between">
+                        <div className="min-w-0 flex-1">
                           <Link href={`/admin/operations/${operation.id}`} className="font-medium text-gray-900 hover:text-blue-600">
                             {operation.name}
                           </Link>
-                          <p className="text-sm text-gray-500">{operation.address || 'Sem endereco'}</p>
+                          <p className="text-sm text-gray-500 truncate">{operation.address || 'Sem endereco'}</p>
                         </div>
-                      </td>
-                      <td className="px-6 py-4">
-                        <span className="text-gray-600">
-                          {typeLabels[operation.type] || operation.type}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4">
-                        <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${status.color}`}>
-                          <StatusIcon className="w-3 h-3" />
-                          {status.label}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4 text-gray-600">
-                        {operation.tenant?.name || '-'}
-                      </td>
-                      <td className="px-6 py-4 text-gray-600">{operation.timezone}</td>
-                      <td className="px-6 py-4 text-right">
-                        <div className="relative inline-block">
+                        <div className="flex items-center gap-2 ml-2 shrink-0">
+                          <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${status.color}`}>
+                            <StatusIcon className="w-3 h-3" />
+                            {status.label}
+                          </span>
                           <PermissionGuard
                             permissions={[Permission.OPERATION_UPDATE, Permission.OPERATION_DELETE]}
                             hideOnDeny
                           >
                             <button
-                              onClick={() => setMenuOpen(menuOpen === operation.id ? null : operation.id)}
+                              onClick={(e) => toggleMenu(operation.id, e)}
                               className="p-2 hover:bg-gray-100 rounded-lg"
                             >
                               <MoreVertical className="w-4 h-4 text-gray-500" />
                             </button>
                           </PermissionGuard>
-
-                          {menuOpen === operation.id && (
-                            <>
-                              <div
-                                className="fixed inset-0 z-10"
-                                onClick={() => setMenuOpen(null)}
-                              />
-                              <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 z-20 py-1">
-                                <PermissionGuard permission={Permission.OPERATION_UPDATE}>
-                                  <button
-                                    onClick={() => { setMenuOpen(null); router.push(`/admin/operations/${operation.id}`); }}
-                                    className="w-full flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
-                                  >
-                                    <Edit className="w-4 h-4" />
-                                    Editar
-                                  </button>
-                                </PermissionGuard>
-
-                                <PermissionGuard role="super_admin">
-                                  <button
-                                    onClick={() => setMenuOpen(null)}
-                                    className="w-full flex items-center gap-2 px-4 py-2 text-sm text-blue-600 hover:bg-blue-50"
-                                  >
-                                    <Building2 className="w-4 h-4" />
-                                    Atribuir Tenant
-                                  </button>
-                                </PermissionGuard>
-
-                                <PermissionGuard permission={Permission.OPERATION_DELETE}>
-                                  <button
-                                    onClick={() => { handleDelete(operation.id); setMenuOpen(null); }}
-                                    className="w-full flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50"
-                                  >
-                                    <Trash2 className="w-4 h-4" />
-                                    Excluir
-                                  </button>
-                                </PermissionGuard>
-                              </div>
-                            </>
-                          )}
                         </div>
-                      </td>
-                    </tr>
+                      </div>
+                      <div className="flex gap-4 text-sm text-gray-500">
+                        <span>{typeLabels[operation.type] || operation.type}</span>
+                        <span>{operation.tenant?.name || '-'}</span>
+                        <span>{operation.timezone}</span>
+                      </div>
+                    </div>
                   );
                 })}
-              </tbody>
-            </table>
+              </div>
+            </>
           )}
         </div>
       </div>
+
+      {/* Actions Dropdown (fixed position, never clipped) */}
+      {menuItem && (
+        <>
+          <div
+            className="fixed inset-0 z-30"
+            onClick={() => setMenuOpen(null)}
+          />
+          <div
+            className="fixed z-40 w-48 bg-white rounded-lg shadow-lg border border-gray-200 py-1"
+            style={{ top: menuPos.top, right: menuPos.right }}
+          >
+            <PermissionGuard permission={Permission.OPERATION_UPDATE}>
+              <button
+                onClick={() => { setMenuOpen(null); router.push(`/admin/operations/${menuItem.id}`); }}
+                className="w-full flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
+              >
+                <Edit className="w-4 h-4" />
+                Editar
+              </button>
+            </PermissionGuard>
+
+            <PermissionGuard role="super_admin">
+              <button
+                onClick={() => setMenuOpen(null)}
+                className="w-full flex items-center gap-2 px-4 py-2 text-sm text-blue-600 hover:bg-blue-50"
+              >
+                <Building2 className="w-4 h-4" />
+                Atribuir Tenant
+              </button>
+            </PermissionGuard>
+
+            <PermissionGuard permission={Permission.OPERATION_DELETE}>
+              <button
+                onClick={() => { handleDelete(menuItem.id); setMenuOpen(null); }}
+                className="w-full flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50"
+              >
+                <Trash2 className="w-4 h-4" />
+                Excluir
+              </button>
+            </PermissionGuard>
+          </div>
+        </>
+      )}
     </AdminLayout>
   );
 }
