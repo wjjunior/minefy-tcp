@@ -527,11 +527,11 @@ export default function DevicesListPage() {
                 id="activateVehicleSelect"
                 value={selectedVehicleId}
                 onChange={(e) => setSelectedVehicleId(e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-gray-900 bg-white"
               >
                 <option value="">Selecione um veiculo...</option>
                 {vehicles.filter((v) => !v.currentDeviceId).map((v) => (
-                  <option key={v.id} value={v.id.toString()}>
+                  <option key={v.id} value={v.id.toString()} className="text-gray-900">
                     {v.plate} {v.model ? `- ${v.model}` : ''}
                   </option>
                 ))}
