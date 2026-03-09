@@ -30,9 +30,10 @@ A plataforma possui 5 perfis de acesso:
 2. Clique no botao **Novo Tenant** no canto superior direito
 3. Preencha o formulario:
    - **Nome** (obrigatorio) -- nome da empresa, ex: "Mineracao XYZ"
-   - **Slug** (obrigatorio) -- identificador unico para URLs, ex: "mineracao-xyz". Use apenas letras minusculas, numeros e hifens
-   - **Documento (CNPJ)** -- CNPJ da empresa, ex: "12.345.678/0001-90"
-   - **Configuracoes (JSON)** -- configuracoes adicionais em formato JSON (opcional)
+   - **CNPJ** (opcional) -- CNPJ da empresa, ex: "12.345.678/0001-90" ou 14 digitos
+   - **E-mail** (opcional) -- e-mail de contato da empresa, ex: "contato@mineracao.com"
+   - **Telefone** (opcional) -- telefone de contato, ex: "(11) 99999-9999"
+   - **Configuracoes (JSON)** (opcional) -- configuracoes adicionais em formato JSON, ex: `{"timezone": "America/Sao_Paulo", "language": "pt-BR"}`
 4. Clique em **Criar Tenant**
 
 ### 3.2 Gerenciar Tenants
@@ -40,13 +41,13 @@ A plataforma possui 5 perfis de acesso:
 Na listagem de tenants voce pode:
 
 - **Buscar** tenants pelo campo "Buscar tenants..."
-- **Filtrar por status**: Todos, Ativo, Suspenso, Cancelado, Trial
-- **Editar** -- altera nome, email e telefone do tenant
+- **Filtrar por status**: Todos, Ativo, Suspenso, Cancelado
+- **Editar** -- altera nome, e-mail e telefone do tenant
 - **Suspender** -- suspende temporariamente o acesso do tenant
 - **Cancelar** -- cancela o tenant
 - **Excluir** -- remove o tenant permanentemente
 
-A tabela exibe: Nome, Email, Status, Usuarios, Operacoes e Dispositivos de cada tenant.
+A tabela exibe: Nome, E-mail, Status, Usuarios, Operacoes e Dispositivos de cada tenant.
 
 ### 3.3 Criar Primeiro Usuario Owner
 
