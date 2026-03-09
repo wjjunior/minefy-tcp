@@ -183,7 +183,7 @@ export class AdminDeviceType {
 }
 
 // Pagination types
-@ObjectType('PageInfo')
+@ObjectType('AdminPageInfo')
 export class PageInfoType {
   @Field(() => Boolean)
   hasNextPage!: boolean;
