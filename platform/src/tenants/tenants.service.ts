@@ -175,6 +175,23 @@ export class TenantsService {
   }
 
   /**
+   * Activate (restore) a tenant (only SUPER_ADMIN)
+   */
+  async activate(id: number, caller: JwtPayload): Promise<Tenant> {
+    if (caller.role !== 'super_admin') {
+      throw new ForbiddenException('Only SUPER_ADMIN can activate tenants');
+    }
+
+    const tenant = await this.tenantRepo.findOne({ where: { id } });
+    if (!tenant) {
+      throw new NotFoundException('Tenant not found');
+    }
+
+    tenant.status = TenantStatus.ACTIVE;
+    return this.tenantRepo.save(tenant);
+  }
+
+  /**
    * Ensure the current user has access to the tenant
    */
   private ensureTenantAllowed(tenant: Tenant): void {

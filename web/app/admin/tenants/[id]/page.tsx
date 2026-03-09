@@ -24,7 +24,7 @@ import {
 import { AdminLayout } from '../../components/AdminLayout';
 import { PermissionGuard } from '../../components/PermissionGuard';
 import { GET_TENANT } from '../../graphql/queries';
-import { UPDATE_TENANT, DELETE_TENANT, SUSPEND_TENANT, CANCEL_TENANT } from '../../graphql/mutations';
+import { UPDATE_TENANT, DELETE_TENANT, SUSPEND_TENANT, CANCEL_TENANT, ACTIVATE_TENANT } from '../../graphql/mutations';
 import { Permission } from '../../types/rbac';
 import type { Tenant } from '../../types';
 
@@ -93,6 +93,10 @@ export default function TenantDetailsPage() {
     onCompleted: () => refetch(),
   });
 
+  const [activateTenant] = useMutation(ACTIVATE_TENANT, {
+    onCompleted: () => refetch(),
+  });
+
   const tenant: Tenant | undefined = (data as { tenant?: Tenant })?.tenant;
 
   const handleDelete = async () => {
@@ -111,6 +115,13 @@ export default function TenantDetailsPage() {
   const handleCancel = async () => {
     if (confirm('Tem certeza que deseja cancelar este tenant?')) {
       await cancelTenant({ variables: { id: tenantId } });
+    }
+    setMenuOpen(false);
+  };
+
+  const handleActivate = async () => {
+    if (confirm('Tem certeza que deseja reativar este tenant?')) {
+      await activateTenant({ variables: { id: tenantId } });
     }
     setMenuOpen(false);
   };
@@ -233,6 +244,16 @@ export default function TenantDetailsPage() {
                         >
                           <Power className="w-4 h-4" />
                           Suspender
+                        </button>
+                      )}
+
+                      {tenant.status?.toLowerCase() !== 'active' && (
+                        <button
+                          onClick={handleActivate}
+                          className="w-full flex items-center gap-2 px-4 py-2 text-sm text-green-600 hover:bg-green-50"
+                        >
+                          <CheckCircle className="w-4 h-4" />
+                          Ativar
                         </button>
                       )}
 

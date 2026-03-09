@@ -975,6 +975,7 @@ type MapPosition {
 
 type Mutation {
   acknowledgeAlertEvent(input: AcknowledgeAlertEventInput!): AlertEvent!
+  activateTenant(id: ID!): Tenant!
   adminActivateDevice(id: ID!): AdminDevice!
   adminAssignDeviceToVehicle(input: AdminAssignDeviceToVehicleInput!): AdminDevice!
   adminAssignTenantToOperation(input: AdminAssignTenantToOperationInput!): AdminOperation!

@@ -63,6 +63,15 @@ export const CANCEL_TENANT = gql`
   }
 `;
 
+export const ACTIVATE_TENANT = gql`
+  mutation ActivateTenant($id: ID!) {
+    activateTenant(id: $id) {
+      id
+      status
+    }
+  }
+`;
+
 // ==================== USER MUTATIONS ====================
 
 export const INVITE_USER = gql`

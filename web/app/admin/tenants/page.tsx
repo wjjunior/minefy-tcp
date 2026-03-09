@@ -20,7 +20,7 @@ import {
 import { AdminLayout } from '../components/AdminLayout';
 import { PermissionGuard } from '../components/PermissionGuard';
 import { GET_TENANTS } from '../graphql/queries';
-import { DELETE_TENANT, SUSPEND_TENANT, CANCEL_TENANT, UPDATE_TENANT } from '../graphql/mutations';
+import { DELETE_TENANT, SUSPEND_TENANT, CANCEL_TENANT, ACTIVATE_TENANT, UPDATE_TENANT } from '../graphql/mutations';
 import { Permission } from '../types/rbac';
 import type { Tenant } from '../types';
 
@@ -62,6 +62,10 @@ export default function TenantsListPage() {
     onCompleted: () => refetch(),
   });
 
+  const [activateTenant] = useMutation(ACTIVATE_TENANT, {
+    onCompleted: () => refetch(),
+  });
+
   const [updateTenant, { loading: updating }] = useMutation(UPDATE_TENANT, {
     onCompleted: () => {
       refetch();
@@ -91,6 +95,12 @@ export default function TenantsListPage() {
   const handleCancel = async (id: number) => {
     if (confirm('Tem certeza que deseja cancelar este tenant?')) {
       await cancelTenant({ variables: { id: id.toString() } });
+    }
+  };
+
+  const handleActivate = async (id: number) => {
+    if (confirm('Tem certeza que deseja reativar este tenant?')) {
+      await activateTenant({ variables: { id: id.toString() } });
     }
   };
 
@@ -343,6 +353,16 @@ export default function TenantsListPage() {
               >
                 <Power className="w-4 h-4" />
                 Suspender
+              </button>
+            )}
+
+            {menuTenant.status?.toLowerCase() !== 'active' && (
+              <button
+                onClick={() => { handleActivate(menuTenant.id); setMenuOpen(null); }}
+                className="w-full flex items-center gap-2 px-4 py-2 text-sm text-green-600 hover:bg-green-50"
+              >
+                <CheckCircle className="w-4 h-4" />
+                Ativar
               </button>
             )}
 
