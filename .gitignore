@@ -9,6 +9,7 @@
 .claude/
 .coverage
 .env
+.env.*
 .kimi/
 .npm/
 .pytest_cache/
