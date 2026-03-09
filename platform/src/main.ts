@@ -10,6 +10,13 @@ import { RequestIdMiddleware } from './common/logger';
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule);
 
+  // CORS
+  const corsOrigins = process.env['CORS_ORIGINS']?.split(',').map(o => o.trim()) || ['http://localhost:3001'];
+  app.enableCors({
+    origin: corsOrigins,
+    credentials: true,
+  });
+
   // MNY-124: Apply request ID middleware for traceable logging
   app.use(new RequestIdMiddleware().use);
 

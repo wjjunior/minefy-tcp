@@ -11,8 +11,9 @@ export const GET_TENANTS = gql`
     tenants(filter: $filter) {
       id
       name
-      slug
-      document
+      cnpj
+      email
+      phone
       status
       settings
       createdAt
@@ -21,8 +22,6 @@ export const GET_TENANTS = gql`
         id
         name
         email
-        role
-        status
       }
       operations {
         id
@@ -49,8 +48,10 @@ export const GET_TENANT = gql`
     tenant(id: $id) {
       id
       name
-      slug
-      document
+      cnpj
+      email
+      phone
+      logo
       status
       settings
       createdAt
@@ -59,16 +60,12 @@ export const GET_TENANT = gql`
         id
         name
         email
-        role
-        status
       }
       operations {
         id
         name
         type
         status
-        address
-        timezone
       }
       contracts {
         id
@@ -76,13 +73,10 @@ export const GET_TENANT = gql`
         startDate
         endDate
         maxDevices
-        maxUsers
-        maxOperations
       }
       devices {
         id
         imei
-        serialNumber
         isActive
         registrationStatus
       }
@@ -157,14 +151,20 @@ export const GET_OPERATIONS = gql`
       address
       timezone
       tenantId
-      tenant {
-        id
-        name
-      }
       contractId
-      centerPoint
-      area
-      settings
+      centerPoint {
+        type
+        coordinates
+      }
+      area {
+        type
+        coordinates
+      }
+      settings {
+        notificationEmail
+        autoAlertEnabled
+        geofenceCheckInterval
+      }
       createdAt
       updatedAt
     }
@@ -181,14 +181,20 @@ export const GET_OPERATION = gql`
       address
       timezone
       tenantId
-      tenant {
-        id
-        name
-      }
       contractId
-      centerPoint
-      area
-      settings
+      centerPoint {
+        type
+        coordinates
+      }
+      area {
+        type
+        coordinates
+      }
+      settings {
+        notificationEmail
+        autoAlertEnabled
+        geofenceCheckInterval
+      }
       vehicles {
         id
         plate
@@ -271,7 +277,6 @@ export const GET_VEHICLE = gql`
       currentDevice {
         id
         imei
-        serialNumber
       }
       createdAt
       updatedAt
@@ -286,10 +291,8 @@ export const GET_DEVICES = gql`
     devices(filter: $filter) {
       id
       imei
-      serialNumber
-      model
-      manufacturer
-      firmwareVersion
+      hwVersion
+      fwVersion
       isActive
       registrationStatus
       tenantId
@@ -297,13 +300,12 @@ export const GET_DEVICES = gql`
         id
         name
       }
-      vehicleId
       vehicle {
         id
         plate
       }
-      lastConnection
-      metadata
+      firstSeen
+      lastSeen
       createdAt
       updatedAt
     }
@@ -315,10 +317,8 @@ export const GET_DEVICE = gql`
     device(id: $id) {
       id
       imei
-      serialNumber
-      model
-      manufacturer
-      firmwareVersion
+      hwVersion
+      fwVersion
       isActive
       registrationStatus
       tenantId
@@ -326,7 +326,6 @@ export const GET_DEVICE = gql`
         id
         name
       }
-      vehicleId
       vehicle {
         id
         plate
@@ -334,14 +333,13 @@ export const GET_DEVICE = gql`
       }
       latestTelemetry {
         id
-        timestamp
+        recordedAt
         latitude
         longitude
         speed
-        ignition
       }
-      lastConnection
-      metadata
+      firstSeen
+      lastSeen
       createdAt
       updatedAt
     }

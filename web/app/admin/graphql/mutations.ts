@@ -11,8 +11,8 @@ export const CREATE_TENANT = gql`
     createTenant(input: $input) {
       id
       name
-      slug
-      document
+      cnpj
+      email
       status
       settings
       createdAt
@@ -26,8 +26,8 @@ export const UPDATE_TENANT = gql`
     updateTenant(id: $id, input: $input) {
       id
       name
-      slug
-      document
+      cnpj
+      email
       status
       settings
       createdAt
@@ -133,9 +133,19 @@ export const CREATE_OPERATION = gql`
       timezone
       tenantId
       contractId
-      centerPoint
-      area
-      settings
+      centerPoint {
+        type
+        coordinates
+      }
+      area {
+        type
+        coordinates
+      }
+      settings {
+        notificationEmail
+        autoAlertEnabled
+        geofenceCheckInterval
+      }
       createdAt
     }
   }
@@ -152,9 +162,19 @@ export const UPDATE_OPERATION = gql`
       timezone
       tenantId
       contractId
-      centerPoint
-      area
-      settings
+      centerPoint {
+        type
+        coordinates
+      }
+      area {
+        type
+        coordinates
+      }
+      settings {
+        notificationEmail
+        autoAlertEnabled
+        geofenceCheckInterval
+      }
       updatedAt
     }
   }
@@ -171,10 +191,6 @@ export const ASSIGN_TENANT_TO_OPERATION = gql`
     assignTenantToOperation(operationId: $operationId, tenantId: $tenantId) {
       id
       tenantId
-      tenant {
-        id
-        name
-      }
     }
   }
 `;
@@ -260,10 +276,8 @@ export const CREATE_DEVICE = gql`
     createDevice(input: $input) {
       id
       imei
-      serialNumber
-      model
-      manufacturer
-      firmwareVersion
+      hwVersion
+      fwVersion
       isActive
       registrationStatus
       tenantId
@@ -277,10 +291,8 @@ export const UPDATE_DEVICE = gql`
     updateDevice(id: $id, input: $input) {
       id
       imei
-      serialNumber
-      model
-      manufacturer
-      firmwareVersion
+      hwVersion
+      fwVersion
       isActive
       registrationStatus
       tenantId
