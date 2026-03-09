@@ -83,6 +83,14 @@ input AdminCreateVehicleInput {
   year: Int
 }
 
+type AdminDashboardStats {
+  totalDevices: Int!
+  totalOperations: Int!
+  totalTenants: Int!
+  totalUsers: Int!
+  totalVehicles: Int!
+}
+
 type AdminDevice {
   createdAt: DateTime!
   firstSeen: DateTime
@@ -135,11 +143,6 @@ type AdminOperation {
   updatedAt: DateTime!
 }
 
-type AdminOperationTenant {
-  id: ID!
-  name: String!
-}
-
 type AdminOperationConnection {
   edges: [AdminOperationEdge!]!
   pageInfo: AdminPageInfo!
@@ -159,6 +162,11 @@ input AdminOperationFilterInput {
 enum AdminOperationStatusInput {
   ACTIVE
   INACTIVE
+}
+
+type AdminOperationTenant {
+  id: ID!
+  name: String!
 }
 
 type AdminPageInfo {
@@ -1118,6 +1126,7 @@ type Query {
   adminAllDevices(filter: AdminDeviceFilterInput, pagination: AdminPaginationInput): AdminDeviceConnection!
   adminAllOperations(filter: AdminOperationFilterInput, pagination: AdminPaginationInput): AdminOperationConnection!
   adminAllVehicles(filter: AdminVehicleFilterInput, pagination: AdminPaginationInput): AdminVehicleConnection!
+  adminDashboardStats: AdminDashboardStats!
   adminDevice(id: ID!): AdminDevice!
   adminOperation(id: ID!): AdminOperation!
   adminTenant(id: ID!): AdminTenant!
