@@ -55,7 +55,9 @@ export class GraphqlExceptionFilter implements GqlExceptionFilter {
 
     this.logger.warn(
       `[${exception.errorCode}] ${exception.message}`,
-      isDev ? exception.stack : undefined,
+      exception instanceof ValidationException
+        ? JSON.stringify(exception.fieldErrors)
+        : (isDev ? exception.stack : undefined),
     );
 
     const extensions: Record<string, unknown> = {
@@ -115,7 +117,7 @@ export class GraphqlExceptionFilter implements GqlExceptionFilter {
 
     this.logger.warn(
       `[HTTP ${status}] ${message}`,
-      isDev ? exception.stack : undefined,
+      extensions.fields ? JSON.stringify(extensions.fields) : undefined,
     );
 
     return new GraphQLError(message, { extensions });
