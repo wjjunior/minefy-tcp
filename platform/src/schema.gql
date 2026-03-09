@@ -758,18 +758,26 @@ type DeviceStatusCount {
 
 type DeviceTelemetry {
   coolantTemp: Float
+  cycleEndAt: DateTime
+  cycleStartAt: DateTime
   deviceId: Float!
   direction: Float
+  ecoAccel: Float
+  ecoBrake: Float
+  ecoCornering: Float
   elevation: Float
   engineRpm: Float
   fuelLevel: Float
   fuelUsed: Float
+  geofenceId: Float
   gpsValid: Boolean
   hdop: Float
   id: ID!
   latitude: Float
+  loadingTimeSecs: Float
   longitude: Float
   mileage: Float
+  queueTimeSecs: Float
   receivedAt: DateTime
   recordedAt: DateTime!
   satellites: Float
