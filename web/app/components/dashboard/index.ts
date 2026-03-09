@@ -16,10 +16,3 @@ export type {
   SidebarProps,
 } from './types';
 
-export {
-  mockKPIData,
-  mockAlerts,
-  mockSpeedData,
-  mockDistanceData,
-  mockStatusData,
-} from './mockData';
