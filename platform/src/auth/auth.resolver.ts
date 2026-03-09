@@ -5,7 +5,7 @@ import {
   Args,
   Context,
 } from '@nestjs/graphql';
-import { UseGuards } from '@nestjs/common';
+import { UseGuards, NotFoundException, BadRequestException } from '@nestjs/common';
 import { Request } from 'express';
 import { JwtService } from '@nestjs/jwt';
 import { AuthService } from './auth.service';
@@ -68,7 +68,7 @@ export class AuthResolver {
     });
     if (!user) {
       this.logger.error(`Authenticated user not found [userId=${userId}]`);
-      throw new Error('User not found');
+      throw new NotFoundException('User not found');
     }
     return user;
   }
@@ -89,7 +89,7 @@ export class AuthResolver {
       relations: ['tenant', 'operations'],
     });
     if (!user) {
-      throw new Error('User not found after login');
+      throw new NotFoundException('User not found after login');
     }
     return {
       accessToken: authResponse.accessToken,
@@ -109,14 +109,14 @@ export class AuthResolver {
     const authResponse = await this.authService.refresh(input.token);
     const payload = this.jwtService.decode(authResponse.accessToken) as JwtPayload;
     if (!payload || !payload.sub) {
-      throw new Error('Invalid token payload');
+      throw new BadRequestException('Invalid token payload');
     }
     const user = await this.userRepo.findOne({
       where: { id: payload.sub },
       relations: ['tenant', 'operations'],
     });
     if (!user) {
-      throw new Error('User not found after refresh');
+      throw new NotFoundException('User not found after refresh');
     }
     return {
       accessToken: authResponse.accessToken,
