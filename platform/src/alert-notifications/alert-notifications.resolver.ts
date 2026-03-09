@@ -139,17 +139,15 @@ export class WebhooksResolver {
   @Query(() => [WebhookDeliveryGQL])
   async webhookDeliveries(
     @Args('webhookId', { type: () => Int }) webhookId: number,
+    @CurrentUser() caller: JwtPayload,
     @Args('limit', { type: () => Int, nullable: true }) limit?: number,
-    @CurrentUser() caller?: JwtPayload,
   ): Promise<WebhookDelivery[]> {
     // Verify webhook exists and belongs to caller's tenant
     const webhook = await this.webhookRepo.findOne({ where: { id: webhookId } });
     if (!webhook) {
       throw new NotFoundException(`Webhook ${webhookId} not found`);
     }
-    if (caller) {
-      await this.verifyOperationTenant(webhook.operationId, caller);
-    }
+    await this.verifyOperationTenant(webhook.operationId, caller);
     return this.deliveryRepo.find({
       where: { webhookId },
       order: { createdAt: 'DESC' },

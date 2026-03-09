@@ -64,7 +64,7 @@ export class AdminResolver {
   @Query(() => AdminDashboardStatsType, { name: 'adminDashboardStats' })
   @Roles(UserRole.SUPER_ADMIN)
   async getAdminDashboardStats(): Promise<AdminDashboardStatsType> {
-    return this.adminService.getDashboardStats() as any;
+    return this.adminService.getDashboardStats();
   }
 
   // ==================== TENANT ADMIN (MNY-153) ====================
