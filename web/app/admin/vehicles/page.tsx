@@ -26,10 +26,10 @@ import { DELETE_VEHICLE, TRANSFER_VEHICLE } from '../graphql/mutations';
 import { Permission } from '../types/rbac';
 import type { Vehicle, Operation } from '../types';
 
-const statusConfig = {
-  active: { label: 'Ativo', color: 'bg-green-100 text-green-700', icon: CheckCircle },
-  inactive: { label: 'Inativo', color: 'bg-gray-100 text-gray-700', icon: XCircle },
-  maintenance: { label: 'Manutenção', color: 'bg-yellow-100 text-yellow-700', icon: Clock },
+const statusConfig: Record<string, { label: string; color: string; icon: typeof CheckCircle }> = {
+  ACTIVE: { label: 'Ativo', color: 'bg-green-100 text-green-700', icon: CheckCircle },
+  INACTIVE: { label: 'Inativo', color: 'bg-gray-100 text-gray-700', icon: XCircle },
+  MAINTENANCE: { label: 'Manutenção', color: 'bg-yellow-100 text-yellow-700', icon: Clock },
 };
 
 export default function VehiclesListPage() {
@@ -194,9 +194,9 @@ export default function VehiclesListPage() {
             className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
           >
             <option value="">Todos os status</option>
-            <option value="active">Ativo</option>
-            <option value="inactive">Inativo</option>
-            <option value="maintenance">Manutenção</option>
+            <option value="ACTIVE">Ativo</option>
+            <option value="INACTIVE">Inativo</option>
+            <option value="MAINTENANCE">Manutenção</option>
           </select>
         </div>
 
@@ -246,7 +246,7 @@ export default function VehiclesListPage() {
               </thead>
               <tbody className="divide-y divide-gray-200">
                 {vehicles.map((vehicle) => {
-                  const status = statusConfig[vehicle.status as keyof typeof statusConfig] || statusConfig.active;
+                  const status = statusConfig[vehicle.status] || statusConfig.ACTIVE;
                   const StatusIcon = status.icon;
                   const isSelected = selectedVehicles.has(vehicle.id);
                   

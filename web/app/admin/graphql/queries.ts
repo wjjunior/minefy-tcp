@@ -310,6 +310,7 @@ export const GET_VEHICLES = gql`
         hasPreviousPage
         startCursor
         endCursor
+        totalCount
       }
     }
   }
