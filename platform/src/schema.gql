@@ -19,6 +19,11 @@ input ActiveHoursInput {
   startTime: String
 }
 
+input AdminActivateDeviceInput {
+  deviceId: ID!
+  vehicleId: ID!
+}
+
 input AdminAssignDeviceToVehicleInput {
   deviceId: ID!
   vehicleId: ID
@@ -976,7 +981,8 @@ type MapPosition {
 type Mutation {
   acknowledgeAlertEvent(input: AcknowledgeAlertEventInput!): AlertEvent!
   activateTenant(id: ID!): Tenant!
-  adminActivateDevice(id: ID!): AdminDevice!
+  adminActivateDevice(input: AdminActivateDeviceInput!): AdminDevice!
+  adminActivateUser(id: ID!): AdminUser!
   adminAssignDeviceToVehicle(input: AdminAssignDeviceToVehicleInput!): AdminDevice!
   adminAssignTenantToOperation(input: AdminAssignTenantToOperationInput!): AdminOperation!
   adminBulkUpdateVehicleStatus(input: AdminBulkVehicleOperationInput!): BulkOperationResult!
