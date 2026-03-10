@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react';
 import { Polygon, Circle, Tooltip } from 'react-leaflet';
-import { Geofence, GeofenceType } from '../../types/geofence';
+import { Geofence, GeofenceType, GeofenceStatus } from '../../types/geofence';
 import { hexToRgba, darkenColor } from '../../lib/colors';
 
 interface GeofenceLayerProps {
@@ -55,7 +55,7 @@ export function GeofenceLayer({ geofence }: GeofenceLayerProps) {
             {geofence.name}
           </div>
           <div className="text-xs text-gray-600">
-            {geofence.status === 'active' ? 'Ativa' : 'Inativa'}
+            {geofence.status === GeofenceStatus.ACTIVE ? 'Ativa' : 'Inativa'}
           </div>
         </Tooltip>
       </Circle>
@@ -82,7 +82,7 @@ export function GeofenceLayer({ geofence }: GeofenceLayerProps) {
             {geofence.name}
           </div>
           <div className="text-xs text-gray-600">
-            {geofence.status === 'active' ? 'Ativa' : 'Inativa'}
+            {geofence.status === GeofenceStatus.ACTIVE ? 'Ativa' : 'Inativa'}
           </div>
         </Tooltip>
       </Polygon>

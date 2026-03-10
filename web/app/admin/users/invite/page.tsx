@@ -3,9 +3,9 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useMutation, useQuery } from '@apollo/client/react';
-import { 
-  ArrowLeft, 
-  UserPlus, 
+import {
+  ArrowLeft,
+  UserPlus,
   Send,
   AlertCircle,
   Mail,
@@ -17,14 +17,14 @@ import Link from 'next/link';
 import { AdminLayout } from '../../components/AdminLayout';
 import { PermissionGuard } from '../../components/PermissionGuard';
 import { INVITE_USER } from '../../graphql/mutations';
-import { GET_OPERATIONS, GET_TENANTS } from '../../graphql/queries';
-import { Permission, UserRole } from '../../types/rbac';
+import { GET_TENANTS } from '../../graphql/queries';
+import { Permission } from '../../types/rbac';
 
 const roleOptions = [
-  { value: UserRole.OWNER, label: 'Proprietário', description: 'Acesso total ao tenant' },
-  { value: UserRole.ADMIN, label: 'Administrador', description: 'Gerencia usuários, operações e configurações' },
-  { value: UserRole.OPERATOR, label: 'Operador', description: 'Gerencia alertas e visualiza dados' },
-  { value: UserRole.VIEWER, label: 'Visualizador', description: 'Apenas visualização de dados' },
+  { value: 'OWNER', label: 'Proprietário', description: 'Acesso total ao tenant' },
+  { value: 'ADMIN', label: 'Administrador', description: 'Gerencia usuários, operações e configurações' },
+  { value: 'OPERATOR', label: 'Operador', description: 'Gerencia alertas e visualiza dados' },
+  { value: 'VIEWER', label: 'Visualizador', description: 'Apenas visualização de dados' },
 ];
 
 export default function InviteUserPage() {
@@ -32,31 +32,38 @@ export default function InviteUserPage() {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
-    role: UserRole.VIEWER,
+    role: 'VIEWER',
     phone: '',
+    password: '',
     tenantId: '',
-    operationIds: [] as string[],
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [invitedUser, setInvitedUser] = useState<{name: string; email: string} | null>(null);
 
   const { data: tenantsData } = useQuery(GET_TENANTS);
-  const { data: operationsData } = useQuery(GET_OPERATIONS);
 
   const [inviteUser] = useMutation(INVITE_USER);
 
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
-    
+
     if (!formData.name.trim()) {
       newErrors.name = 'Nome é obrigatório';
     }
-    
+
     if (!formData.email.trim()) {
       newErrors.email = 'E-mail é obrigatório';
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
       newErrors.email = 'E-mail inválido';
+    }
+
+    if (!formData.password || formData.password.length < 6) {
+      newErrors.password = 'Senha deve ter no mínimo 6 caracteres';
+    }
+
+    if (!formData.tenantId) {
+      newErrors.tenantId = 'Selecione um tenant';
     }
 
     setErrors(newErrors);
@@ -65,41 +72,30 @@ export default function InviteUserPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!validateForm()) return;
 
     setIsSubmitting(true);
-    
+
     try {
       const input: Record<string, unknown> = {
         name: formData.name,
         email: formData.email,
         role: formData.role,
+        password: formData.password,
+        tenantId: parseInt(formData.tenantId),
       };
 
       if (formData.phone) input.phone = formData.phone;
-      if (formData.tenantId) input.tenantId = parseInt(formData.tenantId);
-      if (formData.operationIds.length > 0) {
-        input.operationIds = formData.operationIds.map(id => parseInt(id));
-      }
 
       await inviteUser({ variables: { input } });
       setInvitedUser({ name: formData.name, email: formData.email });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error inviting user:', error);
-      setErrors({ submit: 'Erro ao convidar usuário. Tente novamente.' });
+      setErrors({ submit: error?.message || 'Erro ao convidar usuário. Tente novamente.' });
     } finally {
       setIsSubmitting(false);
     }
-  };
-
-  const handleOperationToggle = (operationId: string) => {
-    setFormData(prev => ({
-      ...prev,
-      operationIds: prev.operationIds.includes(operationId)
-        ? prev.operationIds.filter(id => id !== operationId)
-        : [...prev.operationIds, operationId]
-    }));
   };
 
   if (invitedUser) {
@@ -114,10 +110,9 @@ export default function InviteUserPage() {
               <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
                 <Send className="w-8 h-8 text-green-600" />
               </div>
-              <h2 className="text-2xl font-bold text-gray-900 mb-2">Convite Enviado!</h2>
+              <h2 className="text-2xl font-bold text-gray-900 mb-2">Usuário Criado!</h2>
               <p className="text-gray-600 mb-6">
-                Um e-mail de convite foi enviado para <strong>{invitedUser.email}</strong>.
-                O usuário poderá acessar o sistema assim que aceitar o convite.
+                O usuário <strong>{invitedUser.name}</strong> ({invitedUser.email}) foi criado com sucesso.
               </p>
               <div className="flex flex-col gap-3">
                 <button
@@ -126,10 +121,10 @@ export default function InviteUserPage() {
                     setFormData({
                       name: '',
                       email: '',
-                      role: UserRole.VIEWER,
+                      role: 'VIEWER',
                       phone: '',
+                      password: '',
                       tenantId: '',
-                      operationIds: [],
                     });
                   }}
                   className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
@@ -155,7 +150,7 @@ export default function InviteUserPage() {
       { label: 'Usuários', href: '/admin/users' },
       { label: 'Convidar' }
     ]}>
-      <PermissionGuard 
+      <PermissionGuard
         permission={Permission.USER_CREATE}
         fallback={
           <div className="bg-red-50 border border-red-200 rounded-lg p-4">
@@ -166,7 +161,7 @@ export default function InviteUserPage() {
         <div className="max-w-2xl mx-auto">
           {/* Header */}
           <div className="flex items-center gap-4 mb-6">
-            <Link 
+            <Link
               href="/admin/users"
               className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
             >
@@ -174,7 +169,7 @@ export default function InviteUserPage() {
             </Link>
             <div>
               <h1 className="text-2xl font-bold text-gray-900">Convidar Usuário</h1>
-              <p className="text-gray-500">Envie um convite para um novo usuário</p>
+              <p className="text-gray-500">Crie um novo usuário no sistema</p>
             </div>
           </div>
 
@@ -182,12 +177,37 @@ export default function InviteUserPage() {
           <form onSubmit={handleSubmit} className="bg-white rounded-xl border border-gray-200 p-6">
             {errors.submit && (
               <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg flex items-center gap-2">
-                <AlertCircle className="w-5 h-5 text-red-600" />
+                <AlertCircle className="w-5 h-5 text-red-600 shrink-0" />
                 <p className="text-red-800">{errors.submit}</p>
               </div>
             )}
 
             <div className="space-y-6">
+              {/* Tenant */}
+              <div>
+                <label htmlFor="tenantId" className="block text-sm font-medium text-gray-700 mb-1">
+                  <Building2 className="w-4 h-4 inline mr-1" />
+                  Tenant <span className="text-red-500">*</span>
+                </label>
+                <select
+                  id="tenantId"
+                  value={formData.tenantId}
+                  onChange={(e) => {
+                    setFormData(prev => ({ ...prev, tenantId: e.target.value }));
+                    if (errors.tenantId) setErrors(prev => ({ ...prev, tenantId: '' }));
+                  }}
+                  className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
+                    errors.tenantId ? 'border-red-300' : 'border-gray-300'
+                  }`}
+                >
+                  <option value="">Selecione um tenant</option>
+                  {(tenantsData as { tenants?: {id: number; name: string}[] })?.tenants?.map((tenant: {id: number; name: string}) => (
+                    <option key={tenant.id} value={tenant.id}>{tenant.name}</option>
+                  ))}
+                </select>
+                {errors.tenantId && <p className="mt-1 text-sm text-red-600">{errors.tenantId}</p>}
+              </div>
+
               {/* Name */}
               <div>
                 <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1">
@@ -232,6 +252,27 @@ export default function InviteUserPage() {
                 {errors.email && <p className="mt-1 text-sm text-red-600">{errors.email}</p>}
               </div>
 
+              {/* Password */}
+              <div>
+                <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1">
+                  Senha <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="password"
+                  id="password"
+                  value={formData.password}
+                  onChange={(e) => {
+                    setFormData(prev => ({ ...prev, password: e.target.value }));
+                    if (errors.password) setErrors(prev => ({ ...prev, password: '' }));
+                  }}
+                  className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
+                    errors.password ? 'border-red-300' : 'border-gray-300'
+                  }`}
+                  placeholder="Mínimo 6 caracteres"
+                />
+                {errors.password && <p className="mt-1 text-sm text-red-600">{errors.password}</p>}
+              </div>
+
               {/* Role */}
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-3">
@@ -253,7 +294,7 @@ export default function InviteUserPage() {
                         name="role"
                         value={role.value}
                         checked={formData.role === role.value}
-                        onChange={(e) => setFormData(prev => ({ ...prev, role: e.target.value as UserRole }))}
+                        onChange={(e) => setFormData(prev => ({ ...prev, role: e.target.value }))}
                         className="mt-0.5"
                       />
                       <div>
@@ -279,51 +320,6 @@ export default function InviteUserPage() {
                   placeholder="Ex: (11) 98765-4321"
                 />
               </div>
-
-              {/* Tenant */}
-              <PermissionGuard role="super_admin">
-                <div>
-                  <label htmlFor="tenantId" className="block text-sm font-medium text-gray-700 mb-1">
-                    <Building2 className="w-4 h-4 inline mr-1" />
-                    Tenant
-                  </label>
-                  <select
-                    id="tenantId"
-                    value={formData.tenantId}
-                    onChange={(e) => setFormData(prev => ({ ...prev, tenantId: e.target.value }))}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                  >
-                    <option value="">Selecione um tenant</option>
-                    {(tenantsData as { tenants?: {id: number; name: string}[] })?.tenants?.map((tenant: {id: number; name: string}) => (
-                      <option key={tenant.id} value={tenant.id}>{tenant.name}</option>
-                    ))}
-                  </select>
-                </div>
-              </PermissionGuard>
-
-              {/* Operations */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-3">
-                  Operações
-                </label>
-                <div className="space-y-2 max-h-48 overflow-y-auto border border-gray-200 rounded-lg p-3">
-                  {(operationsData as { operations?: {id: number; name: string; type: string}[] })?.operations?.map((operation: {id: number; name: string; type: string}) => (
-                    <label key={operation.id} className="flex items-center gap-2">
-                      <input
-                        type="checkbox"
-                        checked={formData.operationIds.includes(operation.id.toString())}
-                        onChange={() => handleOperationToggle(operation.id.toString())}
-                        className="rounded border-gray-300"
-                      />
-                      <span className="text-sm text-gray-700">{operation.name}</span>
-                      <span className="text-xs text-gray-400">({operation.type})</span>
-                    </label>
-                  ))}
-                  {(!(operationsData as { operations?: unknown[] })?.operations || (operationsData as { operations?: {length: number} })?.operations?.length === 0) && (
-                    <p className="text-sm text-gray-500">Nenhuma operação disponível</p>
-                  )}
-                </div>
-              </div>
             </div>
 
             {/* Actions */}
@@ -340,7 +336,7 @@ export default function InviteUserPage() {
                 className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
               >
                 <UserPlus className="w-4 h-4" />
-                {isSubmitting ? 'Enviando...' : 'Enviar Convite'}
+                {isSubmitting ? 'Criando...' : 'Criar Usuário'}
               </button>
             </div>
           </form>

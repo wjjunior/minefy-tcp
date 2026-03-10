@@ -1,6 +1,8 @@
 import { Resolver, Query, Mutation, Args, ID, Int } from '@nestjs/graphql';
 import { UseGuards } from '@nestjs/common';
 import { AdminService } from './admin.service';
+import { AuthService } from '../auth/auth.service';
+import { AuthPayload } from '../auth/types/auth.types';
 import {
   AdminUserType,
   AdminTenantType,
@@ -11,6 +13,7 @@ import {
   AdminOperationConnectionType,
   AdminVehicleConnectionType,
   AdminDeviceConnectionType,
+  AdminDashboardStatsType,
   BulkOperationResultType,
 } from './types/admin.types';
 import {
@@ -35,9 +38,12 @@ import {
   AdminCreateDeviceInput,
   AdminUpdateDeviceInput,
   AdminAssignDeviceToVehicleInput,
+  AdminActivateDeviceInput,
 } from './types/admin.inputs';
 import { Roles } from '../common/rbac/roles.decorator';
 import { UserRole } from '../entities/user.entity';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { RolesGuard } from '../common/rbac/roles.guard';
 
 /**
  * Admin GraphQL Resolver
@@ -51,10 +57,38 @@ import { UserRole } from '../entities/user.entity';
  *
  * All operations require SUPER_ADMIN role.
  */
-@UseGuards()
+@UseGuards(JwtAuthGuard, RolesGuard)
 @Resolver()
 export class AdminResolver {
-  constructor(private readonly adminService: AdminService) {}
+  constructor(
+    private readonly adminService: AdminService,
+    private readonly authService: AuthService,
+  ) {}
+
+  // ==================== IMPERSONATE ====================
+
+  @Mutation(() => AuthPayload, { name: 'adminImpersonateUser' })
+  @Roles(UserRole.SUPER_ADMIN)
+  async impersonateUser(
+    @Args('id', { type: () => ID }) id: number,
+  ): Promise<AuthPayload> {
+    const authResponse = await this.authService.impersonate(id);
+    const user = await this.adminService.findUserById(id);
+    return {
+      accessToken: authResponse.accessToken,
+      refreshToken: authResponse.refreshToken,
+      user: user as any,
+      expiresIn: authResponse.expiresIn,
+    };
+  }
+
+  // ==================== DASHBOARD STATS ====================
+
+  @Query(() => AdminDashboardStatsType, { name: 'adminDashboardStats' })
+  @Roles(UserRole.SUPER_ADMIN)
+  async getAdminDashboardStats(): Promise<AdminDashboardStatsType> {
+    return this.adminService.getDashboardStats();
+  }
 
   // ==================== TENANT ADMIN (MNY-153) ====================
 
@@ -145,6 +179,14 @@ export class AdminResolver {
     @Args('id', { type: () => ID }) id: number,
   ): Promise<AdminUserType> {
     return this.adminService.deactivateUser(id) as any;
+  }
+
+  @Mutation(() => AdminUserType, { name: 'adminActivateUser' })
+  @Roles(UserRole.SUPER_ADMIN)
+  async activateAdminUser(
+    @Args('id', { type: () => ID }) id: number,
+  ): Promise<AdminUserType> {
+    return this.adminService.activateUser(id) as any;
   }
 
   @Mutation(() => AdminUserType, { name: 'adminResetPassword' })
@@ -327,9 +369,9 @@ export class AdminResolver {
   @Mutation(() => AdminDeviceType, { name: 'adminActivateDevice' })
   @Roles(UserRole.SUPER_ADMIN)
   async activateAdminDevice(
-    @Args('id', { type: () => ID }) id: number,
+    @Args('input') input: AdminActivateDeviceInput,
   ): Promise<AdminDeviceType> {
-    return this.adminService.activateDevice(id) as any;
+    return this.adminService.activateDevice(input.deviceId, input.vehicleId) as any;
   }
 
   @Mutation(() => AdminDeviceType, { name: 'adminDeactivateDevice' })

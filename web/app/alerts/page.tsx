@@ -2,6 +2,7 @@
 
 import { useState, useCallback, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { useQuery } from '@apollo/client/react';
 import toast from 'react-hot-toast';
 import {
   AlertsTable,
@@ -15,13 +16,7 @@ import {
 import { useAlerts } from './hooks/useAlerts';
 import { AlertEvent, AlertEventStatus } from './types/alerts';
 import { OperationSelector } from '../components/ui/OperationSelector';
-
-// Mock operations - in production, this would come from an API
-const MOCK_OPERATIONS = [
-  { id: '1', name: 'Mina Norte - Setor A' },
-  { id: '2', name: 'Mina Norte - Setor B' },
-  { id: '3', name: 'Mina Sul - Setor C' },
-];
+import { GET_MY_OPERATIONS } from '../lib/graphql';
 
 /**
  * Alerts Management Page
@@ -44,7 +39,10 @@ const MOCK_OPERATIONS = [
 export default function AlertsPage() {
   const router = useRouter();
   const [selectedOperationId, setSelectedOperationId] = useState<string | null>(null);
-  
+
+  const { data: operationsData, loading: operationsLoading } = useQuery<{ operations: { id: string; name: string }[] }>(GET_MY_OPERATIONS);
+  const operations = operationsData?.operations ?? [];
+
   // Modal states
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
   const [isAcknowledgeModalOpen, setIsAcknowledgeModalOpen] = useState(false);
@@ -217,7 +215,7 @@ export default function AlertsPage() {
   }, [handleScroll]);
 
   const hasActiveFilters = Boolean(
-    filter.status || filter.severity || filter.fromDate || filter.toDate
+    filter.status || filter.fromDate || filter.toDate
   );
 
   return (
@@ -268,10 +266,10 @@ export default function AlertsPage() {
         {/* Operation Selector */}
         <div className="mb-6">
           <OperationSelector
-            operations={MOCK_OPERATIONS}
+            operations={operations}
             selectedOperationId={selectedOperationId}
             onSelectOperation={handleSelectOperation}
-            loading={loading}
+            loading={operationsLoading}
           />
         </div>
 

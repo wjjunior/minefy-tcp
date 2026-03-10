@@ -1,5 +1,5 @@
 import { InputType, Field, ID, Int } from '@nestjs/graphql';
-import { IsOptional, IsEnum, IsInt, Min, Max } from 'class-validator';
+import { IsOptional, IsEnum, IsInt, IsNotEmpty, Min, Max } from 'class-validator';
 import { AlertRuleType, AlertVehicleScope, AlertRuleStatus } from '../../entities/alert-rule.entity';
 import { JSONScalar } from './alert-rule.types';
 
@@ -9,6 +9,7 @@ import { JSONScalar } from './alert-rule.types';
 @InputType()
 export class CreateAlertRuleInput {
   @Field(() => ID)
+  @IsNotEmpty()
   operationId!: number;
 
   @Field(() => AlertRuleType)

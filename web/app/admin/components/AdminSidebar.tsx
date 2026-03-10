@@ -103,8 +103,8 @@ export function AdminSidebar({ isCollapsed = false, onToggle }: AdminSidebarProp
       {/* Sidebar */}
       <aside
         className={`
-          fixed lg:sticky top-0 left-0 h-screen bg-white border-r border-gray-200 z-40
-          transition-all duration-300 ease-in-out
+          fixed lg:relative top-0 left-0 h-full bg-white border-r border-gray-200 z-40
+          transition-all duration-300 ease-in-out flex-shrink-0 flex flex-col
           ${isCollapsed ? 'w-16' : 'w-64'}
           ${mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
         `}
@@ -122,7 +122,7 @@ export function AdminSidebar({ isCollapsed = false, onToggle }: AdminSidebarProp
         </div>
 
         {/* Navigation */}
-        <nav className="p-2 space-y-1 overflow-y-auto" style={{ height: 'calc(100vh - 8rem)' }}>
+        <nav className="flex-1 p-2 space-y-1 overflow-y-auto">
           {navItems.map((item) => {
             const active = isActive(item.href);
             const navContent = (
@@ -178,7 +178,7 @@ export function AdminSidebar({ isCollapsed = false, onToggle }: AdminSidebarProp
         </nav>
 
         {/* Collapse Toggle (Desktop only) */}
-        <div className="absolute bottom-0 left-0 right-0 p-2 border-t border-gray-200 hidden lg:block">
+        <div className="p-2 border-t border-gray-200 hidden lg:block">
           <button
             onClick={onToggle}
             className="w-full flex items-center justify-center p-2 rounded-lg hover:bg-gray-100 transition-colors"

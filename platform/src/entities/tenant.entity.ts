@@ -25,11 +25,11 @@ export class Tenant {
   @Column({ type: 'varchar', length: 200 })
   name!: string;
 
-  @Column({ type: 'varchar', length: 14 })
-  cnpj!: string;
+  @Column({ type: 'varchar', length: 14, nullable: true })
+  cnpj!: string | null;
 
-  @Column({ type: 'varchar', length: 255 })
-  email!: string;
+  @Column({ type: 'varchar', length: 255, nullable: true })
+  email!: string | null;
 
   @Column({ type: 'varchar', length: 20, nullable: true })
   phone!: string | null;

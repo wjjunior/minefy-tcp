@@ -1,4 +1,5 @@
 import { InputType, Field, ID, registerEnumType } from '@nestjs/graphql';
+import { IsOptional } from 'class-validator';
 import { OperationType, OperationStatus } from '../../entities/operation.entity';
 
 // Register enums for GraphQL inputs
@@ -68,6 +69,7 @@ export class CreateOperationInput {
   address?: string;
 
   @Field(() => ID, { nullable: true })
+  @IsOptional()
   contractId?: number;
 
   @Field(() => GeoJSONPointInput, { nullable: true })
@@ -101,6 +103,7 @@ export class UpdateOperationInput {
   address?: string;
 
   @Field(() => ID, { nullable: true })
+  @IsOptional()
   contractId?: number;
 
   @Field(() => GeoJSONPointInput, { nullable: true })

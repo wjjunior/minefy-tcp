@@ -242,6 +242,37 @@ def parse_thermometer(data: bytes) -> dict:
     }
 
 
+def parse_user_array(data: bytes) -> dict:
+    """Parse UserArray (tag 0xEA) — mining cycle data.
+
+    Up to 17 uint32 LE values (68 bytes max). First 5 positions:
+      [0] geofence_id  — 0 = outside, 1+ = specific geofence
+      [1] cycle_start  — Unix time when truck entered geofence
+      [2] queue_time   — seconds stopped in queue
+      [3] loading_time — seconds loading/dumping
+      [4] cycle_end    — Unix time when truck left geofence
+    """
+    result: dict[str, Any] = {}
+    num_values = len(data) // 4
+    values = [struct.unpack_from("<I", data, i * 4)[0] for i in range(num_values)]
+
+    if len(values) >= 1:
+        result["geofence_id"] = values[0]
+    if len(values) >= 2 and values[1] > 0:
+        result["cycle_start_at"] = datetime.fromtimestamp(values[1], tz=timezone.utc)
+    if len(values) >= 3:
+        result["queue_time_secs"] = values[2]
+    if len(values) >= 4:
+        result["loading_time_secs"] = values[3]
+    if len(values) >= 5 and values[4] > 0:
+        result["cycle_end_at"] = datetime.fromtimestamp(values[4], tz=timezone.utc)
+
+    # Store raw values for debugging
+    result["user_array_raw"] = values
+
+    return result
+
+
 def parse_generic_fallback(data: bytes) -> dict:
     """Fallback for unknown tags: return raw hex."""
     return {"raw_hex": data.hex()}
@@ -278,6 +309,7 @@ _PARSER_MAP: dict[str, Callable[[bytes], dict]] = {
     "milliseconds": parse_milliseconds,
     "input_voltage": parse_input_voltage,
     "thermometer": parse_thermometer,
+    "user_array": parse_user_array,
 }
 
 

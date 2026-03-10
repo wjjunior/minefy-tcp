@@ -77,6 +77,21 @@ export class Telemetry {
   @Column({ name: 'eco_cornering', type: 'double precision', nullable: true })
   ecoCornering!: number | null;
 
+  @Column({ name: 'geofence_id', type: 'int', nullable: true })
+  geofenceId!: number | null;
+
+  @Column({ name: 'cycle_start_at', type: 'timestamptz', nullable: true })
+  cycleStartAt!: Date | null;
+
+  @Column({ name: 'queue_time_secs', type: 'int', nullable: true })
+  queueTimeSecs!: number | null;
+
+  @Column({ name: 'loading_time_secs', type: 'int', nullable: true })
+  loadingTimeSecs!: number | null;
+
+  @Column({ name: 'cycle_end_at', type: 'timestamptz', nullable: true })
+  cycleEndAt!: Date | null;
+
   @Column({ name: 'extended_data', type: 'jsonb', nullable: true })
   extendedData!: Record<string, unknown> | null;
 

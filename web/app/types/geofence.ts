@@ -1,17 +1,17 @@
 export enum GeofenceType {
-  POLYGON = 'polygon',
-  CIRCLE = 'circle',
+  POLYGON = 'POLYGON',
+  CIRCLE = 'CIRCLE',
 }
 
 export enum GeofenceTriggerOn {
-  ENTER = 'enter',
-  EXIT = 'exit',
-  BOTH = 'both',
+  ENTER = 'ENTER',
+  EXIT = 'EXIT',
+  BOTH = 'BOTH',
 }
 
 export enum GeofenceStatus {
-  ACTIVE = 'active',
-  INACTIVE = 'inactive',
+  ACTIVE = 'ACTIVE',
+  INACTIVE = 'INACTIVE',
 }
 
 export interface GeoJSONGeometry {

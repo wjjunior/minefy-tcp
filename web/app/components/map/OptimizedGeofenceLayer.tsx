@@ -3,7 +3,7 @@
 import { useMemo, useRef, useEffect, useState, useCallback } from 'react';
 import { useMap } from 'react-leaflet';
 import L from 'leaflet';
-import { Geofence } from '../../types/geofence';
+import { Geofence, GeofenceType, GeofenceStatus } from '../../types/geofence';
 import { hexToRgba, darkenColor } from '../../lib/colors';
 
 interface OptimizedGeofenceLayerProps {
@@ -23,7 +23,7 @@ interface OptimizedGeofenceLayerProps {
  * Calculate bounding box for a geofence
  */
 function getGeofenceBounds(geofence: Geofence): L.LatLngBounds | null {
-  if (geofence.type === 'circle') {
+  if (geofence.type === GeofenceType.CIRCLE) {
     const coords = geofence.geometry.coordinates as number[];
     if (!coords || coords.length < 2) return null;
     const center = L.latLng(coords[1], coords[0]);
@@ -31,7 +31,7 @@ function getGeofenceBounds(geofence: Geofence): L.LatLngBounds | null {
     return center.toBounds(radius * 2);
   }
 
-  if (geofence.type === 'polygon') {
+  if (geofence.type === GeofenceType.POLYGON) {
     const coords = geofence.geometry.coordinates as number[][][];
     if (!coords || !coords[0] || coords[0].length === 0) return null;
     const points = coords[0].map(c => L.latLng(c[1], c[0]));
@@ -55,10 +55,10 @@ function isGeofenceInViewport(geofence: Geofence, mapBounds: L.LatLngBounds): bo
  */
 function getGeofencePriority(geofence: Geofence): number {
   let score = 0;
-  if (geofence.status === 'active') score += 1000;
-  
+  if (geofence.status === GeofenceStatus.ACTIVE) score += 1000;
+
   // Add size bonus (simplified - just count coordinates)
-  if (geofence.type === 'polygon') {
+  if (geofence.type === GeofenceType.POLYGON) {
     const coords = geofence.geometry.coordinates as number[][][];
     score += coords?.[0]?.length || 0;
   } else {
@@ -208,7 +208,6 @@ export function OptimizedGeofenceLayer({
 
 // Individual geofence component for better memoization
 import { Polygon, Circle, Tooltip } from 'react-leaflet';
-import { GeofenceType } from '../../types/geofence';
 
 interface GeofenceLayerItemProps {
   geofence: Geofence;
@@ -236,7 +235,7 @@ function GeofenceLayerItem({ geofence, style }: GeofenceLayerItemProps) {
         <Tooltip direction="top" offset={[0, -10]} opacity={0.9}>
           <div className="font-medium text-sm">{geofence.name}</div>
           <div className="text-xs text-gray-600">
-            {geofence.status === 'active' ? 'Ativa' : 'Inativa'}
+            {geofence.status === GeofenceStatus.ACTIVE ? 'Ativa' : 'Inativa'}
           </div>
         </Tooltip>
       </Circle>
@@ -256,7 +255,7 @@ function GeofenceLayerItem({ geofence, style }: GeofenceLayerItemProps) {
         <Tooltip direction="top" offset={[0, -10]} opacity={0.9}>
           <div className="font-medium text-sm">{geofence.name}</div>
           <div className="text-xs text-gray-600">
-            {geofence.status === 'active' ? 'Ativa' : 'Inativa'}
+            {geofence.status === GeofenceStatus.ACTIVE ? 'Ativa' : 'Inativa'}
           </div>
         </Tooltip>
       </Polygon>

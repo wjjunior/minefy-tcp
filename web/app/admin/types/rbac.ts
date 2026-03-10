@@ -178,7 +178,11 @@ export interface JwtPayload {
 export interface AuthContextType {
   user: JwtPayload | null;
   isLoading: boolean;
+  isImpersonating: boolean;
   login: (email: string, password: string) => Promise<void>;
   logout: () => void;
+  refreshToken: () => Promise<boolean>;
   hasPermission: (permission: Permission) => boolean;
+  impersonate: (accessToken: string, refreshToken: string, userData: { id: string | number; name: string; email: string; role: string; tenantId: number | null }) => void;
+  stopImpersonating: () => void;
 }

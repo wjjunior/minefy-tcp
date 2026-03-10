@@ -1,4 +1,5 @@
 import { InputType, Field, ID, registerEnumType } from '@nestjs/graphql';
+import { IsNotEmpty, IsOptional } from 'class-validator';
 import { GeofenceType, GeofenceTriggerOn, GeofenceStatus } from '../../entities/geofence.entity';
 
 // Register enums for GraphQL inputs
@@ -50,6 +51,7 @@ export class ActiveHoursInput {
 @InputType()
 export class CreateGeofenceInput {
   @Field(() => ID)
+  @IsNotEmpty()
   operationId!: number;
 
   @Field(() => String)
@@ -71,6 +73,7 @@ export class CreateGeofenceInput {
   activeHours?: ActiveHoursInput;
 
   @Field(() => [ID], { nullable: true })
+  @IsOptional()
   vehicleIds?: number[];
 
   @Field(() => GeofenceStatus, { defaultValue: GeofenceStatus.ACTIVE })
@@ -101,6 +104,7 @@ export class UpdateGeofenceInput {
   activeHours?: ActiveHoursInput;
 
   @Field(() => [ID], { nullable: true })
+  @IsOptional()
   vehicleIds?: number[];
 
   @Field(() => GeofenceStatus, { nullable: true })

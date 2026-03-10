@@ -1,8 +1,27 @@
 /**
  * Admin GraphQL Queries
+ *
+ * These queries use the admin-specific schema types (adminTenants, adminUsers, etc.)
+ * which require SUPER_ADMIN role and provide cross-tenant access.
+ * For non-admin queries (tenants, operations, etc.) we use the regular schema
+ * where the admin types don't yet have full support (e.g. nested relations).
  */
 
 import { gql } from '@apollo/client';
+
+// ==================== DASHBOARD STATS ====================
+
+export const GET_ADMIN_DASHBOARD_STATS = gql`
+  query GetAdminDashboardStats {
+    adminDashboardStats {
+      totalTenants
+      totalUsers
+      totalOperations
+      totalVehicles
+      totalDevices
+    }
+  }
+`;
 
 // ==================== TENANT QUERIES ====================
 
@@ -152,6 +171,12 @@ export const GET_OPERATIONS = gql`
       timezone
       tenantId
       contractId
+      vehicles {
+        id
+        plate
+        model
+        status
+      }
       centerPoint {
         type
         coordinates
@@ -208,11 +233,44 @@ export const GET_OPERATION = gql`
       }
       alertRules {
         id
-        name
-        isActive
+        type
+        status
       }
       createdAt
       updatedAt
+    }
+  }
+`;
+
+// Admin operations query — includes tenant relation
+export const GET_ADMIN_OPERATIONS = gql`
+  query GetAdminOperations($filter: AdminOperationFilterInput, $pagination: AdminPaginationInput) {
+    adminAllOperations(filter: $filter, pagination: $pagination) {
+      edges {
+        node {
+          id
+          name
+          type
+          status
+          address
+          timezone
+          tenantId
+          tenant {
+            id
+            name
+          }
+          createdAt
+          updatedAt
+        }
+        cursor
+      }
+      pageInfo {
+        hasNextPage
+        hasPreviousPage
+        startCursor
+        endCursor
+        totalCount
+      }
     }
   }
 `;
@@ -252,6 +310,22 @@ export const GET_VEHICLES = gql`
         hasPreviousPage
         startCursor
         endCursor
+        totalCount
+      }
+    }
+  }
+`;
+
+export const GET_ADMIN_VEHICLES = gql`
+  query GetAdminVehicles($filter: AdminVehicleFilterInput, $pagination: AdminPaginationInput) {
+    adminAllVehicles(filter: $filter, pagination: $pagination) {
+      edges {
+        node {
+          id
+          plate
+          model
+          currentDeviceId
+        }
       }
     }
   }
@@ -304,6 +378,10 @@ export const GET_DEVICES = gql`
         id
         plate
       }
+      latestTelemetry {
+        id
+        recordedAt
+      }
       firstSeen
       lastSeen
       createdAt
@@ -334,9 +412,28 @@ export const GET_DEVICE = gql`
       latestTelemetry {
         id
         recordedAt
+        receivedAt
         latitude
         longitude
+        satellites
+        gpsValid
         speed
+        direction
+        elevation
+        hdop
+        fuelLevel
+        coolantTemp
+        engineRpm
+        fuelUsed
+        mileage
+        ecoAccel
+        ecoBrake
+        ecoCornering
+        geofenceId
+        cycleStartAt
+        queueTimeSecs
+        loadingTimeSecs
+        cycleEndAt
       }
       firstSeen
       lastSeen

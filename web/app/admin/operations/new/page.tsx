@@ -3,9 +3,9 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useMutation, useQuery } from '@apollo/client/react';
-import { 
-  ArrowLeft, 
-  MapPin, 
+import {
+  ArrowLeft,
+  MapPin,
   Save,
   AlertCircle,
   Building2,
@@ -14,55 +14,70 @@ import {
 import Link from 'next/link';
 import { AdminLayout } from '../../components/AdminLayout';
 import { PermissionGuard } from '../../components/PermissionGuard';
-import { CREATE_OPERATION } from '../../graphql/mutations';
+import { CREATE_OPERATION, ADMIN_CREATE_OPERATION } from '../../graphql/mutations';
 import { GET_TENANTS } from '../../graphql/queries';
 import { Permission } from '../../types/rbac';
+import { usePermissions } from '../../hooks/usePermissions';
 
 const operationTypes = [
-  { value: 'mining', label: 'Mineração' },
-  { value: 'construction', label: 'Construção' },
-  { value: 'logistics', label: 'Logística' },
-  { value: 'agriculture', label: 'Agricultura' },
-  { value: 'other', label: 'Outro' },
+  { value: 'MINING', label: 'Mineracao' },
+  { value: 'FACTORY', label: 'Fabrica' },
+  { value: 'DISTRIBUTION', label: 'Distribuicao' },
+  { value: 'OTHER', label: 'Outro' },
 ];
 
 const operationStatuses = [
-  { value: 'active', label: 'Ativo' },
-  { value: 'inactive', label: 'Inativo' },
-  { value: 'pending', label: 'Pendente' },
+  { value: 'ACTIVE', label: 'Ativo' },
+  { value: 'INACTIVE', label: 'Inativo' },
 ];
 
 const timezones = [
   'America/Sao_Paulo',
   'America/New_York',
   'America/Los_Angeles',
+  'America/Chicago',
+  'America/Denver',
+  'America/Toronto',
+  'America/Mexico_City',
+  'America/Buenos_Aires',
   'Europe/London',
   'Europe/Paris',
+  'Europe/Berlin',
   'Asia/Tokyo',
+  'Asia/Shanghai',
   'UTC',
 ];
 
 export default function CreateOperationPage() {
   const router = useRouter();
+  const { isSuperAdmin } = usePermissions();
+  const isAdmin = isSuperAdmin();
+
   const [formData, setFormData] = useState({
     name: '',
-    type: 'mining',
+    type: 'MINING',
     address: '',
     timezone: 'America/Sao_Paulo',
     tenantId: '',
-    status: 'active',
+    status: 'ACTIVE',
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const { data: tenantsData } = useQuery(GET_TENANTS);
+  const { data: tenantsData } = useQuery(GET_TENANTS, { skip: !isAdmin });
+
   const [createOperation] = useMutation(CREATE_OPERATION);
+  const [adminCreateOperation] = useMutation(ADMIN_CREATE_OPERATION);
 
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
-    
+
     if (!formData.name.trim()) {
-      newErrors.name = 'Nome é obrigatório';
+      newErrors.name = 'Nome e obrigatorio';
+    }
+
+    if (isAdmin && !formData.tenantId) {
+      newErrors.tenantId = 'Selecione um tenant';
     }
 
     setErrors(newErrors);
@@ -71,27 +86,44 @@ export default function CreateOperationPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!validateForm()) return;
 
     setIsSubmitting(true);
-    
+
     try {
-      const input: Record<string, unknown> = {
-        name: formData.name,
-        type: formData.type,
-        timezone: formData.timezone,
-        status: formData.status,
-      };
-
-      if (formData.address) input.address = formData.address;
-      if (formData.tenantId) input.contractId = parseInt(formData.tenantId);
-
-      await createOperation({ variables: { input } });
+      if (isAdmin) {
+        // Super admin uses the admin mutation which requires tenantId
+        await adminCreateOperation({
+          variables: {
+            input: {
+              name: formData.name,
+              type: formData.type.toLowerCase(),
+              timezone: formData.timezone,
+              status: formData.status,
+              ...(formData.address ? { address: formData.address } : {}),
+              tenantId: formData.tenantId,
+            },
+          },
+        });
+      } else {
+        // Regular user uses the standard mutation (tenant auto-assigned from JWT)
+        await createOperation({
+          variables: {
+            input: {
+              name: formData.name,
+              type: formData.type,
+              timezone: formData.timezone,
+              status: formData.status,
+              ...(formData.address ? { address: formData.address } : {}),
+            },
+          },
+        });
+      }
       router.push('/admin/operations');
     } catch (error) {
       console.error('Error creating operation:', error);
-      setErrors({ submit: 'Erro ao criar operação. Tente novamente.' });
+      setErrors({ submit: 'Erro ao criar operacao. Tente novamente.' });
     } finally {
       setIsSubmitting(false);
     }
@@ -99,29 +131,29 @@ export default function CreateOperationPage() {
 
   return (
     <AdminLayout breadcrumbs={[
-      { label: 'Operações', href: '/admin/operations' },
+      { label: 'Operacoes', href: '/admin/operations' },
       { label: 'Nova' }
     ]}>
-      <PermissionGuard 
+      <PermissionGuard
         permission={Permission.OPERATION_CREATE}
         fallback={
           <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-            <p className="text-red-800">Você não tem permissão para criar operações.</p>
+            <p className="text-red-800">Voce nao tem permissao para criar operacoes.</p>
           </div>
         }
       >
         <div className="max-w-2xl mx-auto">
           {/* Header */}
           <div className="flex items-center gap-4 mb-6">
-            <Link 
+            <Link
               href="/admin/operations"
               className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
             >
               <ArrowLeft className="w-5 h-5 text-gray-600" />
             </Link>
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">Nova Operação</h1>
-              <p className="text-gray-500">Crie uma nova operação de rastreamento</p>
+              <h1 className="text-2xl font-bold text-gray-900">Nova Operacao</h1>
+              <p className="text-gray-500">Crie uma nova operacao de rastreamento</p>
             </div>
           </div>
 
@@ -151,7 +183,7 @@ export default function CreateOperationPage() {
                   className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
                     errors.name ? 'border-red-300' : 'border-gray-300'
                   }`}
-                  placeholder="Ex: Operação Norte"
+                  placeholder="Ex: Operacao Norte"
                 />
                 {errors.name && <p className="mt-1 text-sm text-red-600">{errors.name}</p>}
               </div>
@@ -193,7 +225,7 @@ export default function CreateOperationPage() {
               {/* Address */}
               <div>
                 <label htmlFor="address" className="block text-sm font-medium text-gray-700 mb-1">
-                  Endereço
+                  Endereco
                 </label>
                 <input
                   type="text"
@@ -201,7 +233,7 @@ export default function CreateOperationPage() {
                   value={formData.address}
                   onChange={(e) => setFormData(prev => ({ ...prev, address: e.target.value }))}
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                  placeholder="Ex: Rodovia BR-101, KM 123, São Paulo - SP"
+                  placeholder="Ex: Rodovia BR-101, KM 123, Sao Paulo - SP"
                 />
               </div>
 
@@ -209,7 +241,7 @@ export default function CreateOperationPage() {
               <div>
                 <label htmlFor="timezone" className="block text-sm font-medium text-gray-700 mb-1">
                   <Globe className="w-4 h-4 inline mr-1" />
-                  Fuso Horário
+                  Fuso Horario
                 </label>
                 <select
                   id="timezone"
@@ -223,26 +255,32 @@ export default function CreateOperationPage() {
                 </select>
               </div>
 
-              {/* Tenant */}
-              <PermissionGuard role="super_admin">
+              {/* Tenant (super_admin only) */}
+              {isAdmin && (
                 <div>
                   <label htmlFor="tenantId" className="block text-sm font-medium text-gray-700 mb-1">
                     <Building2 className="w-4 h-4 inline mr-1" />
-                    Tenant
+                    Tenant <span className="text-red-500">*</span>
                   </label>
                   <select
                     id="tenantId"
                     value={formData.tenantId}
-                    onChange={(e) => setFormData(prev => ({ ...prev, tenantId: e.target.value }))}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                    onChange={(e) => {
+                      setFormData(prev => ({ ...prev, tenantId: e.target.value }));
+                      if (errors.tenantId) setErrors(prev => ({ ...prev, tenantId: '' }));
+                    }}
+                    className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
+                      errors.tenantId ? 'border-red-300' : 'border-gray-300'
+                    }`}
                   >
                     <option value="">Selecione um tenant</option>
                     {(tenantsData as { tenants?: {id: number; name: string}[] })?.tenants?.map((tenant: {id: number; name: string}) => (
                       <option key={tenant.id} value={tenant.id}>{tenant.name}</option>
                     ))}
                   </select>
+                  {errors.tenantId && <p className="mt-1 text-sm text-red-600">{errors.tenantId}</p>}
                 </div>
-              </PermissionGuard>
+              )}
             </div>
 
             {/* Info Box */}
@@ -250,10 +288,10 @@ export default function CreateOperationPage() {
               <div className="flex items-start gap-3">
                 <MapPin className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
                 <div>
-                  <p className="text-sm font-medium text-blue-900">Configuração de área</p>
+                  <p className="text-sm font-medium text-blue-900">Configuracao de area</p>
                   <p className="text-sm text-blue-700 mt-1">
-                    Após criar a operação, você poderá definir a área de atuação e centro no mapa 
-                    na página de detalhes da operação.
+                    Apos criar a operacao, voce podera definir a area de atuacao e centro no mapa
+                    na pagina de detalhes da operacao.
                   </p>
                 </div>
               </div>
@@ -273,7 +311,7 @@ export default function CreateOperationPage() {
                 className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
               >
                 <Save className="w-4 h-4" />
-                {isSubmitting ? 'Criando...' : 'Criar Operação'}
+                {isSubmitting ? 'Criando...' : 'Criar Operacao'}
               </button>
             </div>
           </form>

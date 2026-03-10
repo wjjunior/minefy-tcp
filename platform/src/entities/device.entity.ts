@@ -57,6 +57,9 @@ export class Device {
   @Column({ name: 'is_active', type: 'boolean', default: true })
   isActive!: boolean;
 
+  @Column({ name: 'has_can', type: 'boolean', default: false })
+  hasCan!: boolean;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt!: Date;
 

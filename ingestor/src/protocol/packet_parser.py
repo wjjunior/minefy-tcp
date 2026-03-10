@@ -90,13 +90,22 @@ def _extract_tags_from_payload(payload: bytes) -> list[dict]:
     records = []
     current_record: dict = {}
     i = 0
+    tags_found = []
+
+    logger.info(
+        f"Parsing payload: {len(payload)} bytes, hex={payload.hex()}"
+    )
 
     while i < len(payload):
         tag_id = payload[i]
         tag_meta = get_tag(tag_id)
 
         if tag_meta is None:
-            logger.warning(f"Unknown tag 0x{tag_id:02X} at offset {i}, stopping parse")
+            logger.warning(
+                f"Unknown tag 0x{tag_id:02X} at offset {i}/{len(payload)}, "
+                f"remaining bytes: {payload[i:].hex()}, stopping parse. "
+                f"Tags parsed so far: {tags_found}"
+            )
             break
 
         i += 1  # Move past tag ID
@@ -113,18 +122,34 @@ def _extract_tags_from_payload(payload: bytes) -> list[dict]:
             ext_data = payload[i:i + ext_section_length]
             current_record["extended_data_raw"] = ext_data.hex()
             i += ext_section_length
+            logger.info(f"  Tag 0xFE (extended): section_length={ext_section_length}")
+            tags_found.append(f"0xFE(ext:{ext_section_length}b)")
             break  # Extended tags are at the end
 
         tag_length = tag_meta["length"]
 
-        if i + tag_length > len(payload):
-            logger.warning(
-                f"Tag 0x{tag_id:02X} needs {tag_length} bytes but only {len(payload) - i} remain"
-            )
-            break
+        # Variable-length tags: consume up to tag_length or remaining bytes
+        if tag_meta.get("variable"):
+            remaining = len(payload) - i
+            actual_length = min(tag_length, remaining)
+            if actual_length < 4:  # need at least one uint32
+                logger.warning(
+                    f"Tag 0x{tag_id:02X} ({tag_meta['description']}) variable: "
+                    f"only {remaining} bytes remain, skipping"
+                )
+                break
+            tag_data = payload[i:i + actual_length]
+            i += actual_length
+        else:
+            if i + tag_length > len(payload):
+                logger.warning(
+                    f"Tag 0x{tag_id:02X} ({tag_meta['description']}) needs {tag_length} bytes "
+                    f"but only {len(payload) - i} remain at offset {i}"
+                )
+                break
 
-        tag_data = payload[i:i + tag_length]
-        i += tag_length
+            tag_data = payload[i:i + tag_length]
+            i += tag_length
 
         # If we encounter a new IMEI tag and already have data, start a new record
         if tag_id == 0x03 and current_record and "imei" in current_record:
@@ -135,6 +160,19 @@ def _extract_tags_from_payload(payload: bytes) -> list[dict]:
         if parser_name:
             parsed = dispatch_tag(parser_name, tag_data, tag_meta)
             current_record.update(parsed)
+            logger.info(
+                f"  Tag 0x{tag_id:02X} ({tag_meta['description']}): "
+                f"{tag_length}b, parsed={parsed}"
+            )
+        tags_found.append(f"0x{tag_id:02X}({tag_meta['description']})")
+
+    has_gps = "latitude" in current_record and current_record.get("latitude") is not None
+    has_speed = "speed" in current_record
+    logger.info(
+        f"Payload parse complete: {len(tags_found)} tags={tags_found}, "
+        f"has_gps={has_gps}, has_speed={has_speed}, "
+        f"records={len(records) + (1 if current_record else 0)}"
+    )
 
     if current_record:
         records.append(current_record)

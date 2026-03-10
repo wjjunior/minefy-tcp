@@ -94,6 +94,11 @@ class DatabaseWriter:
                                 "eco_accel": row.get("eco_accel"),
                                 "eco_brake": row.get("eco_brake"),
                                 "eco_cornering": row.get("eco_cornering"),
+                                "geofence_id": row.get("geofence_id"),
+                                "cycle_start_at": row.get("cycle_start_at"),
+                                "queue_time_secs": row.get("queue_time_secs"),
+                                "loading_time_secs": row.get("loading_time_secs"),
+                                "cycle_end_at": row.get("cycle_end_at"),
                                 "extended_data": row.get("extended_data", {}),
                                 "raw_packet": row.get("raw_packet"),
                             })

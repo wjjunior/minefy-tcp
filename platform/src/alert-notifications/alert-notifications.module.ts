@@ -6,6 +6,7 @@ import { Webhook } from '../entities/webhook.entity';
 import { WebhookDelivery } from '../entities/webhook-delivery.entity';
 import { EmailTemplate } from '../entities/email-template.entity';
 import { AlertEvent } from '../entities/alert-event.entity';
+import { Operation } from '../entities/operation.entity';
 import { AlertNotificationsService } from './alert-notifications.service';
 import { AlertNotificationsController } from './alert-notifications.controller';
 import { WebhooksResolver, EmailTemplatesResolver } from './alert-notifications.resolver';
@@ -19,6 +20,7 @@ import { WebhookProcessor, WEBHOOK_QUEUE } from './processors/webhook.processor'
       WebhookDelivery,
       EmailTemplate,
       AlertEvent,
+      Operation,
     ]),
     ConfigModule,
     BullModule.registerQueue(

@@ -273,6 +273,7 @@ class Device(TimestampMixin, Base):
         DateTime(timezone=True), server_default=func.now()
     )
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+    has_can: Mapped[bool] = mapped_column(Boolean, default=False)
 
     # Relationships
     tenant = relationship("Tenant", back_populates="devices")
@@ -345,6 +346,13 @@ class Telemetry(Base):
     eco_accel: Mapped[Optional[float]] = mapped_column(Float)
     eco_brake: Mapped[Optional[float]] = mapped_column(Float)
     eco_cornering: Mapped[Optional[float]] = mapped_column(Float)
+
+    # Mining Cycle (UserArray tag 0xEA)
+    geofence_id: Mapped[Optional[int]] = mapped_column(Integer)
+    cycle_start_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+    queue_time_secs: Mapped[Optional[int]] = mapped_column(Integer)
+    loading_time_secs: Mapped[Optional[int]] = mapped_column(Integer)
+    cycle_end_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
 
     # Raw/Extended
     extended_data: Mapped[Optional[dict]] = mapped_column(JSONB, default=dict)
@@ -451,3 +459,16 @@ class ConnectionLog(Base):
     disconnected_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
     packets_received: Mapped[int] = mapped_column(Integer, default=0)
     bytes_received: Mapped[int] = mapped_column(BigInteger, default=0)
+
+
+class IngestorLog(Base):
+    __tablename__ = "ingestor_logs"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+    level: Mapped[str] = mapped_column(String(10), nullable=False)
+    logger_name: Mapped[str] = mapped_column(String(100), nullable=False)
+    message: Mapped[str] = mapped_column(Text, nullable=False)
+    extra_data: Mapped[Optional[dict]] = mapped_column(JSONB)

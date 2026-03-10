@@ -55,6 +55,7 @@ describe('AuthService', () => {
           provide: getRepositoryToken(User),
           useValue: {
             findOne: jest.fn(),
+            save: jest.fn().mockImplementation((user) => Promise.resolve(user)),
             update: jest.fn(),
           },
         },

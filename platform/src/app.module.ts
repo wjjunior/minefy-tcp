@@ -1,5 +1,5 @@
-import { Module, MiddlewareConsumer, NestModule } from '@nestjs/common';
-import { APP_GUARD, APP_FILTER } from '@nestjs/core';
+import { Module } from '@nestjs/common';
+import { APP_GUARD, APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ThrottlerModule } from '@nestjs/throttler';
@@ -7,8 +7,9 @@ import { GqlThrottlerGuard } from './common/guards/gql-throttler.guard';
 import { HealthModule } from './health/health.module';
 import { AuthModule } from './auth/auth.module';
 import { UsersModule } from './users/users.module';
-import { TenantModule, TenantMiddleware } from './common/tenant';
+import { TenantModule, TenantInterceptor } from './common/tenant';
 import { RolesGuard } from './common/rbac';
+import { JwtAuthGuard } from './auth/jwt-auth.guard';
 import { WebSocketModule } from './websocket/websocket.module';
 import { Tenant } from './entities/tenant.entity';
 import { Contract } from './entities/contract.entity';
@@ -77,6 +78,8 @@ import { AdminModule } from './admin/admin.module';
           PasswordResetToken,
           InviteToken,
         ],
+        migrations: [__dirname + '/migrations/*.{ts,js}'],
+        migrationsRun: true,
       }),
     }),
     ThrottlerModule.forRoot([
@@ -116,12 +119,16 @@ import { AdminModule } from './admin/admin.module';
     },
     {
       provide: APP_GUARD,
+      useClass: JwtAuthGuard,
+    },
+    {
+      provide: APP_GUARD,
       useClass: RolesGuard,
+    },
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: TenantInterceptor,
     },
   ],
 })
-export class AppModule implements NestModule {
-  configure(consumer: MiddlewareConsumer): void {
-    consumer.apply(TenantMiddleware).forRoutes('*');
-  }
-}
+export class AppModule {}

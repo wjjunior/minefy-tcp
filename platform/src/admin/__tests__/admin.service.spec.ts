@@ -177,14 +177,20 @@ describe('AdminService', () => {
 
     it('should activate device', async () => {
       const device = { id: 1, imei: '123456789012345', isActive: false, registrationStatus: DeviceRegistrationStatus.PENDING } as Device;
+      const vehicle = { id: 10, operationId: 5, currentDeviceId: null } as Vehicle;
+      const operation = { id: 5, tenantId: 3 };
       mockRepos.device.findOne.mockResolvedValue(device);
+      mockRepos.vehicle.findOne.mockResolvedValue(vehicle);
+      mockRepos.vehicle.save.mockResolvedValue({ ...vehicle, currentDeviceId: 1 });
+      mockRepos.operation.findOne.mockResolvedValue(operation);
       mockRepos.device.save.mockResolvedValue({
         ...device,
         isActive: true,
         registrationStatus: DeviceRegistrationStatus.ACTIVE,
+        tenantId: 3,
       });
 
-      const result = await service.activateDevice(1);
+      const result = await service.activateDevice(1, 10);
       expect(result.isActive).toBe(true);
       expect(result.registrationStatus).toBe(DeviceRegistrationStatus.ACTIVE);
     });

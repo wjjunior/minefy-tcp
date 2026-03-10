@@ -74,7 +74,7 @@ export class MapResolver {
     // Join with operation for tenant filtering
     qb.innerJoin('v.operation', 'op');
     
-    // Join with latest telemetry for position
+    // Join with latest telemetry that has GPS coordinates
     qb.leftJoin(
       (subQb) => {
         return subQb
@@ -86,6 +86,7 @@ export class MapResolver {
                 .select('device_id', 'device_id')
                 .addSelect('MAX(recorded_at)', 'max_recorded_at')
                 .from('telemetry', 't2')
+                .where('t2.latitude IS NOT NULL AND t2.longitude IS NOT NULL')
                 .groupBy('device_id');
             },
             'latest',
