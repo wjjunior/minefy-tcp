@@ -42,6 +42,10 @@ STANDARD_TAGS: dict[int, dict] = {
            "description": "Acceleration X/Y/Z"},
     0x46: {"length": 2, "parser": "default_le", "key": "outputAnalog0",
            "description": "Analog output 0"},
+    0x47: {"length": 4, "parser": "eco_drive", "key": "ecoDrive",
+           "description": "EcoDrive data"},
+    0x48: {"length": 2, "parser": "default_le", "key": "statusExtended",
+           "description": "Extended status"},
     0x50: {"length": 2, "parser": "input_voltage", "key": "inputVoltage",
            "description": "Analog input 0", "nth": 0},
     0x51: {"length": 2, "parser": "input_voltage", "key": "inputVoltage",
@@ -50,6 +54,10 @@ STANDARD_TAGS: dict[int, dict] = {
            "description": "Analog input 2", "nth": 2},
     0x53: {"length": 2, "parser": "input_voltage", "key": "inputVoltage",
            "description": "Analog input 3", "nth": 3},
+    0x54: {"length": 2, "parser": "input_voltage", "key": "inputVoltage",
+           "description": "Analog input 4", "nth": 4},
+    0x55: {"length": 2, "parser": "input_voltage", "key": "inputVoltage",
+           "description": "Analog input 5", "nth": 5},
     0x58: {"length": 3, "parser": "rs485_fuel", "key": "rs485",
            "description": "RS485 fuel level sensor 0", "bit": 0, "tag_type": "rs485", "nth": 0},
     0x59: {"length": 3, "parser": "rs485_fuel", "key": "rs485",
@@ -150,6 +158,8 @@ STANDARD_TAGS: dict[int, dict] = {
            "description": "Milliseconds"},
     0xE4: {"length": 1, "parser": "transmission_channel", "key": "transmissionChannel",
            "description": "Transmission channel"},
+    0xE9: {"length": 4, "parser": "default_le", "key": "userData",
+           "description": "User data"},
     0xEA: {"length": 68, "parser": "user_array", "key": "userArrayData",
            "description": "User tag array data", "variable": True},
     0xFE: {"length": 2, "parser": None, "key": "extended_indicator",
@@ -157,6 +167,31 @@ STANDARD_TAGS: dict[int, dict] = {
 }
 
 
+# Tag sizes that differ in compressed (0x08) packets vs TLV mode.
+COMPRESSED_TAG_SIZES: dict[int, int] = {
+    0x10: 2,   # Archive record number: 4 in TLV, 2 in compressed
+    0x43: 1,   # Battery voltage: 2 in TLV, 1 in compressed
+    0x45: 2,   # Acceleration/inputs: 4 in TLV, 2 in compressed
+    0x5B: 7,   # Refrigeration: 68 in TLV, 7 in compressed
+    0x5C: 7,   # User data array: 68 in TLV, 7 in compressed
+    0xEA: 16,  # User tag array: 68 in TLV, 16 in compressed
+}
+
+
 def get_tag(tag_id: int) -> Optional[dict]:
     """Look up a standard tag by its 1-byte ID."""
     return STANDARD_TAGS.get(tag_id)
+
+
+def get_compressed_tag_size(tag_id: int) -> Optional[int]:
+    """Get the tag data size for compressed packet mode.
+
+    Some tags have different sizes in compressed vs TLV mode.
+    Returns None if tag is unknown.
+    """
+    if tag_id in COMPRESSED_TAG_SIZES:
+        return COMPRESSED_TAG_SIZES[tag_id]
+    tag = STANDARD_TAGS.get(tag_id)
+    if tag is None:
+        return None
+    return tag["length"]

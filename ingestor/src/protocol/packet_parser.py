@@ -1,15 +1,18 @@
 """GalileoSky packet parser.
 
-Handles Main (0x01) packets. Compressed (0x08) support is a future task.
+Handles Main (0x01) and Compressed (0x08) packets.
+Compressed (0x08) uses a catalog-based format: a shared tag list defines
+which tags appear, then each record stores a 10-byte Minimum Data Set
+followed by packed tag values (no tag IDs) and extended tag data.
 """
 import struct
 import logging
 from dataclasses import dataclass, field
+from datetime import datetime, timedelta, timezone
 from enum import Enum
-from typing import Optional
 
 from src.protocol.crc import calculate_crc, validate_packet_crc
-from src.protocol.tags import STANDARD_TAGS, get_tag
+from src.protocol.tags import get_tag, get_compressed_tag_size
 from src.protocol.tag_parsers import dispatch_tag
 
 logger = logging.getLogger(__name__)
@@ -55,25 +58,16 @@ def parse_packet(data: bytes) -> ParsedPacket:
     if header_byte == PacketType.MAIN.value:
         return _parse_main_packet(data)
     else:
-        # COMPRESSED (0x08) - TODO: Task for compressed parser
-        logger.warning("Compressed packet received but parser not yet implemented")
-        return ParsedPacket(
-            packet_type=PacketType.COMPRESSED,
-            raw_hex=data.hex(),
-            checksum=int.from_bytes(data[-2:], "little"),
-        )
+        return _parse_compressed_packet(data)
 
 
 def _parse_main_packet(data: bytes) -> ParsedPacket:
     """Parse a Main Packet (header 0x01)."""
     length_raw = struct.unpack_from("<H", data, 1)[0]
     has_unsent = (length_raw & 0x8000) != 0
-    payload_length = length_raw & 0x7FFF
     checksum = int.from_bytes(data[-2:], "little")
 
-    # Payload starts after header(1) + length(2), ends before CRC(2)
     payload = data[3:-2]
-
     records = _extract_tags_from_payload(payload)
 
     return ParsedPacket(
@@ -85,16 +79,322 @@ def _parse_main_packet(data: bytes) -> ParsedPacket:
     )
 
 
-def _extract_tags_from_payload(payload: bytes) -> list[dict]:
-    """Extract TLV tags from payload bytes. Splits multi-record payloads by IMEI tag."""
-    records = []
-    current_record: dict = {}
-    i = 0
-    tags_found = []
+# ---------------------------------------------------------------------------
+# Compressed packet (0x08) helpers
+# ---------------------------------------------------------------------------
+
+@dataclass
+class _CatalogInfo:
+    """Parsed tag catalog from the first record of a compressed packet."""
+    tag_ids: list[int]
+    has_ext_tags: bool
+    bytes_consumed: int
+    valid: bool = True
+
+
+def _parse_tag_catalog(payload: bytes, offset: int) -> _CatalogInfo:
+    """Parse the tag catalog that appears only in the first compressed record."""
+    i = offset
+
+    if i >= len(payload):
+        return _CatalogInfo([], False, 0, valid=False)
+
+    tag_count = payload[i] & 0x7F
+    i += 1
+
+    if i + tag_count > len(payload):
+        logger.warning(
+            f"Tag catalog needs {tag_count} bytes but only "
+            f"{len(payload) - i} remain"
+        )
+        return _CatalogInfo([], False, 0, valid=False)
+
+    tag_ids = list(payload[i:i + tag_count])
+    i += tag_count
+
+    has_ext_tags = 0xFE in tag_ids
+
+    if has_ext_tags:
+        if i + 2 > len(payload):
+            return _CatalogInfo(tag_ids, True, 0, valid=False)
+
+        ext_header = struct.unpack_from("<H", payload, i)[0]
+        i += 2
+        ext_length = ext_header & 0x7FFF
+
+        if i + ext_length > len(payload):
+            logger.warning(
+                f"Extended tag list needs {ext_length} bytes but only "
+                f"{len(payload) - i} remain"
+            )
+            return _CatalogInfo(tag_ids, True, 0, valid=False)
+
+        i += ext_length
 
     logger.info(
-        f"Parsing payload: {len(payload)} bytes, hex={payload.hex()}"
+        f"Record 1 catalog: {tag_count} tags="
+        f"{[f'0x{t:02X}' for t in tag_ids]}, has_ext={has_ext_tags}"
     )
+
+    return _CatalogInfo(tag_ids, has_ext_tags, i - offset)
+
+
+def _read_packed_tags(
+    payload: bytes, offset: int, tag_catalog: list[int], record_num: int
+) -> tuple[dict, int, bool]:
+    """Read packed tag values for one compressed record.
+
+    Returns (parsed_fields, bytes_consumed, success).
+    """
+    record: dict = {}
+    i = offset
+
+    for tag_id in tag_catalog:
+        if tag_id == 0xFE:
+            continue
+
+        tag_size = get_compressed_tag_size(tag_id)
+        if tag_size is None:
+            logger.warning(
+                f"Record {record_num}: unknown tag 0x{tag_id:02X} in catalog, "
+                f"cannot determine size, stopping"
+            )
+            return record, i - offset, False
+
+        if i + tag_size > len(payload):
+            logger.warning(
+                f"Record {record_num}: tag 0x{tag_id:02X} needs {tag_size} bytes "
+                f"but only {len(payload) - i} remain"
+            )
+            return record, i - offset, False
+
+        tag_data = payload[i:i + tag_size]
+        i += tag_size
+
+        tag_meta = get_tag(tag_id)
+        if tag_meta and tag_meta.get("parser"):
+            parsed = dispatch_tag(tag_meta["parser"], tag_data, tag_meta)
+            record.update(parsed)
+
+    return record, i - offset, True
+
+
+def _read_extended_data(
+    payload: bytes, offset: int, record_num: int
+) -> tuple[str, int]:
+    """Read the extended tag data section. Returns (hex_string, bytes_consumed)."""
+    if offset + 2 > len(payload):
+        return "", 0
+
+    ext_data_length = struct.unpack_from("<H", payload, offset)[0]
+    i = offset + 2
+
+    if i + ext_data_length > len(payload):
+        logger.warning(
+            f"Record {record_num}: extended data needs {ext_data_length} "
+            f"bytes but only {len(payload) - i} remain"
+        )
+        ext_hex = payload[i:].hex()
+        return ext_hex, len(payload) - offset
+
+    ext_hex = payload[i:i + ext_data_length].hex()
+    return ext_hex, 2 + ext_data_length
+
+
+def _parse_compressed_packet(data: bytes) -> ParsedPacket:
+    """Parse a Compressed Packet (header 0x08).
+
+    Uses catalog-based compression: the first record contains a tag catalog
+    (list of tag IDs), then each record has a 10-byte Minimum Data Set (MDS)
+    followed by packed tag values (no tag IDs) in catalog order.
+    """
+    length_raw = struct.unpack_from("<H", data, 1)[0]
+    has_unsent = (length_raw & 0x8000) != 0
+    checksum = int.from_bytes(data[-2:], "little")
+
+    payload = data[3:-2]
+    records: list[dict] = []
+    catalog = _CatalogInfo([], False, 0)
+    i = 0
+
+    logger.info(f"Parsing compressed packet: {len(payload)} bytes payload")
+
+    record_num = 0
+    while i < len(payload):
+        record_num += 1
+
+        # 1. Parse 10-byte MDS
+        if i + 10 > len(payload):
+            break
+
+        record = _parse_minimum_data_set(payload[i:i + 10])
+        i += 10
+
+        # 2. Parse tag catalog (first record only)
+        if record_num == 1:
+            catalog = _parse_tag_catalog(payload, i)
+            if not catalog.valid:
+                break
+            i += catalog.bytes_consumed
+
+        # 3. Parse packed tag values
+        tag_fields, consumed, ok = _read_packed_tags(
+            payload, i, catalog.tag_ids, record_num
+        )
+        i += consumed
+        record.update(tag_fields)
+
+        if not ok:
+            records.append(record)
+            break
+
+        # 4. Parse extended tag data
+        if catalog.has_ext_tags:
+            ext_hex, ext_consumed = _read_extended_data(payload, i, record_num)
+            i += ext_consumed
+            if ext_hex:
+                record["extended_data_raw"] = ext_hex
+
+        records.append(record)
+
+    logger.info(
+        f"Compressed packet parse complete: {len(records)} records from "
+        f"{len(payload)} bytes"
+    )
+
+    return ParsedPacket(
+        packet_type=PacketType.COMPRESSED,
+        records=records,
+        raw_hex=data.hex(),
+        checksum=checksum,
+        has_unsent_data=has_unsent,
+    )
+
+
+def _parse_minimum_data_set(mds: bytes) -> dict:
+    """Parse the 10-byte Minimum Data Set from a compressed record.
+
+    Bits are read MSB-first per byte (matching Traccar's BitBuffer):
+      bit      0: reserved (skip)
+      bits  1-25: timestamp (25 bits, seconds since Jan 1 of current year)
+      bit     26: GPS validity (0 = valid, 1 = invalid)
+      bits 27-48: longitude (22 bits, unsigned -> 360*raw/2^22 - 180)
+      bits 49-69: latitude (21 bits, unsigned -> 180*raw/2^21 - 90)
+      bit     70: alarm flag
+      bits 71-79: unused
+    """
+    bits = "".join(format(b, "08b") for b in mds)
+
+    timestamp_raw = int(bits[1:26], 2)
+    gps_valid = int(bits[26]) == 0
+    lon_raw = int(bits[27:49], 2)
+    lat_raw = int(bits[49:70], 2)
+    alarm = int(bits[70]) == 1
+
+    longitude = 360.0 * lon_raw / 4194304.0 - 180.0
+    latitude = 180.0 * lat_raw / 2097152.0 - 90.0
+
+    now = datetime.now(tz=timezone.utc)
+    year_start = datetime(now.year, 1, 1, tzinfo=timezone.utc)
+    dt = year_start + timedelta(seconds=timestamp_raw)
+
+    return {
+        "dateTime": dt,
+        "gps_valid": gps_valid,
+        "latitude": round(latitude, 6),
+        "longitude": round(longitude, 6),
+        "alarm": alarm,
+    }
+
+
+# ---------------------------------------------------------------------------
+# Main packet (0x01) TLV payload parser
+# ---------------------------------------------------------------------------
+
+def _read_tlv_tag_data(
+    payload: bytes, offset: int, tag_id: int, tag_meta: dict
+) -> tuple[bytes | None, int]:
+    """Read a single TLV tag's data bytes. Returns (data, bytes_consumed) or (None, 0)."""
+    i = offset
+    tag_length = tag_meta["length"]
+
+    if tag_meta.get("variable"):
+        remaining = len(payload) - i
+        actual_length = min(tag_length, remaining)
+        if actual_length < 4:
+            logger.warning(
+                f"Tag 0x{tag_id:02X} ({tag_meta['description']}) variable: "
+                f"only {remaining} bytes remain, skipping"
+            )
+            return None, 0
+        return payload[i:i + actual_length], actual_length
+
+    if i + tag_length > len(payload):
+        logger.warning(
+            f"Tag 0x{tag_id:02X} ({tag_meta['description']}) needs {tag_length} bytes "
+            f"but only {len(payload) - i} remain at offset {i}"
+        )
+        return None, 0
+
+    return payload[i:i + tag_length], tag_length
+
+
+def _handle_extended_tlv_tag(
+    payload: bytes, offset: int, tag_meta: dict, current_record: dict
+) -> int:
+    """Handle the 0xFE extended tags indicator in TLV mode. Returns bytes consumed."""
+    i = offset
+    ext_length_bytes = tag_meta["length"]
+    if i + ext_length_bytes > len(payload):
+        return -1
+
+    ext_section_length = struct.unpack_from("<H", payload, i)[0]
+    i += ext_length_bytes
+
+    ext_data = payload[i:i + ext_section_length]
+    current_record["extended_data_raw"] = ext_data.hex()
+    i += ext_section_length
+
+    logger.info(f"  Tag 0xFE (extended): section_length={ext_section_length}")
+    return i - offset
+
+
+def _process_tlv_tag(
+    payload: bytes, offset: int, tag_id: int, tag_meta: dict,
+    current_record: dict, records: list[dict],
+) -> int:
+    """Process one TLV tag: read data, dispatch parser, handle IMEI splits.
+
+    Returns new offset, or -1 to stop parsing.
+    """
+    tag_data, consumed = _read_tlv_tag_data(payload, offset, tag_id, tag_meta)
+    if tag_data is None:
+        return -1
+
+    if tag_id == 0x03 and current_record and "imei" in current_record:
+        records.append(current_record.copy())
+        current_record.clear()
+
+    parser_name = tag_meta.get("parser")
+    if parser_name:
+        parsed = dispatch_tag(parser_name, tag_data, tag_meta)
+        current_record.update(parsed)
+        logger.info(
+            f"  Tag 0x{tag_id:02X} ({tag_meta['description']}): "
+            f"{tag_meta['length']}b, parsed={parsed}"
+        )
+
+    return offset + consumed
+
+
+def _extract_tags_from_payload(payload: bytes) -> list[dict]:
+    """Extract TLV tags from payload bytes. Splits multi-record payloads by IMEI tag."""
+    records: list[dict] = []
+    current_record: dict = {}
+    i = 0
+    tags_found: list[str] = []
+
+    logger.info(f"Parsing payload: {len(payload)} bytes, hex={payload.hex()}")
 
     while i < len(payload):
         tag_id = payload[i]
@@ -110,60 +410,20 @@ def _extract_tags_from_payload(payload: bytes) -> list[dict]:
 
         i += 1  # Move past tag ID
 
-        # Handle extended tags indicator
         if tag_id == 0xFE:
-            ext_length_bytes = tag_meta["length"]
-            if i + ext_length_bytes > len(payload):
+            consumed = _handle_extended_tlv_tag(payload, i, tag_meta, current_record)
+            if consumed < 0:
                 break
-            ext_section_length = struct.unpack_from("<H", payload, i)[0]
-            i += ext_length_bytes
-            # Skip extended tags section for now (future task)
-            # Store raw hex of extended section
-            ext_data = payload[i:i + ext_section_length]
-            current_record["extended_data_raw"] = ext_data.hex()
-            i += ext_section_length
-            logger.info(f"  Tag 0xFE (extended): section_length={ext_section_length}")
-            tags_found.append(f"0xFE(ext:{ext_section_length}b)")
+            i += consumed
+            tags_found.append("0xFE(ext)")
             break  # Extended tags are at the end
 
-        tag_length = tag_meta["length"]
-
-        # Variable-length tags: consume up to tag_length or remaining bytes
-        if tag_meta.get("variable"):
-            remaining = len(payload) - i
-            actual_length = min(tag_length, remaining)
-            if actual_length < 4:  # need at least one uint32
-                logger.warning(
-                    f"Tag 0x{tag_id:02X} ({tag_meta['description']}) variable: "
-                    f"only {remaining} bytes remain, skipping"
-                )
-                break
-            tag_data = payload[i:i + actual_length]
-            i += actual_length
-        else:
-            if i + tag_length > len(payload):
-                logger.warning(
-                    f"Tag 0x{tag_id:02X} ({tag_meta['description']}) needs {tag_length} bytes "
-                    f"but only {len(payload) - i} remain at offset {i}"
-                )
-                break
-
-            tag_data = payload[i:i + tag_length]
-            i += tag_length
-
-        # If we encounter a new IMEI tag and already have data, start a new record
-        if tag_id == 0x03 and current_record and "imei" in current_record:
-            records.append(current_record)
-            current_record = {}
-
-        parser_name = tag_meta.get("parser")
-        if parser_name:
-            parsed = dispatch_tag(parser_name, tag_data, tag_meta)
-            current_record.update(parsed)
-            logger.info(
-                f"  Tag 0x{tag_id:02X} ({tag_meta['description']}): "
-                f"{tag_length}b, parsed={parsed}"
-            )
+        new_offset = _process_tlv_tag(
+            payload, i, tag_id, tag_meta, current_record, records
+        )
+        if new_offset < 0:
+            break
+        i = new_offset
         tags_found.append(f"0x{tag_id:02X}({tag_meta['description']})")
 
     has_gps = "latitude" in current_record and current_record.get("latitude") is not None

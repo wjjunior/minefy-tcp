@@ -40,6 +40,8 @@ def parse_device_identifier(data: bytes) -> dict:
 
 
 def parse_archive_record_number(data: bytes) -> dict:
+    if len(data) == 2:
+        return {"archiveRecordNumber": struct.unpack_from("<H", data)[0]}
     return {"archiveRecordNumber": struct.unpack_from("<I", data)[0]}
 
 
@@ -171,7 +173,13 @@ def parse_eco_drive(data: bytes) -> dict:
 
 
 def parse_acceleration(data: bytes) -> dict:
-    """Acceleration X/Y/Z from 4 bytes (30 bits: 3 groups of 10 bits)."""
+    """Acceleration X/Y/Z from 4 bytes (30 bits: 3 groups of 10 bits).
+
+    In compressed mode, may receive 2 bytes (input statuses bitfield).
+    """
+    if len(data) == 2:
+        value = struct.unpack_from("<H", data)[0]
+        return {"inputStatuses": format(value, "016b")}
     value = struct.unpack_from("<I", data)[0]
     # Remove top 2 bits, split remaining 30 bits into 3 groups of 10
     z_raw = (value >> 20) & 0x3FF
