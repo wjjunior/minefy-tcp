@@ -253,12 +253,16 @@ def parse_thermometer(data: bytes) -> dict:
 def parse_user_array(data: bytes) -> dict:
     """Parse UserArray (tag 0xEA) — mining cycle data.
 
-    Up to 17 uint32 LE values (68 bytes max). First 5 positions:
-      [0] geofence_id  — 0 = outside, 1+ = specific geofence
-      [1] cycle_start  — Unix time when truck entered geofence
-      [2] queue_time   — seconds stopped in queue
-      [3] loading_time — seconds loading/dumping
-      [4] cycle_end    — Unix time when truck left geofence
+    Up to 17 uint32 LE values (68 bytes max, 16 bytes in compressed mode).
+    First 5 positions per client spec:
+      [0] geofence_id    — 0 = outside any geofence, 1+ = specific geofence
+      [1] cycle_start    — Unix time when truck entered the geofence
+      [2] stopped_time   — seconds stopped (waiting/queue)
+      [3] moving_time    — seconds moving (driving within geofence)
+      [4] cycle_end      — Unix time when truck left the geofence
+
+    Note: compressed packets (0x08) only carry 16 bytes = 4 values (positions 0-3).
+    Position 4 (cycle_end) is only available in main packets (0x01).
     """
     result: dict[str, Any] = {}
     num_values = len(data) // 4
@@ -269,13 +273,12 @@ def parse_user_array(data: bytes) -> dict:
     if len(values) >= 2 and values[1] > 0:
         result["cycle_start_at"] = datetime.fromtimestamp(values[1], tz=timezone.utc)
     if len(values) >= 3:
-        result["queue_time_secs"] = values[2]
+        result["stopped_time_secs"] = values[2]
     if len(values) >= 4:
-        result["loading_time_secs"] = values[3]
+        result["moving_time_secs"] = values[3]
     if len(values) >= 5 and values[4] > 0:
         result["cycle_end_at"] = datetime.fromtimestamp(values[4], tz=timezone.utc)
 
-    # Store raw values for debugging
     result["user_array_raw"] = values
 
     return result
