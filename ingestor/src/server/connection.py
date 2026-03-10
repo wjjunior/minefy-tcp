@@ -26,6 +26,10 @@ class ConnectionHandler:
         self._buffer.extend(data)
         self.bytes_received += len(data)
         self.last_activity = time.monotonic()
+        logger.debug(
+            f"[{self.client_address}] Received {len(data)} bytes, "
+            f"buffer now {len(self._buffer)} bytes, hex={data.hex()}"
+        )
 
     def extract_packets(self) -> list[bytes]:
         """Extract all complete packets from the buffer.
@@ -82,10 +86,16 @@ class ConnectionHandler:
             if validate_packet_crc(packet):
                 packets.append(packet)
                 self.packets_received += 1
+                logger.info(
+                    f"[{self.client_address}] Valid packet extracted: "
+                    f"{total_size} bytes (payload={payload_length}), "
+                    f"header=0x{header:02X}, hex={packet.hex()}"
+                )
             else:
                 self.crc_failures += 1
                 logger.warning(
-                    f"[{self.client_address}] CRC failed, dropping packet ({total_size} bytes) "
+                    f"[{self.client_address}] CRC failed, dropping packet ({total_size} bytes), "
+                    f"hex={packet.hex()} "
                     f"[total_crc_failures={self.crc_failures}]"
                 )
 

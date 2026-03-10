@@ -21,16 +21,18 @@ export class TenantsService {
       throw new ForbiddenException('Only SUPER_ADMIN can create tenants');
     }
 
-    // Check if CNPJ already exists
-    const existingTenant = await this.tenantRepo.findOne({ where: { cnpj: input.cnpj } });
-    if (existingTenant) {
-      throw new ConflictException('Tenant with this CNPJ already exists');
+    // Check if CNPJ already exists (if provided)
+    if (input.cnpj) {
+      const existingTenant = await this.tenantRepo.findOne({ where: { cnpj: input.cnpj } });
+      if (existingTenant) {
+        throw new ConflictException('Tenant with this CNPJ already exists');
+      }
     }
 
     const tenant = this.tenantRepo.create();
     tenant.name = input.name;
-    tenant.cnpj = input.cnpj;
-    tenant.email = input.email;
+    tenant.cnpj = input.cnpj ?? null;
+    tenant.email = input.email ?? null;
     tenant.phone = input.phone ?? null;
     tenant.logo = input.logo ?? null;
     tenant.settings = (input.settings as Record<string, unknown> | undefined) ?? null;
@@ -169,6 +171,23 @@ export class TenantsService {
     }
 
     tenant.status = TenantStatus.CANCELLED;
+    return this.tenantRepo.save(tenant);
+  }
+
+  /**
+   * Activate (restore) a tenant (only SUPER_ADMIN)
+   */
+  async activate(id: number, caller: JwtPayload): Promise<Tenant> {
+    if (caller.role !== 'super_admin') {
+      throw new ForbiddenException('Only SUPER_ADMIN can activate tenants');
+    }
+
+    const tenant = await this.tenantRepo.findOne({ where: { id } });
+    if (!tenant) {
+      throw new NotFoundException('Tenant not found');
+    }
+
+    tenant.status = TenantStatus.ACTIVE;
     return this.tenantRepo.save(tenant);
   }
 

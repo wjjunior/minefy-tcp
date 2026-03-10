@@ -1,6 +1,6 @@
 'use client';
 
-import { AlertEvent, AlertEventStatus, AlertSeverity } from '../types/alerts';
+import { AlertEvent, AlertEventStatus } from '../types/alerts';
 import { 
   ALERT_STATUS_LABELS, 
   ALERT_STATUS_COLORS, 

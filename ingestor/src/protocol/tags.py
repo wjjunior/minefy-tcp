@@ -150,8 +150,8 @@ STANDARD_TAGS: dict[int, dict] = {
            "description": "Milliseconds"},
     0xE4: {"length": 1, "parser": "transmission_channel", "key": "transmissionChannel",
            "description": "Transmission channel"},
-    0xEA: {"length": 68, "parser": "user_data", "key": "userArrayData",
-           "description": "User tag array data"},
+    0xEA: {"length": 68, "parser": "user_array", "key": "userArrayData",
+           "description": "User tag array data", "variable": True},
     0xFE: {"length": 2, "parser": None, "key": "extended_indicator",
            "description": "Extended tags indicator (section start)"},
 }

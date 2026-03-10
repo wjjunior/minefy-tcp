@@ -3,12 +3,13 @@
 import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { useQuery, useMutation, useSubscription } from '@apollo/client/react/index.js';
 import { gql } from '@apollo/client';
-import { 
-  AlertEvent, 
-  AlertEventStatus, 
-  AlertEventFilter, 
+import {
+  AlertEvent,
+  AlertEventStatus,
+  AlertEventFilter,
   AlertEventPagination,
   AlertSeverity,
+  AlertRuleType,
 } from '../types/alerts';
 import { playNotificationSound } from '../../lib/sound';
 
@@ -97,8 +98,8 @@ const BULK_ACKNOWLEDGE_ALERT_EVENTS = gql`
 
 // GraphQL Subscriptions
 const ALERT_EVENT_CREATED = gql`
-  subscription OnAlertEventCreated($operationId: ID) {
-    alertEventCreated(operationId: $operationId) {
+  subscription OnAlertEventCreated {
+    alertEventCreated {
       id
       alertRuleId
       vehicleId
@@ -113,8 +114,8 @@ const ALERT_EVENT_CREATED = gql`
 `;
 
 const ALERT_EVENT_UPDATED = gql`
-  subscription OnAlertEventUpdated($operationId: ID) {
-    alertEventUpdated(operationId: $operationId) {
+  subscription OnAlertEventUpdated {
+    alertEventUpdated {
       id
       status
       resolvedBy
@@ -125,16 +126,17 @@ const ALERT_EVENT_UPDATED = gql`
   }
 `;
 
-// Alert type display names
+/**
+ * Alert type display names — keys match backend AlertRuleType enum values.
+ */
 export const ALERT_TYPE_LABELS: Record<string, string> = {
-  GEOFENCE_ENTRY: 'Entrada em Geocerca',
-  GEOFENCE_EXIT: 'Saída de Geocerca',
-  SPEED_LIMIT: 'Limite de Velocidade',
-  IDLE_TIME: 'Tempo Ocioso',
-  IGNITION_ON: 'Ignição Ligada',
-  IGNITION_OFF: 'Ignição Desligada',
-  SOS: 'Emergência SOS',
-  CUSTOM: 'Alerta Personalizado',
+  [AlertRuleType.SPEED]: 'Velocidade Excedida',
+  [AlertRuleType.OFFLINE]: 'Veiculo Offline',
+  [AlertRuleType.GEOFENCE]: 'Geocerca',
+  [AlertRuleType.BATTERY]: 'Bateria Baixa',
+  [AlertRuleType.FUEL_DROP]: 'Queda de Combustivel',
+  [AlertRuleType.COOLANT]: 'Temperatura Alta',
+  [AlertRuleType.RPM]: 'RPM Excessivo',
 };
 
 // Status display names
@@ -165,15 +167,15 @@ export const ALERT_SEVERITY_COLORS: Record<AlertSeverity, string> = {
 export const getSeverityIcon = (severity?: AlertSeverity) => {
   switch (severity) {
     case AlertSeverity.CRITICAL:
-      return '🔴';
+      return '!!';
     case AlertSeverity.HIGH:
-      return '🟠';
+      return '!';
     case AlertSeverity.MEDIUM:
-      return '🟡';
+      return '*';
     case AlertSeverity.LOW:
-      return '🔵';
+      return '-';
     default:
-      return '⚪';
+      return '';
   }
 };
 
@@ -191,45 +193,45 @@ interface UseAlertsReturn {
   filteredAlerts: AlertEvent[];
   paginatedAlerts: AlertEvent[];
   unreadCount: number;
-  
+
   // Pagination
   currentPage: number;
   totalPages: number;
   hasMore: boolean;
   loadMore: () => void;
-  
+
   // Filters
   filter: AlertEventFilter;
   setFilter: (filter: AlertEventFilter) => void;
   applyFilter: (newFilter: Partial<AlertEventFilter>) => void;
   resetFilters: () => void;
-  
+
   // Selection
   selectedAlerts: string[];
   toggleSelection: (id: string) => void;
   selectAll: () => void;
   deselectAll: () => void;
   selectMultiple: (ids: string[]) => void;
-  
+
   // Actions
   acknowledgeAlert: (id: string, note?: string) => Promise<void>;
   resolveAlert: (id: string, note?: string) => Promise<void>;
   bulkAcknowledge: (ids: string[], note?: string) => Promise<void>;
-  
+
   // Loading states
   loading: boolean;
   loadingMore: boolean;
   acknowledgingIds: string[];
   resolvingIds: string[];
   error: Error | null | undefined;
-  
+
   // Refetch
   refetch: () => void;
 }
 
 export function useAlerts(options: UseAlertsOptions = {}): UseAlertsReturn {
   const { operationId, pageSize = 20, enableRealtime = true, onNewAlert } = options;
-  
+
   const [currentPage, setCurrentPage] = useState(1);
   const [filter, setFilterState] = useState<AlertEventFilter>({});
   const [selectedAlerts, setSelectedAlerts] = useState<string[]>([]);
@@ -237,7 +239,7 @@ export function useAlerts(options: UseAlertsOptions = {}): UseAlertsReturn {
   const [resolvingIds, setResolvingIds] = useState<string[]>([]);
   const [loadingMore, setLoadingMore] = useState(false);
 
-  // Query for alerts
+  // Query for alerts — operationId is passed as ID (string), not Number
   const { data, loading, error, refetch, fetchMore } = useQuery<
     { alertEvents: AlertEventPagination },
     { filter?: AlertEventFilter; pagination?: { page?: number; limit?: number } }
@@ -247,7 +249,7 @@ export function useAlerts(options: UseAlertsOptions = {}): UseAlertsReturn {
       variables: {
         filter: {
           ...filter,
-          operationId: operationId ? Number(operationId) : undefined,
+          operationId: operationId || undefined,
         },
         pagination: {
           page: 1,
@@ -266,17 +268,16 @@ export function useAlerts(options: UseAlertsOptions = {}): UseAlertsReturn {
 
   // Subscription for new alerts
   useSubscription(ALERT_EVENT_CREATED, {
-    variables: { operationId: operationId || undefined },
     skip: !enableRealtime,
     onData: (options) => {
       const newAlert = (options.data as any)?.alertEventCreated as AlertEvent | undefined;
       if (newAlert) {
         // Play notification sound
         playNotificationSound();
-        
+
         // Call callback
         onNewAlert?.(newAlert);
-        
+
         // Refetch to include new alert
         refetch();
       }
@@ -285,7 +286,6 @@ export function useAlerts(options: UseAlertsOptions = {}): UseAlertsReturn {
 
   // Subscription for updated alerts
   useSubscription(ALERT_EVENT_UPDATED, {
-    variables: { operationId: operationId || undefined },
     skip: !enableRealtime,
     onData: () => {
       refetch();
@@ -318,7 +318,7 @@ export function useAlerts(options: UseAlertsOptions = {}): UseAlertsReturn {
   // Load more (infinite scroll)
   const loadMore = useCallback(async () => {
     if (!hasMore || loadingMore) return;
-    
+
     setLoadingMore(true);
     try {
       await fetchMore({
@@ -350,7 +350,7 @@ export function useAlerts(options: UseAlertsOptions = {}): UseAlertsReturn {
 
   const resetFilters = useCallback(() => {
     setFilterState({
-      operationId: operationId ? Number(operationId) : undefined,
+      operationId: operationId || undefined,
     });
     setCurrentPage(1);
     setSelectedAlerts([]);

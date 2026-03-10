@@ -1,13 +1,17 @@
 'use client';
 
 import { useState, useMemo, useCallback } from 'react';
-import { useQuery, useMutation, useSubscription } from '@apollo/client/react/index.js';
+import { useQuery, useMutation } from '@apollo/client/react/index.js';
 import { gql } from '@apollo/client';
 import { Geofence, GeofenceType, GeofenceStatus } from '../types/geofence';
 
-const GET_GEOFENCES_BY_OPERATION = gql`
-  query GetGeofencesByOperation($operationId: ID!, $filter: GeofenceFilterInput) {
-    geofencesByOperation(operationId: $operationId, filter: $filter) {
+/**
+ * Query: Get all geofences for an operation
+ * Matches schema: geofences(operationId: ID!): [Geofence!]!
+ */
+const GET_GEOFENCES = gql`
+  query GetGeofences($operationId: ID!) {
+    geofences(operationId: $operationId) {
       id
       operationId
       name
@@ -31,21 +35,16 @@ const GET_GEOFENCES_BY_OPERATION = gql`
   }
 `;
 
-const UPDATE_GEOFENCE_STATUS = gql`
-  mutation UpdateGeofenceStatus($id: ID!, $status: GeofenceStatus!) {
-    updateGeofenceStatus(id: $id, status: $status) {
+/**
+ * Mutation: Update geofence (used for toggling status)
+ * Matches schema: updateGeofence(id: ID!, input: UpdateGeofenceInput!): Geofence!
+ */
+const UPDATE_GEOFENCE = gql`
+  mutation UpdateGeofence($id: ID!, $input: UpdateGeofenceInput!) {
+    updateGeofence(id: $id, input: $input) {
       id
       status
       updatedAt
-    }
-  }
-`;
-
-const GEOFENCE_STATUS_UPDATED_SUBSCRIPTION = gql`
-  subscription OnGeofenceStatusUpdated($operationId: ID!) {
-    geofenceStatusUpdated(operationId: $operationId) {
-      id
-      status
     }
   }
 `;
@@ -56,17 +55,12 @@ export interface GeofenceFilter {
   status?: GeofenceStatus | null;
 }
 
-interface GetGeofencesByOperationData {
-  geofencesByOperation: Geofence[];
+interface GetGeofencesData {
+  geofences: Geofence[];
 }
 
-interface GetGeofencesByOperationVars {
+interface GetGeofencesVars {
   operationId: string;
-  filter?: {
-    search?: string;
-    type?: GeofenceType;
-    status?: GeofenceStatus;
-  };
 }
 
 interface UseGeofencesManagementOptions {
@@ -80,27 +74,27 @@ interface UseGeofencesManagementReturn {
   filteredGeofences: Geofence[];
   paginatedGeofences: Geofence[];
   activeCount: number;
-  
+
   // Pagination
   currentPage: number;
   totalPages: number;
   pageSize: number;
   setCurrentPage: (page: number) => void;
-  
+
   // Filters
   filter: GeofenceFilter;
   setFilter: (filter: GeofenceFilter) => void;
   applyFilter: (newFilter: Partial<GeofenceFilter>) => void;
   resetFilters: () => void;
-  
+
   // Actions
   toggleStatus: (id: string, currentStatus: GeofenceStatus) => Promise<void>;
-  
+
   // Loading states
   loading: boolean;
   togglingId: string | null;
   error: Error | null | undefined;
-  
+
   // Refetch
   refetch: () => void;
 }
@@ -109,7 +103,7 @@ export function useGeofencesManagement(
   options: UseGeofencesManagementOptions
 ): UseGeofencesManagementReturn {
   const { operationId, pageSize = 20 } = options;
-  
+
   const [currentPage, setCurrentPage] = useState(1);
   const [filter, setFilterState] = useState<GeofenceFilter>({
     search: '',
@@ -120,39 +114,25 @@ export function useGeofencesManagement(
 
   // Query for geofences
   const { data, loading, error, refetch } = useQuery<
-    GetGeofencesByOperationData,
-    GetGeofencesByOperationVars
+    GetGeofencesData,
+    GetGeofencesVars
   >(
-    GET_GEOFENCES_BY_OPERATION,
+    GET_GEOFENCES,
     {
       variables: {
         operationId: operationId || '',
-        filter: {
-          search: filter.search || undefined,
-          type: filter.type || undefined,
-          status: filter.status || undefined,
-        },
       },
       skip: !operationId,
       pollInterval: 30000,
     }
   );
 
-  // Mutation for toggling status
-  const [updateStatusMutation] = useMutation(UPDATE_GEOFENCE_STATUS);
+  // Mutation for toggling status (uses updateGeofence with status input)
+  const [updateMutation] = useMutation(UPDATE_GEOFENCE);
 
-  // Subscription for real-time status updates
-  useSubscription(GEOFENCE_STATUS_UPDATED_SUBSCRIPTION, {
-    variables: { operationId: operationId || '' },
-    skip: !operationId,
-    onData: () => {
-      refetch();
-    },
-  });
+  const geofences = useMemo(() => data?.geofences || [], [data]);
 
-  const geofences = useMemo(() => data?.geofencesByOperation || [], [data]);
-
-  // Client-side filtering (fallback if server-side filtering is not available)
+  // Client-side filtering
   const filteredGeofences = useMemo(() => {
     let result = [...geofences];
 
@@ -208,7 +188,7 @@ export function useGeofencesManagement(
     setCurrentPage(1);
   }, []);
 
-  // Toggle status action
+  // Toggle status action using updateGeofence mutation
   const toggleStatus = useCallback(
     async (id: string, currentStatus: GeofenceStatus) => {
       setTogglingId(id);
@@ -217,12 +197,15 @@ export function useGeofencesManagement(
           currentStatus === GeofenceStatus.ACTIVE
             ? GeofenceStatus.INACTIVE
             : GeofenceStatus.ACTIVE;
-        
-        await updateStatusMutation({
-          variables: { id, status: newStatus },
+
+        await updateMutation({
+          variables: {
+            id,
+            input: { status: newStatus },
+          },
         });
-        
-        // Optimistic update or refetch
+
+        // Refetch to update the list
         refetch();
       } catch (err) {
         console.error('Error toggling status:', err);
@@ -231,7 +214,7 @@ export function useGeofencesManagement(
         setTogglingId(null);
       }
     },
-    [updateStatusMutation, refetch]
+    [updateMutation, refetch]
   );
 
   return {

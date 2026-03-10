@@ -210,7 +210,10 @@ export class VehiclesResolver {
       throw new BadRequestException('Vehicle not found');
     }
 
-    Object.assign(vehicle, input);
+    const cleanInput = Object.fromEntries(
+      Object.entries(input).filter(([, v]) => v !== undefined),
+    );
+    Object.assign(vehicle, cleanInput);
     await this.vehicleRepo.save(vehicle);
 
     return this.mapToGraphQL(vehicle);

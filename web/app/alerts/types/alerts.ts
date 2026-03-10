@@ -1,6 +1,8 @@
 /**
  * Alert types for the alerts page
  * MNY-101: Tela de Alertas
+ *
+ * Aligned with backend GraphQL schema enums.
  */
 
 export enum AlertEventStatus {
@@ -17,15 +19,18 @@ export enum AlertSeverity {
   CRITICAL = 'CRITICAL',
 }
 
+/**
+ * AlertRuleType must match the backend GraphQL enum AlertRuleType.
+ * Backend values: SPEED, OFFLINE, GEOFENCE, BATTERY, FUEL_DROP, COOLANT, RPM
+ */
 export enum AlertRuleType {
-  GEOFENCE_ENTRY = 'GEOFENCE_ENTRY',
-  GEOFENCE_EXIT = 'GEOFENCE_EXIT',
-  SPEED_LIMIT = 'SPEED_LIMIT',
-  IDLE_TIME = 'IDLE_TIME',
-  IGNITION_ON = 'IGNITION_ON',
-  IGNITION_OFF = 'IGNITION_OFF',
-  SOS = 'SOS',
-  CUSTOM = 'CUSTOM',
+  SPEED = 'SPEED',
+  OFFLINE = 'OFFLINE',
+  GEOFENCE = 'GEOFENCE',
+  BATTERY = 'BATTERY',
+  FUEL_DROP = 'FUEL_DROP',
+  COOLANT = 'COOLANT',
+  RPM = 'RPM',
 }
 
 export interface AlertPosition {
@@ -38,19 +43,19 @@ export interface AlertPosition {
 
 export interface AlertEvent {
   id: string;
-  alertRuleId: number;
+  alertRuleId: string;
   alertRuleName?: string;
   alertRuleType?: AlertRuleType;
   severity?: AlertSeverity;
-  vehicleId: number;
+  vehicleId: string;
   vehicleName?: string;
   vehiclePlate?: string;
-  deviceId: number;
+  deviceId: string;
   position: AlertPosition;
   triggeredAt: string;
   triggerValue: string;
   status: AlertEventStatus;
-  resolvedBy?: number | null;
+  resolvedBy?: string | null;
   resolvedByName?: string | null;
   resolvedAt?: string | null;
   notes?: string | null;
@@ -66,12 +71,15 @@ export interface AlertEventPagination {
   hasMore: boolean;
 }
 
+/**
+ * AlertEventFilter aligned with backend AlertEventFilter input type.
+ * Note: backend does NOT have a severity field - severity is derived from the rule type.
+ */
 export interface AlertEventFilter {
-  operationId?: number;
-  vehicleId?: number;
-  alertRuleId?: number;
+  operationId?: string;
+  vehicleId?: string;
+  alertRuleId?: string;
   status?: AlertEventStatus;
-  severity?: AlertSeverity;
   fromDate?: string;
   toDate?: string;
 }

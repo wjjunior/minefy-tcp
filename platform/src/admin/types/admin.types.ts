@@ -55,11 +55,11 @@ export class AdminTenantType {
   @Field(() => String)
   name!: string;
 
-  @Field(() => String)
-  cnpj!: string;
+  @Field(() => String, { nullable: true })
+  cnpj!: string | null;
 
-  @Field(() => String)
-  email!: string;
+  @Field(() => String, { nullable: true })
+  email!: string | null;
 
   @Field(() => String, { nullable: true })
   phone!: string | null;
@@ -75,6 +75,15 @@ export class AdminTenantType {
 
   @Field(() => Date)
   updatedAt!: Date;
+}
+
+@ObjectType('AdminOperationTenant')
+export class AdminOperationTenantType {
+  @Field(() => ID)
+  id!: number;
+
+  @Field(() => String)
+  name!: string;
 }
 
 @ObjectType('AdminOperation')
@@ -99,6 +108,9 @@ export class AdminOperationType {
 
   @Field(() => String)
   timezone!: string;
+
+  @Field(() => AdminOperationTenantType, { nullable: true })
+  tenant?: AdminOperationTenantType;
 
   @Field(() => Date)
   createdAt!: Date;
@@ -168,6 +180,9 @@ export class AdminDeviceType {
 
   @Field(() => Boolean)
   isActive!: boolean;
+
+  @Field(() => Boolean)
+  hasCan!: boolean;
 
   @Field(() => Date, { nullable: true })
   firstSeen!: Date | null;
@@ -271,6 +286,25 @@ export class AdminOperationConnectionType {
 
   @Field(() => PageInfoType)
   pageInfo!: PageInfoType;
+}
+
+// Dashboard stats
+@ObjectType('AdminDashboardStats')
+export class AdminDashboardStatsType {
+  @Field(() => Int)
+  totalTenants!: number;
+
+  @Field(() => Int)
+  totalUsers!: number;
+
+  @Field(() => Int)
+  totalOperations!: number;
+
+  @Field(() => Int)
+  totalVehicles!: number;
+
+  @Field(() => Int)
+  totalDevices!: number;
 }
 
 // Bulk operation result

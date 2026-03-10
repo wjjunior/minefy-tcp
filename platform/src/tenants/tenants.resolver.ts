@@ -123,6 +123,17 @@ export class TenantsResolver {
     return this.toGraphQLTenant(tenant);
   }
 
+  @Mutation(() => Tenant, { name: 'activateTenant' })
+  @UseGuards(PermissionGuard)
+  @RequirePermissions(Permission.TENANT_UPDATE)
+  async activateTenant(
+    @Args('id', { type: () => ID }) id: number,
+    @CurrentUser() user: JwtPayload,
+  ): Promise<Tenant> {
+    const tenant = await this.tenantsService.activate(id, user);
+    return this.toGraphQLTenant(tenant);
+  }
+
   // ==================== FIELD RESOLVERS ====================
 
   @ResolveField(() => [User])

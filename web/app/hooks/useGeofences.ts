@@ -1,9 +1,9 @@
 'use client';
 
 import { useCallback, useState, useEffect } from 'react';
-import { useQuery, useSubscription } from '@apollo/client/react/index.js';
+import { useQuery } from '@apollo/client/react/index.js';
 import { toast } from 'react-hot-toast';
-import { GET_GEOFENCES, GEOFENCE_CREATED_SUBSCRIPTION, GEOFENCE_UPDATED_SUBSCRIPTION } from '../lib/graphql/queries';
+import { GET_GEOFENCES } from '../lib/graphql/queries';
 import { getUserFriendlyErrorMessage, withRetry } from '../lib/graphql/error-handling';
 import { Geofence } from '../types/geofence';
 
@@ -57,28 +57,8 @@ export function useGeofences(operationId: string | null): UseGeofencesReturn {
     }
   }, [error]);
 
-  // Subscribe to real-time updates (if subscriptions are available)
-  useSubscription(GEOFENCE_CREATED_SUBSCRIPTION, {
-    variables: { operationId: operationId || '' },
-    skip: !operationId,
-    onData: () => {
-      originalRefetch().catch(console.error);
-    },
-    onError: (err) => {
-      console.error('Geofence created subscription error:', err);
-    },
-  });
-
-  useSubscription(GEOFENCE_UPDATED_SUBSCRIPTION, {
-    variables: { operationId: operationId || '' },
-    skip: !operationId,
-    onData: () => {
-      originalRefetch().catch(console.error);
-    },
-    onError: (err) => {
-      console.error('Geofence updated subscription error:', err);
-    },
-  });
+  // Note: geofence subscriptions are not yet available in the backend schema.
+  // Real-time updates are handled via pollInterval (30s) as a fallback.
 
   // Enhanced refetch with retry logic
   const refetch = useCallback(async (): Promise<void> => {

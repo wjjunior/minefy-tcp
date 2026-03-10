@@ -219,6 +219,18 @@ export class AdminService {
     return this.userRepo.save(user);
   }
 
+  async activateUser(id: number): Promise<User> {
+    this.ensureSuperAdmin();
+
+    const user = await this.userRepo.findOne({ where: { id } });
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    user.status = UserStatus.ACTIVE;
+    return this.userRepo.save(user);
+  }
+
   async resetPassword(id: number, newPassword: string): Promise<User> {
     this.ensureSuperAdmin();
 
@@ -307,16 +319,18 @@ export class AdminService {
   async createTenant(input: any): Promise<Tenant> {
     this.ensureSuperAdmin();
 
-    // Check if CNPJ already exists
-    const existingTenant = await this.tenantRepo.findOne({ where: { cnpj: input.cnpj } });
-    if (existingTenant) {
-      throw new ConflictException('Tenant with this CNPJ already exists');
+    // Check if CNPJ already exists (if provided)
+    if (input.cnpj) {
+      const existingTenant = await this.tenantRepo.findOne({ where: { cnpj: input.cnpj } });
+      if (existingTenant) {
+        throw new ConflictException('Tenant with this CNPJ already exists');
+      }
     }
 
     const tenant = this.tenantRepo.create({
       name: input.name,
-      cnpj: input.cnpj,
-      email: input.email,
+      cnpj: input.cnpj ?? null,
+      email: input.email ?? null,
       phone: input.phone ?? null,
       logo: input.logo ?? null,
       settings: input.settings ? JSON.parse(input.settings) : null,
@@ -831,16 +845,37 @@ export class AdminService {
     return this.deviceRepo.save(device);
   }
 
-  async activateDevice(id: number): Promise<Device> {
+  async activateDevice(deviceId: number, vehicleId: number): Promise<Device> {
     this.ensureSuperAdmin();
 
-    const device = await this.deviceRepo.findOne({ where: { id } });
+    const device = await this.deviceRepo.findOne({ where: { id: deviceId } });
     if (!device) {
       throw new NotFoundException('Device not found');
     }
 
+    const vehicle = await this.vehicleRepo.findOne({ where: { id: vehicleId } });
+    if (!vehicle) {
+      throw new NotFoundException('Vehicle not found');
+    }
+
+    // Check if vehicle already has a different device
+    if (vehicle.currentDeviceId && vehicle.currentDeviceId !== deviceId) {
+      throw new BadRequestException('Vehicle already has a different device assigned');
+    }
+
+    // Derive tenant from vehicle -> operation -> tenant
+    const operation = await this.operationRepo.findOne({ where: { id: vehicle.operationId } });
+
+    // Assign device to vehicle
+    vehicle.currentDeviceId = deviceId;
+    await this.vehicleRepo.save(vehicle);
+
+    // Activate device and set tenant
     device.isActive = true;
     device.registrationStatus = DeviceRegistrationStatus.ACTIVE;
+    if (operation) {
+      device.tenantId = operation.tenantId;
+    }
     return this.deviceRepo.save(device);
   }
 
@@ -871,13 +906,30 @@ export class AdminService {
         throw new NotFoundException('Vehicle not found');
       }
 
-      // Check if vehicle already has a device
+      // Check if vehicle already has a different device
       if (vehicle.currentDeviceId && vehicle.currentDeviceId !== deviceId) {
         throw new BadRequestException('Vehicle already has a different device assigned');
       }
 
+      // Unassign device from previous vehicle (if any)
+      const previousVehicle = await this.vehicleRepo.findOne({ where: { currentDeviceId: deviceId } });
+      if (previousVehicle && previousVehicle.id !== vehicleId) {
+        previousVehicle.currentDeviceId = null;
+        await this.vehicleRepo.save(previousVehicle);
+      }
+
+      // Derive tenant from vehicle -> operation -> tenant
+      const operation = await this.operationRepo.findOne({ where: { id: vehicle.operationId } });
+
       vehicle.currentDeviceId = deviceId;
       await this.vehicleRepo.save(vehicle);
+
+      // Auto-activate when linked to vehicle and set tenant
+      device.isActive = true;
+      device.registrationStatus = DeviceRegistrationStatus.ACTIVE;
+      if (operation) {
+        device.tenantId = operation.tenantId;
+      }
     } else {
       // Unassign device from any vehicle
       const vehicle = await this.vehicleRepo.findOne({ where: { currentDeviceId: deviceId } });
@@ -885,9 +937,36 @@ export class AdminService {
         vehicle.currentDeviceId = null;
         await this.vehicleRepo.save(vehicle);
       }
+
+      // Revert to pending when unlinked, clear tenant
+      device.registrationStatus = DeviceRegistrationStatus.PENDING;
+      device.tenantId = null;
     }
 
-    return device;
+    return this.deviceRepo.save(device);
+  }
+
+  // ==================== DASHBOARD STATS ====================
+
+  async getDashboardStats(): Promise<{
+    totalTenants: number;
+    totalUsers: number;
+    totalOperations: number;
+    totalVehicles: number;
+    totalDevices: number;
+  }> {
+    this.ensureSuperAdmin();
+
+    const [totalTenants, totalUsers, totalOperations, totalVehicles, totalDevices] =
+      await Promise.all([
+        this.tenantRepo.count(),
+        this.userRepo.count(),
+        this.operationRepo.count({ where: { deletedAt: IsNull() } }),
+        this.vehicleRepo.count(),
+        this.deviceRepo.count(),
+      ]);
+
+    return { totalTenants, totalUsers, totalOperations, totalVehicles, totalDevices };
   }
 
   // ==================== HELPERS ====================

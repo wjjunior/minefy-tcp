@@ -7,6 +7,7 @@ import {
   ObjectLiteral,
   QueryRunner,
 } from 'typeorm';
+import { ForbiddenException, Logger } from '@nestjs/common';
 import { TenantContext } from './tenant.context';
 
 /**
@@ -16,6 +17,8 @@ import { TenantContext } from './tenant.context';
  * Usage: extend this instead of Repository<T> for tenant-scoped entities.
  */
 export class TenantBaseRepository<T extends ObjectLiteral> extends Repository<T> {
+  private readonly logger = new Logger(TenantBaseRepository.name);
+
   private applyTenantFilter(options?: FindManyOptions<T> | FindOneOptions<T>): FindManyOptions<T> | FindOneOptions<T> {
     if (TenantContext.isSuperAdmin()) {
       return options ?? {};
@@ -23,7 +26,8 @@ export class TenantBaseRepository<T extends ObjectLiteral> extends Repository<T>
 
     const tenantId = TenantContext.getTenantId();
     if (tenantId == null) {
-      return options ?? {};
+      this.logger.warn('Tenant context missing for non-super_admin user — denying access');
+      throw new ForbiddenException('Tenant context is required');
     }
 
     const opts: FindManyOptions<T> | FindOneOptions<T> = options ?? {};
@@ -64,7 +68,11 @@ export class TenantBaseRepository<T extends ObjectLiteral> extends Repository<T>
 
     if (!TenantContext.isSuperAdmin()) {
       const tenantId = TenantContext.getTenantId();
-      if (tenantId != null && alias) {
+      if (tenantId == null) {
+        this.logger.warn('Tenant context missing for non-super_admin user in query builder — denying access');
+        throw new ForbiddenException('Tenant context is required');
+      }
+      if (alias) {
         qb.andWhere(`${alias}.tenant_id = :tenantId`, { tenantId });
       }
     }

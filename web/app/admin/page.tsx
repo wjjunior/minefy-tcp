@@ -2,15 +2,16 @@
 
 import { AdminLayout } from './components/AdminLayout';
 import { usePermissions } from './hooks/usePermissions';
-import { 
-  Building2, 
-  Users, 
-  MapPin, 
-  Car, 
+import { useQuery } from '@apollo/client/react';
+import { GET_ADMIN_DASHBOARD_STATS } from './graphql/queries';
+import {
+  Building2,
+  Users,
+  MapPin,
+  Car,
   Cpu,
   TrendingUp,
-  Activity,
-  AlertCircle
+  Loader2,
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -22,18 +23,25 @@ interface StatCardProps {
   href: string;
   trend?: string;
   trendUp?: boolean;
+  loading?: boolean;
 }
 
-function StatCard({ title, value, description, icon, href, trend, trendUp }: StatCardProps) {
+function StatCard({ title, value, description, icon, href, trend, trendUp, loading }: StatCardProps) {
   return (
-    <Link 
+    <Link
       href={href}
       className="bg-white rounded-xl border border-gray-200 p-6 hover:shadow-md transition-shadow"
     >
       <div className="flex items-start justify-between">
         <div>
           <p className="text-sm font-medium text-gray-500">{title}</p>
-          <h3 className="text-2xl font-bold text-gray-900 mt-1">{value}</h3>
+          <h3 className="text-2xl font-bold text-gray-900 mt-1">
+            {loading ? (
+              <Loader2 className="w-6 h-6 animate-spin text-gray-400" />
+            ) : (
+              value
+            )}
+          </h3>
           {description && (
             <p className="text-sm text-gray-500 mt-1">{description}</p>
           )}
@@ -61,7 +69,7 @@ interface QuickActionProps {
 
 function QuickAction({ title, description, href, icon }: QuickActionProps) {
   return (
-    <Link 
+    <Link
       href={href}
       className="flex items-center gap-4 p-4 bg-white rounded-lg border border-gray-200 hover:border-blue-300 hover:shadow-sm transition-all"
     >
@@ -79,6 +87,18 @@ function QuickAction({ title, description, href, icon }: QuickActionProps) {
 export default function AdminDashboardPage() {
   const { isSuperAdmin, isOwner, isAdmin } = usePermissions();
 
+  const { data, loading } = useQuery(GET_ADMIN_DASHBOARD_STATS, {
+    fetchPolicy: 'cache-and-network',
+  });
+
+  const stats = (data as { adminDashboardStats?: {
+    totalTenants: number;
+    totalUsers: number;
+    totalOperations: number;
+    totalVehicles: number;
+    totalDevices: number;
+  } })?.adminDashboardStats;
+
   return (
     <AdminLayout>
       <div className="space-y-8">
@@ -95,53 +115,48 @@ export default function AdminDashboardPage() {
           {isSuperAdmin() && (
             <StatCard
               title="Tenants"
-              value="12"
+              value={stats?.totalTenants ?? "\u2014"}
               description="Total de organizações"
               icon={<Building2 className="w-6 h-6 text-blue-600" />}
               href="/admin/tenants"
-              trend="+2 este mês"
-              trendUp={true}
+              loading={loading}
             />
           )}
-          
+
           <StatCard
             title="Usuários"
-            value="48"
-            description="Usuários ativos"
+            value={stats?.totalUsers ?? "\u2014"}
+            description="Usuários cadastrados"
             icon={<Users className="w-6 h-6 text-blue-600" />}
             href="/admin/users"
-            trend="+5 esta semana"
-            trendUp={true}
+            loading={loading}
           />
-          
+
           <StatCard
             title="Operações"
-            value="24"
-            description="Operações ativas"
+            value={stats?.totalOperations ?? "\u2014"}
+            description="Operações cadastradas"
             icon={<MapPin className="w-6 h-6 text-blue-600" />}
             href="/admin/operations"
-            trend="+3 este mês"
-            trendUp={true}
+            loading={loading}
           />
-          
+
           <StatCard
             title="Veículos"
-            value="156"
+            value={stats?.totalVehicles ?? "\u2014"}
             description="Veículos monitorados"
             icon={<Car className="w-6 h-6 text-blue-600" />}
             href="/admin/vehicles"
-            trend="12 offline"
-            trendUp={false}
+            loading={loading}
           />
-          
+
           <StatCard
             title="Dispositivos"
-            value="148"
+            value={stats?.totalDevices ?? "\u2014"}
             description="Dispositivos conectados"
             icon={<Cpu className="w-6 h-6 text-blue-600" />}
             href="/admin/devices"
-            trend="95% online"
-            trendUp={true}
+            loading={loading}
           />
         </div>
 
@@ -157,7 +172,7 @@ export default function AdminDashboardPage() {
                 icon={<Building2 className="w-5 h-5 text-gray-600" />}
               />
             )}
-            
+
             {(isSuperAdmin() || isOwner() || isAdmin()) && (
               <QuickAction
                 title="Convidar Usuário"
@@ -166,21 +181,21 @@ export default function AdminDashboardPage() {
                 icon={<Users className="w-5 h-5 text-gray-600" />}
               />
             )}
-            
+
             <QuickAction
               title="Nova Operação"
               description="Criar nova operação de rastreamento"
               href="/admin/operations/new"
               icon={<MapPin className="w-5 h-5 text-gray-600" />}
             />
-            
+
             <QuickAction
               title="Adicionar Veículo"
               description="Cadastrar novo veículo na frota"
               href="/admin/vehicles/new"
               icon={<Car className="w-5 h-5 text-gray-600" />}
             />
-            
+
             {(isSuperAdmin() || isOwner() || isAdmin()) && (
               <QuickAction
                 title="Ativar Dispositivo"
@@ -192,61 +207,11 @@ export default function AdminDashboardPage() {
           </div>
         </div>
 
-        {/* Recent Activity */}
+        {/* Recent Activity — placeholder until real activity feed is implemented */}
         <div>
           <h2 className="text-lg font-semibold text-gray-900 mb-4">Atividade Recente</h2>
-          <div className="bg-white rounded-xl border border-gray-200">
-            <div className="p-4 border-b border-gray-100">
-              <div className="flex items-center gap-3">
-                <div className="p-2 bg-green-100 rounded-lg">
-                  <Activity className="w-4 h-4 text-green-600" />
-                </div>
-                <div className="flex-1">
-                  <p className="text-sm font-medium text-gray-900">Novo veículo cadastrado</p>
-                  <p className="text-xs text-gray-500">Há 5 minutos</p>
-                </div>
-                <span className="text-xs text-gray-400">ABC-1234</span>
-              </div>
-            </div>
-            
-            <div className="p-4 border-b border-gray-100">
-              <div className="flex items-center gap-3">
-                <div className="p-2 bg-blue-100 rounded-lg">
-                  <Users className="w-4 h-4 text-blue-600" />
-                </div>
-                <div className="flex-1">
-                  <p className="text-sm font-medium text-gray-900">Usuário convidado</p>
-                  <p className="text-xs text-gray-500">Há 15 minutos</p>
-                </div>
-                <span className="text-xs text-gray-400">joao@empresa.com</span>
-              </div>
-            </div>
-            
-            <div className="p-4 border-b border-gray-100">
-              <div className="flex items-center gap-3">
-                <div className="p-2 bg-yellow-100 rounded-lg">
-                  <AlertCircle className="w-4 h-4 text-yellow-600" />
-                </div>
-                <div className="flex-1">
-                  <p className="text-sm font-medium text-gray-900">Alerta de geocerca</p>
-                  <p className="text-xs text-gray-500">Há 30 minutos</p>
-                </div>
-                <span className="text-xs text-gray-400">Operação Norte</span>
-              </div>
-            </div>
-            
-            <div className="p-4">
-              <div className="flex items-center gap-3">
-                <div className="p-2 bg-purple-100 rounded-lg">
-                  <Building2 className="w-4 h-4 text-purple-600" />
-                </div>
-                <div className="flex-1">
-                  <p className="text-sm font-medium text-gray-900">Tenant atualizado</p>
-                  <p className="text-xs text-gray-500">Há 1 hora</p>
-                </div>
-                <span className="text-xs text-gray-400">Mineração XYZ</span>
-              </div>
-            </div>
+          <div className="bg-white rounded-xl border border-gray-200 p-8 text-center">
+            <p className="text-sm text-gray-500">Nenhuma atividade recente</p>
           </div>
         </div>
       </div>

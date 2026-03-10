@@ -7,7 +7,7 @@ import {
   ResolveField,
   Parent,
 } from '@nestjs/graphql';
-import { UseGuards } from '@nestjs/common';
+import { UseGuards, NotFoundException, ForbiddenException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { randomUUID } from 'crypto';
@@ -99,10 +99,10 @@ export class UsersResolver {
     const user = await this.userRepo.findOne({
       where: { id },
     });
-    if (!user) throw new Error('User not found');
+    if (!user) throw new NotFoundException('User not found');
     // Validar tenant (exceto super admin)
     if (caller && caller.role !== UserRole.SUPER_ADMIN && user.tenantId !== caller.tenantId) {
-      throw new Error('Access denied');
+      throw new ForbiddenException('Access denied');
     }
     return user;
   }
@@ -145,10 +145,10 @@ export class UsersResolver {
     @CurrentUser() caller: JwtPayload,
   ): Promise<UserEntity> {
     const user = await this.userRepo.findOne({ where: { id } });
-    if (!user) throw new Error('User not found');
+    if (!user) throw new NotFoundException('User not found');
     // Validar tenant
     if (caller.role !== UserRole.SUPER_ADMIN && user.tenantId !== caller.tenantId) {
-      throw new Error('Access denied');
+      throw new ForbiddenException('Access denied');
     }
     // Atualizar campos permitidos
     if (input.name !== undefined) user.name = input.name;
@@ -171,9 +171,9 @@ export class UsersResolver {
     @CurrentUser() caller: JwtPayload,
   ): Promise<UserEntity> {
     const user = await this.userRepo.findOne({ where: { id } });
-    if (!user) throw new Error('User not found');
+    if (!user) throw new NotFoundException('User not found');
     if (caller.role !== UserRole.SUPER_ADMIN && user.tenantId !== caller.tenantId) {
-      throw new Error('Access denied');
+      throw new ForbiddenException('Access denied');
     }
     user.status = UserStatus.INACTIVE;
     await this.userRepo.save(user);
@@ -194,9 +194,9 @@ export class UsersResolver {
       where: { id: input.userId },
       relations: ['operations'],
     });
-    if (!user) throw new Error('User not found');
+    if (!user) throw new NotFoundException('User not found');
     if (caller.role !== UserRole.SUPER_ADMIN && user.tenantId !== caller.tenantId) {
-      throw new Error('Access denied');
+      throw new ForbiddenException('Access denied');
     }
     // Buscar operações que pertencem ao mesmo tenant usando DataLoader
     const operations = await this.operationLoader.loadMany(input.operationIds);

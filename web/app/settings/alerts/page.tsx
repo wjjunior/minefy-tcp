@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useCallback } from 'react';
+import { useQuery } from '@apollo/client/react';
 import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { toast } from 'react-hot-toast';
@@ -8,13 +9,7 @@ import { AlertRulesList, AlertRuleWizard, DeleteConfirmationModal } from './comp
 import { useAlertRules } from './hooks/useAlertRules';
 import { AlertRule, AlertRuleType, AlertVehicleScope, AlertRuleStatus } from './types/alert-rules';
 import { OperationSelector } from '@/app/components/ui/OperationSelector';
-
-// Mock operations - in production, this would come from an API
-const MOCK_OPERATIONS = [
-  { id: '1', name: 'Mina Norte - Setor A' },
-  { id: '2', name: 'Mina Norte - Setor B' },
-  { id: '3', name: 'Mina Sul - Setor C' },
-];
+import { GET_MY_OPERATIONS } from '@/app/lib/graphql';
 
 /**
  * Alert Rules Configuration Page
@@ -29,6 +24,9 @@ const MOCK_OPERATIONS = [
  * - Responsive design
  */
 export default function AlertRulesSettingsPage() {
+  const { data: operationsData, loading: operationsLoading } = useQuery<{ operations: { id: string; name: string }[] }>(GET_MY_OPERATIONS);
+  const operations = operationsData?.operations ?? [];
+
   const [selectedOperationId, setSelectedOperationId] = useState<string | null>(null);
   const [isWizardOpen, setIsWizardOpen] = useState(false);
   const [editingRule, setEditingRule] = useState<AlertRule | null>(null);
@@ -189,7 +187,7 @@ export default function AlertRulesSettingsPage() {
         {/* Operation Selector */}
         <div className="mb-6">
           <OperationSelector
-            operations={MOCK_OPERATIONS}
+            operations={operations}
             selectedOperationId={selectedOperationId}
             onSelectOperation={handleOperationSelect}
             loading={loading}

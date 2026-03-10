@@ -1,5 +1,6 @@
 import { Injectable, CanActivate, ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
+import { GqlExecutionContext } from '@nestjs/graphql';
 import { UserRole } from '../../entities/user.entity';
 import { ROLES_KEY } from './roles.decorator';
 import { JwtPayload } from '../../auth/jwt.strategy';
@@ -19,8 +20,18 @@ export class RolesGuard implements CanActivate {
       return true;
     }
 
-    const request = context.switchToHttp().getRequest();
-    const user: JwtPayload = request.user;
+    let request: any;
+    try {
+      const ctx = GqlExecutionContext.create(context);
+      const req = ctx.getContext()?.req;
+      if (req) request = req;
+    } catch {
+      // Not a GraphQL request
+    }
+    if (!request) {
+      request = context.switchToHttp().getRequest();
+    }
+    const user: JwtPayload = request?.user;
 
     if (!user) {
       return false;

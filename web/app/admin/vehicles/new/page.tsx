@@ -27,17 +27,17 @@ interface OperationsData {
 }
 
 const vehicleTypes = [
-  { value: 'truck', label: 'Caminhão' },
-  { value: 'car', label: 'Carro' },
-  { value: 'motorcycle', label: 'Moto' },
-  { value: 'tractor', label: 'Trator' },
-  { value: 'other', label: 'Outro' },
+  { value: 'TRUCK', label: 'Caminhão' },
+  { value: 'CAR', label: 'Carro' },
+  { value: 'MOTORCYCLE', label: 'Moto' },
+  { value: 'MACHINE', label: 'Máquina' },
+  { value: 'OTHER', label: 'Outro' },
 ];
 
 const vehicleStatuses = [
-  { value: 'active', label: 'Ativo' },
-  { value: 'inactive', label: 'Inativo' },
-  { value: 'maintenance', label: 'Manutenção' },
+  { value: 'ACTIVE', label: 'Ativo' },
+  { value: 'INACTIVE', label: 'Inativo' },
+  { value: 'MAINTENANCE', label: 'Manutenção' },
 ];
 
 export default function CreateVehiclePage() {
@@ -46,11 +46,11 @@ export default function CreateVehiclePage() {
     plate: '',
     model: '',
     year: '',
-    type: 'truck',
+    type: 'TRUCK',
     color: '',
     chassis: '',
     operationId: '',
-    status: 'active',
+    status: 'ACTIVE',
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -83,7 +83,7 @@ export default function CreateVehiclePage() {
     try {
       const input: Record<string, unknown> = {
         plate: formData.plate,
-        operationId: parseInt(formData.operationId),
+        operationId: formData.operationId,
         status: formData.status,
       };
 

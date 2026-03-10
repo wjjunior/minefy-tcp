@@ -10,7 +10,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, LessThan } from 'typeorm';
 import * as bcrypt from 'bcrypt';
 import { randomUUID } from 'crypto';
-import { User, UserStatus } from '../entities/user.entity';
+import { User, UserRole, UserStatus } from '../entities/user.entity';
 import { PasswordResetToken } from '../entities/password-reset-token.entity';
 import { LoginDto } from './dto/login.dto';
 import { AuthResponseDto } from './dto/auth-response.dto';
@@ -82,6 +82,9 @@ export class AuthService {
       throw new UnauthorizedException('Invalid credentials');
     }
 
+    user.lastLogin = new Date();
+    await this.userRepo.save(user);
+
     return this.issueTokens(user);
   }
 
@@ -143,6 +146,23 @@ export class AuthService {
     );
 
     return { accessToken, refreshToken, expiresIn: ACCESS_TOKEN_SECONDS };
+  }
+
+  async impersonate(targetUserId: number): Promise<AuthResponseDto> {
+    const user = await this.userRepo.findOne({ where: { id: targetUserId } });
+    if (!user) {
+      throw new BadRequestException('User not found');
+    }
+
+    if (user.status !== UserStatus.ACTIVE) {
+      throw new BadRequestException('Cannot impersonate inactive user');
+    }
+
+    if (user.role === UserRole.SUPER_ADMIN) {
+      throw new BadRequestException('Cannot impersonate another super admin');
+    }
+
+    return this.issueTokens(user);
   }
 
   /**

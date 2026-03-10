@@ -3,9 +3,8 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useMutation } from '@apollo/client/react';
-import { 
-  ArrowLeft, 
-  Building2, 
+import {
+  ArrowLeft,
   Save,
   AlertCircle
 } from 'lucide-react';
@@ -19,8 +18,9 @@ export default function CreateTenantPage() {
   const router = useRouter();
   const [formData, setFormData] = useState({
     name: '',
-    slug: '',
-    document: '',
+    cnpj: '',
+    email: '',
+    phone: '',
     settings: '',
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -30,15 +30,17 @@ export default function CreateTenantPage() {
 
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
-    
+
     if (!formData.name.trim()) {
       newErrors.name = 'Nome é obrigatório';
     }
-    
-    if (!formData.slug.trim()) {
-      newErrors.slug = 'Slug é obrigatório';
-    } else if (!/^[a-z0-9-]+$/.test(formData.slug)) {
-      newErrors.slug = 'Slug deve conter apenas letras minúsculas, números e hífens';
+
+    if (formData.cnpj && !/^\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}$|^\d{14}$/.test(formData.cnpj)) {
+      newErrors.cnpj = 'CNPJ deve estar no formato XX.XXX.XXX/XXXX-XX ou 14 dígitos';
+    }
+
+    if (formData.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+      newErrors.email = 'E-mail inválido';
     }
 
     setErrors(newErrors);
@@ -47,21 +49,23 @@ export default function CreateTenantPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!validateForm()) return;
 
     setIsSubmitting(true);
-    
+
     try {
       const input: Record<string, unknown> = {
         name: formData.name,
-        slug: formData.slug,
       };
 
-      if (formData.document) input.document = formData.document;
+      if (formData.cnpj) input.cnpj = formData.cnpj;
+      if (formData.email) input.email = formData.email;
+      if (formData.phone) input.phone = formData.phone;
       if (formData.settings) {
         try {
-          input.settings = JSON.parse(formData.settings);
+          JSON.parse(formData.settings);
+          input.settings = formData.settings;
         } catch {
           setErrors({ settings: 'JSON inválido' });
           setIsSubmitting(false);
@@ -79,19 +83,12 @@ export default function CreateTenantPage() {
     }
   };
 
-  const generateSlug = (name: string) => {
-    return name
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-|-$/g, '');
-  };
-
   return (
     <AdminLayout breadcrumbs={[
       { label: 'Tenants', href: '/admin/tenants' },
       { label: 'Novo' }
     ]}>
-      <PermissionGuard 
+      <PermissionGuard
         permission={Permission.TENANT_CREATE}
         fallback={
           <div className="bg-red-50 border border-red-200 rounded-lg p-4">
@@ -102,7 +99,7 @@ export default function CreateTenantPage() {
         <div className="max-w-2xl mx-auto">
           {/* Header */}
           <div className="flex items-center gap-4 mb-6">
-            <Link 
+            <Link
               href="/admin/tenants"
               className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
             >
@@ -134,12 +131,7 @@ export default function CreateTenantPage() {
                   id="name"
                   value={formData.name}
                   onChange={(e) => {
-                    const name = e.target.value;
-                    setFormData(prev => ({ 
-                      ...prev, 
-                      name,
-                      slug: prev.slug || generateSlug(name)
-                    }));
+                    setFormData(prev => ({ ...prev, name: e.target.value }));
                     if (errors.name) setErrors(prev => ({ ...prev, name: '' }));
                   }}
                   className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
@@ -150,42 +142,60 @@ export default function CreateTenantPage() {
                 {errors.name && <p className="mt-1 text-sm text-red-600">{errors.name}</p>}
               </div>
 
-              {/* Slug */}
+              {/* CNPJ */}
               <div>
-                <label htmlFor="slug" className="block text-sm font-medium text-gray-700 mb-1">
-                  Slug <span className="text-red-500">*</span>
+                <label htmlFor="cnpj" className="block text-sm font-medium text-gray-700 mb-1">
+                  CNPJ
                 </label>
                 <input
                   type="text"
-                  id="slug"
-                  value={formData.slug}
+                  id="cnpj"
+                  value={formData.cnpj}
                   onChange={(e) => {
-                    setFormData(prev => ({ ...prev, slug: e.target.value }));
-                    if (errors.slug) setErrors(prev => ({ ...prev, slug: '' }));
+                    setFormData(prev => ({ ...prev, cnpj: e.target.value }));
+                    if (errors.cnpj) setErrors(prev => ({ ...prev, cnpj: '' }));
                   }}
-                  className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 font-mono ${
-                    errors.slug ? 'border-red-300' : 'border-gray-300'
+                  className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
+                    errors.cnpj ? 'border-red-300' : 'border-gray-300'
                   }`}
-                  placeholder="Ex: mineracao-xyz"
+                  placeholder="Ex: 12.345.678/0001-90"
                 />
-                {errors.slug && <p className="mt-1 text-sm text-red-600">{errors.slug}</p>}
-                <p className="mt-1 text-xs text-gray-500">
-                  Identificador único usado nas URLs. Use apenas letras minúsculas, números e hífens.
-                </p>
+                {errors.cnpj && <p className="mt-1 text-sm text-red-600">{errors.cnpj}</p>}
               </div>
 
-              {/* Document */}
+              {/* Email */}
               <div>
-                <label htmlFor="document" className="block text-sm font-medium text-gray-700 mb-1">
-                  Documento (CNPJ)
+                <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
+                  E-mail
+                </label>
+                <input
+                  type="email"
+                  id="email"
+                  value={formData.email}
+                  onChange={(e) => {
+                    setFormData(prev => ({ ...prev, email: e.target.value }));
+                    if (errors.email) setErrors(prev => ({ ...prev, email: '' }));
+                  }}
+                  className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
+                    errors.email ? 'border-red-300' : 'border-gray-300'
+                  }`}
+                  placeholder="Ex: contato@mineracao.com"
+                />
+                {errors.email && <p className="mt-1 text-sm text-red-600">{errors.email}</p>}
+              </div>
+
+              {/* Phone */}
+              <div>
+                <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-1">
+                  Telefone
                 </label>
                 <input
                   type="text"
-                  id="document"
-                  value={formData.document}
-                  onChange={(e) => setFormData(prev => ({ ...prev, document: e.target.value }))}
+                  id="phone"
+                  value={formData.phone}
+                  onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))}
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                  placeholder="Ex: 12.345.678/0001-90"
+                  placeholder="Ex: (11) 99999-9999"
                 />
               </div>
 
@@ -201,8 +211,8 @@ export default function CreateTenantPage() {
                   className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 font-mono text-sm ${
                     errors.settings ? 'border-red-300' : 'border-gray-300'
                   }`}
-                  rows={6}
-                  placeholder={`{\n  "theme": "light",\n  "language": "pt-BR"\n}`}
+                  rows={4}
+                  placeholder={`{\n  "timezone": "America/Sao_Paulo",\n  "language": "pt-BR"\n}`}
                 />
                 {errors.settings && <p className="mt-1 text-sm text-red-600">{errors.settings}</p>}
               </div>

@@ -3,6 +3,7 @@ import {
   IsString,
   IsOptional,
   IsEnum,
+  IsNotEmpty,
 } from 'class-validator';
 import { VehicleType, VehicleStatus } from '../../entities/vehicle.entity';
 import { StringFilter, NumberFilter } from '../../common/graphql/filter.types';
@@ -89,6 +90,7 @@ export class ListVehiclesInput {
 @InputType()
 export class CreateVehicleInput {
   @Field(() => ID)
+  @IsNotEmpty()
   operationId!: number;
 
   @Field(() => String)
@@ -179,8 +181,10 @@ export class UpdateVehicleInput {
 @InputType()
 export class AssignDeviceToVehicleInput {
   @Field(() => ID)
+  @IsNotEmpty()
   vehicleId!: number;
 
   @Field(() => ID)
+  @IsNotEmpty()
   deviceId!: number;
 }

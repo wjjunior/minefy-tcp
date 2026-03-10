@@ -77,6 +77,30 @@ export class Telemetry {
 
   @Field(() => Number, { nullable: true })
   mileage!: number | null;
+
+  @Field(() => Number, { nullable: true })
+  ecoAccel!: number | null;
+
+  @Field(() => Number, { nullable: true })
+  ecoBrake!: number | null;
+
+  @Field(() => Number, { nullable: true })
+  ecoCornering!: number | null;
+
+  @Field(() => Number, { nullable: true })
+  geofenceId!: number | null;
+
+  @Field(() => Date, { nullable: true })
+  cycleStartAt!: Date | null;
+
+  @Field(() => Number, { nullable: true })
+  queueTimeSecs!: number | null;
+
+  @Field(() => Number, { nullable: true })
+  loadingTimeSecs!: number | null;
+
+  @Field(() => Date, { nullable: true })
+  cycleEndAt!: Date | null;
 }
 
 /**

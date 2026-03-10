@@ -1,8 +1,30 @@
 /**
  * Admin GraphQL Mutations
+ *
+ * Uses both regular and admin-specific mutations.
+ * Admin mutations (adminXxx) require SUPER_ADMIN role.
  */
 
 import { gql } from '@apollo/client';
+
+// ==================== IMPERSONATE ====================
+
+export const IMPERSONATE_USER = gql`
+  mutation ImpersonateUser($id: ID!) {
+    adminImpersonateUser(id: $id) {
+      accessToken
+      refreshToken
+      user {
+        id
+        name
+        email
+        role
+        tenantId
+      }
+      expiresIn
+    }
+  }
+`;
 
 // ==================== TENANT MUTATIONS ====================
 
@@ -60,11 +82,20 @@ export const CANCEL_TENANT = gql`
   }
 `;
 
+export const ACTIVATE_TENANT = gql`
+  mutation ActivateTenant($id: ID!) {
+    activateTenant(id: $id) {
+      id
+      status
+    }
+  }
+`;
+
 // ==================== USER MUTATIONS ====================
 
 export const INVITE_USER = gql`
-  mutation InviteUser($input: InviteUserInput!) {
-    inviteUser(input: $input) {
+  mutation AdminInviteUser($input: AdminCreateUserInput!) {
+    adminInviteUser(input: $input) {
       id
       name
       email
@@ -92,9 +123,34 @@ export const UPDATE_USER = gql`
   }
 `;
 
+export const ADMIN_UPDATE_USER = gql`
+  mutation AdminUpdateUser($id: ID!, $input: AdminUpdateUserInput!) {
+    adminUpdateUser(id: $id, input: $input) {
+      id
+      name
+      email
+      role
+      status
+      phone
+      avatar
+      tenantId
+      updatedAt
+    }
+  }
+`;
+
 export const DEACTIVATE_USER = gql`
-  mutation DeactivateUser($id: ID!) {
-    deactivateUser(id: $id) {
+  mutation AdminDeactivateUser($id: ID!) {
+    adminDeactivateUser(id: $id) {
+      id
+      status
+    }
+  }
+`;
+
+export const ACTIVATE_USER = gql`
+  mutation AdminActivateUser($id: ID!) {
+    adminActivateUser(id: $id) {
       id
       status
     }
@@ -115,8 +171,12 @@ export const ASSIGN_OPERATIONS_TO_USER = gql`
 `;
 
 export const RESET_USER_PASSWORD = gql`
-  mutation ResetUserPassword($userId: ID!, $newPassword: String!) {
-    resetUserPassword(userId: $userId, newPassword: $newPassword)
+  mutation ResetUserPassword($id: ID!, $input: AdminResetPasswordInput!) {
+    adminResetPassword(id: $id, input: $input) {
+      id
+      name
+      email
+    }
   }
 `;
 
@@ -186,9 +246,53 @@ export const DELETE_OPERATION = gql`
   }
 `;
 
+export const ADMIN_CREATE_OPERATION = gql`
+  mutation AdminCreateOperation($input: AdminCreateOperationInput!) {
+    adminCreateOperation(input: $input) {
+      id
+      name
+      type
+      status
+      address
+      timezone
+      tenantId
+      tenant {
+        id
+        name
+      }
+      createdAt
+    }
+  }
+`;
+
+export const ADMIN_UPDATE_OPERATION = gql`
+  mutation AdminUpdateOperation($id: ID!, $input: AdminUpdateOperationInput!) {
+    adminUpdateOperation(id: $id, input: $input) {
+      id
+      name
+      type
+      status
+      address
+      timezone
+      tenantId
+      tenant {
+        id
+        name
+      }
+      updatedAt
+    }
+  }
+`;
+
+export const ADMIN_DELETE_OPERATION = gql`
+  mutation AdminDeleteOperation($id: ID!) {
+    adminDeleteOperation(id: $id)
+  }
+`;
+
 export const ASSIGN_TENANT_TO_OPERATION = gql`
-  mutation AssignTenantToOperation($operationId: ID!, $tenantId: ID!) {
-    assignTenantToOperation(operationId: $operationId, tenantId: $tenantId) {
+  mutation AssignTenantToOperation($input: AdminAssignTenantToOperationInput!) {
+    adminAssignTenantToOperation(input: $input) {
       id
       tenantId
     }
@@ -243,14 +347,10 @@ export const DELETE_VEHICLE = gql`
 `;
 
 export const TRANSFER_VEHICLE = gql`
-  mutation TransferVehicle($vehicleId: ID!, $targetOperationId: ID!) {
-    transferVehicle(vehicleId: $vehicleId, targetOperationId: $targetOperationId) {
+  mutation TransferVehicle($input: AdminTransferVehicleInput!) {
+    adminTransferVehicle(input: $input) {
       id
       operationId
-      operation {
-        id
-        name
-      }
     }
   }
 `;
@@ -308,8 +408,8 @@ export const DELETE_DEVICE = gql`
 `;
 
 export const ACTIVATE_DEVICE = gql`
-  mutation ActivateDevice($deviceId: ID!, $tenantId: ID!) {
-    activateDevice(deviceId: $deviceId, tenantId: $tenantId) {
+  mutation ActivateDevice($input: AdminActivateDeviceInput!) {
+    adminActivateDevice(input: $input) {
       id
       isActive
       registrationStatus
@@ -319,11 +419,22 @@ export const ACTIVATE_DEVICE = gql`
 `;
 
 export const DEACTIVATE_DEVICE = gql`
-  mutation DeactivateDevice($deviceId: ID!) {
-    deactivateDevice(deviceId: $deviceId) {
+  mutation DeactivateDevice($id: ID!) {
+    adminDeactivateDevice(id: $id) {
       id
       isActive
       registrationStatus
+    }
+  }
+`;
+
+export const ADMIN_ASSIGN_DEVICE_TO_VEHICLE = gql`
+  mutation AdminAssignDeviceToVehicle($input: AdminAssignDeviceToVehicleInput!) {
+    adminAssignDeviceToVehicle(input: $input) {
+      id
+      isActive
+      registrationStatus
+      tenantId
     }
   }
 `;

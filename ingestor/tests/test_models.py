@@ -38,7 +38,7 @@ class TestSchemaCompleteness:
     EXPECTED_TABLES = {
         "tenants", "contracts", "operations", "users", "user_operations",
         "devices", "vehicles", "telemetry", "geofences", "alert_rules",
-        "alert_events", "connection_log",
+        "alert_events", "connection_log", "ingestor_logs",
     }
 
     def test_all_tables_registered(self):

@@ -1,21 +1,26 @@
+/**
+ * Alert rule types aligned with backend GraphQL schema.
+ * Enum values MUST be uppercase to match GraphQL enum values.
+ */
+
 export enum AlertRuleType {
-  SPEED = 'speed',
-  GEOFENCE = 'geofence',
-  OFFLINE = 'offline',
-  BATTERY = 'battery',
-  FUEL_DROP = 'fuel_drop',
-  COOLANT = 'coolant',
-  RPM = 'rpm',
+  SPEED = 'SPEED',
+  GEOFENCE = 'GEOFENCE',
+  OFFLINE = 'OFFLINE',
+  BATTERY = 'BATTERY',
+  FUEL_DROP = 'FUEL_DROP',
+  COOLANT = 'COOLANT',
+  RPM = 'RPM',
 }
 
 export enum AlertVehicleScope {
-  ALL = 'all',
-  SPECIFIC = 'specific',
+  ALL = 'ALL',
+  SPECIFIC = 'SPECIFIC',
 }
 
 export enum AlertRuleStatus {
-  ACTIVE = 'active',
-  INACTIVE = 'inactive',
+  ACTIVE = 'ACTIVE',
+  INACTIVE = 'INACTIVE',
 }
 
 export interface AlertRule {
@@ -103,25 +108,25 @@ export const ALERT_TYPE_CONFIG: Record<
 > = {
   [AlertRuleType.SPEED]: {
     label: 'Velocidade Excedida',
-    description: 'Alerta quando o veículo ultrapassa a velocidade máxima configurada',
+    description: 'Alerta quando o veiculo ultrapassa a velocidade maxima configurada',
     icon: 'Gauge',
     defaultParams: { maxSpeed: 80 },
   },
   [AlertRuleType.OFFLINE]: {
-    label: 'Veículo Offline',
-    description: 'Alerta quando o veículo não envia dados por um período',
+    label: 'Veiculo Offline',
+    description: 'Alerta quando o veiculo nao envia dados por um periodo',
     icon: 'WifiOff',
     defaultParams: { timeoutMinutes: 30 },
   },
   [AlertRuleType.BATTERY]: {
     label: 'Bateria Baixa',
-    description: 'Alerta quando a tensão da bateria está abaixo do limite',
+    description: 'Alerta quando a tensao da bateria esta abaixo do limite',
     icon: 'BatteryWarning',
     defaultParams: { minVoltage: 11.5 },
   },
   [AlertRuleType.FUEL_DROP]: {
-    label: 'Queda de Combustível',
-    description: 'Alerta quando há queda abrupta no nível de combustível',
+    label: 'Queda de Combustivel',
+    description: 'Alerta quando ha queda abrupta no nivel de combustivel',
     icon: 'Fuel',
     defaultParams: { maxDropPercent: 10, timeWindowMinutes: 5 },
   },
@@ -133,21 +138,21 @@ export const ALERT_TYPE_CONFIG: Record<
   },
   [AlertRuleType.RPM]: {
     label: 'RPM Excessivo',
-    description: 'Alerta quando as rotações do motor excedem o limite',
+    description: 'Alerta quando as rotacoes do motor excedem o limite',
     icon: 'Gauge',
     defaultParams: { maxRpm: 4000 },
   },
   [AlertRuleType.GEOFENCE]: {
-    label: 'Entrada/Saída de Geocerca',
-    description: 'Alerta quando o veículo entra ou sai de uma área delimitada',
+    label: 'Entrada/Saida de Geocerca',
+    description: 'Alerta quando o veiculo entra ou sai de uma area delimitada',
     icon: 'MapPin',
     defaultParams: { geofenceId: '' },
   },
 };
 
 export const CHANNELS_CONFIG = [
-  { id: 'in-app', label: 'No aplicativo', description: 'Notificação dentro do dashboard' },
-  { id: 'email', label: 'E-mail', description: 'Envio de e-mail para os responsáveis' },
+  { id: 'in-app', label: 'No aplicativo', description: 'Notificacao dentro do dashboard' },
+  { id: 'email', label: 'E-mail', description: 'Envio de e-mail para os responsaveis' },
   { id: 'webhook', label: 'Webhook', description: 'Chamada para URL configurada' },
 ] as const;
 

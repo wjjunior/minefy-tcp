@@ -44,16 +44,18 @@ export class CreateTenantInput {
   @MaxLength(200, { message: 'Name must be at most 200 characters' })
   name!: string;
 
-  @Field(() => String)
+  @Field(() => String, { nullable: true })
   @IsString()
+  @IsOptional()
   @Matches(/^\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}$|^\d{14}$/, {
     message: 'CNPJ must be in format XX.XXX.XXX/XXXX-XX or 14 digits',
   })
-  cnpj!: string;
+  cnpj?: string;
 
-  @Field(() => String)
+  @Field(() => String, { nullable: true })
   @IsEmail({}, { message: 'Invalid email format' })
-  email!: string;
+  @IsOptional()
+  email?: string;
 
   @Field(() => String, { nullable: true })
   @IsString()

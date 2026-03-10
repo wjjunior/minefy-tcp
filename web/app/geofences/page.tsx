@@ -3,9 +3,10 @@
 import { useState, useCallback, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { 
-  GeofencesTable, 
-  GeofencesFilters, 
+import { useQuery } from '@apollo/client/react';
+import {
+  GeofencesTable,
+  GeofencesFilters,
   GeofencesPagination,
   GeofencesEmptyState,
   GeofencesMobileCards,
@@ -16,13 +17,7 @@ import {
 import { useGeofencesManagement, useCreateGeofence } from '../hooks';
 import { Geofence, GeofenceStatus } from '../types/geofence';
 import { OperationSelector } from '../components/ui/OperationSelector';
-
-// Mock operations - in production, this would come from an API
-const MOCK_OPERATIONS = [
-  { id: '1', name: 'Mina Norte - Setor A' },
-  { id: '2', name: 'Mina Norte - Setor B' },
-  { id: '3', name: 'Mina Sul - Setor C' },
-];
+import { GET_MY_OPERATIONS } from '../lib/graphql';
 
 /**
  * Geofences Management Page
@@ -43,7 +38,10 @@ const MOCK_OPERATIONS = [
 export default function GeofencesPage() {
   const router = useRouter();
   const [selectedOperationId, setSelectedOperationId] = useState<string | null>(null);
-  
+
+  const { data: operationsData, loading: operationsLoading } = useQuery<{ operations: { id: string; name: string }[] }>(GET_MY_OPERATIONS);
+  const operations = operationsData?.operations ?? [];
+
   // Modal states
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
@@ -231,10 +229,10 @@ export default function GeofencesPage() {
         {/* Operation Selector */}
         <div className="mb-6">
           <OperationSelector
-            operations={MOCK_OPERATIONS}
+            operations={operations}
             selectedOperationId={selectedOperationId}
             onSelectOperation={handleSelectOperation}
-            loading={loading}
+            loading={operationsLoading}
           />
         </div>
 
@@ -331,7 +329,7 @@ export default function GeofencesPage() {
                   <div className="ml-4">
                     <p className="text-sm font-medium text-gray-500">Operação</p>
                     <p className="text-lg font-semibold text-gray-900 truncate max-w-[150px]">
-                      {MOCK_OPERATIONS.find(op => op.id === selectedOperationId)?.name || 'Selecionada'}
+                      {operations.find(op => op.id === selectedOperationId)?.name || 'Selecionada'}
                     </p>
                   </div>
                 </div>

@@ -104,36 +104,28 @@ interface KPICardsProps {
 export function KPICards({ data, loading }: KPICardsProps) {
   const cards = [
     {
-      title: 'Veículos Online',
+      title: 'Veiculos Online',
       value: data.online,
       icon: Wifi,
       color: 'green' as const,
-      trend: 5,
-      trendLabel: 'vs ontem',
     },
     {
-      title: 'Veículos Offline',
+      title: 'Veiculos Offline',
       value: data.offline,
       icon: WifiOff,
       color: 'gray' as const,
-      trend: -2,
-      trendLabel: 'vs ontem',
     },
     {
       title: 'Em Movimento',
       value: data.moving,
       icon: Activity,
       color: 'blue' as const,
-      trend: 12,
-      trendLabel: 'vs ontem',
     },
     {
       title: 'Alertas Pendentes',
       value: data.alerts,
       icon: AlertCircle,
       color: 'red' as const,
-      trend: -8,
-      trendLabel: 'vs ontem',
     },
   ];
 
@@ -146,8 +138,6 @@ export function KPICards({ data, loading }: KPICardsProps) {
           value={card.value}
           icon={card.icon}
           color={card.color}
-          trend={card.trend}
-          trendLabel={card.trendLabel}
           loading={loading}
         />
       ))}
