@@ -371,3 +371,16 @@ export interface Connection<T> {
   pageInfo: PageInfo;
   totalCount?: number;
 }
+
+// ==================== OPERATION GEOFENCE TYPES ====================
+
+export interface OperationGeofence {
+  id: number;
+  operationId: number;
+  deviceGeofenceId: number;
+  name: string | null;
+  type: string | null;
+  status: 'pending' | 'active' | 'inactive';
+  createdAt: string;
+  updatedAt: string;
+}

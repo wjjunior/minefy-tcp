@@ -442,3 +442,26 @@ export const GET_DEVICE = gql`
     }
   }
 `;
+
+// ==================== OPERATION GEOFENCE QUERIES ====================
+
+export const GET_OPERATION_GEOFENCES = gql`
+  query GetOperationGeofences($operationId: ID!) {
+    operationGeofences(operationId: $operationId) {
+      id
+      operationId
+      deviceGeofenceId
+      name
+      type
+      status
+      createdAt
+      updatedAt
+    }
+  }
+`;
+
+export const GET_GEOFENCE_TYPES = gql`
+  query GetGeofenceTypes($operationId: ID!) {
+    geofenceTypes(operationId: $operationId)
+  }
+`;
