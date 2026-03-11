@@ -10,7 +10,7 @@ import { GET_TRIPS, GET_TRIPS_SANKEY } from '../../lib/graphql/trips';
 
 // Helper to format seconds into readable duration
 function formatDuration(secs: number | null | undefined): string {
-  if (!secs) return '\u2014';
+  if (secs == null) return '\u2014';
   const hours = Math.floor(secs / 3600);
   const mins = Math.floor((secs % 3600) / 60);
   if (hours > 0) return `${hours}h ${mins}m`;
@@ -274,7 +274,7 @@ function TripsPageContent() {
                   <div className="flex items-center gap-2 text-sm text-amber-700 bg-amber-50 border border-amber-200 px-4 py-3 rounded-lg">
                     <AlertTriangle className="w-4 h-4 flex-shrink-0" />
                     <span>
-                      {unclassifiedCount} viagen{unclassifiedCount !== 1 ? 's' : ''} nao classificada{unclassifiedCount !== 1 ? 's' : ''} no periodo selecionado.
+                      {unclassifiedCount} viagem{unclassifiedCount !== 1 ? 's' : ''} nao classificada{unclassifiedCount !== 1 ? 's' : ''} no periodo selecionado.
                     </span>
                   </div>
                 )}

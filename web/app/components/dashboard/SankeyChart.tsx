@@ -77,7 +77,9 @@ export function SankeyChart({ flows, height = 400 }: SankeyChartProps) {
       });
     }
 
-    const margin = { top: 20, right: 160, bottom: 20, left: 160 };
+    const maxMargin = Math.floor(width * 0.25);
+    const margin = { top: 20, right: Math.min(160, maxMargin), bottom: 20, left: Math.min(160, maxMargin) };
+    const innerWidth = Math.max(margin.left + 40, width - margin.right);
 
     const generator = sankey<NodeDatum, { source: number; target: number; value: number; avgTravelTimeSecs: number }>()
       .nodeId((d: any) => d.id)
@@ -85,7 +87,7 @@ export function SankeyChart({ flows, height = 400 }: SankeyChartProps) {
       .nodePadding(16)
       .extent([
         [margin.left, margin.top],
-        [width - margin.right, height - margin.bottom],
+        [innerWidth, height - margin.bottom],
       ]);
 
     return generator({

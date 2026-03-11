@@ -70,7 +70,12 @@ export class TripsService implements OnModuleInit, OnModuleDestroy {
     const params: unknown[] = [filter.operationId, filter.startDate, filter.endDate];
     if (filter.vehicleId) params.push(filter.vehicleId);
 
-    const sql = `
+    // Base CTE: detect geofence transitions (consecutive non-zero entries)
+    // and pair each entry with the next as origin→destination.
+    // Note: This pairs any consecutive distinct geofence entries, not
+    // full Carga→Descarga cycles. Cycle-type filtering is handled via
+    // operation_geofences.type at the application/UI level.
+    const baseCte = `
       WITH transitions AS (
         SELECT
           v.id AS vehicle_id,
@@ -111,7 +116,29 @@ export class TripsService implements OnModuleInit, OnModuleDestroy {
           LEAD(ge.cycle_end_at) OVER w AS unload_end_at
         FROM geofence_entries ge
         WINDOW w AS (PARTITION BY ge.vehicle_id ORDER BY ge.recorded_at)
-      )
+      )`;
+
+    // Count query: total classified + unclassified in SQL
+    const nextParam = filter.vehicleId ? 5 : 4;
+    const countSql = `
+      ${baseCte}
+      SELECT
+        COUNT(*) FILTER (WHERE og_origin.status = 'active' AND og_dest.status = 'active')::int AS classified_count,
+        COUNT(*) FILTER (WHERE og_origin.status IS DISTINCT FROM 'active' OR og_dest.status IS DISTINCT FROM 'active')::int AS unclassified_count
+      FROM paired p
+      LEFT JOIN operation_geofences og_origin
+        ON og_origin.operation_id = $1
+        AND og_origin.device_geofence_id = p.origin_geofence_id
+      LEFT JOIN operation_geofences og_dest
+        ON og_dest.operation_id = $1
+        AND og_dest.device_geofence_id = p.destination_geofence_id
+      WHERE p.destination_geofence_id IS NOT NULL
+        AND p.origin_geofence_id != p.destination_geofence_id
+    `;
+
+    // Data query: paginated classified trips via SQL LIMIT/OFFSET
+    const dataSql = `
+      ${baseCte}
       SELECT
         p.vehicle_id,
         p.vehicle_plate,
@@ -130,25 +157,30 @@ export class TripsService implements OnModuleInit, OnModuleDestroy {
         p.queue_time_secs,
         p.loading_time_secs
       FROM paired p
-      LEFT JOIN operation_geofences og_origin
+      JOIN operation_geofences og_origin
         ON og_origin.operation_id = $1
         AND og_origin.device_geofence_id = p.origin_geofence_id
-      LEFT JOIN operation_geofences og_dest
+        AND og_origin.status = 'active'
+      JOIN operation_geofences og_dest
         ON og_dest.operation_id = $1
         AND og_dest.device_geofence_id = p.destination_geofence_id
+        AND og_dest.status = 'active'
       WHERE p.destination_geofence_id IS NOT NULL
         AND p.origin_geofence_id != p.destination_geofence_id
       ORDER BY p.load_start_at DESC
+      LIMIT $${nextParam} OFFSET $${nextParam + 1}
     `;
 
-    const rows: TripRow[] = await this.dataSource.query(sql, params);
+    const dataParams = [...params, filter.limit, filter.offset];
 
-    const classified = rows.filter(
-      (r) => r.origin_status === 'active' && r.destination_status === 'active',
-    );
-    const unclassifiedCount = rows.length - classified.length;
-    const total = classified.length;
-    const paginated = classified.slice(filter.offset, filter.offset + filter.limit);
+    const [counts, rows] = await Promise.all([
+      this.dataSource.query(countSql, params) as Promise<[{ classified_count: number; unclassified_count: number }]>,
+      this.dataSource.query(dataSql, dataParams) as Promise<TripRow[]>,
+    ]);
+
+    const total = counts[0].classified_count;
+    const unclassifiedCount = counts[0].unclassified_count;
+    const paginated = rows;
 
     const items = paginated.map((r) => {
       const travelTimeSecs =
@@ -199,7 +231,13 @@ export class TripsService implements OnModuleInit, OnModuleDestroy {
 
     try {
       const cached = await this.redis.get(cacheKey);
-      if (cached) return JSON.parse(cached);
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (parsed?.computedAt) {
+          parsed.computedAt = new Date(parsed.computedAt);
+        }
+        return parsed;
+      }
     } catch {
       this.logger.warn('Redis cache read error for sankey');
     }
