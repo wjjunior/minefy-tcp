@@ -43,6 +43,7 @@ import { AlertNotificationsModule } from './alert-notifications/alert-notificati
 import { GraphqlModule } from './graphql/graphql.module';
 import { GraphqlExceptionFilter } from './graphql/filters/graphql-exception.filter';
 import { AdminModule } from './admin/admin.module';
+import { OperationGeofencesModule } from './operation-geofences/operation-geofences.module';
 
 @Module({
   imports: [
@@ -102,6 +103,7 @@ import { AdminModule } from './admin/admin.module';
     OperationsModule,
     VehiclesModule,
     GeofencesModule,
+    OperationGeofencesModule,
     DashboardModule,
     TelemetryModule,
     TenantsModule,
