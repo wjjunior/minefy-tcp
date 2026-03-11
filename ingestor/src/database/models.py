@@ -24,6 +24,7 @@ from sqlalchemy import (
     String,
     Table,
     Text,
+    UniqueConstraint,
     func,
 )
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
@@ -357,6 +358,31 @@ class Telemetry(Base):
     # Raw/Extended
     extended_data: Mapped[Optional[dict]] = mapped_column(JSONB, default=dict)
     raw_packet: Mapped[Optional[bytes]] = mapped_column(LargeBinary)
+
+
+class OperationGeofenceStatus(str, enum.Enum):
+    pending = "pending"
+    active = "active"
+    inactive = "inactive"
+
+
+class OperationGeofence(TimestampMixin, Base):
+    __tablename__ = "operation_geofences"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    operation_id: Mapped[int] = mapped_column(Integer, ForeignKey("operations.id"), nullable=False)
+    device_geofence_id: Mapped[int] = mapped_column(Integer, nullable=False)
+    name: Mapped[Optional[str]] = mapped_column(String(200), nullable=True)
+    type: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
+    status: Mapped[OperationGeofenceStatus] = mapped_column(
+        Enum(OperationGeofenceStatus, name="operationgeofencestatus", create_type=False),
+        nullable=False,
+        default=OperationGeofenceStatus.pending,
+    )
+
+    __table_args__ = (
+        UniqueConstraint("operation_id", "device_geofence_id", name="uq_op_geofence"),
+    )
 
 
 class Geofence(TimestampMixin, Base):
