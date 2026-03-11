@@ -27,6 +27,8 @@ import { WebhookDelivery } from './entities/webhook-delivery.entity';
 import { EmailTemplate } from './entities/email-template.entity';
 import { PasswordResetToken } from './entities/password-reset-token.entity';
 import { InviteToken } from './entities/invite-token.entity';
+import { OperationGeofence } from './entities/operation-geofence.entity';
+import { TripAggregation } from './entities/trip-aggregation.entity';
 import { OperationsModule } from './operations/operations.module';
 import { VehiclesModule } from './vehicles/vehicles.module';
 import { GeofencesModule } from './geofences/geofences.module';
@@ -69,6 +71,8 @@ import { AdminModule } from './admin/admin.module';
           Vehicle,
           Telemetry,
           Geofence,
+          OperationGeofence,
+          TripAggregation,
           AlertRule,
           AlertEvent,
           ConnectionLog,
