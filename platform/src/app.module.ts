@@ -27,6 +27,8 @@ import { WebhookDelivery } from './entities/webhook-delivery.entity';
 import { EmailTemplate } from './entities/email-template.entity';
 import { PasswordResetToken } from './entities/password-reset-token.entity';
 import { InviteToken } from './entities/invite-token.entity';
+import { OperationGeofence } from './entities/operation-geofence.entity';
+import { TripAggregation } from './entities/trip-aggregation.entity';
 import { OperationsModule } from './operations/operations.module';
 import { VehiclesModule } from './vehicles/vehicles.module';
 import { GeofencesModule } from './geofences/geofences.module';
@@ -41,6 +43,8 @@ import { AlertNotificationsModule } from './alert-notifications/alert-notificati
 import { GraphqlModule } from './graphql/graphql.module';
 import { GraphqlExceptionFilter } from './graphql/filters/graphql-exception.filter';
 import { AdminModule } from './admin/admin.module';
+import { OperationGeofencesModule } from './operation-geofences/operation-geofences.module';
+import { TripsModule } from './trips/trips.module';
 
 @Module({
   imports: [
@@ -69,6 +73,8 @@ import { AdminModule } from './admin/admin.module';
           Vehicle,
           Telemetry,
           Geofence,
+          OperationGeofence,
+          TripAggregation,
           AlertRule,
           AlertEvent,
           ConnectionLog,
@@ -98,6 +104,8 @@ import { AdminModule } from './admin/admin.module';
     OperationsModule,
     VehiclesModule,
     GeofencesModule,
+    OperationGeofencesModule,
+    TripsModule,
     DashboardModule,
     TelemetryModule,
     TenantsModule,

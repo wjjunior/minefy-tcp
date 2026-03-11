@@ -438,3 +438,17 @@ export const ADMIN_ASSIGN_DEVICE_TO_VEHICLE = gql`
     }
   }
 `;
+
+// ==================== OPERATION GEOFENCE MUTATIONS ====================
+
+export const UPDATE_OPERATION_GEOFENCE = gql`
+  mutation UpdateOperationGeofence($id: ID!, $input: UpdateOperationGeofenceInput!) {
+    updateOperationGeofence(id: $id, input: $input) {
+      id
+      name
+      type
+      status
+      updatedAt
+    }
+  }
+`;
