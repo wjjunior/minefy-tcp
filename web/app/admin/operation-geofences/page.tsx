@@ -43,8 +43,8 @@ export default function OperationGeofencesPage() {
   });
 
   const operations: Operation[] = (opsData as { operations?: Operation[] })?.operations || [];
-  const geofences: OperationGeofence[] = geofencesData?.operationGeofences ?? [];
-  const existingTypes: string[] = typesData?.geofenceTypes ?? [];
+  const geofences: OperationGeofence[] = (geofencesData as { operationGeofences?: OperationGeofence[] })?.operationGeofences ?? [];
+  const existingTypes: string[] = (typesData as { geofenceTypes?: string[] })?.geofenceTypes ?? [];
   const allTypes = [...new Set(['Carga', 'Descarga', ...existingTypes])];
   const pendingCount = geofences.filter((g) => g.status === 'pending').length;
 

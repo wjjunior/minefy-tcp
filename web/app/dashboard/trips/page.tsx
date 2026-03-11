@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { useQuery } from '@apollo/client';
+import { useQuery } from '@apollo/client/react';
 import { AlertTriangle, ChevronLeft, ChevronRight, Menu, Truck } from 'lucide-react';
 import { SankeyChart } from '../../components/dashboard/SankeyChart';
 import { Sidebar } from '../../components/dashboard';
@@ -108,11 +108,13 @@ function TripsPageContent() {
     skip: !filterInput,
   });
 
-  const trips = tripsData?.trips?.items ?? [];
-  const totalTrips = tripsData?.trips?.total ?? 0;
-  const tripsUnclassified = tripsData?.trips?.unclassifiedCount ?? 0;
-  const sankeyFlows = sankeyData?.tripsSankey?.flows ?? [];
-  const sankeyUnclassified = sankeyData?.tripsSankey?.unclassifiedCount ?? 0;
+  const tripsResult = (tripsData as Record<string, any>)?.trips;
+  const trips = tripsResult?.items ?? [];
+  const totalTrips = tripsResult?.total ?? 0;
+  const tripsUnclassified = tripsResult?.unclassifiedCount ?? 0;
+  const sankeyResult = (sankeyData as Record<string, any>)?.tripsSankey;
+  const sankeyFlows = sankeyResult?.flows ?? [];
+  const sankeyUnclassified = sankeyResult?.unclassifiedCount ?? 0;
   const unclassifiedCount = sankeyUnclassified || tripsUnclassified;
 
   const totalPages = Math.ceil(totalTrips / pageSize);
@@ -196,7 +198,7 @@ function TripsPageContent() {
                     className="w-full px-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white"
                   >
                     <option value="">Selecione uma operacao</option>
-                    {operations.map((op) => (
+                    {operations.map((op: { id: string; name: string }) => (
                       <option key={op.id} value={op.id}>
                         {op.name}
                       </option>
@@ -241,7 +243,7 @@ function TripsPageContent() {
                     className="w-full px-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white"
                   >
                     <option value="">Todos os veiculos</option>
-                    {vehicles.map((v) => (
+                    {vehicles.map((v: { id: string; plate: string; model: string | null }) => (
                       <option key={v.id} value={v.id}>
                         {v.plate}{v.model ? ` - ${v.model}` : ''}
                       </option>
