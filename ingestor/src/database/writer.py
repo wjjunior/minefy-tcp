@@ -3,7 +3,7 @@ import logging
 from datetime import datetime, timezone
 from typing import Any, TYPE_CHECKING
 
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from src.config import config
@@ -26,6 +26,8 @@ class DatabaseWriter:
         self._batch_size = config.batch_size
         self._device_cache: dict[str, int] = {}  # imei -> device_id
         self._device_tenant_cache: dict[str, int | None] = {}  # imei -> tenant_id
+        self._device_operation_cache: dict[str, int | None] = {}  # imei -> operation_id
+        self._geofence_registry_cache: set[tuple[int, int]] = set()  # (operation_id, device_geofence_id)
         self._publisher = publisher
 
     def buffer_telemetry(self, imei: str, record: dict[str, Any]) -> None:
@@ -109,6 +111,9 @@ class DatabaseWriter:
                             Telemetry.__table__.insert(), bulk_data
                         )
                         count = len(bulk_data)
+
+                    # Auto-register new geofences
+                    await self._auto_register_geofences(session, device_groups)
 
             logger.info(f"Flushed {count} telemetry rows to database (bulk insert)")
 
@@ -235,4 +240,45 @@ class DatabaseWriter:
 
         self._device_cache[imei] = device.id
         self._device_tenant_cache[imei] = device.tenant_id
+
+        # Cache operation_id via vehicle relationship
+        if imei not in self._device_operation_cache:
+            result = await session.execute(
+                text("SELECT v.operation_id FROM vehicles v WHERE v.current_device_id = :dev_id"),
+                {"dev_id": device.id},
+            )
+            op_row = result.first()
+            self._device_operation_cache[imei] = op_row[0] if op_row else None
+
         return device.id
+
+    async def _auto_register_geofences(
+        self, session: AsyncSession, device_groups: dict[str, list[dict]]
+    ) -> None:
+        """Auto-register new geofence IDs seen in telemetry."""
+        for imei, rows in device_groups.items():
+            operation_id = self._device_operation_cache.get(imei)
+            if operation_id is None:
+                continue
+
+            for row in rows:
+                gf_id = row.get("geofence_id")
+                if not gf_id or gf_id <= 0:
+                    continue
+
+                cache_key = (operation_id, gf_id)
+                if cache_key in self._geofence_registry_cache:
+                    continue
+
+                try:
+                    await session.execute(
+                        text(
+                            "INSERT INTO operation_geofences (operation_id, device_geofence_id, status) "
+                            "VALUES (:op_id, :gf_id, 'pending') "
+                            "ON CONFLICT (operation_id, device_geofence_id) DO NOTHING"
+                        ),
+                        {"op_id": operation_id, "gf_id": gf_id},
+                    )
+                    self._geofence_registry_cache.add(cache_key)
+                except Exception as e:
+                    logger.warning(f"Failed to auto-register geofence {gf_id} for operation {operation_id}: {e}")

@@ -62,6 +62,13 @@ export enum Permission {
   GEOFENCE_UPDATE = 'geofence:update',
   GEOFENCE_DELETE = 'geofence:delete',
 
+  // Operation Geofence management
+  OPERATION_GEOFENCE_READ = 'operation_geofence:read',
+  OPERATION_GEOFENCE_UPDATE = 'operation_geofence:update',
+
+  // Trip analytics
+  TRIP_READ = 'trip:read',
+
   // Telemetry
   TELEMETRY_READ = 'telemetry:read',
 }
@@ -101,6 +108,9 @@ const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     Permission.GEOFENCE_READ,
     Permission.GEOFENCE_UPDATE,
     Permission.GEOFENCE_DELETE,
+    Permission.OPERATION_GEOFENCE_READ,
+    Permission.OPERATION_GEOFENCE_UPDATE,
+    Permission.TRIP_READ,
     Permission.TELEMETRY_READ,
   ],
 
@@ -131,6 +141,9 @@ const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     Permission.GEOFENCE_READ,
     Permission.GEOFENCE_UPDATE,
     Permission.GEOFENCE_DELETE,
+    Permission.OPERATION_GEOFENCE_READ,
+    Permission.OPERATION_GEOFENCE_UPDATE,
+    Permission.TRIP_READ,
     Permission.TELEMETRY_READ,
   ],
 
@@ -143,6 +156,8 @@ const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     Permission.ALERT_EVENT_ACKNOWLEDGE,
     Permission.ALERT_EVENT_RESOLVE,
     Permission.GEOFENCE_READ,
+    Permission.OPERATION_GEOFENCE_READ,
+    Permission.TRIP_READ,
     Permission.TELEMETRY_READ,
   ],
 
@@ -153,6 +168,8 @@ const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     Permission.ALERT_RULE_READ,
     Permission.ALERT_EVENT_READ,
     Permission.GEOFENCE_READ,
+    Permission.OPERATION_GEOFENCE_READ,
+    Permission.TRIP_READ,
     Permission.TELEMETRY_READ,
   ],
 };
