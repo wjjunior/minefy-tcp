@@ -44,6 +44,7 @@ import { GraphqlModule } from './graphql/graphql.module';
 import { GraphqlExceptionFilter } from './graphql/filters/graphql-exception.filter';
 import { AdminModule } from './admin/admin.module';
 import { OperationGeofencesModule } from './operation-geofences/operation-geofences.module';
+import { TripsModule } from './trips/trips.module';
 
 @Module({
   imports: [
@@ -104,6 +105,7 @@ import { OperationGeofencesModule } from './operation-geofences/operation-geofen
     VehiclesModule,
     GeofencesModule,
     OperationGeofencesModule,
+    TripsModule,
     DashboardModule,
     TelemetryModule,
     TenantsModule,
