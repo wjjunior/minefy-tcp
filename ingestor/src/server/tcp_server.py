@@ -8,6 +8,7 @@ from src.database.writer import DatabaseWriter
 from src.protocol.packet_parser import parse_packet, build_ack
 from src.pubsub.publisher import RedisPublisher
 from src.server.connection import ConnectionHandler
+from src.validation.flespi_validator import FlespiValidator
 
 logger = logging.getLogger(__name__)
 
@@ -19,6 +20,11 @@ class TcpServer:
         self._publisher = RedisPublisher()
         self._writer = DatabaseWriter(session_factory=async_session, publisher=self._publisher)
         self._flush_task: asyncio.Task | None = None
+
+        # Flespi validation (temporary — remove when parser converges)
+        self._flespi_validator: FlespiValidator | None = None
+        if config.flespi_validation_enabled:
+            self._flespi_validator = FlespiValidator(config, async_session)
 
     async def start(self) -> None:
         """Start the TCP server."""
@@ -45,6 +51,8 @@ class TcpServer:
             await self._server.wait_closed()
         # Final flush
         await self._writer.flush()
+        if self._flespi_validator:
+            await self._flespi_validator.close()
         await self._publisher.close()
         logger.info("TCP server stopped")
 
@@ -80,8 +88,11 @@ class TcpServer:
                 packets = handler.extract_packets()
 
                 for packet in packets:
+                    parsed_records = None
+                    parse_error = None
                     try:
                         result = parse_packet(packet)
+                        parsed_records = result.records
                         logger.info(
                             f"[{client_address}] Parsed packet: "
                             f"{len(packet)} bytes, type={result.packet_type.name}, "
@@ -98,7 +109,6 @@ class TcpServer:
                                 f"keys={record_keys}"
                             )
                             if imei:
-                                # Publish device:connected on first IMEI seen
                                 if connection_imei is None:
                                     connection_imei = imei
                                     try:
@@ -123,9 +133,22 @@ class TcpServer:
                             await self._writer.flush()
 
                     except ValueError as e:
+                        parse_error = str(e)
                         logger.error(f"[{client_address}] Parse error: {e}")
                     except Exception as e:
+                        parse_error = str(e)
                         logger.error(f"[{client_address}] Processing error: {e}")
+
+                    # Flespi validation (temporary — remove when parser converges)
+                    if self._flespi_validator:
+                        try:
+                            await self._flespi_validator.validate(
+                                raw_packet=packet,
+                                parsed_records=parsed_records,
+                                parse_error=parse_error,
+                            )
+                        except Exception as e:
+                            logger.warning(f"Flespi validation error (non-blocking): {e}")
 
         except ConnectionResetError:
             logger.warning(f"[{client_address}] Connection reset")
