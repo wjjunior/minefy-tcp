@@ -39,6 +39,7 @@ class TestSchemaCompleteness:
         "tenants", "contracts", "operations", "users", "user_operations",
         "devices", "vehicles", "telemetry", "geofences", "alert_rules",
         "alert_events", "connection_log", "ingestor_logs",
+        "parser_divergences", "operation_geofences",
     }
 
     def test_all_tables_registered(self):
