@@ -145,9 +145,9 @@ Configurable dictionary mapping local field names to Flespi parameter names, wit
 | 0x33 | `direction` | `position.direction` | — | ±0.1 |
 | 0x34 | `elevation` | `position.altitude` | — | ±1 |
 | 0x35 | `hdop` | `position.hdop` | — | ±0.1 |
-| 0x42 | `voltage_mV` | `external.powersource.voltage` | mV→V (÷1000) | ±0.01 |
-| 0x43 | `voltage_mV` | `battery.voltage` | mV→V (÷1000) | ±0.01 |
-| 0x44 | `device_temperature` | `device.temperature` | — | ±0.1 |
+| 0x42 | `value` (via `default_le`) | `external.powersource.voltage` | mV→V (÷1000) | ±0.01 |
+| 0x43 | `value` (via `default_le`) | `battery.voltage` | mV→V (÷1000) | ±0.01 |
+| 0x44 | `value` (via `default_le`) | `device.temperature` | — | ±0.1 |
 | 0x45 | `accelerometer.x` | `x.acceleration` | nested access | ±0.01 |
 | 0x45 | `accelerometer.y` | `y.acceleration` | nested access | ±0.01 |
 | 0x45 | `accelerometer.z` | `z.acceleration` | nested access | ±0.01 |
@@ -161,17 +161,12 @@ Configurable dictionary mapping local field names to Flespi parameter names, wit
 | 0xB3 | `gpsMileage` | `vehicle.mileage` | — | ±0.1 |
 | 0x40 | `value` (digital outputs) | `dout` | binary_string→int | exact |
 | 0x41 | `value` (digital inputs) | `din` | binary_string→int | exact |
-| 0x50 | `voltage_mV` | `ain1` | mV→V (÷1000) | ±0.01 |
-| 0x51 | `voltage_mV` | `ain2` | mV→V (÷1000) | ±0.01 |
-| 0x52 | `voltage_mV` | `ain3` | mV→V (÷1000) | ±0.01 |
-| 0x53 | `voltage_mV` | `ain4` | mV→V (÷1000) | ±0.01 |
-| 0x54 | `voltage_mV` | `ain5` | mV→V (÷1000) | ±0.01 |
-| 0x55 | `voltage_mV` | `ain6` | mV→V (÷1000) | ±0.01 |
+| 0x50-55 | `voltage_mV` (via `input_voltage`) | `ain1`-`ain6` | mV→V (÷1000) | ±0.01 |
 | 0x90 | `numberOfVisible` | `gps.visible.satellites` | — | exact |
 | 0x90 | `snrSignalNoiseAverage` | `gps.average.snr` | — | ±0.1 |
-| 0xEA | `user_array_raw` | `user.data.hex` | bytes→hex | exact |
+| 0xEA | `user_array_raw` | `user.data.hex` | list[int]→hex | exact |
 
-**Note on tags 0x42/0x43:** Both use `parse_input_voltage` which returns `{"voltage_mV": ...}`. The mapping distinguishes them by tag ID context — the field_mapping implementation must be tag-aware, not just field-name-aware.
+**Note on tags 0x42/0x43/0x44:** All three use `parse_default_le` which returns `{"value": ...}`. Since `record.update()` merges these dicts, multiple `default_le` tags in the same record overwrite each other — only the last one's `value` survives. This is a **known parser bug** that the validation tool will surface. The field_mapping implementation must be **tag-aware** (keyed on tag ID, not just field name) to correctly extract each value before record assembly overwrites them. During implementation, consider fixing the parser to use distinct keys (e.g., `powerSupplyVoltage`, `batteryVoltage`, `deviceTemperature`) as defined in the tag registry's `key` field.
 
 **Note on tags 0x40/0x41:** Local parser returns a 16-char binary string (e.g., `"0000000100000010"`). Flespi returns an integer. The conversion function converts `binary_string → int` before comparison.
 
@@ -185,6 +180,7 @@ Fields we parse that Flespi does not return (e.g., UserArray sub-fields like `ge
 
 The validation tool is expected to immediately surface these known issues:
 - **`parse_elevation` (tag 0x34):** Uses `struct.unpack("<H", ...)` (unsigned) but elevation can be negative (below sea level). Should be `<h` (signed). Flespi's `position.altitude` handles negative values correctly.
+- **`default_le` field overwrite bug (tags 0x42, 0x43, 0x44, etc.):** Multiple tags using `parse_default_le` all return `{"value": ...}`, and `record.update()` causes later tags to overwrite earlier ones. Only the last `default_le` tag's value survives in the record. Fix: make the parser use the tag registry's `key` field (e.g., `powerSupplyVoltage`, `batteryVoltage`, `deviceTemperature`) as the dict key instead of generic `value`.
 
 ## Divergence Storage
 
