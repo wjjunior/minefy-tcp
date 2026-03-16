@@ -18,6 +18,15 @@ class Config:
     batch_flush_interval: float = float(os.getenv("BATCH_FLUSH_INTERVAL", "5.0"))
     redis_url: str = os.getenv("REDIS_URL", "redis://localhost:6379/0")
 
+    # Flespi validation (temporary — remove when parser converges)
+    flespi_validation_enabled: bool = os.getenv("FLESPI_VALIDATION_ENABLED", "false").lower() == "true"
+    flespi_token: str = os.getenv("FLESPI_TOKEN", "")
+    flespi_channel_id: int = int(os.getenv("FLESPI_CHANNEL_ID", "0"))
+    flespi_channel_host: str = os.getenv("FLESPI_CHANNEL_HOST", "")
+    flespi_channel_port: int = int(os.getenv("FLESPI_CHANNEL_PORT", "0"))
+    flespi_poll_delay: float = float(os.getenv("FLESPI_POLL_DELAY", "1.0"))
+    flespi_poll_max_retries: int = int(os.getenv("FLESPI_POLL_MAX_RETRIES", "3"))
+
     @property
     def database_url(self) -> str:
         return f"postgresql+asyncpg://{self.db_user}:{self.db_password}@{self.db_host}:{self.db_port}/{self.db_name}"
