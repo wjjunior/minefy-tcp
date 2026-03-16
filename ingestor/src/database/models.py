@@ -18,6 +18,7 @@ from sqlalchemy import (
     Enum,
     Float,
     ForeignKey,
+    Index,
     Integer,
     LargeBinary,
     SmallInteger,
@@ -498,3 +499,35 @@ class IngestorLog(Base):
     logger_name: Mapped[str] = mapped_column(String(100), nullable=False)
     message: Mapped[str] = mapped_column(Text, nullable=False)
     extra_data: Mapped[Optional[dict]] = mapped_column(JSONB)
+
+
+# ---------------------------------------------------------------------------
+# Parser Divergence (temporary — Flespi validation)
+# ---------------------------------------------------------------------------
+
+class ParserDivergence(Base):
+    """Stores divergences between local parser and Flespi parser output.
+    Temporary table — remove when parser converges with Flespi.
+    """
+    __tablename__ = "parser_divergences"
+
+    __table_args__ = (
+        Index("idx_divergences_imei_ts", "device_imei", "detected_at"),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    detected_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+    device_imei: Mapped[str] = mapped_column(String(15), nullable=False, index=True)
+    packet_timestamp: Mapped[Optional[datetime]] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    divergence_type: Mapped[str] = mapped_column(String(20), nullable=False, index=True)
+    field_local: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
+    field_flespi: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
+    value_local: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    value_flespi: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    raw_packet: Mapped[Optional[bytes]] = mapped_column(LargeBinary, nullable=True)
+    local_error: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    flespi_message: Mapped[Optional[dict]] = mapped_column(JSONB, nullable=True)
