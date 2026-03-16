@@ -29,8 +29,8 @@ Device TCP → ConnectionHandler → try parse_packet()
                                       │
                               FlespiValidator (ALWAYS receives raw packet)
                                       ├─ mirror raw bytes → Flespi Channel (TCP)
-                                      ├─ wait ~1.5s for Flespi to process
-                                      ├─ GET /gw/channels/{id}/messages (by timestamp+ident)
+                                      ├─ drain Flespi ACK responses
+                                      ├─ poll API with cursor/retry for parsed messages
                                       ├─ if parse OK: compare field-by-field
                                       ├─ if parse FAILED: log Flespi output as reference
                                       └─ store divergences in database
@@ -43,7 +43,7 @@ The validator runs AFTER the ACK is sent and telemetry is buffered — it does n
 
 ### Integration Point
 
-In `tcp_server.py`, after each packet is processed (success or failure):
+In `tcp_server.py`, the validator call is inserted after the existing packet processing logic. The existing try/except structure (lines 82-128) is preserved — `ValueError` and `Exception` remain as separate handlers. The validator call goes after the outer try/except block, capturing both success and failure:
 
 ```python
 for packet in packets:
@@ -52,12 +52,16 @@ for packet in packets:
     try:
         result = parse_packet(packet)
         parsed_records = result.records
-        # ... buffer telemetry, send ACK (as today)
-    except (ValueError, Exception) as e:
-        parse_error = str(e)
-        logger.error(...)
+        # ... existing logic: log, buffer telemetry, send ACK, flush (unchanged)
 
-    # Flespi validation — runs ALWAYS, success or failure
+    except ValueError as e:
+        parse_error = str(e)
+        logger.error(f"[{client_address}] Parse error: {e}")
+    except Exception as e:
+        parse_error = str(e)
+        logger.error(f"[{client_address}] Processing error: {e}")
+
+    # Flespi validation — runs ALWAYS, after ACK/buffer on success, after error log on failure
     if self._flespi_validator:
         try:
             await self._flespi_validator.validate(
@@ -66,10 +70,10 @@ for packet in packets:
                 parse_error=parse_error,
             )
         except Exception as e:
-            logger.warning(f"Flespi validation error: {e}")
+            logger.warning(f"Flespi validation error (non-blocking): {e}")
 ```
 
-The `FlespiValidator` is injected into `TcpServer.__init__()` only when `FLESPI_VALIDATION_ENABLED=true`. When disabled, zero overhead.
+The `FlespiValidator` is injected into `TcpServer.__init__()` only when `FLESPI_VALIDATION_ENABLED=true`. When disabled, `self._flespi_validator` is `None` and the `if` block is skipped — zero overhead.
 
 ## FlespiValidator Behavior
 
@@ -80,19 +84,33 @@ The `FlespiValidator` is injected into `TcpServer.__init__()` only when `FLESPI_
 - Sends the raw packet bytes exactly as received from the device
 - Runs for every packet, regardless of local parse result
 
+**ACK handling:** Flespi's Galileosky channel sends ACK responses (0x02 + CRC) after receiving each packet. A background `asyncio.create_task` drains and discards these ACKs from the reader to prevent the TCP send buffer from stalling.
+
+### Connection Lifecycle
+
+- **Establish:** Lazy connect on first `validate()` call, not on `TcpServer.start()`
+- **Cleanup:** `FlespiValidator.close()` called from `TcpServer.stop()` in the `finally` block
+- **Reconnect:** If the connection drops, the next `validate()` call attempts reconnection
+- **During reconnect:** Packets are silently dropped (not queued) — this is a validation tool, not a critical path
+
 ### API Polling
 
-- After mirroring, waits `FLESPI_POLL_DELAY` seconds (default 1.5s) for Flespi to process
-- Calls `GET https://flespi.io/gw/channels/{channel_id}/messages` with `Authorization: FlespiToken {token}`
-- Filters by recent timestamp to find the corresponding message(s)
+- After mirroring, uses a retry-based polling strategy instead of a fixed delay
+- Tracks the last known message count/cursor for the channel
+- Polls `GET https://flespi.io/gw/channels/{channel_id}/messages` up to 3 times, 1 second apart
+- Checks if the message count has increased by the expected number of records
+- Falls back to timestamp-based filtering only as a last resort
 - Uses `aiohttp` for async HTTP
+- Header: `Authorization: FlespiToken {token}`
+
+**Archived/historical timestamps:** Compressed packets (0x08) can contain records with timestamps hours or days old. The polling strategy uses cursor-based pagination (tracking the last-seen message index) rather than relying on record timestamps, which avoids missing historical data.
 
 ### Message Matching
 
 A single Galileosky packet (especially compressed 0x08) can contain multiple records. To correlate our records with Flespi messages:
 
-- **Primary match:** `ident` (IMEI) + `timestamp` (tolerance ±1s)
-- **Tiebreaker:** `position.latitude` + `position.longitude` if multiple matches
+- **Primary strategy:** Order-based matching — since we mirror the entire raw packet and Flespi parses it as one unit, the order of messages returned by Flespi should correspond to record order in the packet
+- **Fallback:** `ident` (IMEI) + `timestamp` (tolerance ±1s) + `position.latitude`/`position.longitude` as tiebreaker
 - **Unmatched records:** logged as `unmatched` for investigation
 
 ### Comparison Logic
@@ -100,10 +118,12 @@ A single Galileosky packet (especially compressed 0x08) can contain multiple rec
 For each matched pair (local record, Flespi message):
 
 1. Iterate over `FIELD_MAPPING` entries
-2. For each mapped field, extract value from both sides
-3. Apply conversion function if needed (e.g., mV → V)
+2. For each mapped field, extract value from both sides — supports dotted-path access for nested structures (e.g., `accelerometer.x` extracts `record["accelerometer"]["x"]`)
+3. Apply conversion function if needed (e.g., mV → V, binary string → int)
 4. Compare with configured tolerance (e.g., coordinates ±0.00001°)
 5. Record divergences by type
+
+**Deduplication:** An in-memory cache keyed on `(divergence_type, field_local, field_flespi)` skips writing duplicate divergences seen in the last 10 minutes. A counter tracks skipped duplicates and is logged periodically to keep the divergence table manageable.
 
 For `parse_failed` cases: store the full Flespi message as reference with the local error and raw packet.
 
@@ -125,12 +145,12 @@ Configurable dictionary mapping local field names to Flespi parameter names, wit
 | 0x33 | `direction` | `position.direction` | — | ±0.1 |
 | 0x34 | `elevation` | `position.altitude` | — | ±1 |
 | 0x35 | `hdop` | `position.hdop` | — | ±0.1 |
-| 0x42 | `power_supply_voltage` | `external.powersource.voltage` | mV→V (÷1000) | ±0.01 |
-| 0x43 | `battery_voltage` | `battery.voltage` | mV→V (÷1000) | ±0.01 |
+| 0x42 | `voltage_mV` | `external.powersource.voltage` | mV→V (÷1000) | ±0.01 |
+| 0x43 | `voltage_mV` | `battery.voltage` | mV→V (÷1000) | ±0.01 |
 | 0x44 | `device_temperature` | `device.temperature` | — | ±0.1 |
-| 0x45 | `accelerometer.x` | `x.acceleration` | — | ±0.01 |
-| 0x45 | `accelerometer.y` | `y.acceleration` | — | ±0.01 |
-| 0x45 | `accelerometer.z` | `z.acceleration` | — | ±0.01 |
+| 0x45 | `accelerometer.x` | `x.acceleration` | nested access | ±0.01 |
+| 0x45 | `accelerometer.y` | `y.acceleration` | nested access | ±0.01 |
+| 0x45 | `accelerometer.z` | `z.acceleration` | nested access | ±0.01 |
 | 0xC0 | `fuelUsed` | `can.fuel.consumed` | — | ±0.1 |
 | 0xC1 | `fuelLevel` | `can.fuel.level` | — | ±0.1 |
 | 0xC1 | `coolantTemperature` | `can.engine.temperature` | — | ±0.1 |
@@ -138,13 +158,22 @@ Configurable dictionary mapping local field names to Flespi parameter names, wit
 | 0xD4 | `engine_time_hours` | `can.engine.motorhours` | — | ±0.01 |
 | 0xD5 | `fuel_level_liters` | `can.fuel.level` | — | ±0.1 |
 | 0xD6 | `mileage` | `can.vehicle.mileage` | — | ±0.1 |
-| 0xB3 | `gps_mileage` | `vehicle.mileage` | — | ±0.1 |
-| 0x40 | `digital_outputs` | `dout` | — | exact |
-| 0x41 | `digital_inputs` | `din` | — | exact |
-| 0x50-55 | `analog_input_N` | `ain` | — | ±1 |
+| 0xB3 | `gpsMileage` | `vehicle.mileage` | — | ±0.1 |
+| 0x40 | `value` (digital outputs) | `dout` | binary_string→int | exact |
+| 0x41 | `value` (digital inputs) | `din` | binary_string→int | exact |
+| 0x50 | `voltage_mV` | `ain1` | mV→V (÷1000) | ±0.01 |
+| 0x51 | `voltage_mV` | `ain2` | mV→V (÷1000) | ±0.01 |
+| 0x52 | `voltage_mV` | `ain3` | mV→V (÷1000) | ±0.01 |
+| 0x53 | `voltage_mV` | `ain4` | mV→V (÷1000) | ±0.01 |
+| 0x54 | `voltage_mV` | `ain5` | mV→V (÷1000) | ±0.01 |
+| 0x55 | `voltage_mV` | `ain6` | mV→V (÷1000) | ±0.01 |
 | 0x90 | `numberOfVisible` | `gps.visible.satellites` | — | exact |
 | 0x90 | `snrSignalNoiseAverage` | `gps.average.snr` | — | ±0.1 |
 | 0xEA | `user_array_raw` | `user.data.hex` | bytes→hex | exact |
+
+**Note on tags 0x42/0x43:** Both use `parse_input_voltage` which returns `{"voltage_mV": ...}`. The mapping distinguishes them by tag ID context — the field_mapping implementation must be tag-aware, not just field-name-aware.
+
+**Note on tags 0x40/0x41:** Local parser returns a 16-char binary string (e.g., `"0000000100000010"`). Flespi returns an integer. The conversion function converts `binary_string → int` before comparison.
 
 ### Discovery Mode
 
@@ -152,9 +181,16 @@ Fields returned by Flespi that have no mapping are stored as `unmapped_flespi_fi
 
 Fields we parse that Flespi does not return (e.g., UserArray sub-fields like `geofence_id`, `cycle_start_at`) are ignored in comparison — they are our proprietary interpretation.
 
+### Known Parser Issues to Surface
+
+The validation tool is expected to immediately surface these known issues:
+- **`parse_elevation` (tag 0x34):** Uses `struct.unpack("<H", ...)` (unsigned) but elevation can be negative (below sea level). Should be `<h` (signed). Flespi's `position.altitude` handles negative values correctly.
+
 ## Divergence Storage
 
 ### Table Schema
+
+Create via Alembic migration for consistency with the existing project conventions.
 
 ```sql
 CREATE TABLE parser_divergences (
@@ -175,17 +211,11 @@ CREATE TABLE parser_divergences (
     -- Debug
     raw_packet      BYTEA,
     local_error     TEXT,
-    flespi_message  JSONB,
-
-    -- Lifecycle
-    resolved        BOOLEAN DEFAULT FALSE,
-    resolved_at     TIMESTAMPTZ,
-    notes           TEXT
+    flespi_message  JSONB
 );
 
 CREATE INDEX idx_divergences_imei_ts ON parser_divergences(device_imei, detected_at);
 CREATE INDEX idx_divergences_type ON parser_divergences(divergence_type);
-CREATE INDEX idx_divergences_unresolved ON parser_divergences(resolved) WHERE NOT resolved;
 ```
 
 ### Divergence Types
@@ -198,14 +228,14 @@ CREATE INDEX idx_divergences_unresolved ON parser_divergences(resolved) WHERE NO
 ### Useful Queries
 
 ```sql
--- Unresolved divergences grouped by field
+-- Divergences grouped by field
 SELECT field_local, field_flespi, divergence_type, COUNT(*)
-FROM parser_divergences WHERE NOT resolved
+FROM parser_divergences
 GROUP BY field_local, field_flespi, divergence_type ORDER BY count DESC;
 
 -- Packets our parser failed but Flespi parsed successfully
 SELECT * FROM parser_divergences
-WHERE divergence_type = 'parse_failed' AND NOT resolved;
+WHERE divergence_type = 'parse_failed';
 ```
 
 ## File Structure
@@ -247,7 +277,8 @@ FLESPI_TOKEN=<token>                   # Flespi API token
 FLESPI_CHANNEL_ID=1360359              # Flespi channel ID
 FLESPI_CHANNEL_HOST=ch1360359.flespi.gw
 FLESPI_CHANNEL_PORT=36876
-FLESPI_POLL_DELAY=1.5                  # Seconds to wait for Flespi to process
+FLESPI_POLL_DELAY=1.0                  # Seconds between poll retries
+FLESPI_POLL_MAX_RETRIES=3              # Max poll attempts before giving up
 ```
 
 ## Dependencies
@@ -262,7 +293,7 @@ When the parser converges with Flespi:
 1. Set `FLESPI_VALIDATION_ENABLED=false`
 2. Delete `ingestor/src/validation/` directory
 3. Remove FlespiValidator injection from `tcp_server.py`
-4. Remove `ParserDivergence` model and migration
+4. Remove `ParserDivergence` model and Alembic migration
 5. Drop `parser_divergences` table
 6. Remove `FLESPI_*` env vars
 7. Remove `aiohttp` dependency
