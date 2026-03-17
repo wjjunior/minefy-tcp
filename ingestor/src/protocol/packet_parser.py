@@ -215,7 +215,9 @@ def _read_extended_data(
     if offset + 2 > len(payload):
         return "", 0
 
-    ext_data_length = struct.unpack_from("<H", payload, offset)[0]
+    ext_raw = struct.unpack_from("<H", payload, offset)[0]
+    # bit 15 is a format flag (like the catalog header); real length is low 15 bits
+    ext_data_length = ext_raw & 0x7FFF
     i = offset + 2
 
     if i + ext_data_length > len(payload):
