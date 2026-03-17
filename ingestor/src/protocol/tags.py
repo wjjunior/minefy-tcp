@@ -325,7 +325,7 @@ STANDARD_TAGS: dict[int, dict] = {
 COMPRESSED_TAG_SIZES: dict[int, int] = {
     0x10: 2,   # Archive record number: 4 in TLV, 2 in compressed
     0x45: 2,   # Acceleration/inputs: 4 in TLV, 2 in compressed
-    0x5B: 6,   # Refrigeration: 68 in TLV, 6 in compressed
+    0x5B: 7,   # Refrigeration: 68 in TLV, 7 in compressed (auto-calibrated to 6 on some devices)
     0x5C: 7,   # User data array: 68 in TLV, 7 in compressed
     0xEA: 16,  # User tag array: 68 in TLV, 16 in compressed
 }
