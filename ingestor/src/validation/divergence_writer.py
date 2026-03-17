@@ -42,6 +42,10 @@ class DivergenceWriter:
                 logger.info(f"Flespi validation: skipped {self._dedup_skip_count} duplicate divergences")
             return False
         self._dedup_cache[key] = now
+        # Evict expired entries to prevent unbounded growth
+        if len(self._dedup_cache) > 500:
+            cutoff = now - _DEDUP_TTL
+            self._dedup_cache = {k: v for k, v in self._dedup_cache.items() if v >= cutoff}
         return True
 
     async def write_divergence(

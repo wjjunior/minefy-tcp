@@ -42,6 +42,8 @@ class FlespiValidator:
         self._http_session: aiohttp.ClientSession | None = None
         self._ack_drain_task: asyncio.Task | None = None
         self._last_message_count: int | None = None
+        self._last_connect_failure: float = 0  # monotonic time of last TCP failure
+        self._connect_cooldown: float = 30.0  # seconds between reconnection attempts
 
     async def validate(
         self,
@@ -69,6 +71,10 @@ class FlespiValidator:
     async def _ensure_tcp_connection(self) -> None:
         if self._tcp_writer is not None and not self._tcp_writer.is_closing():
             return
+        # Cooldown to avoid connection storms when Flespi is down
+        now = asyncio.get_event_loop().time()
+        if now - self._last_connect_failure < self._connect_cooldown:
+            raise ConnectionError("Flespi TCP connection in cooldown")
         try:
             self._tcp_reader, self._tcp_writer = await asyncio.open_connection(
                 self._config.flespi_channel_host,
@@ -82,6 +88,7 @@ class FlespiValidator:
             )
         except Exception as e:
             self._tcp_writer = None
+            self._last_connect_failure = now
             raise ConnectionError(f"Cannot connect to Flespi channel: {e}") from e
 
     async def _drain_acks(self) -> None:
@@ -93,10 +100,15 @@ class FlespiValidator:
                 if not data:
                     break
                 logger.debug(f"Flespi ACK drained: {len(data)} bytes")
-        except (ConnectionResetError, asyncio.CancelledError):
-            pass
+        except asyncio.CancelledError:
+            return
         except Exception as e:
             logger.debug(f"Flespi ACK drain ended: {e}")
+        # Force reconnection on next validate() call
+        self._tcp_reader = None
+        if self._tcp_writer:
+            self._tcp_writer.close()
+            self._tcp_writer = None
 
     async def _mirror_to_flespi(self, raw_packet: bytes) -> None:
         await self._ensure_tcp_connection()
@@ -269,5 +281,9 @@ class FlespiValidator:
             self._ack_drain_task.cancel()
         if self._tcp_writer:
             self._tcp_writer.close()
+            try:
+                await self._tcp_writer.wait_closed()
+            except Exception:
+                pass
         if self._http_session and not self._http_session.closed:
             await self._http_session.close()

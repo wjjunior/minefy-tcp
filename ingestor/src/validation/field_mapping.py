@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import struct
 from typing import Any
 
 
@@ -32,9 +33,7 @@ FIELD_MAPPING: list[dict[str, Any]] = [
     {"tag": 0xC1, "local": "coolantTemperature", "flespi": "can.engine.temperature", "conversion": None, "tolerance": 0.1},
     {"tag": 0xC1, "local": "engineSpeed", "flespi": "can.engine.rpm", "conversion": None, "tolerance": 1},
     {"tag": 0xD4, "local": "engine_time_hours", "flespi": "can.engine.motorhours", "conversion": None, "tolerance": 0.01},
-    {"tag": 0xD5, "local": "fuel_level_liters", "flespi": "can.fuel.level", "conversion": None, "tolerance": 0.1},
-    {"tag": 0xD6, "local": "mileage", "flespi": "can.vehicle.mileage", "conversion": None, "tolerance": 0.1},
-    {"tag": 0xB3, "local": "gpsMileage", "flespi": "vehicle.mileage", "conversion": None, "tolerance": 0.1},
+    # Tags 0xB3, 0xD5, 0xD6 were reassigned per protocol PDF — removed stale mappings
     # Digital I/O
     {"tag": 0x40, "local": "value", "flespi": "dout", "conversion": "binary_to_int", "tolerance": "exact"},
     {"tag": 0x41, "local": "value", "flespi": "din", "conversion": "binary_to_int", "tolerance": "exact"},
@@ -82,7 +81,6 @@ def convert_value(value: Any, conversion: str | None) -> Any:
             return value.timestamp()
         return value
     if conversion == "list_int_to_hex":
-        import struct
         raw = b"".join(struct.pack("<I", v) for v in value)
         return raw.hex()
     return value

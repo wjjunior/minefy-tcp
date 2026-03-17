@@ -284,12 +284,14 @@ def _parse_compressed_packet(data: bytes) -> ParsedPacket:
             if ext_hex:
                 record["extended_data_raw"] = ext_hex
 
-        # Skip empty/padding records (MDS all zeros = epoch 0, lat/lon 0)
-        if record.get("dateTime") and hasattr(record["dateTime"], "year"):
-            if record["dateTime"].year <= 1970 and not record.get("imei"):
-                logger.info(f"Record {record_num}: skipping empty/padding record (epoch 0, no IMEI)")
-                continue
+        # Skip padding records: MDS all zeros produces timestamp_raw=0, lat/lon near origin
+        if (record.get("_mds_timestamp_raw", -1) == 0
+                and abs(record.get("latitude", 90)) < 0.001
+                and abs(record.get("longitude", 180)) < 0.001):
+            logger.info(f"Record {record_num}: skipping padding record (MDS all zeros)")
+            continue
 
+        record.pop("_mds_timestamp_raw", None)
         records.append(record)
 
     logger.info(
@@ -339,6 +341,7 @@ def _parse_minimum_data_set(mds: bytes) -> dict:
         "latitude": round(latitude, 6),
         "longitude": round(longitude, 6),
         "alarm": alarm,
+        "_mds_timestamp_raw": timestamp_raw,
     }
 
 
