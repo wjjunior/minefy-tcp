@@ -191,7 +191,7 @@ def _read_packed_tags(
             return record, i - offset, False
 
         if i + tag_size > len(payload):
-            logger.warning(
+            logger.debug(
                 f"Record {record_num}: tag 0x{tag_id:02X} needs {tag_size} bytes "
                 f"but only {len(payload) - i} remain"
             )
@@ -247,6 +247,7 @@ def _parse_compressed_packet(data: bytes) -> ParsedPacket:
     records: list[dict] = []
     catalog = _CatalogInfo([], False, 0)
     i = 0
+    min_record_size = 10  # MDS only; updated after catalog is parsed
 
     logger.info(f"Parsing compressed packet: {len(payload)} bytes payload")
 
@@ -254,8 +255,12 @@ def _parse_compressed_packet(data: bytes) -> ParsedPacket:
     while i < len(payload):
         record_num += 1
 
-        # 1. Parse 10-byte MDS
-        if i + 10 > len(payload):
+        # Check if enough bytes remain for a complete record
+        if i + min_record_size > len(payload):
+            logger.debug(
+                f"Record {record_num}: only {len(payload) - i} bytes remain, "
+                f"need {min_record_size} for a complete record, stopping"
+            )
             break
 
         record = _parse_minimum_data_set(payload[i:i + 10])
@@ -267,6 +272,12 @@ def _parse_compressed_packet(data: bytes) -> ParsedPacket:
             if not catalog.valid:
                 break
             i += catalog.bytes_consumed
+            # Now we know the packed tags size — update min_record_size
+            packed_tags_size = sum(
+                get_compressed_tag_size(t) or 0
+                for t in catalog.tag_ids if t != 0xFE
+            )
+            min_record_size = 10 + packed_tags_size
 
         # 3. Parse packed tag values
         tag_fields, consumed, ok = _read_packed_tags(
@@ -276,7 +287,10 @@ def _parse_compressed_packet(data: bytes) -> ParsedPacket:
         record.update(tag_fields)
 
         if not ok:
-            records.append(record)
+            # Incomplete record — discard partial data
+            logger.debug(
+                f"Record {record_num}: incomplete packed tags, discarding"
+            )
             break
 
         # 4. Parse extended tag data
@@ -290,7 +304,17 @@ def _parse_compressed_packet(data: bytes) -> ParsedPacket:
         if (record.get("_mds_timestamp_raw", -1) == 0
                 and abs(record.get("latitude", 90)) < 0.001
                 and abs(record.get("longitude", 180)) < 0.001):
-            logger.info(f"Record {record_num}: skipping padding record (MDS all zeros)")
+            logger.debug(f"Record {record_num}: skipping padding record (MDS all zeros)")
+            continue
+
+        # Skip garbage records: coordinates outside valid range
+        lat = record.get("latitude", 0)
+        lon = record.get("longitude", 0)
+        if abs(lat) > 90 or abs(lon) > 180:
+            logger.debug(
+                f"Record {record_num}: invalid coordinates "
+                f"(lat={lat}, lon={lon}), skipping"
+            )
             continue
 
         record.pop("_mds_timestamp_raw", None)
