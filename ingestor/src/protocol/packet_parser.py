@@ -148,10 +148,7 @@ def _parse_tag_catalog(payload: bytes, offset: int) -> _CatalogInfo:
         ext_header = struct.unpack_from("<H", payload, i)[0]
         i += 2
 
-        # High bit of ext_header indicates format:
-        # bit 15 = 0: tag list (ext_header = count of 2-byte tag IDs)
-        # bit 15 = 1: bitmask (ext_header & 0x7FFF = bitmask byte count)
-        is_ext_bitmask = (ext_header & 0x8000) != 0
+        # bit 15 indicates format (0=tag list, 1=bitmask), low 15 bits = length
         ext_length = ext_header & 0x7FFF
 
         if i + ext_length > len(payload):
