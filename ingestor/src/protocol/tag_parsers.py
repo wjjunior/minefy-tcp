@@ -32,7 +32,8 @@ def parse_firmware_version(data: bytes) -> dict:
 
 
 def parse_imei(data: bytes) -> dict:
-    return {"imei": data.decode("ascii").strip("\x00")}
+    imei = data.decode("ascii", errors="replace").strip("\x00").strip()
+    return {"imei": imei}
 
 
 def parse_device_identifier(data: bytes) -> dict:
