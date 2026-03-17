@@ -32,7 +32,10 @@ def parse_firmware_version(data: bytes) -> dict:
 
 
 def parse_imei(data: bytes) -> dict:
-    imei = data.decode("ascii", errors="replace").strip("\x00").strip()
+    # Keep only ASCII digits — IMEI is always 15 decimal digits
+    imei = "".join(chr(b) for b in data if 0x30 <= b <= 0x39)
+    if len(imei) < 10:
+        return {"imei": None}
     return {"imei": imei}
 
 

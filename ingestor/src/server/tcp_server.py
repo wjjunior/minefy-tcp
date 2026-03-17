@@ -102,7 +102,7 @@ class TcpServer:
                             f"records={len(result.records)}"
                         )
                         for idx, record in enumerate(result.records):
-                            imei = record.get("imei")
+                            imei = record.get("imei") or connection_imei
                             has_gps = record.get("latitude") is not None
                             has_speed = record.get("speed") is not None
                             record_keys = list(record.keys())
@@ -111,21 +111,24 @@ class TcpServer:
                                 f"imei={imei}, has_gps={has_gps}, has_speed={has_speed}, "
                                 f"keys={record_keys}"
                             )
-                            if imei:
-                                if connection_imei is None:
-                                    connection_imei = imei
-                                    try:
-                                        await self._publisher.publish_device_connected(
-                                            imei=imei,
-                                            client_address=client_address,
-                                        )
-                                    except Exception:
-                                        pass
+                            if not imei:
+                                logger.warning(f"[{client_address}] Record {idx}: no IMEI, skipping")
+                                continue
 
-                                self._writer.buffer_telemetry(imei, {
-                                    **record,
-                                    "raw_packet": packet,
-                                })
+                            if connection_imei is None:
+                                connection_imei = imei
+                                try:
+                                    await self._publisher.publish_device_connected(
+                                        imei=imei,
+                                        client_address=client_address,
+                                    )
+                                except Exception:
+                                    pass
+
+                            self._writer.buffer_telemetry(imei, {
+                                **record,
+                                "raw_packet": packet,
+                            })
 
                         # Send ACK
                         ack = build_ack(packet)
