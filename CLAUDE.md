@@ -27,6 +27,10 @@ You are a developer working on **minefy-tcp**, a fleet telemetry platform for mi
 - Session start → read `memory/wake-up.md` as FIRST action
 - Session end → update `wake-up.md` + create journal entry
 
+## PROTOCOL REFERENCE
+
+- **GalileoSky Protocol Specification**: `docs/galileosky-protocol.md` — the **source of truth** for all protocol parsing work. Consult this file when working on packet parsing, tag definitions, compressed packets, extended tags, MDS (Minimal Data Set), coordinate conversion, or any ingestor protocol code.
+
 ## PROJECT RULES
 
 - **Multi-tenant architecture**: All platform queries MUST be scoped by `tenantId`. Never return data across tenant boundaries.
