@@ -1,7 +1,7 @@
 """Add raw_packet_samples table for test fixture collection.
 
 Revision ID: 0005_raw_packet_samples
-Revises: 0004_mny88_geofences_constraints
+Revises: 0004_mny88_geofences
 Create Date: 2026-03-17
 """
 from alembic import op
@@ -9,7 +9,7 @@ import sqlalchemy as sa
 from sqlalchemy.dialects.postgresql import JSONB
 
 revision = "0005_raw_packet_samples"
-down_revision = "0004_mny88_geofences_constraints"
+down_revision = "0004_mny88_geofences"
 branch_labels = None
 depends_on = None
 
