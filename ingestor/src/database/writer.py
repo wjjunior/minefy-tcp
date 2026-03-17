@@ -56,9 +56,12 @@ class DatabaseWriter:
                     # Group rows by device to minimize lookups
                     device_groups: dict[str, list[dict]] = {}
                     device_info_map: dict[str, dict] = {}
-                    
+
                     for row in rows_to_write:
-                        imei = row.pop("imei")
+                        imei = row.get("imei")
+                        if not imei:
+                            logger.warning("Skipping telemetry row with missing IMEI")
+                            continue
                         
                         # Extract device metadata for auto-registration
                         device_info = {}
@@ -151,7 +154,7 @@ class DatabaseWriter:
                         pass  # circuit breaker handles it
         except Exception as e:
             logger.error(f"Failed to flush telemetry: {e}", exc_info=True)
-            # Put rows back in buffer for retry
+            # Rows still have imei (not popped), safe to retry
             self._buffer = rows_to_write + self._buffer
             raise
 

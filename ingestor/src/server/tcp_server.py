@@ -194,7 +194,10 @@ class TcpServer:
                     pass
 
             # Flush remaining data for this connection
-            await self._writer.flush()
+            try:
+                await self._writer.flush()
+            except Exception as e:
+                logger.error(f"[{client_address}] Final flush failed: {e}")
             writer.close()
             self._connections.pop(client_address, None)
             logger.info(

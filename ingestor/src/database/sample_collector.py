@@ -5,6 +5,7 @@ Runs fire-and-forget so it never blocks the main TCP ingest loop.
 """
 import hashlib
 import logging
+from datetime import datetime, date, time
 from typing import Any
 
 from sqlalchemy import select
@@ -103,6 +104,12 @@ def _safe_preview(preview: dict | None) -> dict | None:
         if isinstance(v, bytes):
             continue
         if isinstance(v, float) and (v != v):  # NaN check
+            continue
+        if isinstance(v, datetime):
+            clean[k] = v.isoformat()
+            continue
+        if isinstance(v, (date, time)):
+            clean[k] = v.isoformat()
             continue
         clean[k] = v
     return clean or None
