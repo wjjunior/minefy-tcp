@@ -284,6 +284,12 @@ def _parse_compressed_packet(data: bytes) -> ParsedPacket:
             if ext_hex:
                 record["extended_data_raw"] = ext_hex
 
+        # Skip empty/padding records (MDS all zeros = epoch 0, lat/lon 0)
+        if record.get("dateTime") and hasattr(record["dateTime"], "year"):
+            if record["dateTime"].year <= 1970 and not record.get("imei"):
+                logger.info(f"Record {record_num}: skipping empty/padding record (epoch 0, no IMEI)")
+                continue
+
         records.append(record)
 
     logger.info(
