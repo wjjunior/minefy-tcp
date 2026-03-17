@@ -81,15 +81,16 @@ def test_parse_hdop():
 
 
 def test_parse_can_a1():
-    """CAN_A1: fuel=89.6%, coolant=72C, rpm=2569."""
-    # Byte 0: fuel = 0xE0 = 224 => 224*100/250 = 89.6
-    # Byte 1: coolant = 0x70 = 112 => 112-40 = 72
-    # Bytes 2-3: rpm = 0x2849 (BE) => 10313 / 4 = 2578.25
-    data = bytes([0xE0, 0x70, 0x28, 0x49])
+    """CAN_A1: spec example FA 72 50 25 → fuel=100%, coolant=74C, rpm=1194."""
+    # Per protocol spec: "FA 72 50 25. Fuel level: 100%. Temperature 74C. Engine speed: 1194 rpm"
+    # byte 0: fuel = 0xFA = 250 × 0.4 = 100%
+    # byte 1: coolant = 0x72 = 114 - 40 = 74°C
+    # bytes 2-3: rpm = LE uint16(50 25) = 0x2550 = 9552 × 0.125 = 1194
+    data = bytes([0xFA, 0x72, 0x50, 0x25])
     result = parse_can_a1(data)
-    assert abs(result["fuelLevel"] - 89.6) < 0.1
-    assert result["coolantTemperature"] == 72
-    assert abs(result["engineSpeed"] - 2578) < 1
+    assert abs(result["fuelLevel"] - 100.0) < 0.1
+    assert result["coolantTemperature"] == 74
+    assert result["engineSpeed"] == 1194
 
 
 def test_parse_eco_drive():

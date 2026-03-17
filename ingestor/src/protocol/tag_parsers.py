@@ -96,11 +96,15 @@ def parse_can_a0(data: bytes) -> dict:
 
 def parse_can_a1(data: bytes) -> dict:
     """CAN_A1: Fuel level %, coolant temp C, engine RPM.
-    Byte order is Big Endian per GalileoSky docs.
+
+    Per protocol spec (little-endian):
+      byte 0: fuel level, multiply by 0.4
+      byte 1: coolant temperature, subtract 40
+      bytes 2-3: engine speed (LE uint16), multiply by 0.125
     """
-    fuel_level = round(data[0] * 100 / 250, 1)
+    fuel_level = round(data[0] * 0.4, 1)
     coolant_temp = data[1] - 40
-    engine_rpm = round((data[2] << 8 | data[3]) / 4)
+    engine_rpm = round(struct.unpack_from("<H", data, 2)[0] * 0.125)
     return {
         "fuelLevel": fuel_level,
         "coolantTemperature": coolant_temp,
