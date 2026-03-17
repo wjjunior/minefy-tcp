@@ -93,33 +93,65 @@ class _CatalogInfo:
 
 
 def _parse_tag_catalog(payload: bytes, offset: int) -> _CatalogInfo:
-    """Parse the tag catalog that appears only in the first compressed record."""
+    """Parse the tag catalog that appears only in the first compressed record.
+
+    Two formats exist:
+    - Tag list (< 32 tags): first byte = 0x80 | count, then count tag ID bytes
+    - Bitmask (>= 32 tags): first byte = 0xFF, then 32 bytes where each bit = a tag ID
+    """
     i = offset
 
     if i >= len(payload):
         return _CatalogInfo([], False, 0, valid=False)
 
-    tag_count = payload[i] & 0x7F
+    first_byte = payload[i]
     i += 1
 
-    if i + tag_count > len(payload):
-        logger.warning(
-            f"Tag catalog needs {tag_count} bytes but only "
-            f"{len(payload) - i} remain"
-        )
-        return _CatalogInfo([], False, 0, valid=False)
+    if first_byte == 0xFF:
+        # Bitmask format: 32 bytes follow
+        BITMASK_SIZE = 32
+        if i + BITMASK_SIZE > len(payload):
+            logger.warning(
+                f"Tag catalog bitmask needs {BITMASK_SIZE} bytes but only "
+                f"{len(payload) - i} remain"
+            )
+            return _CatalogInfo([], False, 0, valid=False)
 
-    tag_ids = list(payload[i:i + tag_count])
-    i += tag_count
+        tag_ids = []
+        for byte_idx in range(BITMASK_SIZE):
+            byte_val = payload[i + byte_idx]
+            for bit_idx in range(8):
+                if byte_val & (1 << bit_idx):
+                    tag_id = byte_idx * 8 + bit_idx
+                    tag_ids.append(tag_id)
+        i += BITMASK_SIZE
+    else:
+        # Tag list format: high bit set, low 7 bits = count
+        tag_count = first_byte & 0x7F
+        if i + tag_count > len(payload):
+            logger.warning(
+                f"Tag catalog needs {tag_count} bytes but only "
+                f"{len(payload) - i} remain"
+            )
+            return _CatalogInfo([], False, 0, valid=False)
+
+        tag_ids = list(payload[i:i + tag_count])
+        i += tag_count
 
     has_ext_tags = 0xFE in tag_ids
 
     if has_ext_tags:
+        # Extended tag list follows the standard tag catalog
         if i + 2 > len(payload):
             return _CatalogInfo(tag_ids, True, 0, valid=False)
 
         ext_header = struct.unpack_from("<H", payload, i)[0]
         i += 2
+
+        # High bit of ext_header indicates format:
+        # bit 15 = 0: tag list (ext_header = count of 2-byte tag IDs)
+        # bit 15 = 1: bitmask (ext_header & 0x7FFF = bitmask byte count)
+        is_ext_bitmask = (ext_header & 0x8000) != 0
         ext_length = ext_header & 0x7FFF
 
         if i + ext_length > len(payload):
@@ -132,7 +164,7 @@ def _parse_tag_catalog(payload: bytes, offset: int) -> _CatalogInfo:
         i += ext_length
 
     logger.info(
-        f"Record 1 catalog: {tag_count} tags="
+        f"Record 1 catalog: {len(tag_ids)} tags="
         f"{[f'0x{t:02X}' for t in tag_ids]}, has_ext={has_ext_tags}"
     )
 

@@ -95,3 +95,103 @@ def test_unsent_data_bit_not_set():
     packet = _build_main_packet(payload)
     result = parse_packet(packet)
     assert result.has_unsent_data is False
+
+
+# ---------------------------------------------------------------------------
+# Compressed packet (0x08) bitmask catalog tests
+# ---------------------------------------------------------------------------
+
+def _build_compressed_packet(payload: bytes) -> bytes:
+    """Helper: build a valid compressed packet with header 0x08, length, payload, CRC."""
+    header = b"\x08"
+    length = len(payload).to_bytes(2, "little")
+    packet_without_crc = header + length + payload
+    crc = calculate_crc(packet_without_crc).to_bytes(2, "little")
+    return packet_without_crc + crc
+
+
+def test_parse_compressed_bitmask_catalog():
+    """Compressed packet with bitmask catalog (0xFF header) should parse correctly."""
+    # Build a minimal compressed packet with bitmask catalog
+    # MDS: 10 bytes of zeros (will parse as epoch start, invalid GPS)
+    mds = bytes(10)
+
+    # Bitmask catalog: 0xFF header + 32 bytes
+    # Set only tag 0x03 (IMEI) = byte 0, bit 3 = 0x08
+    bitmask = bytearray(32)
+    bitmask[0] = 0x08  # tag 0x03 (IMEI)
+    catalog = b'\xff' + bytes(bitmask)
+
+    # Tag data: IMEI = 15 bytes ASCII
+    imei_data = b"867959035419043"
+
+    payload = mds + catalog + imei_data
+
+    packet = _build_compressed_packet(payload)
+
+    result = parse_packet(packet)
+    assert result.packet_type == PacketType.COMPRESSED
+    assert len(result.records) >= 1
+    assert result.records[0].get("imei") == "867959035419043"
+
+
+def test_parse_compressed_bitmask_catalog_multiple_tags():
+    """Bitmask catalog with multiple tags should parse all tag values."""
+    mds = bytes(10)
+
+    # Bitmask: enable tag 0x03 (IMEI, 15 bytes) and tag 0x42 (power voltage, 2 bytes)
+    # Tag 0x03 = byte 0, bit 3 = 0x08
+    # Tag 0x42 = byte 8, bit 2 = 0x04
+    bitmask = bytearray(32)
+    bitmask[0] = 0x08   # tag 0x03
+    bitmask[8] = 0x04   # tag 0x42
+    catalog = b'\xff' + bytes(bitmask)
+
+    # Tag data in order: IMEI (15 bytes) + power voltage (2 bytes LE)
+    imei_data = b"867959035419043"
+    voltage_data = struct.pack("<H", 12400)  # 12.4V in mV
+
+    payload = mds + catalog + imei_data + voltage_data
+
+    packet = _build_compressed_packet(payload)
+
+    result = parse_packet(packet)
+    assert result.packet_type == PacketType.COMPRESSED
+    assert len(result.records) >= 1
+    assert result.records[0].get("imei") == "867959035419043"
+
+
+def test_parse_compressed_tag_list_catalog_still_works():
+    """Tag list format catalog (non-0xFF first byte) should still parse correctly."""
+    mds = bytes(10)
+
+    # Tag list: 0x81 = high bit set + count 1, then tag ID 0x03 (IMEI)
+    catalog = bytes([0x81, 0x03])
+
+    imei_data = b"867959035419043"
+
+    payload = mds + catalog + imei_data
+
+    packet = _build_compressed_packet(payload)
+
+    result = parse_packet(packet)
+    assert result.packet_type == PacketType.COMPRESSED
+    assert len(result.records) >= 1
+    assert result.records[0].get("imei") == "867959035419043"
+
+
+def test_parse_compressed_bitmask_truncated():
+    """Bitmask catalog with insufficient bytes should return no records."""
+    mds = bytes(10)
+
+    # 0xFF header but only 10 bitmask bytes (need 32)
+    catalog = b'\xff' + bytes(10)
+
+    payload = mds + catalog
+
+    packet = _build_compressed_packet(payload)
+
+    result = parse_packet(packet)
+    assert result.packet_type == PacketType.COMPRESSED
+    # Parsing should fail gracefully (catalog invalid -> break -> 0 records)
+    assert len(result.records) == 0

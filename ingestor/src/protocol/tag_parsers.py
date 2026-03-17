@@ -308,6 +308,7 @@ _PARSER_MAP: dict[str, Callable[[bytes], dict]] = {
     "can_8bit_speed_reverse": parse_can_8bit_speed_reverse,
     "can_8bit_pto": parse_can_8bit_pto,
     "can_16bit": parse_can_16bit,
+    "can_default": parse_default_le,
     "engine_operation_time": parse_engine_operation_time,
     "fuel_level_can_log": parse_fuel_level_can_log,
     "eco_drive": parse_eco_drive,
