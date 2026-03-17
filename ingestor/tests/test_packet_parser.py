@@ -110,11 +110,35 @@ def _build_compressed_packet(payload: bytes) -> bytes:
     return packet_without_crc + crc
 
 
+def _valid_mds() -> bytes:
+    """Build a 10-byte MDS with non-zero timestamp and valid coordinates.
+
+    timestamp_raw = 7000000 (~81 days), lat ~ -20.18, lon ~ -43.87
+    """
+    # Encode bit fields: 1 reserved + 25 timestamp + 1 validity + 22 lon + 21 lat + 1 alarm + 9 user
+    ts = 7000000
+    gps_valid = 0  # 0 = valid
+    lon_raw = int(((-43.87 + 180) / 360) * 4194304)
+    lat_raw = int(((-20.18 + 90) / 180) * 2097152)
+    alarm = 0
+
+    bits = "0"  # reserved
+    bits += format(ts, "025b")
+    bits += str(gps_valid)
+    bits += format(lon_raw, "022b")
+    bits += format(lat_raw, "021b")
+    bits += str(alarm)
+    bits += "0" * 9  # user tag 0
+
+    mds = bytes(int(bits[j:j+8], 2) for j in range(0, 80, 8))
+    return mds
+
+
 def test_parse_compressed_bitmask_catalog():
     """Compressed packet with bitmask catalog (0xFF header) should parse correctly."""
     # Build a minimal compressed packet with bitmask catalog
     # MDS: 10 bytes of zeros (will parse as epoch start, invalid GPS)
-    mds = bytes(10)
+    mds = _valid_mds()
 
     # Bitmask catalog: 0xFF header + 32 bytes
     # Set only tag 0x03 (IMEI) = byte 0, bit 3 = 0x08
@@ -137,7 +161,7 @@ def test_parse_compressed_bitmask_catalog():
 
 def test_parse_compressed_bitmask_catalog_multiple_tags():
     """Bitmask catalog with multiple tags should parse all tag values."""
-    mds = bytes(10)
+    mds = _valid_mds()
 
     # Bitmask: enable tag 0x03 (IMEI, 15 bytes) and tag 0x42 (power voltage, 2 bytes)
     # Tag 0x03 = byte 0, bit 3 = 0x08
@@ -163,7 +187,7 @@ def test_parse_compressed_bitmask_catalog_multiple_tags():
 
 def test_parse_compressed_tag_list_catalog_still_works():
     """Tag list format catalog (non-0xFF first byte) should still parse correctly."""
-    mds = bytes(10)
+    mds = _valid_mds()
 
     # Tag list: 0x81 = high bit set + count 1, then tag ID 0x03 (IMEI)
     catalog = bytes([0x81, 0x03])
@@ -182,7 +206,7 @@ def test_parse_compressed_tag_list_catalog_still_works():
 
 def test_parse_compressed_bitmask_truncated():
     """Bitmask catalog with insufficient bytes should return no records."""
-    mds = bytes(10)
+    mds = _valid_mds()
 
     # 0xFF header but only 10 bitmask bytes (need 32)
     catalog = b'\xff' + bytes(10)

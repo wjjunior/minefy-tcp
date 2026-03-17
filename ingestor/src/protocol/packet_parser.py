@@ -221,12 +221,11 @@ def _read_extended_data(
     i = offset + 2
 
     if i + ext_data_length > len(payload):
-        logger.warning(
+        logger.debug(
             f"Record {record_num}: extended data needs {ext_data_length} "
             f"bytes but only {len(payload) - i} remain"
         )
-        ext_hex = payload[i:].hex()
-        return ext_hex, len(payload) - offset
+        return "", -(len(payload) - offset)  # negative = truncated
 
     ext_hex = payload[i:i + ext_data_length].hex()
     return ext_hex, 2 + ext_data_length
@@ -279,6 +278,25 @@ def _parse_compressed_packet(data: bytes) -> ParsedPacket:
             )
             min_record_size = 10 + packed_tags_size
 
+        # Skip padding/garbage records using MDS values (before packed tags overwrite them)
+        mds_ts = record.get("_mds_timestamp_raw", -1)
+        mds_lat = record.get("latitude", 0)
+        mds_lon = record.get("longitude", 0)
+        if mds_ts == 0 or mds_lat <= -89.99 or mds_lon <= -179.99:
+            # Still consume bytes to maintain offset for subsequent records
+            _, consumed, _ = _read_packed_tags(
+                payload, i, catalog.tag_ids, record_num
+            )
+            i += consumed
+            if catalog.has_ext_tags:
+                _, ext_consumed = _read_extended_data(payload, i, record_num)
+                i += abs(ext_consumed)
+            logger.debug(
+                f"Record {record_num}: skipping padding record "
+                f"(ts={mds_ts}, lat={mds_lat:.6f}, lon={mds_lon:.6f})"
+            )
+            continue
+
         # 3. Parse packed tag values
         tag_fields, consumed, ok = _read_packed_tags(
             payload, i, catalog.tag_ids, record_num
@@ -287,7 +305,6 @@ def _parse_compressed_packet(data: bytes) -> ParsedPacket:
         record.update(tag_fields)
 
         if not ok:
-            # Incomplete record — discard partial data
             logger.debug(
                 f"Record {record_num}: incomplete packed tags, discarding"
             )
@@ -296,16 +313,11 @@ def _parse_compressed_packet(data: bytes) -> ParsedPacket:
         # 4. Parse extended tag data
         if catalog.has_ext_tags:
             ext_hex, ext_consumed = _read_extended_data(payload, i, record_num)
+            if ext_consumed < 0:
+                break
             i += ext_consumed
             if ext_hex:
                 record["extended_data_raw"] = ext_hex
-
-        # Skip padding records: MDS all zeros produces timestamp_raw=0, lat/lon near origin
-        if (record.get("_mds_timestamp_raw", -1) == 0
-                and abs(record.get("latitude", 90)) < 0.001
-                and abs(record.get("longitude", 180)) < 0.001):
-            logger.debug(f"Record {record_num}: skipping padding record (MDS all zeros)")
-            continue
 
         # Skip garbage records: coordinates outside valid range
         lat = record.get("latitude", 0)
