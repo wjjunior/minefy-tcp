@@ -4,6 +4,7 @@ import logging
 
 from src.config import config
 from src.database.engine import async_session
+from src.database.sample_collector import SampleCollector
 from src.database.writer import DatabaseWriter
 from src.protocol.packet_parser import parse_packet, build_ack
 from src.pubsub.publisher import RedisPublisher
@@ -19,6 +20,7 @@ class TcpServer:
         self._connections: dict[str, ConnectionHandler] = {}
         self._publisher = RedisPublisher()
         self._writer = DatabaseWriter(session_factory=async_session, publisher=self._publisher)
+        self._sample_collector = SampleCollector(session_factory=async_session)
         self._flush_task: asyncio.Task | None = None
 
         # Flespi validation (temporary — remove when parser converges)
@@ -28,6 +30,7 @@ class TcpServer:
 
     async def start(self) -> None:
         """Start the TCP server."""
+        await self._sample_collector.load_existing_hashes()
         await self._publisher.connect()
         self._server = await asyncio.start_server(
             self._handle_connection,
@@ -138,6 +141,29 @@ class TcpServer:
                     except Exception as e:
                         parse_error = str(e)
                         logger.error(f"[{client_address}] Processing error: {e}")
+
+                    # Collect unique raw packets as test fixtures (fire-and-forget)
+                    try:
+                        header_byte = packet[0] if packet else 0
+                        ptype = "COMPRESSED" if header_byte == 0x08 else "MAIN"
+                        preview = parsed_records[0] if parsed_records else None
+                        first_imei = None
+                        if parsed_records:
+                            for rec in parsed_records:
+                                if rec.get("imei"):
+                                    first_imei = rec["imei"]
+                                    break
+                        await self._sample_collector.collect(
+                            raw_packet=packet,
+                            packet_type=ptype,
+                            record_count=len(parsed_records) if parsed_records else 0,
+                            device_imei=first_imei or connection_imei,
+                            parse_error=parse_error,
+                            parsed_preview=preview,
+                            source_ip=peer[0] if peer else None,
+                        )
+                    except Exception:
+                        pass
 
                     # Flespi validation (temporary — remove when parser converges)
                     if self._flespi_validator:

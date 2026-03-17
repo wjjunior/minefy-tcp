@@ -502,6 +502,32 @@ class IngestorLog(Base):
 
 
 # ---------------------------------------------------------------------------
+# Raw Packet Samples (unique packets for test fixtures)
+# ---------------------------------------------------------------------------
+
+class RawPacketSample(Base):
+    """Stores unique raw packets (deduplicated by SHA-256) for use as test fixtures."""
+    __tablename__ = "raw_packet_samples"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    packet_hash: Mapped[str] = mapped_column(
+        String(64), nullable=False, unique=True, index=True
+    )
+    raw_packet: Mapped[bytes] = mapped_column(LargeBinary, nullable=False)
+    packet_hex: Mapped[str] = mapped_column(Text, nullable=False)
+    packet_type: Mapped[str] = mapped_column(String(20), nullable=False, index=True)
+    packet_size: Mapped[int] = mapped_column(Integer, nullable=False)
+    device_imei: Mapped[Optional[str]] = mapped_column(String(15), nullable=True)
+    record_count: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    parse_error: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    parsed_preview: Mapped[Optional[dict]] = mapped_column(JSONB, nullable=True)
+    collected_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+    source_ip: Mapped[Optional[str]] = mapped_column(String(45), nullable=True)
+
+
+# ---------------------------------------------------------------------------
 # Parser Divergence (temporary — Flespi validation)
 # ---------------------------------------------------------------------------
 
