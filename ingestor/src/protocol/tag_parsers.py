@@ -53,6 +53,9 @@ def parse_archive_record_number(data: bytes) -> dict:
 
 def parse_datetime(data: bytes) -> dict:
     seconds = struct.unpack_from("<I", data)[0]
+    # Reject timestamps before 2020 or after 2030 (garbage/padding data)
+    if seconds < 1577836800 or seconds > 1893456000:
+        return {}
     dt = datetime.fromtimestamp(seconds, tz=timezone.utc)
     return {"dateTime": dt}
 
