@@ -36,7 +36,7 @@ class DatabaseWriter:
         The record may include device metadata (hardwareVersion, firmwareVersion, deviceIdentifier)
         which will be used for auto-registration and updates.
         """
-        self._buffer.append({"imei": imei, **record})
+        self._buffer.append({**record, "imei": imei})
 
     def should_flush(self) -> bool:
         return len(self._buffer) >= self._batch_size
