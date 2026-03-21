@@ -3,9 +3,12 @@
 Each function takes raw bytes and returns a dict of parsed values.
 These are pure functions with no I/O.
 """
+import logging
 import struct
 from datetime import datetime, timezone
 from typing import Any, Callable, Optional
+
+logger = logging.getLogger(__name__)
 
 
 # --- Limits for value validation ---
@@ -261,6 +264,37 @@ def parse_thermometer(data: bytes) -> dict:
     }
 
 
+# Validation limits for UserArray fields
+_GEOFENCE_ID_MAX = 255  # device geofence IDs are small integers (spec: 0-6)
+_UNIX_TS_MIN = 1577836800  # 2020-01-01
+_UNIX_TS_MAX = 1893456000  # 2030-01-01
+_DURATION_MAX = 604800  # 7 days in seconds — generous upper bound for cycle times
+
+
+def _is_valid_user_array(values: list[int]) -> bool:
+    """Check if raw uint32 values look like real mining cycle data.
+
+    Returns False when the device sends garbage (e.g. a debug string like
+    "Variaveis: %d." encoded as uint32 LE) instead of actual values.
+    """
+    if not values:
+        return False
+    # Position 0: geofence_id must be a small integer
+    if values[0] > _GEOFENCE_ID_MAX:
+        return False
+    # Position 1: cycle_start must be a valid unix timestamp (if non-zero)
+    if len(values) >= 2 and values[1] > 0:
+        if values[1] < _UNIX_TS_MIN or values[1] > _UNIX_TS_MAX:
+            return False
+    # Position 2: stopped_time must be a reasonable duration
+    if len(values) >= 3 and values[2] > _DURATION_MAX:
+        return False
+    # Position 3: moving_time must be a reasonable duration
+    if len(values) >= 4 and values[3] > _DURATION_MAX:
+        return False
+    return True
+
+
 def parse_user_array(data: bytes) -> dict:
     """Parse UserArray (tag 0xEA) — mining cycle data.
 
@@ -279,6 +313,21 @@ def parse_user_array(data: bytes) -> dict:
     num_values = len(data) // 4
     values = [struct.unpack_from("<I", data, i * 4)[0] for i in range(num_values)]
 
+    # --- DEBUG: temporary logging for userArray investigation ---
+    logger.info(
+        "parse_user_array raw: hex=%s values=%s valid=%s",
+        data.hex(), values, _is_valid_user_array(values),
+    )
+
+    result["user_array_raw"] = values
+
+    if not _is_valid_user_array(values):
+        logger.warning(
+            "UserArray rejected (garbage data): values=%s hex=%s",
+            values, data.hex(),
+        )
+        return result
+
     if len(values) >= 1:
         result["geofence_id"] = values[0]
     if len(values) >= 2 and values[1] > 0:
@@ -289,8 +338,6 @@ def parse_user_array(data: bytes) -> dict:
         result["moving_time_secs"] = values[3]
     if len(values) >= 5 and values[4] > 0:
         result["cycle_end_at"] = datetime.fromtimestamp(values[4], tz=timezone.utc)
-
-    result["user_array_raw"] = values
 
     return result
 

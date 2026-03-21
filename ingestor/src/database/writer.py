@@ -14,6 +14,18 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 
+_INT32_MAX = 2_147_483_647
+
+
+def _safe_int32(value: int | None) -> int | None:
+    """Return None if value exceeds PostgreSQL int4 range, preventing batch insert failures."""
+    if value is None:
+        return None
+    if value > _INT32_MAX or value < -_INT32_MAX:
+        logger.warning("Dropping int32 overflow value: %s", value)
+        return None
+    return value
+
 
 class DatabaseWriter:
     def __init__(
@@ -99,10 +111,10 @@ class DatabaseWriter:
                                 "eco_accel": row.get("eco_accel"),
                                 "eco_brake": row.get("eco_brake"),
                                 "eco_cornering": row.get("eco_cornering"),
-                                "geofence_id": row.get("geofence_id"),
+                                "geofence_id": _safe_int32(row.get("geofence_id")),
                                 "cycle_start_at": row.get("cycle_start_at"),
-                                "queue_time_secs": row.get("stopped_time_secs"),
-                                "loading_time_secs": row.get("moving_time_secs"),
+                                "queue_time_secs": _safe_int32(row.get("stopped_time_secs")),
+                                "loading_time_secs": _safe_int32(row.get("moving_time_secs")),
                                 "cycle_end_at": row.get("cycle_end_at"),
                                 "extended_data": row.get("extended_data", {}),
                                 "raw_packet": row.get("raw_packet"),

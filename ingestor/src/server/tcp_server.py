@@ -68,8 +68,6 @@ class TcpServer:
         handler = ConnectionHandler(client_address)
         self._connections[client_address] = handler
 
-        logger.info(f"[{client_address}] Connected")
-
         connection_imei: str | None = None
 
         try:
@@ -84,7 +82,6 @@ class TcpServer:
                     break
 
                 if not data:
-                    logger.info(f"[{client_address}] Connection closed by peer")
                     break
 
                 handler.feed_data(data)
