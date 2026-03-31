@@ -171,6 +171,7 @@ def _parse_tag_catalog(payload: bytes, offset: int) -> _CatalogInfo:
 def _read_packed_tags(
     payload: bytes, offset: int, tag_catalog: list[int], record_num: int,
     size_overrides: dict[int, int] | None = None,
+    tag_meta_overrides: dict[int, dict] | None = None,
 ) -> tuple[dict, int, bool]:
     """Read packed tag values for one compressed record.
 
@@ -201,7 +202,7 @@ def _read_packed_tags(
         tag_data = payload[i:i + tag_size]
         i += tag_size
 
-        tag_meta = get_tag(tag_id)
+        tag_meta = (tag_meta_overrides or {}).get(tag_id) or get_tag(tag_id)
         if tag_meta and tag_meta.get("parser"):
             parsed = dispatch_tag(tag_meta["parser"], tag_data, tag_meta)
             record.update(parsed)
@@ -211,27 +212,45 @@ def _read_packed_tags(
 
 def _calibrate_tag_sizes(
     payload: bytes, packed_start: int, tag_ids: list[int]
-) -> dict[int, int]:
+) -> tuple[dict[int, int], dict[int, dict]]:
     """Auto-calibrate compressed tag sizes by checking ext data header alignment.
 
-    Some devices use 6 bytes for tag 0x5B instead of 7. We verify by reading
-    the ext data header at the expected position — a valid header should be
-    a small value (0-256). If it reads garbage, we try reducing 0x5B by 1.
+    Some devices use different sizes for the same tag ID depending on firmware:
+    - 0x5B: 7 bytes default, 6 on some firmware
+    - 0xE2: 2 bytes when "milliseconds", 4 bytes when "User data 0"
+      (detected by presence of 0xE3 in catalog — user data tags use 0xE2-0xE9)
 
-    Returns a dict of tag_id → adjusted_size overrides (empty if no adjustment needed).
+    We verify alignment by reading the ext data header at the expected position —
+    a valid header should be a small value (0-256).
+
+    Returns (size_overrides, tag_meta_overrides).
     """
+    size_overrides: dict[int, int] = {}
+    meta_overrides: dict[int, dict] = {}
+
+    # When catalog has 0xE3 (User data 1), tag 0xE2 is "User data 0" (4 bytes)
+    # instead of "milliseconds" (2 bytes).
+    if 0xE3 in tag_ids and 0xE2 in tag_ids:
+        size_overrides[0xE2] = 4
+        meta_overrides[0xE2] = {
+            "length": 4, "parser": "default_le", "key": "userData0",
+            "description": "User data 0",
+        }
+        logger.info("Calibrated tag 0xE2: 2→4 bytes (User data 0, catalog has 0xE3)")
+
     packed_size = sum(
-        get_compressed_tag_size(t) or 0 for t in tag_ids if t != 0xFE
+        size_overrides.get(t) or get_compressed_tag_size(t) or 0
+        for t in tag_ids if t != 0xFE
     )
     ext_offset = packed_start + packed_size
     if ext_offset + 2 > len(payload):
-        return {}
+        return size_overrides, meta_overrides
 
     ext_hdr = struct.unpack_from("<H", payload, ext_offset)[0]
     ext_len = ext_hdr & 0x7FFF
 
     if ext_len <= 256:
-        return {}
+        return size_overrides, meta_overrides
 
     # Try reducing 0x5B by 1 (7→6 on some firmware)
     if 0x5B in tag_ids and ext_offset - 1 >= packed_start:
@@ -242,9 +261,9 @@ def _calibrate_tag_sizes(
                 f"Calibrated tag 0x5B: 7→6 bytes "
                 f"(ext header 0x{alt_hdr:04X} vs 0x{ext_hdr:04X})"
             )
-            return {0x5B: 6}
+            size_overrides[0x5B] = 6
 
-    return {}
+    return size_overrides, meta_overrides
 
 
 def _read_extended_data(
@@ -312,8 +331,9 @@ def _parse_compressed_packet(data: bytes) -> ParsedPacket:
             i += catalog.bytes_consumed
             # Auto-calibrate tag sizes for this device's catalog
             tag_size_overrides: dict[int, int] = {}
+            tag_meta_overrides: dict[int, dict] = {}
             if catalog.has_ext_tags:
-                tag_size_overrides = _calibrate_tag_sizes(
+                tag_size_overrides, tag_meta_overrides = _calibrate_tag_sizes(
                     payload, i, catalog.tag_ids
                 )
             # Calculate packed tags size with any overrides
@@ -330,7 +350,8 @@ def _parse_compressed_packet(data: bytes) -> ParsedPacket:
         if mds_ts == 0 or mds_lat <= -89.99 or mds_lon <= -179.99:
             # Still consume bytes to maintain offset for subsequent records
             _, consumed, _ = _read_packed_tags(
-                payload, i, catalog.tag_ids, record_num, tag_size_overrides
+                payload, i, catalog.tag_ids, record_num, tag_size_overrides,
+                tag_meta_overrides,
             )
             i += consumed
             if catalog.has_ext_tags:
@@ -344,7 +365,8 @@ def _parse_compressed_packet(data: bytes) -> ParsedPacket:
 
         # 3. Parse packed tag values
         tag_fields, consumed, ok = _read_packed_tags(
-            payload, i, catalog.tag_ids, record_num, tag_size_overrides
+            payload, i, catalog.tag_ids, record_num, tag_size_overrides,
+            tag_meta_overrides,
         )
         i += consumed
         record.update(tag_fields)

@@ -384,6 +384,17 @@ _PARSER_MAP: dict[str, Callable[[bytes], dict]] = {
 
 
 def dispatch_tag(parser_name: str, data: bytes, tag_meta: dict) -> dict:
-    """Dispatch to the appropriate parser function by name."""
+    """Dispatch to the appropriate parser function by name.
+
+    When a generic parser returns {"value": X} and tag_meta has a "key",
+    the result is remapped to {key: X} so tags with the same parser
+    don't overwrite each other in the record dict.
+    """
     parser = _PARSER_MAP.get(parser_name, parse_generic_fallback)
-    return parser(data)
+    result = parser(data)
+
+    key = tag_meta.get("key")
+    if key and "value" in result and len(result) == 1:
+        return {key: result["value"]}
+
+    return result
