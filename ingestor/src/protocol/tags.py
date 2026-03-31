@@ -20,6 +20,8 @@ STANDARD_TAGS: dict[int, dict] = {
            "description": "Archive record number"},
     0x20: {"length": 4, "parser": "datetime", "key": "dateTime",
            "description": "Date and time (Unix epoch)"},
+    0x21: {"length": 2, "parser": "milliseconds", "key": "milliseconds",
+           "description": "Milliseconds (complements date/time)"},
     0x30: {"length": 9, "parser": "coordinates", "key": "geodata",
            "description": "Coordinates, satellites, correctness"},
     0x33: {"length": 4, "parser": "speed_direction", "key": "speed",
