@@ -12,7 +12,7 @@ from datetime import datetime, timedelta, timezone
 from enum import Enum
 
 from src.protocol.crc import calculate_crc, validate_packet_crc
-from src.protocol.tags import get_tag, get_compressed_tag_size
+from src.protocol.tags import get_tag, get_extended_tag, get_compressed_tag_size
 from src.protocol.tag_parsers import dispatch_tag
 
 logger = logging.getLogger(__name__)
@@ -482,6 +482,51 @@ def _read_tlv_tag_data(
     return payload[i:i + tag_length], tag_length
 
 
+def _parse_extended_tags_section(
+    ext_data: bytes, current_record: dict
+) -> None:
+    """Parse individual extended tags from the 0xFE section data.
+
+    Extended tags have 2-byte tag IDs followed by their data.
+    Parsed values are merged into current_record; unparsed data stored as raw hex.
+    """
+    i = 0
+    parsed_count = 0
+    while i + 2 <= len(ext_data):
+        ext_tag_id = struct.unpack_from("<H", ext_data, i)[0]
+        i += 2
+
+        ext_meta = get_extended_tag(ext_tag_id)
+        if ext_meta is None:
+            # Unknown extended tag — store remaining as raw and stop
+            current_record["extended_data_raw"] = ext_data[i - 2:].hex()
+            logger.debug(
+                f"Unknown extended tag 0x{ext_tag_id:04X} at offset {i - 2}, "
+                f"storing remaining {len(ext_data) - i + 2} bytes as raw"
+            )
+            return
+
+        tag_size = ext_meta["length"]
+        if i + tag_size > len(ext_data):
+            logger.debug(
+                f"Extended tag 0x{ext_tag_id:04X} needs {tag_size} bytes "
+                f"but only {len(ext_data) - i} remain"
+            )
+            break
+
+        tag_data = ext_data[i:i + tag_size]
+        i += tag_size
+
+        parser_name = ext_meta.get("parser")
+        if parser_name:
+            parsed = dispatch_tag(parser_name, tag_data, ext_meta)
+            current_record.update(parsed)
+            parsed_count += 1
+
+    if parsed_count > 0:
+        logger.info(f"  Extended tags: parsed {parsed_count} tags")
+
+
 def _handle_extended_tlv_tag(
     payload: bytes, offset: int, tag_meta: dict, current_record: dict
 ) -> int:
@@ -495,10 +540,13 @@ def _handle_extended_tlv_tag(
     i += ext_length_bytes
 
     ext_data = payload[i:i + ext_section_length]
-    current_record["extended_data_raw"] = ext_data.hex()
     i += ext_section_length
 
     logger.info(f"  Tag 0xFE (extended): section_length={ext_section_length}")
+
+    # Parse individual extended tags from the section
+    _parse_extended_tags_section(ext_data, current_record)
+
     return i - offset
 
 
