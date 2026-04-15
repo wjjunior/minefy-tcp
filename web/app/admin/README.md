@@ -1,112 +1,112 @@
-# MNY-17: Painel Administrativo Frontend
+# MNY-17: Admin Panel Frontend
 
-Este módulo implementa o Painel Administrativo completo para a plataforma Minefy TCP.
+This module implements the full Admin Panel for the Minefy TCP platform.
 
-## Estrutura
+## Structure
 
 ```
 app/admin/
-├── components/           # Componentes reutilizáveis
-│   ├── AdminLayout.tsx   # Layout principal com sidebar/header
-│   ├── AdminSidebar.tsx  # Navegação lateral
-│   ├── AdminHeader.tsx   # Header com breadcrumbs e user menu
-│   └── PermissionGuard.tsx # Componente de controle de permissões
-├── context/             # Contextos React
-│   └── AuthContext.tsx  # Contexto de autenticação
+├── components/           # Reusable components
+│   ├── AdminLayout.tsx   # Main layout with sidebar/header
+│   ├── AdminSidebar.tsx  # Side navigation
+│   ├── AdminHeader.tsx   # Header with breadcrumbs and user menu
+│   └── PermissionGuard.tsx # Permission control component
+├── context/             # React contexts
+│   └── AuthContext.tsx  # Authentication context
 ├── hooks/               # Custom hooks
-│   └── usePermissions.ts # Hook para verificar permissões
-├── types/               # Definições de tipos
+│   └── usePermissions.ts # Hook to check permissions
+├── types/               # Type definitions
 │   ├── rbac.ts          # RBAC types (roles, permissions)
-│   └── index.ts         # Types das entidades
-├── graphql/             # Queries e mutations
+│   └── index.ts         # Entity types
+├── graphql/             # Queries and mutations
 │   ├── queries.ts       # GraphQL queries
 │   └── mutations.ts     # GraphQL mutations
 ├── tenants/             # CRUD Tenants
 ├── users/               # CRUD Users
 ├── operations/          # CRUD Operations
-├── vehicles/            # CRUD Vehicles (com bulk actions)
+├── vehicles/            # CRUD Vehicles (with bulk actions)
 ├── devices/             # CRUD Devices
-├── access-denied/       # Página de acesso negado
-├── login/               # Página de login
-├── layout.tsx           # Root layout com AuthProvider
+├── access-denied/       # Access denied page
+├── login/               # Login page
+├── layout.tsx           # Root layout with AuthProvider
 ├── page.tsx             # Dashboard
-└── README.md            # Esta documentação
+└── README.md            # This documentation
 ```
 
-## Funcionalidades Implementadas
+## Implemented Features
 
-### MNY-152: Layout Admin
-- ✅ Sidebar de navegação (Tenants, Users, Operations, Vehicles, Devices)
-- ✅ Header com usuário logado e logout
-- ✅ Layout responsivo (mobile-friendly)
-- ✅ Breadcrumbs dinâmicos
+### MNY-152: Admin Layout
+- Navigation sidebar (Tenants, Users, Operations, Vehicles, Devices)
+- Header with logged-in user and logout
+- Responsive layout (mobile-friendly)
+- Dynamic breadcrumbs
 
-### MNY-158: Permissões e RBAC na UI
-- ✅ Componente PermissionGuard (mostrar/esconder baseado em role)
-- ✅ Roles: super_admin, owner, admin, operator, viewer
-- ✅ Página de acesso negado (/admin/access-denied)
+### MNY-158: Permissions and RBAC in the UI
+- PermissionGuard component (show/hide based on role)
+- Roles: super_admin, owner, admin, operator, viewer
+- Access denied page (/admin/access-denied)
 
 ### CRUD Pages
 
 #### Tenants
-- ✅ Lista com filtros e busca
-- ✅ Formulário de criação
-- ✅ Página de detalhes com estatísticas
-- ✅ Ações: Editar, Suspender, Cancelar, Excluir
+- List with filters and search
+- Creation form
+- Details page with statistics
+- Actions: Edit, Suspend, Cancel, Delete
 
 #### Users
-- ✅ Lista com filtros (role, status)
-- ✅ Página de convite (/admin/users/invite)
-- ✅ Modal de reset de senha
-- ✅ Ações: Editar, Desativar
+- List with filters (role, status)
+- Invite page (/admin/users/invite)
+- Password reset modal
+- Actions: Edit, Deactivate
 
 #### Operations
-- ✅ Lista com filtros
-- ✅ Formulário de criação/edição
-- ✅ Atribuição de tenant
-- ✅ Ações: Editar, Excluir, Atribuir Tenant
+- List with filters
+- Create/edit form
+- Tenant assignment
+- Actions: Edit, Delete, Assign Tenant
 
 #### Vehicles
-- ✅ Lista com filtros
-- ✅ Bulk actions (seleção múltipla)
-- ✅ Transferência entre operações
-- ✅ Ações: Editar, Excluir, Transferir
+- List with filters
+- Bulk actions (multi-select)
+- Transfer between operations
+- Actions: Edit, Delete, Transfer
 
 #### Devices
-- ✅ Lista com filtros
-- ✅ Ativação/Desativação
-- ✅ Associação com tenant
-- ✅ Ações: Editar, Ativar, Desativar, Excluir
+- List with filters
+- Activation/Deactivation
+- Tenant association
+- Actions: Edit, Activate, Deactivate, Delete
 
-## RBAC - Matrix de Permissões
+## RBAC - Permission Matrix
 
-| Permissão | super_admin | owner | admin | operator | viewer |
+| Permission | super_admin | owner | admin | operator | viewer |
 |-----------|-------------|-------|-------|----------|--------|
-| TENANT_* | ✅ | ✅ READ/UPDATE | ❌ | ❌ | ❌ |
-| USER_* | ✅ | ✅ | ✅ CREATE/READ/UPDATE | ❌ | ❌ |
-| OPERATION_* | ✅ | ✅ | ✅ | READ | READ |
-| VEHICLE_* | ✅ | ✅ | ✅ | READ | READ |
-| DEVICE_* | ✅ | ✅ | ✅ | READ | READ |
+| TENANT_* | YES | YES READ/UPDATE | NO | NO | NO |
+| USER_* | YES | YES | YES CREATE/READ/UPDATE | NO | NO |
+| OPERATION_* | YES | YES | YES | READ | READ |
+| VEHICLE_* | YES | YES | YES | READ | READ |
+| DEVICE_* | YES | YES | YES | READ | READ |
 
-## Uso do PermissionGuard
+## Using PermissionGuard
 
 ```tsx
-// Verificar uma permissão
+// Check a permission
 <PermissionGuard permission={Permission.USER_CREATE}>
   <CreateUserButton />
 </PermissionGuard>
 
-// Verificar qualquer permissão (OR)
+// Check any permission (OR)
 <PermissionGuard permissions={[Permission.USER_CREATE, Permission.USER_UPDATE]}>
   <UserActions />
 </PermissionGuard>
 
-// Verificar papel específico
+// Check a specific role
 <PermissionGuard role="admin">
   <AdminOnlyFeature />
 </PermissionGuard>
 
-// Com fallback
+// With fallback
 <PermissionGuard 
   permission={Permission.USER_DELETE}
   fallback={<DisabledButton />}
@@ -114,57 +114,57 @@ app/admin/
   <DeleteButton />
 </PermissionGuard>
 
-// Esconder completamente
+// Hide completely
 <PermissionGuard permission={Permission.USER_DELETE} hideOnDeny>
   <DeleteButton />
 </PermissionGuard>
 ```
 
-## Uso do usePermissions Hook
+## Using the usePermissions Hook
 
 ```tsx
 const { can, canAny, canAll, isAdmin, getRole } = usePermissions();
 
-// Verificar permissão
+// Check permission
 if (can(Permission.USER_CREATE)) { ... }
 
-// Verificar papel
+// Check role
 if (isAdmin()) { ... }
 
-// Obter papel atual
+// Get current role
 const role = getRole();
 ```
 
-## Rotas
+## Routes
 
-| Rota | Descrição | Permissão |
+| Route | Description | Permission |
 |------|-----------|-----------|
-| /admin | Dashboard | Autenticado |
-| /admin/login | Login | Público |
-| /admin/tenants | Lista Tenants | TENANT_READ |
-| /admin/tenants/new | Criar Tenant | TENANT_CREATE |
-| /admin/tenants/[id] | Detalhes Tenant | TENANT_READ |
-| /admin/users | Lista Users | USER_READ |
-| /admin/users/invite | Convidar User | USER_CREATE |
-| /admin/operations | Lista Operations | OPERATION_READ |
-| /admin/vehicles | Lista Vehicles | VEHICLE_READ |
-| /admin/devices | Lista Devices | DEVICE_READ |
-| /admin/access-denied | Acesso Negado | Público |
+| /admin | Dashboard | Authenticated |
+| /admin/login | Login | Public |
+| /admin/tenants | Tenants list | TENANT_READ |
+| /admin/tenants/new | Create Tenant | TENANT_CREATE |
+| /admin/tenants/[id] | Tenant details | TENANT_READ |
+| /admin/users | Users list | USER_READ |
+| /admin/users/invite | Invite User | USER_CREATE |
+| /admin/operations | Operations list | OPERATION_READ |
+| /admin/vehicles | Vehicles list | VEHICLE_READ |
+| /admin/devices | Devices list | DEVICE_READ |
+| /admin/access-denied | Access Denied | Public |
 
-## Dependências
+## Dependencies
 
 - @apollo/client - GraphQL client
-- lucide-react - Ícones
+- lucide-react - Icons
 - next - Framework
 - react/react-dom - React
 
-## Integração com Backend
+## Backend Integration
 
-As queries e mutations GraphQL estão definidas em:
+GraphQL queries and mutations are defined in:
 - `graphql/queries.ts` - Queries
 - `graphql/mutations.ts` - Mutations
 
-O backend deve expor o schema GraphQL conforme definido em:
+The backend must expose the GraphQL schema as defined in:
 - `platform/src/tenants/tenants.resolver.ts`
 - `platform/src/users/users.resolver.ts`
 - `platform/src/operations/operations.resolver.ts`

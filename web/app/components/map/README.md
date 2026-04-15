@@ -1,16 +1,16 @@
-# Componentes do Mapa
+# Map Components
 
-Documentação dos componentes complexos de mapa do Minefy TCP.
+Documentation for the complex map components of Minefy TCP.
 
-## Índice
+## Index
 
-- [DrawingControl](./DrawingControl.md) - Controle de desenho de geocercas
-- [GeofenceLayer](./GeofenceLayer.md) - Renderização de geocercas
-- [VehicleLayer](./VehicleLayer.md) - Renderização de veículos
+- [DrawingControl](./DrawingControl.md) - Geofence drawing control
+- [GeofenceLayer](./GeofenceLayer.md) - Geofence rendering
+- [VehicleLayer](./VehicleLayer.md) - Vehicle rendering
 
-## Visão Geral
+## Overview
 
-Estes componentes trabalham em conjunto para fornecer uma experiência completa de visualização e interação com geocercas e veículos em tempo real.
+These components work together to provide a full experience for visualizing and interacting with geofences and vehicles in real time.
 
 ```tsx
 import { MapContainer, DrawingControl, GeofenceLayer, VehicleLayer } from './components/map';
@@ -25,20 +25,20 @@ function MapPage() {
 }
 ```
 
-## Arquitetura
+## Architecture
 
 ```
 MapContainer (Container)
-├── DrawingControl (Desenho de geocercas)
-├── GeofenceLayer (Camada de geocercas)
-├── VehicleLayer (Camada de veículos)
-├── MapControls (Controles do mapa)
-└── VehicleDetailPanel (Painel de detalhes)
+├── DrawingControl (Geofence drawing)
+├── GeofenceLayer (Geofence layer)
+├── VehicleLayer (Vehicle layer)
+├── MapControls (Map controls)
+└── VehicleDetailPanel (Detail panel)
 ```
 
-## Dependências
+## Dependencies
 
-- `react-leaflet` - Wrapper React para Leaflet
-- `leaflet` - Biblioteca de mapas
-- `leaflet-draw` - Ferramentas de desenho
-- `@apollo/client` - GraphQL client para subscriptions
+- `react-leaflet` - React wrapper for Leaflet
+- `leaflet` - Map library
+- `leaflet-draw` - Drawing tools
+- `@apollo/client` - GraphQL client for subscriptions

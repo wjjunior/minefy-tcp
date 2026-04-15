@@ -1,30 +1,30 @@
-# Módulo de Notificações de Alertas
+# Alert Notifications Module
 
-Este módulo implementa o sistema de notificações para alertas da Minefy, incluindo envio de emails e webhooks.
+This module implements the notification system for Minefy alerts, including email and webhook delivery.
 
-## Funcionalidades
+## Features
 
-### MNY-98: Notificações por Email
+### MNY-98: Email Notifications
 
-- **Múltiplos Provedores**: Suporte a SendGrid, AWS SES e SMTP
-- **Templates Personalizáveis**: Templates de email por operação e tipo de alerta
-- **Envio Assíncrono**: Processamento em fila com Bull/Redis
-- **API REST**: `POST /api/alerts/notify/email`
+- **Multiple Providers**: Supports SendGrid, AWS SES, and SMTP
+- **Customizable Templates**: Email templates per operation and alert type
+- **Asynchronous Delivery**: Queue-based processing with Bull/Redis
+- **REST API**: `POST /api/alerts/notify/email`
 
-### MNY-99: Notificações por Webhook
+### MNY-99: Webhook Notifications
 
-- **Configuração por Operação**: Webhooks específicos por operação
-- **Retry com Exponential Backoff**: Até 3 tentativas com backoff exponencial
-- **Validação de Assinatura**: HMAC-SHA256 para verificação de integridade
-- **API REST**: `POST /api/alerts/webhook`
+- **Per-Operation Configuration**: Webhooks scoped per operation
+- **Retry with Exponential Backoff**: Up to 3 attempts with exponential backoff
+- **Signature Validation**: HMAC-SHA256 for integrity verification
+- **REST API**: `POST /api/alerts/webhook`
 
-## Configuração
+## Configuration
 
-### Variáveis de Ambiente
+### Environment Variables
 
 ```bash
 # Email Configuration
-EMAIL_PROVIDER=smtp          # Opções: smtp, sendgrid, ses
+EMAIL_PROVIDER=smtp          # Options: smtp, sendgrid, ses
 EMAIL_FROM_ADDRESS=alerts@minefy.io
 EMAIL_FROM_NAME=Minefy Alerts
 
@@ -32,8 +32,8 @@ EMAIL_FROM_NAME=Minefy Alerts
 SMTP_HOST=smtp.gmail.com
 SMTP_PORT=587
 SMTP_SECURE=false
-SMTP_USER=seu-email@gmail.com
-SMTP_PASS=sua-senha
+SMTP_USER=your-email@gmail.com
+SMTP_PASS=your-password
 
 # SendGrid
 SENDGRID_API_KEY=SG.xxx
@@ -44,9 +44,9 @@ AWS_SECRET_ACCESS_KEY=...
 AWS_REGION=us-east-1
 ```
 
-## Uso
+## Usage
 
-### Enviar Email de Alerta
+### Send Alert Email
 
 ```bash
 POST /api/alerts/notify/email
@@ -57,13 +57,13 @@ Content-Type: application/json
   "alertEventId": "123",
   "operationId": 1,
   "to": "user@example.com",
-  "subject": "Alerta de Velocidade",
-  "htmlContent": "<p>Alerta...</p>",
-  "textContent": "Alerta..."
+  "subject": "Speed Alert",
+  "htmlContent": "<p>Alert...</p>",
+  "textContent": "Alert..."
 }
 ```
 
-### Enviar Webhook
+### Send Webhook
 
 ```bash
 POST /api/alerts/webhook
@@ -80,7 +80,7 @@ X-Minefy-Timestamp: <timestamp>
 }
 ```
 
-### Testar Webhook
+### Test Webhook
 
 ```bash
 POST /api/alerts/webhook/test
@@ -94,7 +94,7 @@ Content-Type: application/json
 
 ## Webhook Payload
 
-Quando um alerta é disparado, o seguinte payload é enviado:
+When an alert is triggered, the following payload is sent:
 
 ```json
 {
@@ -123,28 +123,28 @@ Quando um alerta é disparado, o seguinte payload é enviado:
 }
 ```
 
-## Validação de Assinatura
+## Signature Validation
 
-A assinatura é gerada usando HMAC-SHA256:
+The signature is generated using HMAC-SHA256:
 
 ```
 signature = HMAC-SHA256(secret, timestamp + "." + payload)
 ```
 
-Headers enviados:
-- `X-Minefy-Webhook-ID`: ID único do webhook
-- `X-Minefy-Event-Type`: Tipo do evento
-- `X-Minefy-Signature`: Assinatura HMAC
-- `X-Minefy-Timestamp`: Timestamp em milissegundos
+Headers sent:
+- `X-Minefy-Webhook-ID`: Unique webhook ID
+- `X-Minefy-Event-Type`: Event type
+- `X-Minefy-Signature`: HMAC signature
+- `X-Minefy-Timestamp`: Timestamp in milliseconds
 
 ## Retry Policy
 
-- **Tentativa 1**: Imediata
-- **Tentativa 2**: 2 segundos + jitter
-- **Tentativa 3**: 4 segundos + jitter
-- **Tentativa 4**: 8 segundos + jitter
+- **Attempt 1**: Immediate
+- **Attempt 2**: 2 seconds + jitter
+- **Attempt 3**: 4 seconds + jitter
+- **Attempt 4**: 8 seconds + jitter
 
-Máximo delay: 1 hora
+Maximum delay: 1 hour
 
 ## GraphQL
 
@@ -171,7 +171,7 @@ updateEmailTemplate(id: Int!, input: UpdateEmailTemplateInput!): EmailTemplate
 deleteEmailTemplate(id: Int!): Boolean
 ```
 
-## Estrutura do Módulo
+## Module Structure
 
 ```
 src/alert-notifications/

@@ -1,23 +1,23 @@
 # DrawingControl
 
-Componente para desenho de geocercas no mapa usando Leaflet.draw.
+Component for drawing geofences on the map using Leaflet.draw.
 
-## Visão Geral
+## Overview
 
-O `DrawingControl` integra a biblioteca Leaflet.draw com React Leaflet, permitindo a criação de geocercas em formato de polígono, retângulo ou círculo.
+`DrawingControl` integrates the Leaflet.draw library with React Leaflet, enabling the creation of geofences as polygons, rectangles, or circles.
 
 ## Props
 
-| Prop | Tipo | Obrigatório | Descrição |
+| Prop | Type | Required | Description |
 |------|------|-------------|-----------|
-| `activeTool` | `DrawingTool` | Sim | Ferramenta ativa: `'polygon'`, `'rectangle'`, `'circle'` ou `null` |
-| `isDrawing` | `boolean` | Sim | Indica se está no modo de desenho |
-| `onGeometryDrawn` | `(geometry: DrawnGeometry) => void` | Sim | Callback chamado quando uma forma é desenhada |
-| `onDrawingStart` | `() => void` | Não | Callback chamado ao iniciar o desenho |
-| `onDrawingStop` | `() => void` | Não | Callback chamado ao finalizar o desenho |
-| `drawingLayerRef` | `React.MutableRefObject<L.Layer \| null>` | Sim | Ref para a camada de desenho atual |
+| `activeTool` | `DrawingTool` | Yes | Active tool: `'polygon'`, `'rectangle'`, `'circle'`, or `null` |
+| `isDrawing` | `boolean` | Yes | Indicates whether drawing mode is active |
+| `onGeometryDrawn` | `(geometry: DrawnGeometry) => void` | Yes | Callback invoked when a shape is drawn |
+| `onDrawingStart` | `() => void` | No | Callback invoked when drawing starts |
+| `onDrawingStop` | `() => void` | No | Callback invoked when drawing ends |
+| `drawingLayerRef` | `React.MutableRefObject<L.Layer \| null>` | Yes | Ref to the current drawing layer |
 
-## Tipos
+## Types
 
 ```typescript
 type DrawingTool = 'polygon' | 'rectangle' | 'circle' | null;
@@ -25,13 +25,13 @@ type DrawingTool = 'polygon' | 'rectangle' | 'circle' | null;
 interface DrawnGeometry {
   type: GeofenceType;        // 'polygon' | 'circle'
   coordinates: number[][][] | number[];  // GeoJSON coordinates
-  radius?: number;           // Apenas para círculos (metros)
+  radius?: number;           // Circles only (meters)
 }
 ```
 
-## Exemplos de Uso
+## Usage Examples
 
-### Básico
+### Basic
 
 ```tsx
 import { useDrawing } from '../../hooks/useDrawing';
@@ -48,7 +48,7 @@ function MapWithDrawing() {
   } = useDrawing();
 
   const handleGeometryDrawn = (geometry: DrawnGeometry) => {
-    console.log('Geometria desenhada:', geometry);
+    console.log('Drawn geometry:', geometry);
     setDrawnGeometry(geometry);
   };
 
@@ -58,8 +58,8 @@ function MapWithDrawing() {
         activeTool={activeTool}
         isDrawing={isDrawing}
         onGeometryDrawn={handleGeometryDrawn}
-        onDrawingStart={() => console.log('Iniciou desenho')}
-        onDrawingStop={() => console.log('Finalizou desenho')}
+        onDrawingStart={() => console.log('Drawing started')}
+        onDrawingStop={() => console.log('Drawing stopped')}
         drawingLayerRef={drawingLayerRef}
       />
     </MapContainer>
@@ -67,7 +67,7 @@ function MapWithDrawing() {
 }
 ```
 
-### Com Ferramentas de Seleção
+### With Tool Selection
 
 ```tsx
 function DrawingToolsExample() {
@@ -82,19 +82,19 @@ function DrawingToolsExample() {
 
   return (
     <div>
-      {/* Botões de ferramenta */}
+      {/* Tool buttons */}
       <div className="toolbar">
         <button onClick={() => startDrawing('polygon')}>
-          Desenhar Polígono
+          Draw Polygon
         </button>
         <button onClick={() => startDrawing('rectangle')}>
-          Desenhar Retângulo
+          Draw Rectangle
         </button>
         <button onClick={() => startDrawing('circle')}>
-          Desenhar Círculo
+          Draw Circle
         </button>
         <button onClick={() => setIsDrawing(false)}>
-          Cancelar
+          Cancel
         </button>
       </div>
 
@@ -111,86 +111,86 @@ function DrawingToolsExample() {
 }
 ```
 
-## Comportamentos
+## Behavior
 
-### Modo de Desenho
+### Drawing Mode
 
-Quando `isDrawing` é `true` e `activeTool` está definido:
-- O cursor muda para crosshair
-- O usuário pode desenhar no mapa
-- Após completar, `onGeometryDrawn` é chamado
+When `isDrawing` is `true` and `activeTool` is set:
+- The cursor turns into a crosshair
+- The user can draw on the map
+- After completion, `onGeometryDrawn` is called
 
-### Validações
+### Validations
 
-- **Polígono**: Não permite auto-interseção
-- **Círculo**: Exibe raio em metros durante o desenho
-- **Retângulo**: Exibe área durante o desenho
+- **Polygon**: Self-intersection is not allowed
+- **Circle**: Shows the radius in meters while drawing
+- **Rectangle**: Shows the area while drawing
 
-### Coordenadas
+### Coordinates
 
-O componente converte automaticamente as coordenadas do Leaflet (lat, lng) para GeoJSON (lng, lat) e fecha polígonos se necessário.
+The component automatically converts Leaflet coordinates (lat, lng) to GeoJSON (lng, lat) and closes polygons when needed.
 
 ## Edge Cases
 
-### Cancelamento de Desenho
+### Canceling a Drawing
 
 ```tsx
-// Se o usuário pressionar ESC ou cancelar
-// Chame stopDrawing para limpar o estado
+// If the user presses ESC or cancels,
+// call stopDrawing to clear state
 stopDrawing();
 
-// Limpe a camada se necessário
+// Remove the layer if needed
 if (drawingLayerRef.current) {
   drawingLayerRef.current.remove();
   drawingLayerRef.current = null;
 }
 ```
 
-### Múltiplos Desenhos
+### Multiple Drawings
 
-O componente automaticamente limpa desenhos anteriores ao criar um novo:
+The component automatically clears previous drawings when a new one is created:
 
 ```typescript
-// No código do componente
-featureGroup.clearLayers(); // Limpa desenhos anteriores
+// Inside the component
+featureGroup.clearLayers(); // Clears previous drawings
 ```
 
-### Edição de Formas
+### Shape Editing
 
-O DrawingControl suporta edição via Leaflet.draw:
-- Clique duplo para editar vértices
-- Arraste vértices para remodelar
-- Botão delete para remover
+DrawingControl supports editing via Leaflet.draw:
+- Double-click to edit vertices
+- Drag vertices to reshape
+- Delete button to remove
 
-## Estilos
+## Styles
 
-O componente aplica estilos padrão:
+The component applies default styles:
 
 ```css
-/* Cores dos desenhos */
-color: #3B82F6;        /* Azul para desenho */
-weight: 3;             /* Espessura da linha */
-fillOpacity: 0.3;      /* Transparência do preenchimento */
+/* Drawing colors */
+color: #3B82F6;        /* Drawing blue */
+weight: 3;             /* Line weight */
+fillOpacity: 0.3;      /* Fill transparency */
 
 /* Cursor */
-.cursor-crosshair {    /* Durante o desenho */
+.cursor-crosshair {    /* While drawing */
   cursor: crosshair;
 }
 ```
 
-## Limitações
+## Limitations
 
-1. **Apenas uma forma por vez**: Não suporta múltiplas formas simultâneas
-2. **Não persiste desenhos**: Desenhos são perdidos se não salvos
-3. **Requer hook useDrawing**: Deve ser usado em conjunto com o hook
+1. **One shape at a time**: Does not support multiple simultaneous shapes
+2. **No drawing persistence**: Drawings are lost unless saved
+3. **Requires useDrawing hook**: Must be used together with the hook
 
 ## Troubleshooting
 
-### Problema: Desenho não aparece
-**Solução**: Verifique se o `drawingLayerRef` está sendo passado corretamente
+### Issue: Drawing does not appear
+**Fix**: Verify that `drawingLayerRef` is being passed correctly
 
-### Problema: Erro de tipos do Leaflet
-**Solução**: O componente usa `@ts-expect-error` para lidar com incompatibilidades entre tipos do leaflet e leaflet-draw
+### Issue: Leaflet type errors
+**Fix**: The component uses `@ts-expect-error` to work around type mismatches between leaflet and leaflet-draw
 
-### Problema: Cursor não muda
-**Solução**: Verifique se as classes CSS do Tailwind estão disponíveis
+### Issue: Cursor does not change
+**Fix**: Verify that the Tailwind CSS classes are available

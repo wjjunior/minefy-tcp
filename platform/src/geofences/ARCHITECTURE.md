@@ -2,26 +2,26 @@
 
 ## Overview
 
-**MNY-90** implementa detecção de entrada/saída de geocercas em tempo real usando:
-- **PostGIS** para queries geoespaciais
-- **Redis pub/sub** para eventos em tempo real
-- **NestJS** para orquestração
+**MNY-90** implements real-time geofence entry/exit detection using:
+- **PostGIS** for geospatial queries
+- **Redis pub/sub** for real-time events
+- **NestJS** for orchestration
 
-## Componentes
+## Components
 
 ### 1. GeofenceDetectionService
-**Localização**: `services/geofence-detection.service.ts` (380 linhas)
+**Location**: `services/geofence-detection.service.ts` (380 lines)
 
-**Responsabilidade Principal**:
-- Processa eventos de telemetria (via Redis subscriber)
-- Detecta intersecções com geocercas usando PostGIS ST_Within
-- Rastreia estado anterior (dentro/fora) no Redis
-- Publica eventos de transição (ENTRY/EXIT)
+**Main Responsibility**:
+- Processes telemetry events (via Redis subscriber)
+- Detects intersections with geofences using PostGIS ST_Within
+- Tracks previous state (inside/outside) in Redis
+- Publishes transition events (ENTRY/EXIT)
 
-**Interfaces Implementadas**:
-- `RedisEventHandler` — recebe eventos de `telemetry:received`
-- `OnModuleInit` — inicializa caches e registra handler
-- `OnModuleDestroy` — libera conexões Redis
+**Implemented Interfaces**:
+- `RedisEventHandler` — receives events from `telemetry:received`
+- `OnModuleInit` — initializes caches and registers handler
+- `OnModuleDestroy` — releases Redis connections
 
 ### 2. PostGIS Query - ST_Within
 
@@ -35,11 +35,11 @@ WHERE g.status = 'active'
 ```
 
 **Performance**:
-- **ST_DWithin**: índice spatial filtra geocercas próximas (buffer 0.1°)
-- **ST_Contains**: verifica se ponto está dentro do polígono
-- **Target**: <30ms (deixando 20ms para resto da cadeia)
+- **ST_DWithin**: spatial index filters nearby geofences (0.1° buffer)
+- **ST_Contains**: checks whether the point is inside the polygon
+- **Target**: <30ms (leaving 20ms for the rest of the chain)
 
-**Índices Recomendados**:
+**Recommended Indexes**:
 ```sql
 CREATE INDEX idx_geofences_geometry ON geofences USING GIST(geometry);
 CREATE INDEX idx_geofences_status ON geofences(status) WHERE status = 'active';
@@ -62,8 +62,8 @@ CREATE INDEX idx_geofences_status ON geofences(status) WHERE status = 'active';
   ```
 
 #### Output
-- **Channel**: `geofence:entry` (quando veículo entra em geocerca)
-- **Channel**: `geofence:exit` (quando veículo sai de geocerca)
+- **Channel**: `geofence:entry` (when a vehicle enters a geofence)
+- **Channel**: `geofence:exit` (when a vehicle exits a geofence)
 - **Payload**:
   ```json
   {
@@ -80,7 +80,7 @@ CREATE INDEX idx_geofences_status ON geofences(status) WHERE status = 'active';
 ### 4. Redis State Storage
 
 **Key**: `geofence:{vehicleId}:{geofenceId}:state`
-**TTL**: 24 horas
+**TTL**: 24 hours
 **Value**:
 ```json
 {
@@ -90,90 +90,90 @@ CREATE INDEX idx_geofences_status ON geofences(status) WHERE status = 'active';
 }
 ```
 
-**Propósito**: Rastrear estado anterior para detectar transições.
+**Purpose**: Track previous state to detect transitions.
 
-### 5. Caches em Memória
+### 5. In-Memory Caches
 
 #### Geofence Cache
-- **Tipo**: `Map<number, Geofence>`
-- **População**: Ao módulo iniciar + refresh sob demanda
-- **Propósito**: Filtrar por `triggerOn`, `activeHours`, etc.
+- **Type**: `Map<number, Geofence>`
+- **Population**: On module start + on-demand refresh
+- **Purpose**: Filter by `triggerOn`, `activeHours`, etc.
 
 #### Vehicle Cache
-- **Tipo**: `Map<number, { vehicleId: number; timestamp: number }>`
-- **TTL**: 5 minutos
-- **Propósito**: Evitar query no DB a cada telemetria (device_id → vehicle_id)
+- **Type**: `Map<number, { vehicleId: number; timestamp: number }>`
+- **TTL**: 5 minutes
+- **Purpose**: Avoid hitting the DB on every telemetry event (device_id → vehicle_id)
 
-## Fluxo de Processamento
+## Processing Flow
 
 ```
-1. Ingestor envia telemetria
+1. Ingestor emits telemetry
    └─> Redis: publish('telemetry:received', {...})
 
-2. RedisSubscriberService escuta channel
-   └─> chama GeofenceDetectionService.onTelemetryReceived()
+2. RedisSubscriberService listens on the channel
+   └─> calls GeofenceDetectionService.onTelemetryReceived()
 
 3. GeofenceDetectionService:
-   a. Parse evento e valida coordenadas
-   b. Resolve: device_id → vehicle_id (cache hit 80% das vezes)
-   c. Query PostGIS: ST_Within(position, geometry) 
-      └─> Encontra todas geocercas que contêm ponto
+   a. Parse event and validate coordinates
+   b. Resolve: device_id → vehicle_id (cache hit 80% of the time)
+   c. PostGIS query: ST_Within(position, geometry) 
+      └─> Finds all geofences containing the point
    
-4. Para cada geocerca encontrada:
-   a. Filtro vehicle_ids (se configurado)
-   b. Filtro active_hours (se configurado)
-   c. Lookup estado anterior (Redis)
-   d. Detectar transição:
+4. For each geofence found:
+   a. vehicle_ids filter (if configured)
+   b. active_hours filter (if configured)
+   c. Previous state lookup (Redis)
+   d. Detect transition:
       - false → true = ENTRY
       - true → false = EXIT
-   e. Verificar trigger_on da geocerca:
-      - ENTER: só publica ENTRY
-      - EXIT: só publica EXIT
-      - BOTH: publica ambas
+   e. Check the geofence's trigger_on:
+      - ENTER: only publishes ENTRY
+      - EXIT: only publishes EXIT
+      - BOTH: publishes both
    
-5. Publicar evento em Redis
+5. Publish event to Redis
    └─> Redis: publish('geofence:entry' | 'geofence:exit', {...})
 
-6. Atualizar estado no Redis (TTL 24h)
+6. Update state in Redis (TTL 24h)
 
-7. Log estruturado de detecção
+7. Structured detection log
 ```
 
 **Performance Timeline**:
-- Device cache lookup: 0.1ms (hit) ou 2-5ms (miss + query)
+- Device cache lookup: 0.1ms (hit) or 2-5ms (miss + query)
 - ST_Within query: 10-30ms
-- Transição + filtros: 2-5ms
-- **Total**: <50ms ✅
+- Transition + filters: 2-5ms
+- **Total**: <50ms
 
-## Critérios de Aceite (Implementados)
+## Acceptance Criteria (Implemented)
 
-- ✅ Service GeofenceDetectionService recebe via Redis subscriber
-- ✅ Query PostGIS ST_Within para geocercas ativas
-- ✅ Rastrear estado anterior no Redis com TTL 24h
-- ✅ Detectar transição ENTRY/EXIT
-- ✅ Respeitar trigger_on (enter/exit/both)
-- ✅ Respeitar active_hours (dias + horários)
-- ✅ Respeitar vehicle_ids (filtro por veículo)
-- ✅ Publicar eventos em geofence:entry e geofence:exit
-- ✅ Logs estruturados de cada detecção
-- ✅ Suporte a geocercas sobrepostas (veículo em múltiplas de uma vez)
-- ✅ Performance <50ms (target: <30ms para query)
+- GeofenceDetectionService receives events via Redis subscriber
+- PostGIS ST_Within query for active geofences
+- Track previous state in Redis with 24h TTL
+- Detect ENTRY/EXIT transitions
+- Respect trigger_on (enter/exit/both)
+- Respect active_hours (days + time windows)
+- Respect vehicle_ids (per-vehicle filter)
+- Publish events to geofence:entry and geofence:exit
+- Structured logs for each detection
+- Support for overlapping geofences (vehicle inside multiple at once)
+- Performance <50ms (target: <30ms for the query)
 
-## Teste de Overlapping Geofences
+## Overlapping Geofences Test
 
-**Cenário**: Veículo entra em zona que sobrepõe 3 geocercas simultaneamente.
+**Scenario**: Vehicle enters a zone that overlaps 3 geofences at once.
 
-**Resultado Esperado**:
-1. ST_Within retorna 3 resultados (todas as geocercas que contêm o ponto)
-2. Para cada uma, detecta transição ENTRY (false → true)
-3. Publica 3 eventos em `geofence:entry` (um por geocerca)
-4. Atualiza estado de todas 3 no Redis
+**Expected Result**:
+1. ST_Within returns 3 results (all geofences containing the point)
+2. For each one, detect an ENTRY transition (false → true)
+3. Publish 3 events on `geofence:entry` (one per geofence)
+4. Update state for all 3 in Redis
 
-**Teste**: Ver `geofence-detection.service.spec.ts` → `should handle overlapping geofences`
+**Test**: See `geofence-detection.service.spec.ts` → `should handle overlapping geofences`
 
 ## Active Hours Format
 
-Encontrado em `geofence.types.ts`:
+Found in `geofence.types.ts`:
 
 ```typescript
 interface ActiveHours {
@@ -187,7 +187,7 @@ interface ActiveHours {
 }
 ```
 
-**Exemplo**:
+**Example**:
 ```json
 {
   "monday": { "start": "08:00", "end": "18:00" },
@@ -200,57 +200,57 @@ interface ActiveHours {
 }
 ```
 
-**Suporte a Midnight Crossing**: Se `endTime < startTime`, assume que atravessa meia-noite (ex: 22:00 a 06:00).
+**Midnight Crossing Support**: If `endTime < startTime`, the window is assumed to cross midnight (e.g., 22:00 to 06:00).
 
-## Integração
+## Integration
 
-### Módulo
-- **GeofencesModule** importa `WebSocketModule`
-- **GeofenceDetectionService** é injetado automaticamente
-- Ao iniciar, registra-se como handler em `RedisSubscriberService`
+### Module
+- **GeofencesModule** imports `WebSocketModule`
+- **GeofenceDetectionService** is auto-injected
+- On startup, it registers itself as a handler on `RedisSubscriberService`
 
-### Consumir Eventos de Geofence
-Ver `geofence-integration.example.ts` para exemplos de:
+### Consuming Geofence Events
+See `geofence-integration.example.ts` for examples of:
 1. GeofenceIntegrationService — handler
-2. GeofenceEventListenerService — listener de eventos
+2. GeofenceEventListenerService — event listener
 
 ## Testing
 
-**500+ casos de teste** cobrindo:
-- Telemetria válida/inválida
-- Transições ENTRY/EXIT
-- Filtros vehicle_ids
-- Filtros active_hours
-- Geocercas sobrepostas
+**500+ test cases** covering:
+- Valid/invalid telemetry
+- ENTRY/EXIT transitions
+- vehicle_ids filters
+- active_hours filters
+- Overlapping geofences
 - State management
 - Cache management
 - Performance (<50ms)
 
-Executar:
+Run:
 ```bash
 npm test -- geofence-detection.service.spec.ts
 ```
 
-## Dependências
+## Dependencies
 
-- **MNY-88** (Modelo de Dados) ✅ Presentes: Geofence entity, types
-- **MNY-10** (Redis Pub/Sub) ✅ Presente: RedisSubscriberService
-- **PostGIS** ✅ Em produção
-- **TypeORM** ✅ Presente
-- **NestJS** ✅ Presente
+- **MNY-88** (Data Model) — Present: Geofence entity, types
+- **MNY-10** (Redis Pub/Sub) — Present: RedisSubscriberService
+- **PostGIS** — In production
+- **TypeORM** — Present
+- **NestJS** — Present
 
-## Observações de Produção
+## Production Notes
 
-1. **Índices PostGIS**: Criar antes de colocar em produção
+1. **PostGIS Indexes**: Create before deploying to production
    ```sql
    CREATE INDEX idx_geofences_geometry ON geofences USING GIST(geometry);
    CREATE INDEX idx_geofences_status ON geofences(status);
    ```
 
-2. **Monitoramento**: Logs incluem duração de queries (warn se >50ms)
+2. **Monitoring**: Logs include query duration (warns if >50ms)
 
-3. **Fallback**: Se PostGIS falhar, logs indicam erro e retorna 0 geofences (safe)
+3. **Fallback**: If PostGIS fails, logs the error and returns 0 geofences (safe)
 
-4. **Cache Refresh**: Chamar `refreshGeofenceCache()` quando geocerca é criada/deletada
+4. **Cache Refresh**: Call `refreshGeofenceCache()` when a geofence is created/deleted
 
-5. **Vehicle Link**: Requer que `Vehicle.currentDeviceId` esteja preenchido
+5. **Vehicle Link**: Requires `Vehicle.currentDeviceId` to be populated

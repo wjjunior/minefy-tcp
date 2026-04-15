@@ -1,20 +1,20 @@
 # VehicleLayer
 
-Componente para renderização de veículos no mapa com marcadores customizados e informações em tempo real.
+Component for rendering vehicles on the map with custom markers and real-time information.
 
-## Visão Geral
+## Overview
 
-O `VehicleLayer` renderiza marcadores de veículos no mapa, exibindo informações de status, posição, velocidade e motorista. Suporta tooltips, popups e modo de acompanhamento (follow).
+`VehicleLayer` renders vehicle markers on the map, showing status, position, speed, and driver information. It supports tooltips, popups, and follow mode.
 
 ## Props
 
-| Prop | Tipo | Obrigatório | Descrição |
+| Prop | Type | Required | Description |
 |------|------|-------------|-----------|
-| `vehicles` | `Vehicle[]` | Sim | Lista de veículos a serem renderizados |
-| `followedVehicleId` | `string \| null` | Não | ID do veículo sendo seguido (centraliza o mapa) |
-| `onVehicleClick` | `(vehicle: Vehicle) => void` | Sim | Callback chamado ao clicar em um veículo |
+| `vehicles` | `Vehicle[]` | Yes | List of vehicles to render |
+| `followedVehicleId` | `string \| null` | No | ID of the followed vehicle (centers the map) |
+| `onVehicleClick` | `(vehicle: Vehicle) => void` | Yes | Callback invoked when a vehicle is clicked |
 
-## Tipos
+## Types
 
 ```typescript
 interface Vehicle {
@@ -35,8 +35,8 @@ interface Vehicle {
 interface VehiclePosition {
   lat: number;
   lng: number;
-  heading?: number;    // Direção em graus (0-360)
-  speed?: number;      // Velocidade em km/h
+  heading?: number;    // Heading in degrees (0-360)
+  speed?: number;      // Speed in km/h
   timestamp: string;
 }
 
@@ -50,9 +50,9 @@ interface VehicleDriver {
 type VehicleStatus = 'online' | 'offline' | 'idle' | 'moving' | 'alert' | 'unknown';
 ```
 
-## Exemplos de Uso
+## Usage Examples
 
-### Básico
+### Basic
 
 ```tsx
 import { VehicleLayer } from './VehicleLayer';
@@ -80,7 +80,7 @@ function MapWithVehicles() {
   ];
 
   const handleVehicleClick = (vehicle: Vehicle) => {
-    console.log('Veículo clicado:', vehicle.plate);
+    console.log('Vehicle clicked:', vehicle.plate);
   };
 
   return (
@@ -94,7 +94,7 @@ function MapWithVehicles() {
 }
 ```
 
-### Com Acompanhamento (Follow Mode)
+### With Follow Mode
 
 ```tsx
 import { useState } from 'react';
@@ -122,7 +122,7 @@ function MapWithFollow() {
 }
 ```
 
-### Com Filtragem
+### With Filtering
 
 ```tsx
 function FilteredVehicles({ 
@@ -145,21 +145,21 @@ function FilteredVehicles({
 }
 ```
 
-## Marcadores
+## Markers
 
-### Cores por Status
+### Colors by Status
 
-| Status | Cor | Uso |
+| Status | Color | Usage |
 |--------|-----|-----|
-| `online` / `moving` | `#10B981` (Verde) | Veículo em movimento |
-| `idle` | `#F59E0B` (Âmbar) | Veículo parado |
-| `alert` | `#EF4444` (Vermelho) | Veículo em alerta |
-| `offline` | `#6B7280` (Cinza) | Veículo offline |
-| `unknown` | `#9CA3AF` (Cinza claro) | Status desconhecido |
+| `online` / `moving` | `#10B981` (Green) | Vehicle in motion |
+| `idle` | `#F59E0B` (Amber) | Vehicle stopped |
+| `alert` | `#EF4444` (Red) | Vehicle in alert |
+| `offline` | `#6B7280` (Gray) | Vehicle offline |
+| `unknown` | `#9CA3AF` (Light gray) | Unknown status |
 
-### Ícone Customizado
+### Custom Icon
 
-O marcador é um ícone SVG em formato de seta que rota de acordo com o heading:
+The marker is an arrow-shaped SVG icon that rotates based on the heading:
 
 ```typescript
 function createVehicleIcon(
@@ -178,7 +178,7 @@ function createVehicleIcon(
         border-radius: 50%;
         transform: rotate(${heading}deg);
       ">
-        <svg><!-- seta --></svg>
+        <svg><!-- arrow --></svg>
       </div>
     `,
     iconSize: [size, size],
@@ -187,56 +187,56 @@ function createVehicleIcon(
 }
 ```
 
-### Modo Follow
+### Follow Mode
 
-Quando um veículo está sendo seguido:
-- O marcador aumenta de tamanho (32px vs 24px)
-- O mapa centraliza automaticamente na posição do veículo
-- Usa animação suave ao mover
+When a vehicle is being followed:
+- The marker grows in size (32px vs 24px)
+- The map automatically centers on the vehicle's position
+- Smooth animation is used while moving
 
 ## Tooltip
 
-Tooltip exibido no hover:
+Tooltip shown on hover:
 
 ```
 ┌─────────────────┐
-│ ABC-1234        │  <- Placa
-│ 60 km/h         │  <- Velocidade
-│ João Silva      │  <- Motorista (opcional)
+│ ABC-1234        │  <- Plate
+│ 60 km/h         │  <- Speed
+│ João Silva      │  <- Driver (optional)
 └─────────────────┘
 ```
 
 ## Popup
 
-Popup exibido no click:
+Popup shown on click:
 
 ```
 ┌─────────────────────────────────┐
-│ [📷] ABC-1234            │  <- Foto + Placa
-│     Toyota Hilux         │  <- Marca/Modelo
+│ [photo] ABC-1234         │  <- Photo + Plate
+│     Toyota Hilux         │  <- Brand/Model
 │─────────────────────────────────│
-│ Status:      Em movimento  │
-│ Velocidade:  60 km/h       │
-│ Motorista:   João Silva    │
-│ Atualização: 14:32         │
+│ Status:      Moving        │
+│ Speed:       60 km/h       │
+│ Driver:      João Silva    │
+│ Updated:     14:32         │
 │─────────────────────────────────│
-│ Clique para mais detalhes  │
+│ Click for more details     │
 └─────────────────────────────────┘
 ```
 
 ## Edge Cases
 
-### Veículo sem Posição
+### Vehicle Without Position
 
-Veículos sem coordenadas não são renderizados:
+Vehicles without coordinates are not rendered:
 
 ```tsx
 if (!vehicle.position) return null;
 ```
 
-### Posição (0, 0)
+### Position (0, 0)
 
-Verifique se a posição é válida antes de passar para o componente:
+Check that the position is valid before passing it to the component:
 
 ```tsx
 const validVehicles = vehicles.filter(v => 
@@ -245,9 +245,9 @@ const validVehicles = vehicles.filter(v =>
 );
 ```
 
-### Heading Inválido
+### Invalid Heading
 
-Se o heading não for fornecido, usa 0° (norte):
+If the heading is not provided, 0° (north) is used:
 
 ```typescript
 const icon = createVehicleIcon(
@@ -257,9 +257,9 @@ const icon = createVehicleIcon(
 );
 ```
 
-### Veículo sem Motorista
+### Vehicle Without Driver
 
-O campo motorista é opcional:
+The driver field is optional:
 
 ```tsx
 {vehicle.driver && (
@@ -271,9 +271,9 @@ O campo motorista é opcional:
 
 ## Performance
 
-### useMemo para Ícone
+### useMemo for Icon
 
-O ícone é memorizado para evitar recriações:
+The icon is memoized to avoid unnecessary recreations:
 
 ```typescript
 const icon = useMemo(() => 
@@ -286,9 +286,9 @@ const icon = useMemo(() =>
 );
 ```
 
-### Animação de Centralização
+### Centering Animation
 
-Ao seguir um veículo, o mapa usa animação suave:
+When following a vehicle, the map uses smooth animation:
 
 ```typescript
 useEffect(() => {
@@ -304,16 +304,16 @@ useEffect(() => {
 }, [followedVehicleId, vehicles, map]);
 ```
 
-### Limite de Veículos
+### Vehicle Limit
 
-Para grandes frotas (>100 veículos), considere:
+For large fleets (>100 vehicles), consider:
 
-1. **Clustering**: Agrupar veículos próximos
-2. **Virtualização**: Renderizar apenas visíveis
-3. **Limitação de Zoom**: Mostrar todos apenas em zoom alto
+1. **Clustering**: Group nearby vehicles
+2. **Virtualization**: Render only visible ones
+3. **Zoom limit**: Show all only at high zoom
 
 ```tsx
-// Exemplo de limitação
+// Example limit
 const MAX_VISIBLE_VEHICLES = 50;
 
 const displayedVehicles = zoom > 12 
@@ -321,9 +321,9 @@ const displayedVehicles = zoom > 12
   : vehicles.slice(0, MAX_VISIBLE_VEHICLES);
 ```
 
-## Formatação
+## Formatting
 
-### Velocidade
+### Speed
 
 ```typescript
 function formatSpeed(speed?: number): string {
@@ -345,7 +345,7 @@ function formatTimestamp(timestamp?: string): string {
 }
 ```
 
-## Integração com MapContainer
+## Integration with MapContainer
 
 ```tsx
 // MapContainer.tsx
@@ -372,20 +372,20 @@ export function MapContainer({
 
 ## Troubleshooting
 
-### Problema: Marcadores não aparecem
-**Verifique**:
-1. Os veículos têm posição válida (lat, lng)
-2. As coordenadas estão no formato correto
-3. O array de veículos não está vazio
+### Issue: Markers do not appear
+**Check**:
+1. Vehicles have valid positions (lat, lng)
+2. Coordinates are in the correct format
+3. The vehicle array is not empty
 
-### Problema: Modo follow não funciona
-**Verifique**:
-1. `followedVehicleId` está sendo passado corretamente
-2. O veículo existe na lista
-3. O veículo tem posição válida
+### Issue: Follow mode does not work
+**Check**:
+1. `followedVehicleId` is being passed correctly
+2. The vehicle exists in the list
+3. The vehicle has a valid position
 
-### Problema: Tooltip/popup não aparece
-**Verifique**:
-1. Os event handlers do Leaflet estão configurados
-2. Não há CSS sobrepondo os elementos
-3. A versão do react-leaflet é compatível
+### Issue: Tooltip/popup does not appear
+**Check**:
+1. Leaflet event handlers are configured
+2. No CSS is overlapping the elements
+3. The react-leaflet version is compatible

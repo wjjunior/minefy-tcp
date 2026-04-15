@@ -1,60 +1,60 @@
-# Módulo Administrativo (Admin Module)
+# Admin Module
 
-Este módulo fornece funcionalidades administrativas completas para gestão da plataforma Minefy TCP.
+This module provides full administrative functionality for managing the Minefy TCP platform.
 
-## Tarefas Implementadas
+## Implemented Tasks
 
-### MNY-153: CRUD Tenants
+### MNY-153: Tenants CRUD
 - **Query:** `adminTenants(filter)`, `adminTenant(id)`
 - **Mutation:** `adminCreateTenant`, `adminUpdateTenant`, `adminDeactivateTenant`
-- Soft delete com controle de status (active, suspended, cancelled)
+- Soft delete with status control (active, suspended, cancelled)
 
-### MNY-154: CRUD Usuários (Admin)
-- **Query:** `adminUsers(filter, pagination)` com paginação
-- **Mutation:** 
-  - `adminCreateUser` - Criar usuário
-  - `adminUpdateUser` - Atualizar usuário
-  - `adminDeactivateUser` - Desativar usuário (soft delete)
-  - `adminResetPassword` - Resetar senha
-  - `adminInviteUser` - Convite por email
-- Gerenciamento completo de roles (super_admin, owner, admin, operator, viewer)
-
-### MNY-155: CRUD Operações (Admin)
-- **Query:** `adminAllOperations(filter, pagination)` - Across all tenants para super admin
+### MNY-154: Users CRUD (Admin)
+- **Query:** `adminUsers(filter, pagination)` with pagination
 - **Mutation:**
-  - `adminCreateOperation` - Criar operação
-  - `adminUpdateOperation` - Atualizar operação
-  - `adminDeleteOperation` - Deletar operação (soft delete)
-  - `adminAssignTenantToOperation` - Atribuir tenant a operação
+  - `adminCreateUser` - Create user
+  - `adminUpdateUser` - Update user
+  - `adminDeactivateUser` - Deactivate user (soft delete)
+  - `adminResetPassword` - Reset password
+  - `adminInviteUser` - Invite via email
+- Full role management (super_admin, owner, admin, operator, viewer)
 
-### MNY-156: CRUD Veículos (Admin)
-- **Query:** `adminAllVehicles(filter, pagination)` com filtros avançados
+### MNY-155: Operations CRUD (Admin)
+- **Query:** `adminAllOperations(filter, pagination)` - Across all tenants for super admin
 - **Mutation:**
-  - `adminCreateVehicle` - Criar veículo
-  - `adminUpdateVehicle` - Atualizar veículo
-  - `adminDeleteVehicle` - Deletar veículo
-  - `adminBulkUpdateVehicleStatus` - Bulk operations (ativar/desativar múltiplos)
-  - `adminTransferVehicle` - Transferir veículo entre operações
+  - `adminCreateOperation` - Create operation
+  - `adminUpdateOperation` - Update operation
+  - `adminDeleteOperation` - Delete operation (soft delete)
+  - `adminAssignTenantToOperation` - Assign a tenant to an operation
 
-### MNY-157: CRUD Dispositivos (Admin)
-- **Query:** `adminAllDevices(filter, pagination)` com status
+### MNY-156: Vehicles CRUD (Admin)
+- **Query:** `adminAllVehicles(filter, pagination)` with advanced filters
 - **Mutation:**
-  - `adminCreateDevice` - Criar dispositivo
-  - `adminUpdateDevice` - Atualizar dispositivo
-  - `adminActivateDevice` - Ativar dispositivo
-  - `adminDeactivateDevice` - Desativar dispositivo
-  - `adminAssignDeviceToVehicle` - Vincular device a vehicle
+  - `adminCreateVehicle` - Create vehicle
+  - `adminUpdateVehicle` - Update vehicle
+  - `adminDeleteVehicle` - Delete vehicle
+  - `adminBulkUpdateVehicleStatus` - Bulk operations (activate/deactivate multiple)
+  - `adminTransferVehicle` - Transfer vehicle between operations
 
-## Segurança
+### MNY-157: Devices CRUD (Admin)
+- **Query:** `adminAllDevices(filter, pagination)` with status
+- **Mutation:**
+  - `adminCreateDevice` - Create device
+  - `adminUpdateDevice` - Update device
+  - `adminActivateDevice` - Activate device
+  - `adminDeactivateDevice` - Deactivate device
+  - `adminAssignDeviceToVehicle` - Link a device to a vehicle
 
-Todas as operações administrativas requerem o papel de `SUPER_ADMIN`. O módulo utiliza:
-- `@Roles(UserRole.SUPER_ADMIN)` decorator para controle de acesso
-- `TenantContext.isSuperAdmin()` para validação adicional no service
-- Permissões granulares via RBAC
+## Security
 
-## Paginação
+All administrative operations require the `SUPER_ADMIN` role. The module uses:
+- `@Roles(UserRole.SUPER_ADMIN)` decorator for access control
+- `TenantContext.isSuperAdmin()` for additional validation in the service
+- Granular permissions via RBAC
 
-Todas as queries de listagem suportam paginação via `AdminPaginationInput`:
+## Pagination
+
+All listing queries support pagination via `AdminPaginationInput`:
 ```graphql
 input AdminPaginationInput {
   page: Int! = 1
@@ -62,7 +62,7 @@ input AdminPaginationInput {
 }
 ```
 
-Retorno utiliza Connection pattern:
+Responses use the Connection pattern:
 ```graphql
 type AdminUserConnection {
   edges: [AdminUserEdge!]!
@@ -70,18 +70,18 @@ type AdminUserConnection {
 }
 ```
 
-## Filtros
+## Filters
 
-Cada entidade possui filtros específicos:
+Each entity has its own filters:
 - **Users:** role, status, tenantId, search
 - **Tenants:** status, search
 - **Operations:** status, tenantId, search
 - **Vehicles:** status, operationId, tenantId, search, plate, model, type
 - **Devices:** registrationStatus, tenantId, search, imei, isActive
 
-## Exemplos de Uso
+## Usage Examples
 
-### Listar todos os tenants
+### List all tenants
 ```graphql
 query {
   adminTenants(filter: { status: ACTIVE }) {
@@ -96,7 +96,7 @@ query {
 }
 ```
 
-### Criar usuário
+### Create user
 ```graphql
 mutation {
   adminCreateUser(input: {
@@ -115,7 +115,7 @@ mutation {
 }
 ```
 
-### Bulk update de veículos
+### Bulk update vehicles
 ```graphql
 mutation {
   adminBulkUpdateVehicleStatus(input: {

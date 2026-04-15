@@ -1,231 +1,231 @@
-# Testes E2E - Minefy TCP
+# E2E Tests - Minefy TCP
 
-Este diretório contém os testes End-to-End (E2E) do projeto Minefy TCP usando Cypress.
+This directory contains the End-to-End (E2E) tests for the Minefy TCP project using Cypress.
 
-## 📋 Índice
+## Index
 
-- [Instalação](#instalação)
-- [Estrutura](#estrutura)
-- [Comandos](#comandos)
-- [Testes Disponíveis](#testes-disponíveis)
-- [Mocks e Helpers](#mocks-e-helpers)
-- [Boas Práticas](#boas-práticas)
+- [Installation](#installation)
+- [Structure](#structure)
+- [Commands](#commands)
+- [Available Tests](#available-tests)
+- [Mocks and Helpers](#mocks-and-helpers)
+- [Best Practices](#best-practices)
 
-## 🚀 Instalação
+## Installation
 
-O Cypress já está instalado como dependência de desenvolvimento. Para instalar novamente:
+Cypress is already installed as a development dependency. To reinstall:
 
 ```bash
 npm install
 ```
 
-## 📁 Estrutura
+## Structure
 
 ```
 cypress/
-├── e2e/                          # Testes E2E
+├── e2e/                          # E2E tests
 │   ├── admin-tenants.cy.ts      # CRUD Tenants
 │   ├── admin-users.cy.ts        # CRUD Users
 │   ├── admin-operations.cy.ts   # CRUD Operations
 │   ├── admin-vehicles.cy.ts     # CRUD Vehicles
 │   ├── admin-devices.cy.ts      # CRUD Devices
 │   ├── dashboard.cy.ts          # Dashboard (KPIs, Charts, Alerts)
-│   ├── mobile-responsive.cy.ts  # Responsividade Mobile
-│   └── map.cy.ts                # Módulo de Mapa
-├── support/                      # Arquivos de suporte
-│   ├── commands.ts              # Comandos customizados
-│   ├── e2e.ts                   # Configuração de support
-│   ├── map-helpers.ts           # Helpers do mapa
-│   ├── admin-helpers.ts         # Helpers administrativos
-│   └── cypress-testing-library.d.ts  # Tipos do Testing Library
-└── tsconfig.json                # Configuração TypeScript
+│   ├── mobile-responsive.cy.ts  # Mobile responsiveness
+│   └── map.cy.ts                # Map module
+├── support/                      # Support files
+│   ├── commands.ts              # Custom commands
+│   ├── e2e.ts                   # Support configuration
+│   ├── map-helpers.ts           # Map helpers
+│   ├── admin-helpers.ts         # Admin helpers
+│   └── cypress-testing-library.d.ts  # Testing Library types
+└── tsconfig.json                # TypeScript configuration
 ```
 
-## 🎯 Comandos
+## Commands
 
 ```bash
-# Abrir Cypress em modo interativo
+# Open Cypress in interactive mode
 npm run cypress:open
 
-# Executar todos os testes em modo headless
+# Run all tests in headless mode
 npm run test:e2e
 
-# Executar testes específicos
-npm run test:e2e:admin      # Testes do painel administrativo
-npm run test:e2e:dashboard  # Testes do dashboard
-npm run test:e2e:mobile     # Testes de responsividade mobile
+# Run specific tests
+npm run test:e2e:admin      # Admin panel tests
+npm run test:e2e:dashboard  # Dashboard tests
+npm run test:e2e:mobile     # Mobile responsiveness tests
 ```
 
-## 📝 Testes Disponíveis
+## Available Tests
 
-### MNY-159: Testes E2E do Painel Administrativo
+### MNY-159: Admin Panel E2E Tests
 
 #### admin-tenants.cy.ts
-- ✅ Listagem de tenants
-- ✅ Busca e filtros (nome, status)
-- ✅ Criar novo tenant
-- ✅ Editar tenant existente
-- ✅ Excluir tenant
-- ✅ Suspender/Cancelar tenant
-- ✅ Visualização de detalhes
-- ✅ Design responsivo
-- ✅ Acessibilidade
+- Tenant listing
+- Search and filters (name, status)
+- Create new tenant
+- Edit existing tenant
+- Delete tenant
+- Suspend/Cancel tenant
+- Details view
+- Responsive design
+- Accessibility
 
 #### admin-users.cy.ts
-- ✅ Listagem de usuários
-- ✅ Busca e filtros (nome, papel, status)
-- ✅ Convidar usuário
-- ✅ Editar usuário
-- ✅ Resetar senha
-- ✅ Desativar usuário
-- ✅ Seleção em massa
-- ✅ Design responsivo
+- User listing
+- Search and filters (name, role, status)
+- Invite user
+- Edit user
+- Reset password
+- Deactivate user
+- Bulk selection
+- Responsive design
 
 #### admin-operations.cy.ts
-- ✅ Listagem de operações
-- ✅ Busca e filtros (nome, tipo, status)
-- ✅ Criar nova operação
-- ✅ Editar operação
-- ✅ Excluir operação
-- ✅ Atribuir tenant
-- ✅ Integração com mapa
-- ✅ Design responsivo
+- Operations listing
+- Search and filters (name, type, status)
+- Create new operation
+- Edit operation
+- Delete operation
+- Assign tenant
+- Map integration
+- Responsive design
 
 #### admin-vehicles.cy.ts
-- ✅ Listagem de veículos
-- ✅ Busca e filtros (placa, modelo, status)
-- ✅ Criar novo veículo
-- ✅ Editar veículo
-- ✅ Excluir veículo
-- ✅ Transferir veículo
-- ✅ Ações em massa
-- ✅ Visualização de detalhes
-- ✅ Design responsivo
+- Vehicle listing
+- Search and filters (plate, model, status)
+- Create new vehicle
+- Edit vehicle
+- Delete vehicle
+- Transfer vehicle
+- Bulk actions
+- Details view
+- Responsive design
 
 #### admin-devices.cy.ts
-- ✅ Listagem de dispositivos
-- ✅ Busca e filtros (IMEI, status, online/offline)
-- ✅ Criar novo dispositivo
-- ✅ Editar dispositivo
-- ✅ Ativar dispositivo
-- ✅ Desativar dispositivo
-- ✅ Excluir dispositivo
-- ✅ Enviar comandos
-- ✅ Design responsivo
+- Device listing
+- Search and filters (IMEI, status, online/offline)
+- Create new device
+- Edit device
+- Activate device
+- Deactivate device
+- Delete device
+- Send commands
+- Responsive design
 
-### MNY-151: Testes E2E do Dashboard
+### MNY-151: Dashboard E2E Tests
 
 #### dashboard.cy.ts
-- ✅ Visualização de KPIs
-  - Total de veículos
-  - Veículos online/offline
-  - Velocidade média
-  - Distância total
-  - Consumo de combustível
-  - Alertas ativos
-- ✅ Gráficos de Telemetria
-  - Histórico de velocidade
-  - Nível de combustível
-  - Distância percorrida
-  - Seleção de período
-  - Exportação de dados
-- ✅ Lista de Alertas
-  - Filtragem por tipo
-  - Filtragem por severidade
-  - Filtragem por veículo
-  - Marcar como lido
-  - Arquivar alertas
-  - Notificações em tempo real
-- ✅ Design responsivo
-- ✅ Tratamento de erros
+- KPI view
+  - Total vehicles
+  - Online/offline vehicles
+  - Average speed
+  - Total distance
+  - Fuel consumption
+  - Active alerts
+- Telemetry charts
+  - Speed history
+  - Fuel level
+  - Distance traveled
+  - Period selection
+  - Data export
+- Alert list
+  - Filter by type
+  - Filter by severity
+  - Filter by vehicle
+  - Mark as read
+  - Archive alerts
+  - Real-time notifications
+- Responsive design
+- Error handling
 
-### MNY-123/MNY-118: Responsividade Mobile
+### MNY-123/MNY-118: Mobile Responsiveness
 
 #### mobile-responsive.cy.ts
-- ✅ Testes em múltiplos viewports (iPhone SE, iPhone 12, iPad Mini, iPad Pro)
-- ✅ Responsividade do painel administrativo
-- ✅ Responsividade do dashboard
-- ✅ Eventos de toque (tap, swipe, pinch zoom)
-- ✅ Navegação mobile
-- ✅ Formulários mobile
-- ✅ Tabelas responsivas
-- ✅ Modais mobile
-- ✅ Performance mobile
-- ✅ Acessibilidade mobile
+- Tests on multiple viewports (iPhone SE, iPhone 12, iPad Mini, iPad Pro)
+- Admin panel responsiveness
+- Dashboard responsiveness
+- Touch events (tap, swipe, pinch zoom)
+- Mobile navigation
+- Mobile forms
+- Responsive tables
+- Mobile modals
+- Mobile performance
+- Mobile accessibility
 
-### Testes do Mapa
+### Map Tests
 
 #### map.cy.ts
-- ✅ Renderização do mapa
-- ✅ Marcadores de veículos
-- ✅ Painel de detalhes do veículo
-- ✅ Filtros do mapa
-- ✅ Modo fullscreen
-- ✅ Controles de zoom
-- ✅ Reset de visualização
-- ✅ Design responsivo
-- ✅ Acessibilidade
+- Map rendering
+- Vehicle markers
+- Vehicle detail panel
+- Map filters
+- Fullscreen mode
+- Zoom controls
+- View reset
+- Responsive design
+- Accessibility
 
-## 🎭 Mocks e Helpers
+## Mocks and Helpers
 
 ### admin-helpers.ts
-Contém dados mockados para:
-- `mockTenants` - Lista de tenants
-- `mockUsers` - Lista de usuários
-- `mockOperations` - Lista de operações
-- `mockVehicles` - Lista de veículos
-- `mockDevices` - Lista de dispositivos
-- `mockDashboardKPIs` - KPIs do dashboard
-- `mockTelemetryData` - Dados de telemetria
-- `mockAlerts` - Lista de alertas
+Contains mocked data for:
+- `mockTenants` - Tenant list
+- `mockUsers` - User list
+- `mockOperations` - Operations list
+- `mockVehicles` - Vehicle list
+- `mockDevices` - Device list
+- `mockDashboardKPIs` - Dashboard KPIs
+- `mockTelemetryData` - Telemetry data
+- `mockAlerts` - Alert list
 
 ### map-helpers.ts
-Contém dados mockados para:
-- `mockVehicles` - Veículos no mapa
-- `mockGeofences` - Geocercas
+Contains mocked data for:
+- `mockVehicles` - Vehicles on the map
+- `mockGeofences` - Geofences
 
-### Comandos Customizados
+### Custom Commands
 
-#### Autenticação
+#### Authentication
 ```typescript
-cy.login()              // Login padrão
-cy.loginAsSuperAdmin()  // Login como Super Admin
-cy.loginAsOwner()       // Login como Owner
-cy.loginAsAdmin()       // Login como Admin
+cy.login()              // Default login
+cy.loginAsSuperAdmin()  // Login as Super Admin
+cy.loginAsOwner()       // Login as Owner
+cy.loginAsAdmin()       // Login as Admin
 ```
 
-#### Mock GraphQL
+#### GraphQL Mocks
 ```typescript
-cy.mockGraphQL()         // Mock básico
-cy.mockAdminGraphQL()    // Mock do admin
-cy.mockDashboardGraphQL() // Mock do dashboard
+cy.mockGraphQL()         // Basic mock
+cy.mockAdminGraphQL()    // Admin mock
+cy.mockDashboardGraphQL() // Dashboard mock
 ```
 
-#### Utilitários
+#### Utilities
 ```typescript
-cy.openActionMenu(rowIndex)   // Abrir menu de ações
-cy.closeActionMenu()          // Fechar menu de ações
-cy.confirmDialog()            // Confirmar diálogo
-cy.waitForTable()             // Aguardar tabela carregar
-cy.selectDropdownOption(selector, option)  // Selecionar opção
-cy.checkMobileViewport()      // Verificar viewport mobile
-cy.checkTabletViewport()      // Verificar viewport tablet
-cy.triggerTouch(event, options)  // Evento de toque
+cy.openActionMenu(rowIndex)   // Open action menu
+cy.closeActionMenu()          // Close action menu
+cy.confirmDialog()            // Confirm dialog
+cy.waitForTable()             // Wait for table to load
+cy.selectDropdownOption(selector, option)  // Select option
+cy.checkMobileViewport()      // Check mobile viewport
+cy.checkTabletViewport()      // Check tablet viewport
+cy.triggerTouch(event, options)  // Touch event
 ```
 
-## ✅ Boas Práticas
+## Best Practices
 
-1. **Isolamento**: Cada teste deve ser independente
-2. **Mocking**: Use mocks GraphQL para dados consistentes
-3. **Seletores**: Prefira data-testid ou roles ao invés de classes CSS
-4. **Viewport**: Teste em múltiplos tamanhos de tela
-5. **Acessibilidade**: Verifique atributos ARIA e navegação por teclado
-6. **Performance**: Limite o número de asserções por teste
-7. **Limpeza**: Use `beforeEach` para resetar estado
+1. **Isolation**: Each test must be independent
+2. **Mocking**: Use GraphQL mocks for consistent data
+3. **Selectors**: Prefer data-testid or roles over CSS classes
+4. **Viewport**: Test multiple screen sizes
+5. **Accessibility**: Check ARIA attributes and keyboard navigation
+6. **Performance**: Limit the number of assertions per test
+7. **Cleanup**: Use `beforeEach` to reset state
 
-## 🔧 Configuração
+## Configuration
 
-O Cypress está configurado em `cypress.config.js`:
+Cypress is configured in `cypress.config.js`:
 
 ```javascript
 {
@@ -240,33 +240,33 @@ O Cypress está configurado em `cypress.config.js`:
 }
 ```
 
-## 🐛 Troubleshooting
+## Troubleshooting
 
-### Erro de TypeScript
-Se houver erros de tipo, execute:
+### TypeScript Error
+If there are type errors, run:
 ```bash
 cd web && npx tsc --project cypress/tsconfig.json --noEmit
 ```
 
-### Cypress não inicia
-Verifique se a porta 3000 está disponível ou altere o `baseUrl` no arquivo de configuração.
+### Cypress Does Not Start
+Check that port 3000 is available or change `baseUrl` in the configuration file.
 
-### Testes falham intermitentemente
-Aumente o `defaultCommandTimeout` no `cypress.config.js` ou use `cy.wait()` estratégico.
+### Tests Fail Intermittently
+Increase `defaultCommandTimeout` in `cypress.config.js` or use strategic `cy.wait()` calls.
 
-## 📊 Cobertura
+## Coverage
 
-Os testes cobrem:
-- **5 módulos CRUD** do painel administrativo
-- **3 áreas** do dashboard (KPIs, Gráficos, Alertas)
-- **8 viewports** diferentes para testes mobile
-- **100+ casos de teste** totalizando
+The tests cover:
+- **5 CRUD modules** in the admin panel
+- **3 areas** of the dashboard (KPIs, Charts, Alerts)
+- **8 different viewports** for mobile tests
+- **100+ test cases** in total
 
-## 🔄 CI/CD
+## CI/CD
 
-Para integração com CI/CD, use:
+For CI/CD integration, use:
 ```bash
 npm run test:e2e
 ```
 
-Isso executará todos os testes em modo headless com saída em formato adequado para integração contínua.
+This runs all tests in headless mode with output suitable for continuous integration.
