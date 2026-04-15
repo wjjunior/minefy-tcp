@@ -32,14 +32,25 @@ class DatabaseWriter:
         self,
         session_factory: async_sessionmaker[AsyncSession],
         publisher: "RedisPublisher | None" = None,
+        max_buffer_size: int | None = None,
     ):
         self._session_factory = session_factory
         self._buffer: list[dict[str, Any]] = []
         self._batch_size = config.batch_size
+        # Bound on the retry buffer. On repeated flush failures we drop the
+        # oldest rows beyond this cap to prevent OOM under a sustained outage.
+        self._max_buffer_size = (
+            max_buffer_size if max_buffer_size is not None else config.max_buffer_size
+        )
         self._device_cache: dict[str, int] = {}  # imei -> device_id
         self._device_tenant_cache: dict[str, int | None] = {}  # imei -> tenant_id
         self._device_operation_cache: dict[str, int | None] = {}  # imei -> operation_id
         self._geofence_registry_cache: set[tuple[int, int]] = set()  # (operation_id, device_geofence_id)
+        # Serializes writes to the device_* caches. Multiple connection
+        # handlers and the periodic flush task share this writer instance,
+        # so cache population (check-then-insert) must be atomic to avoid
+        # duplicate inserts and partially populated sibling caches.
+        self._device_cache_lock = asyncio.Lock()
         self._publisher = publisher
 
     def buffer_telemetry(self, imei: str, record: dict[str, Any]) -> None:
@@ -166,8 +177,22 @@ class DatabaseWriter:
                         pass  # circuit breaker handles it
         except Exception as e:
             logger.error(f"Failed to flush telemetry: {e}", exc_info=True)
-            # Rows still have imei (not popped), safe to retry
-            self._buffer = rows_to_write + self._buffer
+            # Rows still have imei (not popped), safe to retry. Cap the retry
+            # buffer so a sustained DB outage can't OOM the process — drop the
+            # oldest rows beyond max_buffer_size and keep the most recent.
+            new_buffer = rows_to_write + self._buffer
+            if len(new_buffer) > self._max_buffer_size:
+                dropped = len(new_buffer) - self._max_buffer_size
+                new_buffer = new_buffer[-self._max_buffer_size :]
+                logger.warning(
+                    "Dropping oldest buffered telemetry rows on repeated flush failure",
+                    extra={
+                        "event": "telemetry_buffer_overflow",
+                        "dropped_count": dropped,
+                        "buffer_cap": self._max_buffer_size,
+                    },
+                )
+            self._buffer = new_buffer
             raise
 
         return count
@@ -176,96 +201,117 @@ class DatabaseWriter:
         self, session: AsyncSession, imei: str, device_info: dict | None = None
     ) -> int:
         """Get device_id from cache or create new device record with auto-registration.
-        
+
+        The check-then-populate path is serialized by ``_device_cache_lock``
+        because the writer is shared across connection handlers and the
+        periodic flush task. Without the lock, two concurrent flushes could
+        both miss the cache, both issue inserts, and leave the three device
+        caches (id/tenant/operation) inconsistent.
+
         Args:
             session: Database session
             imei: Device IMEI
             device_info: Optional dict with hw_version, fw_version, device_id from protocol
-        
+
         Returns:
             Device ID
         """
-        if imei in self._device_cache:
-            return self._device_cache[imei]
+        # Fast path without the lock — dict reads are atomic under CPython and
+        # this avoids contention for the steady-state cache-hit case.
+        cached = self._device_cache.get(imei)
+        if cached is not None:
+            return cached
 
-        result = await session.execute(select(Device).where(Device.imei == imei))
-        device = result.scalar_one_or_none()
+        # Slow path: serialize the check-then-populate section so two
+        # concurrent flushes for the same IMEI collapse into a single insert
+        # and all three device_* caches end up consistent.
+        async with self._device_cache_lock:
+            cached = self._device_cache.get(imei)
+            if cached is not None:
+                return cached
 
-        if device is None:
-            # Auto-register new device
-            device = Device(
-                imei=imei,
-                hw_version=device_info.get("hardwareVersion") if device_info else None,
-                fw_version=device_info.get("firmwareVersion") if device_info else None,
-                device_id=device_info.get("deviceIdentifier") if device_info else None,
-            )
-            session.add(device)
-            await session.flush()
-            
-            logger.info(
-                "Auto-registered new device",
-                extra={
-                    "event": "device_auto_registered",
-                    "imei": imei,
-                    "device_id": device.id,
-                    "hw_version": device.hw_version,
-                    "fw_version": device.fw_version,
-                    "device_identifier": device.device_id,
-                },
-            )
+            result = await session.execute(select(Device).where(Device.imei == imei))
+            device = result.scalar_one_or_none()
 
-            # Publish device:registered event
-            if self._publisher:
-                try:
-                    await self._publisher.publish_device_registered(
-                        device_id=device.id,
-                        imei=imei,
-                        tenant_id=device.tenant_id,
-                        hw_version=device.hw_version,
-                        fw_version=device.fw_version,
-                    )
-                except Exception:
-                    pass
-        else:
-            # Update device metadata if provided
-            if device_info:
-                updated = False
-                if "hardwareVersion" in device_info and device.hw_version != device_info["hardwareVersion"]:
-                    device.hw_version = device_info["hardwareVersion"]
-                    updated = True
-                if "firmwareVersion" in device_info and device.fw_version != device_info["firmwareVersion"]:
-                    device.fw_version = device_info["firmwareVersion"]
-                    updated = True
-                if "deviceIdentifier" in device_info and device.device_id != device_info["deviceIdentifier"]:
-                    device.device_id = device_info["deviceIdentifier"]
-                    updated = True
-                
-                if updated:
-                    logger.info(
-                        "Updated device metadata",
-                        extra={
-                            "event": "device_metadata_updated",
-                            "imei": imei,
-                            "device_id": device.id,
-                            "hw_version": device.hw_version,
-                            "fw_version": device.fw_version,
-                            "device_identifier": device.device_id,
-                        },
-                    )
+            if device is None:
+                # Auto-register new device
+                device = Device(
+                    imei=imei,
+                    hw_version=device_info.get("hardwareVersion") if device_info else None,
+                    fw_version=device_info.get("firmwareVersion") if device_info else None,
+                    device_id=device_info.get("deviceIdentifier") if device_info else None,
+                )
+                session.add(device)
+                await session.flush()
 
-        self._device_cache[imei] = device.id
-        self._device_tenant_cache[imei] = device.tenant_id
+                logger.info(
+                    "Auto-registered new device",
+                    extra={
+                        "event": "device_auto_registered",
+                        "imei": imei,
+                        "device_id": device.id,
+                        "hw_version": device.hw_version,
+                        "fw_version": device.fw_version,
+                        "device_identifier": device.device_id,
+                    },
+                )
 
-        # Cache operation_id via vehicle relationship
-        if imei not in self._device_operation_cache:
-            result = await session.execute(
-                text("SELECT v.operation_id FROM vehicles v WHERE v.current_device_id = :dev_id"),
-                {"dev_id": device.id},
-            )
-            op_row = result.first()
-            self._device_operation_cache[imei] = op_row[0] if op_row else None
+                # Publish device:registered event (best effort — the circuit
+                # breaker inside the publisher handles transient outages).
+                if self._publisher:
+                    try:
+                        await self._publisher.publish_device_registered(
+                            device_id=device.id,
+                            imei=imei,
+                            tenant_id=device.tenant_id,
+                            hw_version=device.hw_version,
+                            fw_version=device.fw_version,
+                        )
+                    except Exception as exc:
+                        logger.debug(
+                            "publish_device_registered suppressed",
+                            extra={"event": "pubsub_suppressed", "error": str(exc)},
+                        )
+            else:
+                # Update device metadata if provided
+                if device_info:
+                    updated = False
+                    if "hardwareVersion" in device_info and device.hw_version != device_info["hardwareVersion"]:
+                        device.hw_version = device_info["hardwareVersion"]
+                        updated = True
+                    if "firmwareVersion" in device_info and device.fw_version != device_info["firmwareVersion"]:
+                        device.fw_version = device_info["firmwareVersion"]
+                        updated = True
+                    if "deviceIdentifier" in device_info and device.device_id != device_info["deviceIdentifier"]:
+                        device.device_id = device_info["deviceIdentifier"]
+                        updated = True
 
-        return device.id
+                    if updated:
+                        logger.info(
+                            "Updated device metadata",
+                            extra={
+                                "event": "device_metadata_updated",
+                                "imei": imei,
+                                "device_id": device.id,
+                                "hw_version": device.hw_version,
+                                "fw_version": device.fw_version,
+                                "device_identifier": device.device_id,
+                            },
+                        )
+
+            self._device_cache[imei] = device.id
+            self._device_tenant_cache[imei] = device.tenant_id
+
+            # Cache operation_id via vehicle relationship
+            if imei not in self._device_operation_cache:
+                op_result = await session.execute(
+                    text("SELECT v.operation_id FROM vehicles v WHERE v.current_device_id = :dev_id"),
+                    {"dev_id": device.id},
+                )
+                op_row = op_result.first()
+                self._device_operation_cache[imei] = op_row[0] if op_row else None
+
+            return device.id
 
     async def _auto_register_geofences(
         self, session: AsyncSession, device_groups: dict[str, list[dict]]

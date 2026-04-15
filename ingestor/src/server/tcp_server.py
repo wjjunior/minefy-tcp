@@ -1,6 +1,7 @@
 """Async TCP server for GalileoSky devices."""
 import asyncio
 import logging
+import time
 
 from src.config import config
 from src.database.engine import async_session
@@ -69,15 +70,46 @@ class TcpServer:
         self._connections[client_address] = handler
 
         connection_imei: str | None = None
+        # Wall-clock start used to enforce the TTL. We keep this local
+        # (rather than on ConnectionHandler) so the TTL check stays in the
+        # server layer and cannot be accidentally reset by packet activity.
+        connection_start = time.monotonic()
+        connection_ttl = float(config.connection_ttl)
 
         try:
             while True:
+                # Enforce TTL before every read: even if the device sends a
+                # packet every (socket_timeout - 1)s, it cannot hold the
+                # connection open forever.
+                elapsed = time.monotonic() - connection_start
+                remaining_ttl = connection_ttl - elapsed
+                if remaining_ttl <= 0:
+                    logger.warning(
+                        "Connection TTL exceeded — closing",
+                        extra={
+                            "event": "connection_ttl_exceeded",
+                            "client_address": client_address,
+                            "elapsed_secs": round(elapsed, 2),
+                            "ttl_secs": connection_ttl,
+                            "imei": connection_imei,
+                        },
+                    )
+                    break
+
+                # Bound the read by min(socket_timeout, remaining_ttl) so a
+                # stalled connection wakes up no later than the TTL boundary.
+                read_timeout = min(float(config.socket_timeout), remaining_ttl)
                 try:
                     data = await asyncio.wait_for(
                         reader.read(8192),
-                        timeout=config.socket_timeout,
+                        timeout=read_timeout,
                     )
                 except asyncio.TimeoutError:
+                    # Either the socket is idle (socket_timeout path) or the
+                    # TTL clock just wrapped around. Re-check TTL at the top
+                    # of the loop to decide which one.
+                    if time.monotonic() - connection_start >= connection_ttl:
+                        continue
                     logger.warning(f"[{client_address}] Socket timeout")
                     break
 
