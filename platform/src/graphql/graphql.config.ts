@@ -1,5 +1,4 @@
 import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
-import { ApolloServerPlugin } from '@apollo/server';
 import { join } from 'path';
 import { Request, Response } from 'express';
 import { GraphQLError, GraphQLFormattedError } from 'graphql';
@@ -50,10 +49,7 @@ export const graphqlConfig = (dataloaderService?: DataloaderService): ApolloDriv
 
     allowBatchedHttpRequests: true,
 
-    plugins: [
-      new ComplexityPlugin() as unknown as ApolloServerPlugin,
-      new ErrorMetricsPlugin() as unknown as ApolloServerPlugin,
-    ],
+    plugins: [new ComplexityPlugin(), new ErrorMetricsPlugin()],
   };
 
   return config;

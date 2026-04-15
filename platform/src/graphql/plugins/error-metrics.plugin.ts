@@ -1,10 +1,8 @@
 import { Logger } from '@nestjs/common';
+import { ApolloServerPlugin, GraphQLRequestListener, BaseContext } from '@apollo/server';
+import { GraphQLFormattedError } from 'graphql';
 import { ErrorCode } from '../../common/errors';
 
-/**
- * Contadores de erros por tipo para métricas.
- * Em produção, esses contadores podem ser exportados para Sentry/Datadog.
- */
 export interface ErrorMetrics {
   [ErrorCode.VALIDATION_ERROR]: number;
   [ErrorCode.UNAUTHORIZED]: number;
@@ -16,16 +14,12 @@ export interface ErrorMetrics {
   total: number;
 }
 
-/**
- * Plugin Apollo para coleta de métricas de erros GraphQL.
- *
- * Funcionalidades:
- * - Contador de erros por tipo (ErrorCode)
- * - Logging estruturado de erros com contexto da operação
- * - Métricas acessíveis via getMetrics() para exportação
- * - Reset de métricas via resetMetrics()
- */
-export class ErrorMetricsPlugin {
+interface RecordedResponse {
+  errors?: readonly GraphQLFormattedError[];
+  operationName?: string | null;
+}
+
+export class ErrorMetricsPlugin implements ApolloServerPlugin<BaseContext> {
   private readonly logger = new Logger(ErrorMetricsPlugin.name);
 
   private metrics: ErrorMetrics = {
@@ -39,11 +33,22 @@ export class ErrorMetricsPlugin {
     total: 0,
   };
 
-  /**
-   * Hook executado após cada request GraphQL.
-   * Analisa erros na resposta e atualiza contadores.
-   */
-  willSendResponse = async (requestContext: any) => {
+  async requestDidStart(): Promise<GraphQLRequestListener<BaseContext>> {
+    const self = this;
+    return {
+      async willSendResponse(requestContext) {
+        const body = requestContext.response.body;
+        const errors =
+          body.kind === 'single' ? body.singleResult.errors : undefined;
+        await self.willSendResponse({
+          errors,
+          operationName: requestContext.operationName,
+        });
+      },
+    };
+  }
+
+  async willSendResponse(requestContext: RecordedResponse): Promise<void> {
     const { errors, operationName } = requestContext;
 
     if (!errors || errors.length === 0) return;
@@ -53,7 +58,8 @@ export class ErrorMetricsPlugin {
       this.metrics.total++;
 
       if (code && code in this.metrics) {
-        (this.metrics as any)[code]++;
+        const key = code as keyof ErrorMetrics;
+        this.metrics[key] = (this.metrics[key] as number) + 1;
       } else {
         this.metrics.unknown++;
       }
@@ -67,18 +73,12 @@ export class ErrorMetricsPlugin {
         timestamp: new Date().toISOString(),
       });
     }
-  };
+  }
 
-  /**
-   * Retorna snapshot das métricas atuais
-   */
   getMetrics(): Readonly<ErrorMetrics> {
     return { ...this.metrics };
   }
 
-  /**
-   * Reseta todos os contadores
-   */
   resetMetrics(): void {
     this.metrics = {
       [ErrorCode.VALIDATION_ERROR]: 0,
