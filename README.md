@@ -12,17 +12,17 @@
 
 ---
 
-## 📋 Visão Geral
+## 📋 Overview
 
-### O que é o Minefy?
+### What is Minefy?
 
-Minefy é uma plataforma de rastreamento de frotas e gestão de telemetria veicular projetada para empresas que operam múltiplas locações geográficas. O sistema resolve os seguintes problemas:
+Minefy is a fleet tracking and telemetry management platform designed for companies that run multiple geographically distributed sites. The system addresses:
 
-- **Falta de visibilidade** sobre frotas distribuídas geograficamente
-- **Impossibilidade de monitorar veículos em tempo real**
-- **Ausência de alertas automáticos** (velocidade, geocerca, combustível, etc.)
-- **Dificuldade de gerar relatórios operacionais** de frota
-- **Necessidade de segregar dados** entre múltiplas empresas (multi-tenant)
+- **Lack of visibility** across geographically distributed fleets
+- **No real-time vehicle monitoring**
+- **No automated alerting** (speed, geofence, fuel, temperature, etc.)
+- **Manual, painful operational reporting**
+- **The need to isolate data between multiple tenants** (multi-tenancy)
 
 ### High-Level Architecture
 
@@ -79,7 +79,7 @@ Minefy é uma plataforma de rastreamento de frotas e gestão de telemetria veicu
 
 ### Platform — `platform/` (NestJS 10, TypeScript)
 
-- **GraphQL-first API** (Apollo Server, code-first schema, dataloaders for N+1 protection, complexity + error-metrics plugins)
+- **GraphQL-first API** (Apollo Server, code-first schema, DataLoaders for N+1 protection, complexity + error-metrics plugins)
 - JWT auth with 15 min access + 7 day refresh token rotation, bcrypt password hashing
 - **Multi-tenant isolation** via `TenantContext` (`AsyncLocalStorage`) + `TenantInterceptor`; every query is scoped by `tenantId`, no manual plumbing
 - RBAC with five roles (`super_admin`, `owner`, `admin`, `operator`, `viewer`), route-level `RolesGuard` and per-operation `OperationGuard`
@@ -87,7 +87,7 @@ Minefy é uma plataforma de rastreamento de frotas e gestão de telemetria veicu
 - **Alert engine** with Bull queues: condition evaluator, event dispatcher, notification delivery, cooldown management
 - WebSocket gateway for real-time telemetry push to the dashboard
 - Global exception filter + structured logger — stack traces are stripped in production
-- Health check endpoint, `/throttler`-based rate limiting, CORS allowlist from env
+- Health check endpoint, `@nestjs/throttler`-based rate limiting, CORS allowlist from env
 
 ### Web — `web/` (Next.js 14, React 18)
 
@@ -98,7 +98,7 @@ Minefy é uma plataforma de rastreamento de frotas e gestão de telemetria veicu
 - GraphQL codegen for typed operations (`web/src/generated/`)
 - Geofence editor (polygon, rectangle, circle) with Cypress E2E coverage
 - RBAC-aware UI guards (`PermissionGuard` HOC)
-- Cypress E2E suite covering geofences, dashboard, users, alert rules, performance benchmarks
+- Cypress E2E suite covering geofences, dashboard, users, alert rules, and performance benchmarks
 
 ### Infrastructure & CI
 
@@ -115,7 +115,7 @@ Minefy é uma plataforma de rastreamento de frotas e gestão de telemetria veicu
 minefy-tcp/
 ├── README.md                   # You are here
 ├── LICENSE                     # MIT
-├── CONTRIBUTING.md             # Branch strategy, commit convention, PR flow
+├── CONTRIBUTING.md              # Branch strategy, commit convention, PR flow
 ├── CHANGELOG.md                # Release history
 ├── CLAUDE.md                   # AI-assisted dev harness config (opt-in)
 ├── docker-compose.yml          # Full-stack orchestration (fail-fast on secrets)
@@ -192,54 +192,56 @@ minefy-tcp/
 
 ---
 
-## 🚀 Setup & Instalação
+## 🚀 Getting Started
 
-### Pré-requisitos
+### Prerequisites
 
 - **Docker** >= 20.10
 - **Docker Compose** >= 2.0
-- (Opcional) **Python 3.12+** para desenvolvimento local do ingestor
+- (Optional) **Python 3.12+** for local ingestor development
+- (Optional) **Node.js >= 22** + **pnpm** for local platform/web development
 
-### Instalação Rápida
+### Quick start
 
 ```bash
-# 1. Clone o repositório
+# 1. Clone the repository
 git clone https://github.com/wjjunior/minefy-tcp.git
 cd minefy-tcp
 
-# 2. Execute o setup automatizado
+# 2. Run the automated setup
 ./setup.sh
 ```
 
-O script `setup.sh` irá:
-1. Verificar dependências (Docker, Docker Compose)
-2. Criar arquivo `.env` a partir do `.env.example`
-3. Fazer pull das imagens base
-4. Construir todos os serviços
-5. Iniciar containers com health checks
-6. Aguardar até que todos os serviços estejam prontos
-7. Executar migrations automaticamente
+`setup.sh` will:
 
-### Serviços Disponíveis
+1. Check that Docker and Docker Compose are available
+2. Seed `.env` from `.env.example`
+3. Pull base images
+4. Build every service
+5. Start containers with health checks
+6. Wait until the stack is healthy
+7. Run migrations
 
-Após o setup, os seguintes serviços estarão rodando:
+### Services
 
-| Serviço | URL/Porta | Descrição |
-|---------|-----------|-----------|
+Once the stack is up, the following endpoints are available:
+
+| Service | URL / Port | Purpose |
+|---|---|---|
 | **TCP Ingestor** | `tcp://localhost:9281` | GalileoSky device endpoint |
 | **Platform API** | `http://localhost:3000/graphql` | GraphQL playground (dev) |
-| **Health Check** | `http://localhost:3000/health` | Liveness probe |
-| **Web Dashboard** | `http://localhost:3001` | Next.js app (maps, alerts, telemetry) |
-| **PostgreSQL** | `localhost:5433` | Local access via host (container exposes 5432) |
+| **Health check** | `http://localhost:3000/health` | Liveness probe |
+| **Web dashboard** | `http://localhost:3001` | Next.js app (maps, alerts, telemetry) |
+| **PostgreSQL** | `localhost:5433` | Host access (container exposes 5432) |
 | **Redis** | `localhost:6379` | Pub/sub + cache |
 
 ---
 
-## ⚙️ Variáveis de Ambiente
+## ⚙️ Environment Variables
 
-### Arquivo `.env`
+### The `.env` file
 
-O `.env` é criado automaticamente pelo `setup.sh` a partir do `.env.example`. Principais variáveis:
+`setup.sh` copies `.env` from `.env.example`. The important knobs:
 
 ```bash
 # ────────────────────────────────────────
@@ -247,10 +249,10 @@ O `.env` é criado automaticamente pelo `setup.sh` a partir do `.env.example`. P
 # ────────────────────────────────────────
 DB_NAME=minefy_tcp
 DB_USER=minefy
-DB_PASSWORD=CHANGE_ME_USE_A_STRONG_PASSWORD  # ⚠️ MUDE EM PRODUÇÃO!
-DB_HOST=minefy-tcp-db                        # Nome do container no docker-compose
-DB_PORT=5432                                 # Porta interna
-DB_EXTERNAL_PORT=5433                        # Porta exposta no host
+DB_PASSWORD=CHANGE_ME_USE_A_STRONG_PASSWORD  # ⚠️ change in production
+DB_HOST=minefy-tcp-db                        # docker-compose service name
+DB_PORT=5432                                 # internal port
+DB_EXTERNAL_PORT=5433                        # host-exposed port
 
 # ────────────────────────────────────────
 # TCP Server (Ingestor)
@@ -266,17 +268,17 @@ REDIS_URL=redis://redis:6379/0
 # ────────────────────────────────────────
 # Platform (NestJS API)
 # ────────────────────────────────────────
-JWT_SECRET=CHANGE_ME_JWT_SECRET              # ⚠️ MUDE EM PRODUÇÃO!
-JWT_REFRESH_SECRET=CHANGE_ME_REFRESH_SECRET # ⚠️ MUDE EM PRODUÇÃO!
+JWT_SECRET=CHANGE_ME_JWT_SECRET              # ⚠️ required — compose fails without it
+JWT_REFRESH_SECRET=CHANGE_ME_REFRESH_SECRET  # ⚠️ required — compose fails without it
 JWT_EXPIRATION=15m
 JWT_REFRESH_EXPIRATION=7d
 PLATFORM_PORT=3000
 
 # ────────────────────────────────────────
-# Web (Next.js Dashboard)
+# Web (Next.js dashboard)
 # ────────────────────────────────────────
 WEB_PORT=3001
-NEXT_PUBLIC_API_URL=http://localhost:3000    # ⚠️ URL PÚBLICO em produção!
+NEXT_PUBLIC_API_URL=http://localhost:3000    # exposed to the browser — set per env
 
 # ────────────────────────────────────────
 # Timezone
@@ -284,24 +286,22 @@ NEXT_PUBLIC_API_URL=http://localhost:3000    # ⚠️ URL PÚBLICO em produção
 TZ=America/Sao_Paulo
 ```
 
-### ⚠️ Configurações Críticas de Produção
+### ⚠️ Production-critical settings
 
-| Variável | Desenvolvimento | Produção |
-|----------|-----------------|----------|
-| `DB_PASSWORD` | `minefy_secret` | **Senha forte gerada** |
+| Variable | Development | Production |
+|---|---|---|
+| `DB_PASSWORD` | `minefy_secret` | **Strong generated password** |
 | `JWT_SECRET` | `CHANGE_ME_JWT_SECRET` | **`openssl rand -base64 32`** |
 | `JWT_REFRESH_SECRET` | `CHANGE_ME_REFRESH_SECRET` | **`openssl rand -base64 32`** |
-| `NEXT_PUBLIC_API_URL` | `http://localhost:3000` | **URL pública da API** (ex: `https://api.minefy.com`) |
+| `NEXT_PUBLIC_API_URL` | `http://localhost:3000` | **Public API URL** (e.g. `https://api.minefy.example`) |
 
-**Gerar secrets seguros:**
+**Generate strong secrets:**
 
 ```bash
-# JWT Secret
-openssl rand -base64 32
-
-# JWT Refresh Secret
 openssl rand -base64 32
 ```
+
+Both JWT secrets are required — `docker-compose.yml` uses the `${VAR:?}` fail-fast form, so a missing secret aborts startup instead of silently booting with placeholders.
 
 ---
 
@@ -318,42 +318,42 @@ python scripts/simulate_device.py --imei 867959035419043 --count 10 --interval 1
 
 - `--host` — ingestor host (default `localhost`)
 - `--port` — ingestor TCP port (default `9281`)
-- `--imei`  — 15-digit device IMEI
+- `--imei` — 15-digit device IMEI
 - `--count` — number of packets to send
 - `--interval` — delay between packets (seconds)
 
-**Verificar logs:**
+**Inspect logs:**
 
 ```bash
-# Logs do ingestor
+# Ingestor logs
 docker-compose logs -f minefy-tcp
 
-# Logs do platform
+# Platform logs
 docker-compose logs -f platform
 ```
 
 ---
 
-## 🛠️ Desenvolvimento
+## 🛠️ Development
 
-### Rodar Localmente (Modo Dev)
+### Running services locally
 
 #### Ingestor (Python)
 
 ```bash
 cd ingestor
 
-# Criar ambiente virtual
-python3.12 -m venv venv
-source venv/bin/activate  # Linux/Mac
-# ou
-venv\Scripts\activate     # Windows
+# Create a virtualenv
+python3.12 -m venv .venv
+source .venv/bin/activate        # Linux/macOS
+# or
+.venv\Scripts\activate           # Windows
 
-# Instalar dependências
+# Install dependencies
 pip install -e ".[dev]"
 
-# Rodar servidor
-python src/main.py
+# Run the server
+python -m src.main
 ```
 
 #### Platform (NestJS)
@@ -361,17 +361,35 @@ python src/main.py
 ```bash
 cd platform
 
-# Instalar dependências
+# Install dependencies
 npm install
 
-# Rodar em modo dev (hot reload)
+# Dev mode (hot reload)
 npm run start:dev
 
-# Build para produção
+# Build for production
 npm run build
 
-# Rodar build
+# Run the production build
 npm run start:prod
+```
+
+#### Web (Next.js)
+
+```bash
+cd web
+
+# Install dependencies
+npm install
+
+# Dev server with hot reload
+npm run dev
+
+# Production build
+npm run build
+
+# Regenerate typed GraphQL operations
+npm run generate:types
 ```
 
 ### Migrations
@@ -381,13 +399,13 @@ npm run start:prod
 ```bash
 cd ingestor
 
-# Criar nova migration
-alembic revision --autogenerate -m "descrição"
+# Create a new migration from model diffs
+alembic revision --autogenerate -m "description"
 
-# Aplicar migrations
+# Apply pending migrations
 alembic upgrade head
 
-# Reverter migration
+# Revert the most recent migration
 alembic downgrade -1
 ```
 
@@ -406,97 +424,99 @@ npx typeorm migration:run -d src/datasource.ts
 npx typeorm migration:revert -d src/datasource.ts
 ```
 
-Platform migrations live in `platform/src/migrations/` and are run with `synchronize: false` in every environment — schema changes are always explicit and reviewable.
+Platform migrations live in `platform/src/migrations/` and run with `synchronize: false` in every environment — schema changes are always explicit and reviewable.
 
-### Desenvolvimento com Docker
+### Docker-based development
 
-Use o `docker-compose.override.yml` para desenvolvimento com hot-reload:
+Use `docker-compose.override.yml` for hot-reload development:
 
 ```bash
-# Iniciar em modo desenvolvimento (hot reload habilitado)
+# Start the stack in dev mode
 docker-compose up -d
 
-# Ferramentas adicionais de desenvolvimento
+# Bring up optional dev tools
 docker-compose --profile dev-tools up -d mailpit pgadmin redis-commander
 ```
 
-**Ferramentas disponíveis:**
-- **Mailpit**: http://localhost:8025 (teste de emails)
-- **PGAdmin**: http://localhost:5050 (administração PostgreSQL)
-- **Redis Commander**: http://localhost:8081 (administração Redis)
+**Optional dev tools:**
 
-### Rebuild de Serviços
+- **Mailpit** — http://localhost:8025 (local email testing)
+- **PGAdmin** — http://localhost:5050 (PostgreSQL admin UI)
+- **Redis Commander** — http://localhost:8081 (Redis admin UI)
+
+### Rebuilding services
 
 ```bash
-# Rebuild após mudanças no código
+# Rebuild everything after code changes
 docker-compose up -d --build
 
-# Rebuild de um serviço específico
+# Rebuild a single service
 docker-compose up -d --build minefy-tcp
 docker-compose up -d --build platform
+docker-compose up -d --build web
 ```
 
 ### Logs
 
 ```bash
-# Todos os serviços
+# Tail every service
 docker-compose logs -f
 
-# Serviço específico
+# Tail a single service
 docker-compose logs -f minefy-tcp
 docker-compose logs -f platform
 docker-compose logs -f minefy-tcp-db
 
-# Últimas 100 linhas
+# Last 100 lines
 docker-compose logs --tail=100
 ```
 
 ---
 
-## 📊 Banco de Dados
+## 📊 Database
 
-### Diagrama de Entidades (Resumido)
+### Simplified entity diagram
 
 ```
-Tenant (Empresa)
+Tenant
   ├──< Contract (1:N)
   ├──< Operation (1:N)
   │     ├──< Vehicle (1:N)
   │     ├──< Geofence (1:N)
   │     └──< AlertRule (1:N)
   ├──< User (1:N)
-  │     └──< user_operations (N:N com Operation)
+  │     └──< user_operations (N:N with Operation)
   └──< Device (1:N)
-        └──< Telemetry (1:N)
+        ├──< Telemetry (1:N)
         └──< ConnectionLog (1:N)
 ```
 
-### Acesso ao Banco
+### Accessing the database
 
 ```bash
-# Via Docker
+# Through docker-compose
 docker-compose exec minefy-tcp-db psql -U minefy -d minefy_tcp
 
-# Via host (porta 5433)
+# From the host (exposed on 5433)
 psql -h localhost -p 5433 -U minefy -d minefy_tcp
 ```
 
-### Queries Úteis
+### Useful queries
 
 ```sql
--- Listar tenants
+-- List tenants
 SELECT id, name, status FROM tenants;
 
--- Listar devices
+-- List devices
 SELECT id, imei, registration_status, last_seen FROM devices;
 
--- Últimas 10 telemetrias
-SELECT device_id, recorded_at, latitude, longitude, speed 
-FROM telemetry 
-ORDER BY recorded_at DESC 
+-- Last 10 telemetry records
+SELECT device_id, recorded_at, latitude, longitude, speed
+FROM telemetry
+ORDER BY recorded_at DESC
 LIMIT 10;
 
--- Devices online (última telemetria < 5min)
+-- Devices currently online (last telemetry within 5 minutes)
 SELECT d.imei, d.last_seen, t.name AS tenant
 FROM devices d
 JOIN tenants t ON d.tenant_id = t.id
@@ -512,8 +532,8 @@ The platform exposes a **GraphQL-first API** at `/graphql`, with a small set of 
 ### Auth flow
 
 ```http
-POST /auth/login            → { accessToken, refreshToken, user }
-POST /auth/refresh          → { accessToken, refreshToken }   (rotates refresh)
+POST /auth/login       → { accessToken, refreshToken, user }
+POST /auth/refresh     → { accessToken, refreshToken }    (rotates refresh)
 ```
 
 Subsequent GraphQL calls include the access token:
@@ -523,7 +543,7 @@ POST /graphql
 Authorization: Bearer <accessToken>
 ```
 
-Access tokens expire in 15 min, refresh tokens in 7 days. The web client queues concurrent requests during refresh (see `web/app/lib/apollo-client.ts`).
+Access tokens expire in 15 minutes, refresh tokens in 7 days. The web client queues concurrent requests during refresh (see `web/app/lib/apollo-client.ts`).
 
 ### Roles & guards
 
@@ -531,7 +551,7 @@ Access tokens expire in 15 min, refresh tokens in 7 days. The web client queues 
 |---|---|---|
 | `super_admin` | Cross-tenant | Platform-wide admin, tenant provisioning |
 | `owner` | Single tenant | All resources, billing, user management |
-| `admin` | Single tenant | All resources, alert & user config |
+| `admin` | Single tenant | All resources, alert and user configuration |
 | `operator` | Operation-scoped | Respond to alerts, operate selected sites |
 | `viewer` | Operation-scoped | Read-only on selected sites |
 
@@ -553,166 +573,170 @@ Key resolvers live under `platform/src/{devices,telemetry,vehicles,operations,ge
 
 ---
 
-## 🚢 Deploy
+## 🚢 Deployment
 
-Veja a [Documentação Completa de Deploy](docs/DEPLOY.md) para instruções detalhadas.
+See the [full deployment guide](docs/DEPLOY.md) for a step-by-step walkthrough.
 
-### Quick Start (Produção)
+### Production quick start
 
 ```bash
-# 1. Clone o repositório
+# 1. Clone the repository
 git clone https://github.com/wjjunior/minefy-tcp.git
 cd minefy-tcp
 
-# 2. Configure o ambiente
+# 2. Configure the environment
 cp .env.example .env
-# Edite .env com senhas fortes e secrets
+# Edit .env: set strong DB_PASSWORD and generate JWT secrets
 
-# 3. Inicialize o banco de dados
+# 3. Initialize the database
 ./scripts/db-setup.sh -e production --skip-seed
 
-# 4. Inicie todos os serviços
+# 4. Start every service
 docker-compose up -d
 
-# 5. Verifique a saúde dos serviços
+# 5. Verify health
 docker-compose ps
 curl http://localhost:3000/health
 ```
 
-### Comandos Úteis
+### Helpful commands
 
 ```bash
-# Backup do banco
+# Back up the database
 ./scripts/db-backup.sh backup
 
-# Listar backups
+# List backups
 ./scripts/db-backup.sh list
 
-# Restaurar backup
+# Restore a backup
 ./scripts/db-backup.sh restore -f backup-20250101_120000.sql.gz
 
-# Reset completo (⚠️ perde dados)
+# Full reset (⚠️ destroys data)
 ./reset.sh --full --force
 ```
 
-### Deploy via CI/CD
+### CI/CD
 
-O projeto inclui GitHub Actions para deploy automatizado:
+The repository ships GitHub Actions for automated deployment:
 
-1. **Staging**: Deploy automático a cada push na branch `main`
-2. **Production**: Deploy ao criar tags `v*` ou manual via workflow_dispatch
+1. **Staging** — deployed automatically on every merge to `main`
+2. **Production** — deployed on version tags (`v*`) or via `workflow_dispatch`
 
-Configure os seguintes secrets no GitHub:
+Configure these secrets in the GitHub repository settings:
+
 - `STAGING_SSH_KEY` / `STAGING_HOST` / `STAGING_USER`
 - `PRODUCTION_SSH_KEY` / `PRODUCTION_HOST` / `PRODUCTION_USER`
-- `SLACK_WEBHOOK_URL` (opcional, para notificações)
+- `SLACK_WEBHOOK_URL` (optional, for deploy notifications)
 
-### Considerações de Produção
+### Production checklist
 
-#### 🔒 Segurança
+#### 🔒 Security
 
-- [x] **JWT Secrets:** Usar secrets fortes gerados com `openssl rand -base64 32`
-- [x] **Database Password:** Senha forte, nunca usar default
-- [ ] **HTTPS/TLS:** Reverse proxy (Nginx/Traefik) com certificado SSL
-- [ ] **Firewalls:** Não expor PostgreSQL (5432) e Redis (6379) publicamente
-- [ ] **CORS:** Configurar CORS na API para aceitar apenas domínios confiáveis
-- [ ] **Rate Limiting:** Configurar throttling na API (já disponível via `@nestjs/throttler`)
+- [x] **JWT secrets:** strong secrets generated with `openssl rand -base64 32`
+- [x] **Database password:** strong, never the default
+- [ ] **HTTPS/TLS:** reverse proxy (Nginx/Traefik) with a valid certificate
+- [ ] **Firewall:** do not expose PostgreSQL (5432) or Redis (6379) publicly
+- [ ] **CORS:** restrict `CORS_ORIGINS` to the actual frontend domains
+- [ ] **Rate limiting:** already wired via `@nestjs/throttler`, confirm thresholds match traffic
 
-#### 💾 Backup
+#### 💾 Backups
 
 ```bash
-# Backup do PostgreSQL
-docker-compose exec minefy-tcp-db pg_dump -U minefy minefy_tcp > backup_$(date +%Y%m%d_%H%M%S).sql
+# Back up PostgreSQL
+docker-compose exec minefy-tcp-db pg_dump -U minefy minefy_tcp \
+  > backup_$(date +%Y%m%d_%H%M%S).sql
 
-# Restaurar backup
-docker-compose exec -T minefy-tcp-db psql -U minefy -d minefy_tcp < backup_20260225_123456.sql
+# Restore
+docker-compose exec -T minefy-tcp-db psql -U minefy -d minefy_tcp \
+  < backup_20260225_123456.sql
 ```
 
-#### 📈 Monitoramento
+#### 📈 Observability
 
-- [ ] **Logs:** Centralizar logs (ELK Stack, Datadog, etc.)
-- [ ] **Métricas:** Prometheus + Grafana
-- [ ] **Alertas:** Monitorar health check `/health`
-- [ ] **Uptime:** Monitoramento externo (UptimeRobot, Pingdom)
+- [ ] **Logs:** ship structured logs to a central sink (ELK, Datadog, Loki, etc.)
+- [ ] **Metrics:** Prometheus + Grafana for process-level metrics
+- [ ] **Alerts:** monitor the `/health` endpoint and page on failures
+- [ ] **External uptime:** UptimeRobot, Pingdom, or similar
 
 ---
 
 ## 🔧 Troubleshooting
 
-### Device não conecta
+### Device cannot connect
 
-1. **Verificar logs do ingestor:**
+1. **Check the ingestor logs:**
 
    ```bash
    docker-compose logs -f minefy-tcp
    ```
 
-2. **Verificar porta TCP:**
+2. **Check the TCP port is reachable:**
 
    ```bash
-   # Linux/Mac
+   # Linux / macOS
    nc -zv localhost 9281
-   
-   # Deve retornar: Connection to localhost 9281 port [tcp/*] succeeded!
+
+   # Expected: Connection to localhost 9281 port [tcp/*] succeeded!
    ```
 
-3. **Verificar configuração do device:**
-   - Servidor: IP/hostname correto
-   - Porta: `9281` (ou valor configurado)
-   - APN: Configurado corretamente (se GPRS)
+3. **Check the device configuration:**
+   - Server hostname / IP is correct
+   - Port is `9281` (or the configured value)
+   - APN is configured properly (when running over cellular)
 
-### Telemetria não aparece no banco
+### Telemetry is not landing in the database
 
-1. **Verificar se device está registrado:**
+1. **Check that the device is registered:**
 
    ```sql
    SELECT * FROM devices WHERE imei = '353451234567890';
    ```
 
-2. **Verificar última telemetria:**
+2. **Check the latest telemetry rows:**
 
    ```sql
-   SELECT * FROM telemetry 
+   SELECT * FROM telemetry
    WHERE device_id = (SELECT id FROM devices WHERE imei = '353451234567890')
-   ORDER BY recorded_at DESC 
+   ORDER BY recorded_at DESC
    LIMIT 10;
    ```
 
-3. **Verificar logs do ingestor** (erros de parse, CRC inválido, etc.)
+3. **Check the ingestor logs** for parser or CRC errors.
 
-### Platform API não inicia
+### Platform API will not start
 
-1. **Verificar se PostgreSQL está pronto:**
+1. **Confirm PostgreSQL is healthy:**
 
    ```bash
    docker-compose ps minefy-tcp-db
    ```
 
-2. **Verificar variáveis de ambiente:**
+2. **Inspect the platform's environment:**
 
    ```bash
    docker-compose exec platform env | grep -E 'DB_|JWT_'
    ```
 
-3. **Verificar migrations:**
+3. **Check migration state:**
 
    ```bash
    cd ingestor
    alembic current
    ```
 
-### Reset Completo
+### Full reset
 
-**⚠️ ATENÇÃO: Isso apaga TODOS os dados!**
+**⚠️ This destroys every piece of data on the local stack.**
 
 ```bash
 ./reset.sh
 ```
 
-O script irá:
-1. Parar todos os containers
-2. Remover containers, volumes e imagens locais
-3. Solicitar confirmação antes de executar
+The script:
+
+1. Stops every container
+2. Removes containers, volumes, and local images
+3. Asks for confirmation before destructive operations
 
 ---
 
@@ -728,52 +752,32 @@ O script irá:
 ### 🚧 In flight
 
 - [ ] Telemetry retention purge (daily job) — design in `docs/plans/`
-- [ ] Report exports (CSV/PDF) for km rolled, alerts by type/vehicle/period
+- [ ] Report exports (CSV/PDF) for distance travelled, alerts by type/vehicle/period
 - [ ] Driver module (driver ↔ vehicle assignments, behavior scoring)
 - [ ] OpenTelemetry traces across ingestor → platform → web
 
 ### 🔮 Backlog
 
-- [ ] Push notifications (FCM) and mobile PWA/React Native shell
+- [ ] Push notifications (FCM) and mobile PWA / React Native shell
 - [ ] Grafana datasource for ops dashboards
 - [ ] Public REST gateway in front of GraphQL for external integrations
-- [ ] i18n (pt-BR / en-US)
+- [ ] Internationalization (pt-BR / en-US)
 
 ---
 
-## 🤝 Contribuindo
+## 🤝 Contributing
 
-### Branch Naming
+See [CONTRIBUTING.md](CONTRIBUTING.md) for branch naming, commit convention, and the pull-request flow. Short version:
 
-```
-feature/MNY-XXX-description
-fix/MNY-XXX-description
-docs/MNY-XXX-description
-```
+- Branch off `main`: `git checkout -b feature/<ticket>-short-description`
+- Conventional Commits (`feat(scope): …`, `fix(scope): …`, `docs(scope): …`)
+- Open a PR, wait for CI to go green, request review, merge once approved
 
-Exemplo: `feature/MNY-67-readme-docs`
+---
 
-### Commit Convention
+## 🛠️ Development notes
 
-```
-feat(scope): description
-fix(scope): description
-docs(scope): description
-refactor(scope): description
-test(scope): description
-chore(scope): description
-```
-
-Exemplo: `feat(ingestor): add compressed packet support`
-
-### Pull Request Process
-
-1. Criar branch a partir de `main`: `git checkout -b feature/MNY-XXX-description`
-2. Implementar mudanças
-3. Commit com mensagens claras
-4. Abrir Pull Request linkando o ticket Jira (ex: `Closes MNY-67`)
-5. Aguardar code review
-6. Merge após aprovação
+This repository was built with the help of **OpenClaw**'s autonomous-agent framework — per-service specialist agents (protocol parser, ingestor, platform API, web dashboard, QA) coordinated by a tech-lead orchestrator, driven from the project's workflow skills. The `CLAUDE.md` file at the repo root, the agent and skill definitions under `.claude/` (developer-machine only — gitignored), and the ADRs under `docs/adr/` are all part of that harness. Using OpenClaw allowed each change to be routed to the right specialist, validated against the service-specific quality gates, and committed through a consistent conventional-commit flow, keeping the history coherent across the four workspaces.
 
 ---
 
@@ -783,16 +787,18 @@ Released under the [MIT License](LICENSE) © 2026 Wagner Junior.
 
 ---
 
-## 📚 Documentação Adicional
+## 📚 Further reading
 
-- **[GRIMOIRE.md](docs/GRIMOIRE.md)** — Especificação completa do projeto (arquitetura, requisitos, user journeys, roadmap)
-- **[Tech Spec MNY-6](docs/tech-specs/MNY-6-modelo-dados-migrations.md)** — Modelo de dados e migrations
-- **Jira Board:** [https://wagner-dev.atlassian.net/jira/software/projects/MNY](https://wagner-dev.atlassian.net/jira/software/projects/MNY)
+- **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** — Reviewer walkthrough with end-to-end request flow, "read these files first" list, and file map per service
+- **[docs/adr/](docs/adr/)** — Architectural Decision Records (monorepo layout, multi-tenancy, parser calibration, GraphQL-first API, batch writer)
+- **[docs/GRIMOIRE.md](docs/GRIMOIRE.md)** — Full product specification (requirements, user journeys, roadmap)
+- **[docs/tech-specs/](docs/tech-specs/)** — Per-feature design notes
+- **[SECURITY.md](SECURITY.md)** — Security policy and private disclosure channel
 
 ---
 
 ## 💬 Support
 
-Open an issue on the repository for technical questions or bug reports.
+Open an issue for technical questions or bug reports.
 
 **Maintainer:** Wagner Junior
