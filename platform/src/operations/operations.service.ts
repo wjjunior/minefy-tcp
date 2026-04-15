@@ -75,6 +75,16 @@ export class OperationsService {
     @InjectRepository(Vehicle) private readonly vehicleRepo: Repository<Vehicle>,
   ) {}
 
+  /**
+   * Validate that `timezone` is a real IANA timezone string.
+   * Delegates to `Intl.DateTimeFormat`, which is the canonical source of
+   * truth for the Node.js / ICU timezone database and accepts every current
+   * IANA zone without requiring a hardcoded allow-list.
+   */
+  isValidTimezone(timezone: string): boolean {
+    return isValidIANATimezone(timezone);
+  }
+
   async create(dto: CreateOperationDto, caller: JwtPayload): Promise<Operation> {
     if (!caller.tenantId) {
       throw new ForbiddenException('Tenant ID is required');

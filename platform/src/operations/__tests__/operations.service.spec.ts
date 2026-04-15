@@ -131,7 +131,7 @@ describe('OperationsService', () => {
 
     it('should accept valid IANA timezones', async () => {
       const timezones = ['America/Sao_Paulo', 'America/New_York', 'Europe/London', 'Asia/Tokyo'];
-      
+
       for (const tz of timezones) {
         const dto = {
           name: 'New Operation',
@@ -139,6 +139,33 @@ describe('OperationsService', () => {
           timezone: tz,
         };
 
+        operationRepo.save.mockResolvedValueOnce({ ...mockOperation, timezone: tz });
+        const result = await service.create(dto, mockCaller);
+        expect(result.timezone).toBe(tz);
+      }
+    });
+
+    // Regression guard: previously the resolver held a hardcoded ~60-zone
+    // allow-list that rejected legitimate IANA zones (e.g. every non-capital
+    // Brazilian state zone). Validation now flows through
+    // OperationsService.isValidTimezone which uses Intl.DateTimeFormat, so
+    // any real IANA zone must be accepted on the create path.
+    it('should accept IANA timezones that were missing from the legacy allow-list', async () => {
+      const rareButValid = [
+        'America/Porto_Velho',
+        'America/Boa_Vista',
+        'America/Recife',
+        'America/Manaus',
+      ];
+
+      for (const tz of rareButValid) {
+        expect(service.isValidTimezone(tz)).toBe(true);
+
+        const dto = {
+          name: 'New Operation',
+          type: OperationType.MINING,
+          timezone: tz,
+        };
         operationRepo.save.mockResolvedValueOnce({ ...mockOperation, timezone: tz });
         const result = await service.create(dto, mockCaller);
         expect(result.timezone).toBe(tz);
