@@ -34,13 +34,12 @@ export class ErrorMetricsPlugin implements ApolloServerPlugin<BaseContext> {
   };
 
   async requestDidStart(): Promise<GraphQLRequestListener<BaseContext>> {
-    const self = this;
     return {
-      async willSendResponse(requestContext) {
+      willSendResponse: async (requestContext) => {
         const body = requestContext.response.body;
         const errors =
           body.kind === 'single' ? body.singleResult.errors : undefined;
-        await self.willSendResponse({
+        await this.willSendResponse({
           errors,
           operationName: requestContext.operationName,
         });
