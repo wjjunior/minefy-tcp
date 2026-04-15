@@ -6,7 +6,9 @@
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16%2BPostGIS-blue.svg)](https://www.postgresql.org/)
 [![Docker](https://img.shields.io/badge/Docker-Compose-blue.svg)](https://www.docker.com/)
 
-**Sistema completo de rastreamento veicular em tempo real para empresas com múltiplas operações (minerações, fábricas, centros de distribuição).** Recebe telemetria de dispositivos GPS GalileoSky via protocolo TCP proprietário, processa e persiste em banco de dados PostgreSQL + PostGIS, e expõe uma API REST com autenticação JWT e multi-tenancy.
+**Fleet telemetry platform for multi-site operations (mining, logistics, distribution).** Ingests real-time GPS/CAN data from GalileoSky tracking devices over TCP, persists into PostgreSQL + PostGIS, exposes a multi-tenant GraphQL API (NestJS), and serves a real-time dashboard (Next.js 14) with maps, geofences, alerts, and telemetry replay.
+
+> **Monorepo layout**: four workspaces — `ingestor/` (Python 3.12 async TCP server), `platform/` (NestJS + GraphQL API), `web/` (Next.js 14 dashboard), `shared-types/` (cross-service TS types). See [docs/adr/](docs/adr/) for design rationale and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for a reviewer tour.
 
 ---
 
@@ -22,197 +24,170 @@ Minefy é uma plataforma de rastreamento de frotas e gestão de telemetria veicu
 - **Dificuldade de gerar relatórios operacionais** de frota
 - **Necessidade de segregar dados** entre múltiplas empresas (multi-tenant)
 
-### Arquitetura de Alto Nível
+### High-Level Architecture
 
 ```
-Dispositivos GalileoSky (GPS/CAN bus)
-        │
-        ▼ (TCP porta 9281)
-┌─────────────────────────┐
-│   INGESTOR (Python)     │
-│   • Recebe TCP          │
-│   • Decode protocolo    │         ┌──────────────────────┐
-│   • Valida CRC-16       │────────▶│   PostgreSQL 16      │
-│   • Persiste batch      │         │   + PostGIS          │
-│   • Auto-registro       │◀────────│   • Multi-tenancy    │
-└─────────────────────────┘         │   • Geoespacial      │
-                                    │   • Migrations       │
-         ┌──────────────────┐       └──────────────────────┘
-         │   PLATFORM API   │                 │
-         │   (NestJS)       │─────────────────┘
-         │   • Auth JWT     │
-         │   • Multi-tenant │       ┌──────────────────────┐
-         │   • RBAC + RLS   │       │   Redis 7            │
-         │   • REST API     │◀──────│   • Pub/Sub          │
-         │   • Health       │       │   • Cache (futuro)   │
-         └──────────────────┘       └──────────────────────┘
-                 │
-                 ▼ (Planejado: Fase 2)
-         ┌──────────────────┐
-         │   WEB DASHBOARD  │
-         │   (Next.js 14)   │
-         │   • Mapa RT      │
-         │   • Alertas      │
-         │   • Relatórios   │
-         └──────────────────┘
+  GalileoSky devices (GPS + CAN bus)
+             │  TCP :9281 — GalileoSky binary protocol
+             ▼
+  ┌──────────────────────────┐       ┌──────────────────────────┐
+  │  INGESTOR  (Python 3.12) │       │  PostgreSQL 16 + PostGIS │
+  │  • asyncio TCP server    │◀─────▶│  • Multi-tenant schema   │
+  │  • GalileoSky parser     │       │  • Geography columns     │
+  │  • CRC-16 Modbus         │       │  • Alembic migrations    │
+  │  • Async batch writer    │       └──────────────────────────┘
+  │  • Auto device registry  │                     ▲
+  │  • Redis event publisher │                     │
+  └──────────┬───────────────┘                     │
+             │                                     │
+             ▼  Redis pub/sub                      │
+  ┌──────────────────────────┐                     │
+  │  Redis 7                 │                     │
+  │  • telemetry:received    │                     │
+  │  • device:connected      │                     │
+  │  • device:disconnected   │                     │
+  └──────────┬───────────────┘                     │
+             │                                     │
+             ▼                                     │
+  ┌──────────────────────────┐                     │
+  │  PLATFORM  (NestJS 10)   │─────────────────────┘
+  │  • GraphQL (Apollo)      │
+  │  • JWT auth + refresh    │
+  │  • Multi-tenant context  │    ┌─────────────────────────┐
+  │  • RBAC + row-level scope│◀──▶│  WEB  (Next.js 14)      │
+  │  • Bull queues           │    │  • App Router, SSR/CSR  │
+  │  • WebSocket gateway     │    │  • Apollo Client        │
+  │  • Alert engine          │    │  • Leaflet + Recharts   │
+  └──────────────────────────┘    │  • Cypress E2E          │
+                                  └─────────────────────────┘
 ```
 
 ---
 
-## ✨ Features Implementadas
+## ✨ Features
 
-### 🐍 Ingestor TCP (Python 3.12)
+### Ingestor — `ingestor/` (Python 3.12, asyncio)
 
-- [x] **Servidor TCP assíncrono** (`asyncio`) na porta configurável (default: 9281)
-- [x] **Decodificação protocolo GalileoSky** (Main Packet `0x01` + Compressed Packet `0x08`)
-- [x] **Validação CRC-16 Modbus** em todos os pacotes
-- [x] **Parser de ~60 tags TLV** (GPS, CAN bus, sensores, eco-drive)
-- [x] **Auto-registro de devices** desconhecidos com status `pending`
-- [x] **Persistência batch** otimizada no PostgreSQL (buffer configurável)
-- [x] **PostGIS integration** — coluna `position` com Geography(Point)
-- [x] **Connection logging** — registra connect/disconnect, packets e bytes
-- [x] **Migrations Alembic** — schema multi-tenant completo
+- Asyncio TCP server with per-connection backpressure and CRC-16 Modbus validation
+- GalileoSky parser covering **162 standard + 203 extended tags**, main packet `0x01` and compressed packet `0x08`, with bitmask and list catalog formats
+- **Per-device tag auto-calibration** — variable-size tags (e.g. `0x5B` Refrigeration, 6 vs 7 bytes) are probed against extended-header alignment, so the parser adapts to heterogeneous firmware without config files
+- Hardened defensive parsing: garbage IMEI rejection, dateTime sanity bounds, int32 overflow guards, padding/ghost-record filtering (see parser hardening campaign in `git log --grep="fix(parser)"`)
+- Async batch writer over SQLAlchemy + asyncpg with bulk inserts and connection-level device cache
+- Redis publisher with circuit-breaker for `telemetry:received`, `device:connected`, `device:disconnected`
+- Structured JSON logging with DB-backed log handler for audit trails
+- Alembic migrations (multi-tenant schema, PostGIS-aware)
 
-### 🟢 Platform API (NestJS + TypeScript)
+### Platform — `platform/` (NestJS 10, TypeScript)
 
-- [x] **Autenticação JWT**
-  - Access token (15min) + Refresh token (7 dias)
-  - Bcrypt para hashing de senhas
-  - Refresh token rotation
-- [x] **Multi-tenancy**
-  - `TenantContext` via `AsyncLocalStorage`
-  - `TenantMiddleware` extrai `tenantId` do JWT
-  - Isolamento completo de dados por tenant
-- [x] **RBAC (Role-Based Access Control)**
-  - Roles: `super_admin`, `owner`, `admin`, `operator`, `viewer`
-  - Guards: `RolesGuard`, `OperationGuard`
-  - Permissões granulares por módulo
-- [x] **RLS (Row-Level Security)**
-  - Todas as queries filtram automaticamente por `tenant_id`
-  - `TenantBaseRepository` abstrai a lógica
-- [x] **Entidades TypeORM completas**
-  - Tenant, Contract, User, Operation, Device, Vehicle
-  - Telemetry, Geofence, AlertRule, AlertEvent, ConnectionLog
-- [x] **Health check endpoint** (`/health`)
-- [x] **User management** (CRUD, convites, permissões por operação)
+- **GraphQL-first API** (Apollo Server, code-first schema, dataloaders for N+1 protection, complexity + error-metrics plugins)
+- JWT auth with 15 min access + 7 day refresh token rotation, bcrypt password hashing
+- **Multi-tenant isolation** via `TenantContext` (`AsyncLocalStorage`) + `TenantInterceptor`; every query is scoped by `tenantId`, no manual plumbing
+- RBAC with five roles (`super_admin`, `owner`, `admin`, `operator`, `viewer`), route-level `RolesGuard` and per-operation `OperationGuard`
+- TypeORM entities for the full domain (Tenant, Contract, User, Operation, Device, Vehicle, Telemetry, Geofence, AlertRule, AlertEvent, AlertNotification, Trip, ConnectionLog)
+- **Alert engine** with Bull queues: condition evaluator, event dispatcher, notification delivery, cooldown management
+- WebSocket gateway for real-time telemetry push to the dashboard
+- Global exception filter + structured logger — stack traces are stripped in production
+- Health check endpoint, `/throttler`-based rate limiting, CORS allowlist from env
 
-### 🐳 Docker Setup
+### Web — `web/` (Next.js 14, React 18)
 
-- [x] **docker-compose.yml** — Production-ready configuration
-- [x] **docker-compose.override.yml** — Development tools (hot reload, debug ports)
-- [x] **Health checks** for all services with proper intervals/timeouts
-- [x] **Resource limits** (CPU/memory) for production stability
-- [x] **Networks** with custom subnet configuration
-- [x] **Log rotation** to prevent disk exhaustion
-- [x] **Scripts**:
-  - `scripts/db-setup.sh` — Database initialization with migrations
-  - `scripts/db-backup.sh` — Automated backup/restore operations
-  - `reset.sh` — Environment reset (containers, volumes, images)
+- App Router with proper server/client component split
+- Apollo Client with request-queued token refresh (prevents refresh stampede)
+- Leaflet real-time map with viewport culling and priority rendering for large geofence sets
+- Recharts-based telemetry dashboards (speed, temperature, RPM, fuel), live subscription + historical replay
+- GraphQL codegen for typed operations (`web/src/generated/`)
+- Geofence editor (polygon, rectangle, circle) with Cypress E2E coverage
+- RBAC-aware UI guards (`PermissionGuard` HOC)
+- Cypress E2E suite covering geofences, dashboard, users, alert rules, performance benchmarks
 
-### 🔄 CI/CD Pipeline
+### Infrastructure & CI
 
-- [x] **GitHub Actions**:
-  - Build & Test workflow (lint, unit tests, integration tests)
-  - Security scanning with Trivy
-  - Docker image builds with multi-arch support
-  - Automated deployment to Staging/Production
-- [x] **Container Registry** (GitHub Container Registry)
-- [x] **Automated backups** before production deployments
-- [x] **Health checks** post-deployment
+- `docker-compose.yml` with health checks, resource limits, log rotation, and fail-fast JWT requirement
+- Nginx reverse proxy for path-based routing in production
+- GitHub Actions: build-and-test for all three services, Trivy security scan, multi-arch Docker builds, staged deploy
+- Alembic + TypeORM migrations, both versioned and runnable from CI
 
 ---
 
-## 🗂️ Estrutura do Projeto
+## 🗂️ Project Layout
 
 ```
 minefy-tcp/
-├── docker-compose.yml          # Orquestração de serviços
-├── .env.example                # Template de variáveis de ambiente
-├── setup.sh                    # Script de setup automatizado
-├── reset.sh                    # Script de reset completo
-├── simulate_device.py          # Simulador de dispositivo GPS
-├── README.md                   # Esta documentação
+├── README.md                   # You are here
+├── LICENSE                     # MIT
+├── CONTRIBUTING.md             # Branch strategy, commit convention, PR flow
+├── CHANGELOG.md                # Release history
+├── CLAUDE.md                   # AI-assisted dev harness config (opt-in)
+├── docker-compose.yml          # Full-stack orchestration (fail-fast on secrets)
+├── docker-compose.override.yml # Dev-only tooling (hot reload, mailpit, pgadmin)
+├── .env.example                # Environment template
+├── pnpm-workspace.yaml         # Monorepo workspaces (platform, web, shared-types)
+├── pnpm-lock.yaml              # Authoritative lockfile (single package manager)
 │
 ├── docs/
-│   ├── GRIMOIRE.md             # Especificação completa do projeto
-│   └── tech-specs/
-│       └── MNY-6-modelo-dados-migrations.md
+│   ├── ARCHITECTURE.md         # Reviewer walkthrough — start here
+│   ├── adr/                    # Architectural Decision Records
+│   ├── galileosky-protocol.md  # Protocol spec (source of truth)
+│   ├── galileosky-protocol.pdf # Vendor PDF reference
+│   └── tech-specs/             # Per-feature design notes
 │
-├── ingestor/                   # ⚙️ TCP Ingestor (Python 3.12)
+├── ingestor/                   # Python 3.12 async TCP ingestor
 │   ├── src/
-│   │   ├── main.py             # Entry point
-│   │   ├── config.py           # Configuração centralizada
-│   │   ├── database/
-│   │   │   ├── engine.py       # AsyncEngine SQLAlchemy
-│   │   │   ├── models.py       # Modelos SQLAlchemy (multi-tenant)
-│   │   │   └── writer.py       # Batch writer para telemetria
-│   │   ├── protocol/
-│   │   │   ├── crc.py          # CRC-16 Modbus
-│   │   │   ├── tags.py         # Mapeamento tags standard
-│   │   │   ├── ext_tags.py     # Mapeamento tags extended
-│   │   │   ├── tag_parsers.py  # Parsers por tipo de tag
-│   │   │   └── packet_parser.py # Decodificador de pacotes
-│   │   ├── server/
-│   │   │   ├── tcp_server.py   # Servidor TCP asyncio
-│   │   │   └── connection.py   # Handler de conexões
-│   │   ├── state/
-│   │   │   └── device_state.py # Estado de devices conectados
-│   │   └── utils/
-│   │       └── logging.py      # Setup de logs
-│   ├── migrations/             # Alembic migrations
-│   ├── tests/
-│   ├── alembic.ini
+│   │   ├── main.py             # Entry point, signal handling, graceful shutdown
+│   │   ├── config.py           # Env-driven configuration
+│   │   ├── server/             # TCP server + per-connection handler
+│   │   ├── protocol/           # GalileoSky parser (tags, extended tags, CRC, packet decoder)
+│   │   ├── database/           # SQLAlchemy async engine, batch writer, models
+│   │   ├── state/              # Device connection state & registry
+│   │   ├── pubsub/             # Redis publisher with circuit breaker
+│   │   ├── validation/         # Cross-source validation helpers
+│   │   └── utils/              # Structured logging, DB log handler
+│   ├── tests/                  # pytest suite (parser + non-parser)
+│   ├── alembic/                # Schema migrations
+│   ├── scripts/                # Operational scripts (simulate_device, seed, reparse, etc.)
 │   ├── pyproject.toml
 │   └── Dockerfile
 │
-├── platform/                   # 🟢 Platform API (NestJS + TypeORM)
+├── platform/                   # NestJS 10 API
 │   ├── src/
-│   │   ├── main.ts             # Bootstrap da aplicação
-│   │   ├── app.module.ts       # Módulo raiz
-│   │   ├── config/
-│   │   │   └── typeorm.config.ts
-│   │   ├── auth/               # 🔐 Autenticação JWT
-│   │   │   ├── auth.controller.ts
-│   │   │   ├── auth.service.ts
-│   │   │   ├── jwt.strategy.ts
-│   │   │   ├── jwt-auth.guard.ts
-│   │   │   └── dto/
-│   │   ├── common/
-│   │   │   ├── tenant/         # 🏢 Multi-tenancy
-│   │   │   │   ├── tenant.context.ts
-│   │   │   │   ├── tenant.middleware.ts
-│   │   │   │   └── tenant-base.repository.ts
-│   │   │   └── rbac/           # 🛡️ RBAC
-│   │   │       ├── roles.enum.ts
-│   │   │       ├── roles.guard.ts
-│   │   │       ├── operation.guard.ts
-│   │   │       └── permissions.ts
-│   │   ├── entities/           # 📦 TypeORM Entities
-│   │   │   ├── tenant.entity.ts
-│   │   │   ├── contract.entity.ts
-│   │   │   ├── user.entity.ts
-│   │   │   ├── operation.entity.ts
-│   │   │   ├── device.entity.ts
-│   │   │   ├── vehicle.entity.ts
-│   │   │   ├── telemetry.entity.ts
-│   │   │   ├── geofence.entity.ts
-│   │   │   ├── alert-rule.entity.ts
-│   │   │   ├── alert-event.entity.ts
-│   │   │   └── connection-log.entity.ts
-│   │   ├── users/              # Módulo de usuários
-│   │   └── health/             # Health check
-│   ├── test/
-│   ├── health-check.js         # Script de health check externo
-│   ├── package.json
-│   ├── tsconfig.json
-│   ├── nest-cli.json
+│   │   ├── main.ts             # Bootstrap + global filters/pipes
+│   │   ├── app.module.ts
+│   │   ├── auth/               # JWT strategy, refresh rotation
+│   │   ├── common/             # Tenant context, RBAC guards, interceptors
+│   │   ├── graphql/            # Apollo config, dataloaders, plugins
+│   │   ├── entities/           # Shared TypeORM entities
+│   │   ├── devices/            # Device CRUD + lifecycle
+│   │   ├── telemetry/          # Telemetry queries and aggregation
+│   │   ├── vehicles/           # Vehicle management
+│   │   ├── operations/         # Mining operations
+│   │   ├── geofences/          # Geofence editor + in/out detection
+│   │   ├── alert-rules/        # Alert rule CRUD
+│   │   ├── alert-engine/       # Rule evaluator, Bull queues
+│   │   ├── alert-events/       # Event dispatching
+│   │   ├── alert-notifications/# Notification delivery (email, WS)
+│   │   ├── dashboard/          # Aggregated KPIs for the dashboard
+│   │   ├── trips/              # Trip detection & replay
+│   │   ├── tenants/            # Multi-tenant management
+│   │   ├── users/              # User management
+│   │   ├── admin/              # Super-admin cross-tenant operations
+│   │   ├── websocket/          # WS gateway for realtime telemetry
+│   │   ├── health/             # Liveness + readiness
+│   │   └── migrations/         # TypeORM migrations
+│   ├── test/                   # Jest unit + integration
 │   └── Dockerfile
 │
-└── web/                        # 🌐 Web Dashboard (Next.js - Planejado)
-    ├── app/
-    ├── components/
-    ├── package.json
-    └── Dockerfile
+├── web/                        # Next.js 14 dashboard
+│   ├── app/                    # App Router pages (dashboard, admin, alerts, geofences)
+│   ├── components/             # Shared UI primitives
+│   ├── src/generated/          # GraphQL codegen output
+│   ├── cypress/                # E2E suite
+│   ├── codegen.ts              # GraphQL codegen config
+│   └── Dockerfile
+│
+├── shared-types/               # Cross-service TypeScript type package
+│
+├── scripts/                    # Monorepo-level scripts (db-setup, backup, deploy)
+└── .github/workflows/          # CI/CD (build-and-test, deploy)
 ```
 
 ---
@@ -251,12 +226,12 @@ Após o setup, os seguintes serviços estarão rodando:
 
 | Serviço | URL/Porta | Descrição |
 |---------|-----------|-----------|
-| **TCP Ingestor** | `tcp://localhost:9281` | Recebe dados de dispositivos IoT |
-| **Platform API** | `http://localhost:3000` | API REST (NestJS) |
-| **Health Check** | `http://localhost:3000/health` | Status do serviço |
-| **Web Dashboard** | `http://localhost:3001` | Dashboard web *(Fase 2)* |
-| **PostgreSQL** | `localhost:5433` | Banco de dados (acesso externo) |
-| **Redis** | `localhost:6379` | Cache (acesso externo) |
+| **TCP Ingestor** | `tcp://localhost:9281` | GalileoSky device endpoint |
+| **Platform API** | `http://localhost:3000/graphql` | GraphQL playground (dev) |
+| **Health Check** | `http://localhost:3000/health` | Liveness probe |
+| **Web Dashboard** | `http://localhost:3001` | Next.js app (maps, alerts, telemetry) |
+| **PostgreSQL** | `localhost:5433` | Local access via host (container exposes 5432) |
+| **Redis** | `localhost:6379` | Pub/sub + cache |
 
 ---
 
@@ -330,22 +305,22 @@ openssl rand -base64 32
 
 ---
 
-## 🧪 Testando com Simulador
+## 🧪 Simulating a Device
 
-Use o script `simulate_device.py` para simular um dispositivo GPS enviando telemetria:
+Use the GalileoSky device simulator to drive real binary packets into the ingestor — useful for local dev and parser regression work:
 
 ```bash
-# Executar simulador (envia 10 pacotes a cada 5 segundos)
-python simulate_device.py --device-id 353451234567890 --count 10 --interval 5
+cd ingestor
+python scripts/simulate_device.py --imei 867959035419043 --count 10 --interval 1
 ```
 
-**Parâmetros:**
+**Flags:**
 
-- `--host`: Hostname do TCP ingestor (default: `localhost`)
-- `--port`: Porta TCP (default: `9281`)
-- `--device-id`: IMEI do dispositivo (15 dígitos)
-- `--interval`: Intervalo entre envios em segundos (default: `5`)
-- `--count`: Número de pacotes a enviar (default: `5`)
+- `--host` — ingestor host (default `localhost`)
+- `--port` — ingestor TCP port (default `9281`)
+- `--imei`  — 15-digit device IMEI
+- `--count` — number of packets to send
+- `--interval` — delay between packets (seconds)
 
 **Verificar logs:**
 
@@ -418,7 +393,20 @@ alembic downgrade -1
 
 #### Platform (TypeORM)
 
-⚠️ **Nota:** Atualmente o Platform não possui migrations próprias — o schema é gerenciado pelo Ingestor via Alembic. Em produção, configure `synchronize: false` no TypeORM.
+```bash
+cd platform
+
+# Generate a migration from entity diffs
+npx typeorm migration:generate -d src/datasource.ts src/migrations/<Name>
+
+# Apply migrations
+npx typeorm migration:run -d src/datasource.ts
+
+# Revert the last one
+npx typeorm migration:revert -d src/datasource.ts
+```
+
+Platform migrations live in `platform/src/migrations/` and are run with `synchronize: false` in every environment — schema changes are always explicit and reviewable.
 
 ### Desenvolvimento com Docker
 
@@ -517,82 +505,51 @@ WHERE d.last_seen > NOW() - INTERVAL '5 minutes';
 
 ---
 
-## 🔐 API Documentation
+## 🔐 API
 
-### Autenticação (JWT)
+The platform exposes a **GraphQL-first API** at `/graphql`, with a small set of REST endpoints reserved for auth bootstrap (`/auth/login`, `/auth/refresh`) and health checks (`/health`). Every GraphQL query, mutation, and subscription is scoped to the caller's tenant via `TenantContext` — there is no manual `tenantId` plumbing in resolvers.
 
-#### Login
-
-```http
-POST /auth/login
-Content-Type: application/json
-
-{
-  "email": "admin@demo.com",
-  "password": "admin123"
-}
-```
-
-**Resposta:**
-
-```json
-{
-  "accessToken": "eyJhbGciOiJIUzI1NiIs...",
-  "refreshToken": "eyJhbGciOiJIUzI1NiIs...",
-  "user": {
-    "id": 1,
-    "name": "Admin Demo",
-    "email": "admin@demo.com",
-    "role": "admin",
-    "tenantId": 1
-  }
-}
-```
-
-#### Refresh Token
+### Auth flow
 
 ```http
-POST /auth/refresh
-Content-Type: application/json
-
-{
-  "refreshToken": "eyJhbGciOiJIUzI1NiIs..."
-}
+POST /auth/login            → { accessToken, refreshToken, user }
+POST /auth/refresh          → { accessToken, refreshToken }   (rotates refresh)
 ```
 
-### Endpoints Protegidos
-
-Todos os endpoints (exceto `/auth/login` e `/auth/refresh`) requerem header `Authorization`:
+Subsequent GraphQL calls include the access token:
 
 ```http
-GET /users/me
-Authorization: Bearer eyJhbGciOiJIUzI1NiIs...
+POST /graphql
+Authorization: Bearer <accessToken>
 ```
 
-### Multi-Tenancy
+Access tokens expire in 15 min, refresh tokens in 7 days. The web client queues concurrent requests during refresh (see `web/app/lib/apollo-client.ts`).
 
-O `tenantId` é automaticamente extraído do JWT e aplicado em todas as queries. Não é possível acessar dados de outros tenants.
+### Roles & guards
 
-### Roles e Permissões
+| Role | Scope | Typical permissions |
+|---|---|---|
+| `super_admin` | Cross-tenant | Platform-wide admin, tenant provisioning |
+| `owner` | Single tenant | All resources, billing, user management |
+| `admin` | Single tenant | All resources, alert & user config |
+| `operator` | Operation-scoped | Respond to alerts, operate selected sites |
+| `viewer` | Operation-scoped | Read-only on selected sites |
 
-| Role | Descrição | Permissões |
-|------|-----------|------------|
-| `super_admin` | Equipe Minefy | Cross-tenant, todas funcionalidades |
-| `owner` | Dono da empresa cliente | Todas operações do tenant, configurações |
-| `admin` | Gerente de operações | Todas operações do tenant, config de alertas e usuários |
-| `operator` | Operador de sala de controle | Operações específicas, responde alertas |
-| `viewer` | Acesso somente leitura | Operações específicas, apenas visualização |
+Enforced via `RolesGuard` (route-level) and `OperationGuard` (resource-level); permissions are declarative in `platform/src/common/rbac/permissions.ts`.
 
-### Endpoints Principais
+### GraphQL operations
 
-| Método | Endpoint | Descrição | Roles |
-|--------|----------|-----------|-------|
-| `POST` | `/auth/login` | Login | Public |
-| `POST` | `/auth/refresh` | Refresh token | Public |
-| `GET` | `/users/me` | Usuário logado | All |
-| `GET` | `/health` | Health check | Public |
-| `GET` | `/users` | Listar usuários | `admin`, `owner` |
-| `POST` | `/users` | Criar usuário | `admin`, `owner` |
+The platform schema is code-first and generated from NestJS resolvers. To explore:
+
+```bash
+# Dev: open the GraphQL playground
+open http://localhost:3000/graphql
+
+# Regenerate typed operations for the web client
+cd web && npm run generate:types
+```
+
+Key resolvers live under `platform/src/{devices,telemetry,vehicles,operations,geofences,alert-rules,trips,dashboard}/`. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for a deeper walkthrough.
 
 ---
 
@@ -761,51 +718,26 @@ O script irá:
 
 ## 🗺️ Roadmap
 
-### ✅ MVP (Implementado)
+### ✅ Shipped
 
-- [x] Ingestor TCP Python (decodificação GalileoSky, auto-registro, PostGIS)
-- [x] Platform NestJS (Auth JWT, multi-tenancy, RBAC, RLS, CRUD de entidades)
-- [x] Docker setup completo (compose, health checks, scripts)
-- [x] Migrations Alembic (schema multi-tenant com PostGIS)
-- [x] Modelos SQLAlchemy (todas as entidades do Grimório)
-- [x] TypeORM entities (todas as entidades do Grimório)
-- [x] Documentação completa (README, .env.example, GRIMOIRE)
+- Ingestor: GalileoSky parser (Main + Compressed packets, 162 std + 203 ext tags), per-device tag auto-calibration, async batch writer, Alembic migrations, Redis event publisher with circuit breaker, structured JSON logging with DB audit trail
+- Platform: GraphQL-first API with Apollo, JWT auth with refresh rotation, multi-tenant isolation via `AsyncLocalStorage`, RBAC with 5 roles + operation-scoped guards, DataLoaders for N+1 protection, Bull-backed alert engine, WebSocket gateway, global exception filter, TypeORM migrations
+- Web: Next.js 14 App Router dashboard, Apollo Client with request-queued refresh, Leaflet real-time map with viewport culling, geofence editor (polygon/rect/circle), telemetry replay + live charts, Cypress E2E suite
+- Infra: docker-compose with health checks + fail-fast secrets, Nginx reverse proxy, GitHub Actions CI (build/test/security scan), multi-arch Docker builds
 
-### 🚧 Fase 2 (Planejado)
+### 🚧 In flight
 
-- [ ] **Dashboard Web (Next.js 14)**
-  - Mapa interativo com veículos em tempo real
-  - Auto-zoom bounding box
-  - Popups de veículos
-  - Geocercas como overlays
-  - KPIs sidebar
-  - Tela de alertas
-  - Replay de rotas
-- [ ] **Alert Engine**
-  - Regras de velocidade, geocerca, offline, bateria, combustível, temperatura
-  - Notificações in-app (WebSocket)
-  - Notificações por email (Resend/SendGrid)
-  - Webhooks para integrações
-- [ ] **Redis Pub/Sub**
-  - Eventos: `telemetry:received`, `device:connected`, `device:disconnected`, `device:registered`
-  - Subscriber no Platform para processar eventos
-- [ ] **Módulo Driver** (motoristas)
-- [ ] **Relatórios**
-  - Km rodados
-  - Alertas por tipo/veículo/período
-  - Exportação PDF/CSV
-- [ ] **Purge de dados por retenção** (job diário)
+- [ ] Telemetry retention purge (daily job) — design in `docs/plans/`
+- [ ] Report exports (CSV/PDF) for km rolled, alerts by type/vehicle/period
+- [ ] Driver module (driver ↔ vehicle assignments, behavior scoring)
+- [ ] OpenTelemetry traces across ingestor → platform → web
 
-### 🔮 Fase 3 (Futuro)
+### 🔮 Backlog
 
-- [ ] **WebSocket real-time** (telemetria, alertas)
-- [ ] **GraphQL API** (alternativa ao REST)
-- [ ] **Relatórios avançados** (velocidade, consumo, tempo parado, eco score)
-- [ ] **Push notifications mobile** (FCM)
-- [ ] **App mobile** (PWA ou React Native)
-- [ ] **API pública** (OpenAPI/Swagger)
-- [ ] **Integração Grafana** (datasource PostgreSQL)
-- [ ] **Multi-idioma** (i18n)
+- [ ] Push notifications (FCM) and mobile PWA/React Native shell
+- [ ] Grafana datasource for ops dashboards
+- [ ] Public REST gateway in front of GraphQL for external integrations
+- [ ] i18n (pt-BR / en-US)
 
 ---
 
@@ -845,11 +777,9 @@ Exemplo: `feat(ingestor): add compressed packet support`
 
 ---
 
-## 📝 Licença
+## 📝 License
 
 Released under the [MIT License](LICENSE) © 2026 Wagner Junior.
-
-Todos os direitos reservados. Este software é proprietário e não pode ser copiado, modificado ou distribuído sem autorização expressa da Minefy.
 
 ---
 
@@ -861,11 +791,8 @@ Todos os direitos reservados. Este software é proprietário e não pode ser cop
 
 ---
 
-## 💬 Suporte
+## 💬 Support
 
-Para questões técnicas ou dúvidas sobre o projeto, abra uma issue no repositório ou entre em contato com a equipe de desenvolvimento.
+Open an issue on the repository for technical questions or bug reports.
 
-**Equipe:**
-- **Tech Lead:** Sebas Tian
-- **CTO:** Albedo
-- **Stakeholder Agent:** Demiurge
+**Maintainer:** Wagner Junior

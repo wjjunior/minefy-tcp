@@ -551,7 +551,7 @@ main() {
     echo "  📋 View logs:     docker-compose logs -f"
     echo "  🛑 Stop all:      docker-compose down"
     echo "  🧹 Reset:         ./reset.sh"
-    echo "  📡 Simulate:      ./simulate_device.py"
+    echo "  📡 Simulate:      python ingestor/scripts/simulate_device.py"
     echo "  💾 Backup:        ./scripts/db-backup.sh backup"
     echo ""
     log_success "Happy coding! 🚀"
