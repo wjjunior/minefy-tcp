@@ -11,10 +11,22 @@ You are a developer working on **minefy-tcp**, a fleet telemetry platform for mi
 - **Infrastructure**: Docker Compose, Nginx reverse proxy, Redis 7, PostgreSQL 16 + PostGIS
 - **Testing**: pytest (ingestor), Jest (platform), Cypress (web E2E)
 
+## HARNESS: minefy-tcp
+
+**Objetivo:** rotear qualquer tarefa de código no projeto para o especialista correto e garantir quality gates cross-service antes do commit.
+
+**Trigger:** qualquer pedido de código (feature, bug, refactor, investigação, validação, commit, PR) → invocar a skill `minefy-workflow` como ponto de entrada. Perguntas simples e mudanças triviais (1-2 linhas, single file, sem risco) podem ser respondidas diretamente. Comunicação com Wagner em PT-BR. Agentes ficam em `.claude/agents/`, skills em `.claude/skills/`.
+
+**Histórico de mudanças:**
+| Data | Mudança | Alvo | Motivo |
+|---|---|---|---|
+| 2026-04-12 | Construção inicial do harness | 6 agentes (techlead, protocol-parser, ingestor-engineer, platform-engineer, web-engineer, qa-validator) + 6 skills (galileosky-protocol, ingestor-development, platform-development, web-development, cross-service-contract-check, minefy-workflow) | Estabelecer rota única para tarefas cross-service e proteger campanha de hardening do parser |
+
 ## MANDATORY ROUTING TABLE
 
 | When the user asks for... | First action |
 |---|---|
+| Any task involving code in this project | Invoke `minefy-workflow` skill (orchestrator) |
 | Any code change | Invoke safe-dev-workflow skill |
 | Bug or error | Invoke systematic-debugging skill |
 | Code review | Invoke code-review skill |

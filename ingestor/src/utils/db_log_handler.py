@@ -108,8 +108,22 @@ class AsyncDatabaseLogHandler(logging.Handler):
             async with self._lock:
                 self._buffer = records[:500] + self._buffer[:500]
 
-    async def close_async(self) -> None:
-        """Final flush before shutdown."""
-        if self._flush_task:
-            self._flush_task.cancel()
-        await self._flush()
+    async def close_async(self, shutdown_timeout: float = 5.0) -> None:
+        task = self._flush_task
+        self._flush_task = None
+        if task is not None and not task.done():
+            task.cancel()
+            # gather(return_exceptions=True) absorbs CancelledError and still
+            # waits for the task to unwind, closing the cancel-vs-flush race.
+            try:
+                await asyncio.wait_for(
+                    asyncio.gather(task, return_exceptions=True),
+                    timeout=shutdown_timeout,
+                )
+            except asyncio.TimeoutError:
+                pass
+
+        try:
+            await asyncio.wait_for(self._flush(), timeout=shutdown_timeout)
+        except asyncio.TimeoutError:
+            pass

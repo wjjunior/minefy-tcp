@@ -1,10 +1,10 @@
 import { ConflictException, Injectable, Logger, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { FindOptionsWhere, IsNull, Repository } from 'typeorm';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { randomUUID } from 'crypto';
-import { User, UserStatus } from '../entities/user.entity';
+import { User, UserRole, UserStatus } from '../entities/user.entity';
 import { InviteToken } from '../entities/invite-token.entity';
 import { CreateUserDto } from './dto/create-user.dto';
 import { JwtPayload } from '../auth/jwt.strategy';
@@ -234,14 +234,21 @@ export class UsersService {
    * - Envia novo email
    */
   async resendInvite(userId: number, caller: JwtPayload, baseUrl: string): Promise<InviteUserResult> {
-    const user = await this.userRepo.findOne({ where: { id: userId } });
-    if (!user) {
-      throw new NotFoundException('User not found');
+    // Push tenant scoping into the initial query so cross-tenant users are never loaded.
+    // SUPER_ADMIN is the only role allowed to operate across tenants.
+    let where: FindOptionsWhere<User>;
+    if (caller.role === UserRole.SUPER_ADMIN) {
+      where = { id: userId };
+    } else {
+      if (caller.tenantId == null) {
+        throw new BadRequestException('Access denied');
+      }
+      where = { id: userId, tenantId: caller.tenantId };
     }
 
-    // Verificar permissão
-    if (caller.role !== 'super_admin' && user.tenantId !== caller.tenantId) {
-      throw new BadRequestException('Access denied');
+    const user = await this.userRepo.findOne({ where });
+    if (!user) {
+      throw new NotFoundException('User not found');
     }
 
     // Só permite reenviar para usuários com status INVITED
@@ -251,7 +258,7 @@ export class UsersService {
 
     // Invalidar tokens anteriores
     await this.inviteTokenRepo.update(
-      { userId, usedAt: null as any },
+      { userId, usedAt: IsNull() },
       { usedAt: new Date() }
     );
 

@@ -1,8 +1,10 @@
 import asyncio
+import inspect
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
+import src.validation.flespi_validator as flespi_validator_module
 from src.validation.flespi_validator import FlespiValidator
 
 
@@ -85,6 +87,40 @@ async def test_compare_matching_values_no_divergence(validator):
     divergences = validator._compare_records(local_record, flespi_msg, b"\x01")
     lat_divs = [d for d in divergences if d["field_local"] == "latitude"]
     assert len(lat_divs) == 0
+
+
+def test_ensure_tcp_connection_uses_monotonic_clock():
+    source = inspect.getsource(FlespiValidator._ensure_tcp_connection)
+    assert "time.monotonic" in source
+    assert "get_event_loop().time" not in source
+
+
+@pytest.mark.asyncio
+async def test_cooldown_respects_monotonic_clock(monkeypatch, validator):
+    fake_now = [1000.0]
+
+    def fake_monotonic():
+        return fake_now[0]
+
+    monkeypatch.setattr(flespi_validator_module.time, "monotonic", fake_monotonic)
+
+    async def boom(*_args, **_kwargs):
+        raise OSError("cannot reach host")
+
+    monkeypatch.setattr(flespi_validator_module.asyncio, "open_connection", boom)
+
+    with pytest.raises(ConnectionError):
+        await validator._ensure_tcp_connection()
+
+    fake_now[0] += validator._connect_cooldown / 2
+    with pytest.raises(ConnectionError) as exc:
+        await validator._ensure_tcp_connection()
+    assert "cooldown" in str(exc.value).lower()
+
+    fake_now[0] += validator._connect_cooldown
+    with pytest.raises(ConnectionError):
+        await validator._ensure_tcp_connection()
+    assert validator._last_connect_failure == fake_now[0]
 
 
 @pytest.mark.asyncio

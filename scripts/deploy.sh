@@ -3,7 +3,7 @@ set -euo pipefail
 
 # ==============================================================================
 # Minefy TCP - Full-Stack Deploy Script
-# VPS: 187.77.54.150
+# VPS: <VPS_IP>
 # ==============================================================================
 
 # Colors
@@ -209,7 +209,7 @@ echo -e "${BLUE}================================================================
 echo -e "${BLUE}                    DEPLOY SUMMARY${NC}"
 echo -e "${BLUE}================================================================${NC}"
 echo ""
-echo -e "  VPS:          ${GREEN}187.77.54.150${NC}"
+echo -e "  VPS:          ${GREEN}<VPS_IP>${NC}"
 echo -e "  Project:      $PROJECT_ROOT"
 echo -e "  Branch:       $(git rev-parse --abbrev-ref HEAD)"
 echo -e "  Commit:       $(git rev-parse --short HEAD)"

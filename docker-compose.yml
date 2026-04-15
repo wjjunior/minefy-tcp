@@ -156,20 +156,16 @@ services:
       DB_NAME: ${DB_NAME:-minefy_tcp}
       DB_USER: ${DB_USER:-minefy}
       DB_PASSWORD: ${DB_PASSWORD:-minefy_secret}
-      # JWT
-      JWT_SECRET: ${JWT_SECRET:-CHANGE_ME_JWT_SECRET}
-      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-CHANGE_ME_REFRESH_SECRET}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set in .env (openssl rand -base64 32)}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?JWT_REFRESH_SECRET must be set in .env}
       JWT_EXPIRATION: ${JWT_EXPIRATION:-15m}
       JWT_REFRESH_EXPIRATION: ${JWT_REFRESH_EXPIRATION:-7d}
-      # Redis
       REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
       REDIS_HOST: redis
       REDIS_PORT: 6379
-      # Server
       PLATFORM_PORT: ${PLATFORM_PORT:-3000}
       NODE_ENV: ${NODE_ENV:-production}
-      # CORS
-      CORS_ORIGINS: ${CORS_ORIGINS:-http://187.77.54.150,http://localhost:3001}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3001}
       # Rate limiting
       THROTTLE_TTL: ${THROTTLE_TTL:-60}
       THROTTLE_LIMIT: ${THROTTLE_LIMIT:-100}
@@ -229,7 +225,7 @@ services:
         condition: service_healthy
     environment:
       NODE_ENV: ${NODE_ENV:-production}
-      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://187.77.54.150/api}
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:3000}
       PORT: 3000
       HOSTNAME: "0.0.0.0"
     ports:

@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException, ForbiddenException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, In, IsNull } from 'typeorm';
+import { Repository, IsNull } from 'typeorm';
 import { hash } from 'bcrypt';
 import { User, UserRole, UserStatus } from '../entities/user.entity';
 import { Tenant, TenantStatus } from '../entities/tenant.entity';
@@ -8,7 +8,31 @@ import { Operation, OperationStatus, OperationType } from '../entities/operation
 import { Vehicle, VehicleStatus, VehicleType } from '../entities/vehicle.entity';
 import { Device, DeviceRegistrationStatus } from '../entities/device.entity';
 import { TenantContext } from '../common/tenant/tenant.context';
-import { AdminUserRole, AdminUserStatus, AdminDeviceStatus, AdminVehicleStatus, AdminOperationStatus, AdminTenantStatus } from './types/admin.enums';
+import {
+  AdminUserRole,
+  AdminUserStatus,
+  AdminDeviceStatus,
+  AdminVehicleStatus,
+  AdminOperationStatus,
+  AdminTenantStatus,
+} from './types/admin.enums';
+import {
+  AdminUserFilterInput,
+  AdminCreateUserInput,
+  AdminUpdateUserInput,
+  AdminTenantFilterInput,
+  AdminCreateTenantInput,
+  AdminUpdateTenantInput,
+  AdminOperationFilterInput,
+  AdminCreateOperationInput,
+  AdminUpdateOperationInput,
+  AdminVehicleFilterInput,
+  AdminCreateVehicleInput,
+  AdminUpdateVehicleInput,
+  AdminDeviceFilterInput,
+  AdminCreateDeviceInput,
+  AdminUpdateDeviceInput,
+} from './types/admin.inputs';
 
 interface PaginationOptions {
   page: number;
@@ -62,6 +86,14 @@ function mapVehicleStatus(status: AdminVehicleStatus): VehicleStatus {
   return mapping[status];
 }
 
+function mapOperationStatus(status: AdminOperationStatus): OperationStatus {
+  const mapping: Record<AdminOperationStatus, OperationStatus> = {
+    [AdminOperationStatus.ACTIVE]: OperationStatus.ACTIVE,
+    [AdminOperationStatus.INACTIVE]: OperationStatus.INACTIVE,
+  };
+  return mapping[status];
+}
+
 function mapTenantStatus(status: AdminTenantStatus): TenantStatus {
   const mapping: Record<AdminTenantStatus, TenantStatus> = {
     [AdminTenantStatus.ACTIVE]: TenantStatus.ACTIVE,
@@ -83,7 +115,7 @@ export class AdminService {
 
   // ==================== USER ADMIN ====================
 
-  async findAllUsers(filter?: any, pagination?: PaginationOptions): Promise<{ items: User[]; pageInfo: PageInfo }> {
+  async findAllUsers(filter?: AdminUserFilterInput, pagination?: PaginationOptions): Promise<{ items: User[]; pageInfo: PageInfo }> {
     this.ensureSuperAdmin();
 
     const qb = this.userRepo.createQueryBuilder('u')
@@ -144,7 +176,7 @@ export class AdminService {
     return user;
   }
 
-  async createUser(input: any): Promise<User> {
+  async createUser(input: AdminCreateUserInput): Promise<User> {
     this.ensureSuperAdmin();
 
     // Check if email already exists
@@ -178,7 +210,7 @@ export class AdminService {
     return this.userRepo.save(user);
   }
 
-  async updateUser(id: number, input: any): Promise<User> {
+  async updateUser(id: number, input: AdminUpdateUserInput): Promise<User> {
     this.ensureSuperAdmin();
 
     const user = await this.userRepo.findOne({ where: { id } });
@@ -243,7 +275,7 @@ export class AdminService {
     return this.userRepo.save(user);
   }
 
-  async inviteUser(input: any): Promise<User> {
+  async inviteUser(input: AdminCreateUserInput): Promise<User> {
     this.ensureSuperAdmin();
 
     // Check if email already exists
@@ -283,7 +315,7 @@ export class AdminService {
 
   // ==================== TENANT ADMIN ====================
 
-  async findAllTenants(filter?: any): Promise<Tenant[]> {
+  async findAllTenants(filter?: AdminTenantFilterInput): Promise<Tenant[]> {
     this.ensureSuperAdmin();
 
     const qb = this.tenantRepo.createQueryBuilder('t');
@@ -316,7 +348,7 @@ export class AdminService {
     return tenant;
   }
 
-  async createTenant(input: any): Promise<Tenant> {
+  async createTenant(input: AdminCreateTenantInput): Promise<Tenant> {
     this.ensureSuperAdmin();
 
     // Check if CNPJ already exists (if provided)
@@ -340,7 +372,7 @@ export class AdminService {
     return this.tenantRepo.save(tenant);
   }
 
-  async updateTenant(id: number, input: any): Promise<Tenant> {
+  async updateTenant(id: number, input: AdminUpdateTenantInput): Promise<Tenant> {
     this.ensureSuperAdmin();
 
     const tenant = await this.tenantRepo.findOne({ where: { id } });
@@ -374,7 +406,7 @@ export class AdminService {
 
   // ==================== OPERATION ADMIN ====================
 
-  async findAllOperations(filter?: any, pagination?: PaginationOptions): Promise<{ items: Operation[]; pageInfo: PageInfo }> {
+  async findAllOperations(filter?: AdminOperationFilterInput, pagination?: PaginationOptions): Promise<{ items: Operation[]; pageInfo: PageInfo }> {
     this.ensureSuperAdmin();
 
     const qb = this.operationRepo.createQueryBuilder('o')
@@ -429,7 +461,7 @@ export class AdminService {
     return operation;
   }
 
-  async createOperation(input: any): Promise<Operation> {
+  async createOperation(input: AdminCreateOperationInput): Promise<Operation> {
     this.ensureSuperAdmin();
 
     // Validate tenant
@@ -444,7 +476,7 @@ export class AdminService {
       type: input.type as OperationType,
       address: input.address ?? null,
       timezone: input.timezone,
-      status: input.status ? (input.status as OperationStatus) : OperationStatus.ACTIVE,
+      status: input.status ? mapOperationStatus(input.status) : OperationStatus.ACTIVE,
       centerPoint: input.centerPoint ? JSON.parse(input.centerPoint) : null,
       area: input.area ? JSON.parse(input.area) : null,
       settings: input.settings ? JSON.parse(input.settings) : null,
@@ -454,7 +486,7 @@ export class AdminService {
     return this.operationRepo.save(operation);
   }
 
-  async updateOperation(id: number, input: any): Promise<Operation> {
+  async updateOperation(id: number, input: AdminUpdateOperationInput): Promise<Operation> {
     this.ensureSuperAdmin();
 
     const operation = await this.operationRepo.findOne({
@@ -469,7 +501,7 @@ export class AdminService {
     if (input.type !== undefined) operation.type = input.type as OperationType;
     if (input.address !== undefined) operation.address = input.address ?? null;
     if (input.timezone !== undefined) operation.timezone = input.timezone;
-    if (input.status !== undefined) operation.status = input.status as OperationStatus;
+    if (input.status !== undefined) operation.status = mapOperationStatus(input.status);
     if (input.centerPoint !== undefined) {
       operation.centerPoint = input.centerPoint ? JSON.parse(input.centerPoint) : null;
     }
@@ -530,7 +562,7 @@ export class AdminService {
 
   // ==================== VEHICLE ADMIN ====================
 
-  async findAllVehicles(filter?: any, pagination?: PaginationOptions): Promise<{ items: Vehicle[]; pageInfo: PageInfo }> {
+  async findAllVehicles(filter?: AdminVehicleFilterInput, pagination?: PaginationOptions): Promise<{ items: Vehicle[]; pageInfo: PageInfo }> {
     this.ensureSuperAdmin();
 
     const qb = this.vehicleRepo.createQueryBuilder('v')
@@ -603,7 +635,7 @@ export class AdminService {
     return vehicle;
   }
 
-  async createVehicle(input: any): Promise<Vehicle> {
+  async createVehicle(input: AdminCreateVehicleInput): Promise<Vehicle> {
     this.ensureSuperAdmin();
 
     // Validate operation
@@ -629,7 +661,7 @@ export class AdminService {
     return this.vehicleRepo.save(vehicle);
   }
 
-  async updateVehicle(id: number, input: any): Promise<Vehicle> {
+  async updateVehicle(id: number, input: AdminUpdateVehicleInput): Promise<Vehicle> {
     this.ensureSuperAdmin();
 
     const vehicle = await this.vehicleRepo.findOne({ where: { id } });
@@ -722,7 +754,7 @@ export class AdminService {
 
   // ==================== DEVICE ADMIN ====================
 
-  async findAllDevices(filter?: any, pagination?: PaginationOptions): Promise<{ items: Device[]; pageInfo: PageInfo }> {
+  async findAllDevices(filter?: AdminDeviceFilterInput, pagination?: PaginationOptions): Promise<{ items: Device[]; pageInfo: PageInfo }> {
     this.ensureSuperAdmin();
 
     const qb = this.deviceRepo.createQueryBuilder('d')
@@ -784,7 +816,7 @@ export class AdminService {
     return device;
   }
 
-  async createDevice(input: any): Promise<Device> {
+  async createDevice(input: AdminCreateDeviceInput): Promise<Device> {
     this.ensureSuperAdmin();
 
     // Check if IMEI already exists
@@ -816,7 +848,7 @@ export class AdminService {
     return this.deviceRepo.save(device);
   }
 
-  async updateDevice(id: number, input: any): Promise<Device> {
+  async updateDevice(id: number, input: AdminUpdateDeviceInput): Promise<Device> {
     this.ensureSuperAdmin();
 
     const device = await this.deviceRepo.findOne({ where: { id } });

@@ -75,6 +75,10 @@ export class OperationsService {
     @InjectRepository(Vehicle) private readonly vehicleRepo: Repository<Vehicle>,
   ) {}
 
+  isValidTimezone(timezone: string): boolean {
+    return isValidIANATimezone(timezone);
+  }
+
   async create(dto: CreateOperationDto, caller: JwtPayload): Promise<Operation> {
     if (!caller.tenantId) {
       throw new ForbiddenException('Tenant ID is required');

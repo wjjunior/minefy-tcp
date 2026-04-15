@@ -1,6 +1,7 @@
 """Async TCP server for GalileoSky devices."""
 import asyncio
 import logging
+import time
 
 from src.config import config
 from src.database.engine import async_session
@@ -69,15 +70,36 @@ class TcpServer:
         self._connections[client_address] = handler
 
         connection_imei: str | None = None
+        # Keep the TTL clock local so packet activity cannot reset it.
+        connection_start = time.monotonic()
+        connection_ttl = float(config.connection_ttl)
 
         try:
             while True:
+                elapsed = time.monotonic() - connection_start
+                remaining_ttl = connection_ttl - elapsed
+                if remaining_ttl <= 0:
+                    logger.warning(
+                        "Connection TTL exceeded — closing",
+                        extra={
+                            "event": "connection_ttl_exceeded",
+                            "client_address": client_address,
+                            "elapsed_secs": round(elapsed, 2),
+                            "ttl_secs": connection_ttl,
+                            "imei": connection_imei,
+                        },
+                    )
+                    break
+
+                read_timeout = min(float(config.socket_timeout), remaining_ttl)
                 try:
                     data = await asyncio.wait_for(
                         reader.read(8192),
-                        timeout=config.socket_timeout,
+                        timeout=read_timeout,
                     )
                 except asyncio.TimeoutError:
+                    if time.monotonic() - connection_start >= connection_ttl:
+                        continue
                     logger.warning(f"[{client_address}] Socket timeout")
                     break
 

@@ -10,6 +10,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import time
 from datetime import datetime, timezone
 from typing import Any
 
@@ -71,8 +72,7 @@ class FlespiValidator:
     async def _ensure_tcp_connection(self) -> None:
         if self._tcp_writer is not None and not self._tcp_writer.is_closing():
             return
-        # Cooldown to avoid connection storms when Flespi is down
-        now = asyncio.get_event_loop().time()
+        now = time.monotonic()
         if now - self._last_connect_failure < self._connect_cooldown:
             raise ConnectionError("Flespi TCP connection in cooldown")
         try:

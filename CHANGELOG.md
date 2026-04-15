@@ -1,4 +1,97 @@
-# Changelog - Minefy TCP Ingestor
+# Changelog — Minefy TCP
+
+## Public-readiness pass — 2026-04-15
+
+Targeted refactor to bring the repo to staff-level quality ahead of
+opening it to the public. Every commit on this pass is green on
+`tsc`, `jest`, `eslint`, `pytest`, `next lint`, and `next build`.
+
+### Security / public-readiness
+- Add MIT LICENSE; README badge and footer updated to match.
+- Harden `docker-compose.yml`: JWT_SECRET and JWT_REFRESH_SECRET now
+  fail-fast (`${VAR:?}`), CORS and NEXT_PUBLIC_API_URL defaults drop
+  the hardcoded production VPS IP.
+- Redact production VPS IP from `.env.example`, `scripts/deploy.sh`,
+  and `docs/plans/*` — replaced with the `<VPS_IP>` placeholder.
+- Rewrite `.gitignore` with proper Node / Python / IDE / secrets
+  coverage.
+- Remove tracked dev artifacts (`.kimi/` session logs, legacy
+  `package-lock.json` / `yarn.lock`, `TECH_DEBT_SUMMARY.md`,
+  `review-mny-112.md`), delete empty `src/ tests/ alembic/` shells at
+  the repo root, and consolidate on `pnpm-lock.yaml`.
+
+### Documentation
+- Rewrite the README architecture diagram, feature matrix, project
+  layout, API section (GraphQL-first), and roadmap to match reality
+  (the web dashboard, alert engine, and Redis pub/sub are shipped,
+  not "Fase 2"). Drop the legal-text contradiction and the fictional
+  team list.
+- Seed `docs/adr/` with five ADRs: monorepo layout, multi-tenancy via
+  `AsyncLocalStorage`, parser auto-calibration, GraphQL-first API,
+  async bulk-insert batch writer.
+- Add `docs/ARCHITECTURE.md` — a reviewer tour of the system with an
+  end-to-end request flow, file map per service, hot spots, and
+  intentional tradeoffs.
+
+### Ingestor (non-parser, TDD)
+- Serialise `DatabaseWriter` device cache mutations with
+  `asyncio.Lock`; steady-state cache-hit path remains lock-free.
+- Bound the telemetry buffer (`MAX_BUFFER_SIZE`, default 5000) and
+  emit a `telemetry_buffer_overflow` warning when oldest rows are
+  dropped on persistent flush failure.
+- Rewrite `DatabaseLogHandler.close_async` to cancel-and-gather the
+  periodic task under a bounded wait, eliminating the cancel-then-
+  flush race.
+- Use `time.monotonic()` consistently in `FlespiValidator` (was
+  mixing `asyncio.get_event_loop().time()` with monotonic
+  elsewhere).
+- Enforce a connection TTL (`CONNECTION_TTL`, default 600s) in the
+  TCP handler. A device that dripped one byte every 119s could
+  previously stay open forever; now each read is bounded by the
+  remaining TTL and closes with a structured log.
+- Fix a pre-existing baseline failure in `test_models.py`: add
+  `raw_packet_samples` to `EXPECTED_TABLES`.
+
+### Platform
+- Replace `any` in all 16 `AdminService` CRUD method signatures with
+  the existing `Admin*Input` / `Admin*FilterInput` types.
+- Push `tenantId` into the initial `findOne` where-clause in
+  `UsersService.resendInvite` (defensive → preventive tenant
+  scoping). Replace `usedAt: null as any` with TypeORM `IsNull()`.
+- Delete the 140-entry hardcoded `VALID_TIMEZONES` set in the
+  operations resolver; delegate to `OperationsService.isValidTimezone`
+  which uses `Intl.DateTimeFormat`. Add regression tests covering
+  IANA zones that were missing from the legacy list.
+- Type the Apollo GraphQL config (`ApolloDriverConfig`,
+  `GraphQLFormattedError`, `GraphQLError` narrowing). Drop a dead
+  `cors` field and an unconsumed dev-only `apollo.sandbox` cast.
+- Delete the dead `devices.e2e-spec.ts` — it imported `supertest`
+  which was never added to dependencies, so the file could never run
+  and was the only source of residual tsc errors.
+
+### Web
+- Enable `typescript-operations` plugin in `codegen.ts`. Regenerate
+  `src/generated/graphql.ts` (45 → 2297 lines). The `documents` glob
+  is deliberately narrow until the platform schema snapshot is
+  refreshed and the duplicate operation names (`GetVehicles`,
+  `UpdateGeofence`, `GetGeofences`) are renamed; the comment in
+  `codegen.ts` tracks the fix-up path.
+- Remove four `as Record<string, any>` casts and a stray `as any` in
+  dashboard/trips, admin/users, and useAlerts hooks; replace with
+  typed `useQuery` / `useMutation` / `useSubscription` generics.
+  Narrow `catch (err: any)` to `catch (err)` with
+  `err instanceof Error`.
+- Type the `SankeyChart` component with `d3-sankey` generics, removing
+  four `as any` casts on the layout result.
+- Add a client-side `RouteGuard` component consuming the existing
+  `AuthContext` and wire it into admin, dashboard, alerts, geofences,
+  and settings layouts. The dashboard layout previously had no auth
+  check at all.
+
+### CI
+- Drop `|| true` from the four lint/test steps in
+  `.github/workflows/build-and-test.yml`. Lint and test failures now
+  block the build.
 
 ## [MNY-13] Sistema de Alertas - Notificações por Email e Webhook
 

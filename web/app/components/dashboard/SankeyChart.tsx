@@ -4,6 +4,8 @@ import React, { useMemo, useRef, useState, useEffect } from 'react';
 import {
   sankey,
   sankeyLinkHorizontal,
+  type SankeyLink,
+  type SankeyNode,
 } from 'd3-sankey';
 
 interface SankeyFlow {
@@ -25,6 +27,16 @@ interface NodeDatum {
   name: string;
   side: 'origin' | 'destination';
 }
+
+interface LinkDatum {
+  source: number;
+  target: number;
+  value: number;
+  avgTravelTimeSecs: number;
+}
+
+type LaidOutNode = SankeyNode<NodeDatum, LinkDatum>;
+type LaidOutLink = SankeyLink<NodeDatum, LinkDatum>;
 
 const ORIGIN_COLOR = '#3B82F6';
 const DEST_COLOR = '#10B981';
@@ -51,7 +63,7 @@ export function SankeyChart({ flows, height = 400 }: SankeyChartProps) {
     if (!flows.length) return null;
 
     const nodeMap = new Map<string, NodeDatum>();
-    const links: { source: number; target: number; value: number; avgTravelTimeSecs: number }[] = [];
+    const links: LinkDatum[] = [];
 
     for (const f of flows) {
       const originId = `origin-${f.originGeofenceId}`;
@@ -81,8 +93,8 @@ export function SankeyChart({ flows, height = 400 }: SankeyChartProps) {
     const margin = { top: 20, right: Math.min(160, maxMargin), bottom: 20, left: Math.min(160, maxMargin) };
     const innerWidth = Math.max(margin.left + 40, width - margin.right);
 
-    const generator = sankey<NodeDatum, { source: number; target: number; value: number; avgTravelTimeSecs: number }>()
-      .nodeId((d: any) => d.id)
+    const generator = sankey<NodeDatum, LinkDatum>()
+      .nodeId((d) => d.id)
       .nodeWidth(20)
       .nodePadding(16)
       .extent([
@@ -90,10 +102,11 @@ export function SankeyChart({ flows, height = 400 }: SankeyChartProps) {
         [innerWidth, height - margin.bottom],
       ]);
 
-    return generator({
-      nodes: nodesArray.map((n) => ({ ...n })),
-      links: links.map((l) => ({ ...l })),
-    } as any);
+    // d3-sankey mutates its inputs; clone before handing them over.
+    const graphNodes: LaidOutNode[] = nodesArray.map((n) => ({ ...n }));
+    const graphLinks: LaidOutLink[] = links.map((l) => ({ ...l }));
+
+    return generator({ nodes: graphNodes, links: graphLinks });
   }, [flows, width, height]);
 
   if (!flows.length) {
@@ -114,8 +127,11 @@ export function SankeyChart({ flows, height = 400 }: SankeyChartProps) {
         <svg width={width} height={height} className="w-full">
           {/* Links */}
           <g>
-            {(links as any[]).map((link: any, i: number) => {
-              const path = sankeyLinkHorizontal()(link);
+            {links.map((link, i) => {
+              const sourceNode = link.source as LaidOutNode;
+              const targetNode = link.target as LaidOutNode;
+              const pathGenerator = sankeyLinkHorizontal<NodeDatum, LinkDatum>();
+              const path = pathGenerator(link);
               if (!path) return null;
               const isHovered = hoveredLink === i;
               return (
@@ -124,7 +140,7 @@ export function SankeyChart({ flows, height = 400 }: SankeyChartProps) {
                   d={path}
                   fill="none"
                   stroke="#94A3B8"
-                  strokeWidth={Math.max(1, link.width)}
+                  strokeWidth={Math.max(1, link.width ?? 0)}
                   strokeOpacity={isHovered ? 0.6 : 0.25}
                   className="transition-opacity cursor-pointer"
                   onMouseEnter={() => setHoveredLink(i)}
@@ -133,10 +149,10 @@ export function SankeyChart({ flows, height = 400 }: SankeyChartProps) {
                   onBlur={() => setHoveredLink(null)}
                   tabIndex={0}
                   role="graphics-symbol"
-                  aria-label={`${link.source.name} para ${link.target.name}: ${link.value} viagens, tempo médio ${Math.round(link.avgTravelTimeSecs / 60)} minutos`}
+                  aria-label={`${sourceNode.name} para ${targetNode.name}: ${link.value} viagens, tempo médio ${Math.round(link.avgTravelTimeSecs / 60)} minutos`}
                 >
                   <title>
-                    {`${link.source.name} → ${link.target.name}\n${link.value} viagens\nTempo médio: ${Math.round(link.avgTravelTimeSecs / 60)} min`}
+                    {`${sourceNode.name} → ${targetNode.name}\n${link.value} viagens\nTempo médio: ${Math.round(link.avgTravelTimeSecs / 60)} min`}
                   </title>
                 </path>
               );
@@ -145,12 +161,14 @@ export function SankeyChart({ flows, height = 400 }: SankeyChartProps) {
 
           {/* Nodes */}
           <g>
-            {(nodes as any[]).map((node: any, i: number) => {
+            {nodes.map((node, i) => {
               const color = node.side === 'origin' ? ORIGIN_COLOR : DEST_COLOR;
               const isOrigin = node.side === 'origin';
-              const nodeLinks = isOrigin ? (node.sourceLinks || []) : (node.targetLinks || []);
-              const totalTrips = nodeLinks.reduce((sum: number, l: any) => sum + l.value, 0);
-              const nodeHeight = Math.max(1, (node.y1 || 0) - (node.y0 || 0));
+              const nodeLinks: LaidOutLink[] = isOrigin
+                ? (node.sourceLinks ?? [])
+                : (node.targetLinks ?? []);
+              const totalTrips = nodeLinks.reduce((sum, l) => sum + l.value, 0);
+              const nodeHeight = Math.max(1, (node.y1 ?? 0) - (node.y0 ?? 0));
 
               return (
                 <g key={i}>

@@ -2,13 +2,13 @@
 
 > **For Claude:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task.
 
-**Goal:** Deploy platform (NestJS), web (Next.js), and updated ingestor on VPS at 187.77.54.150 with Nginx reverse proxy (HTTP only, SSL later).
+**Goal:** Deploy platform (NestJS), web (Next.js), and updated ingestor on VPS at <VPS_IP> with Nginx reverse proxy (HTTP only, SSL later).
 
 **Architecture:** Nginx on port 80 reverse-proxies to platform (3000) and web (3001). All services run via Docker Compose. Deploy script handles git pull, build, migrations (Alembic + TypeORM), and health checks. VPS setup script updated with HTTP/HTTPS firewall rules.
 
 **Tech Stack:** Docker Compose, Nginx, NestJS, Next.js, PostgreSQL+PostGIS, Redis, Alembic, TypeORM
 
-**VPS IP:** 187.77.54.150
+**VPS IP:** <VPS_IP>
 
 ---
 
@@ -205,7 +205,7 @@ Also remove `nginx-cache` from the volumes section (no longer used).
 In the platform service environment, change the CORS_ORIGINS default:
 
 ```yaml
-      CORS_ORIGINS: ${CORS_ORIGINS:-http://187.77.54.150,http://localhost:3001}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://<VPS_IP>,http://localhost:3001}
 ```
 
 **Step 3: Update NEXT_PUBLIC_API_URL default**
@@ -213,7 +213,7 @@ In the platform service environment, change the CORS_ORIGINS default:
 In the web service environment, change:
 
 ```yaml
-      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://187.77.54.150/api}
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://<VPS_IP>/api}
 ```
 
 **Step 4: Commit**
@@ -408,7 +408,7 @@ info "Services:"
 info "  TCP Ingestor:   port ${TCP_PORT:-9281}"
 info "  Platform API:   http://localhost:${PLATFORM_PORT:-3000}/health"
 info "  Web Dashboard:  http://localhost:${WEB_PORT:-3001}"
-info "  Nginx Proxy:    http://187.77.54.150"
+info "  Nginx Proxy:    http://<VPS_IP>"
 echo ""
 info "Logs:  docker compose logs -f"
 info "Stop:  docker compose down"
@@ -475,8 +475,8 @@ git commit -m "feat(deploy): full-stack vps-setup.sh with HTTP/HTTPS firewall ru
 Update these values in `.env.example`:
 
 ```
-CORS_ORIGINS=http://187.77.54.150,http://localhost:3001
-NEXT_PUBLIC_API_URL=http://187.77.54.150/api
+CORS_ORIGINS=http://<VPS_IP>,http://localhost:3001
+NEXT_PUBLIC_API_URL=http://<VPS_IP>/api
 ```
 
 Add a comment block near the top explaining the VPS deployment:
@@ -550,7 +550,7 @@ After all changes are committed, display:
 === VPS Deployment Instructions ===
 
 1. SSH into VPS:
-   ssh deploy@187.77.54.150
+   ssh deploy@<VPS_IP>
 
 2. Navigate to project:
    cd /root/projects/minefy-tcp
@@ -562,16 +562,16 @@ After all changes are committed, display:
    cp .env.example .env
    nano .env
    # Set: DB_PASSWORD, JWT_SECRET, JWT_REFRESH_SECRET
-   # Set: CORS_ORIGINS=http://187.77.54.150
-   # Set: NEXT_PUBLIC_API_URL=http://187.77.54.150/api
+   # Set: CORS_ORIGINS=http://<VPS_IP>
+   # Set: NEXT_PUBLIC_API_URL=http://<VPS_IP>/api
 
 5. Run full deploy:
    bash scripts/deploy.sh
 
 6. Verify:
-   curl http://187.77.54.150/health           # Nginx
-   curl http://187.77.54.150/api/health        # Platform API
-   curl http://187.77.54.150/                  # Web Dashboard
+   curl http://<VPS_IP>/health           # Nginx
+   curl http://<VPS_IP>/api/health        # Platform API
+   curl http://<VPS_IP>/                  # Web Dashboard
 
 7. Firewall (if not already done):
    sudo ufw allow 80/tcp

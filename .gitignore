@@ -1,31 +1,84 @@
-
-# Debug/Cache directories
-# Logs
-*.egg-info/
-*.log
-*.pyc
-.cache/
-.claude.json
-.claude/
-.coverage
+# ───────────────────────────────────────────────────────────────────────────────
+# Secrets & local environment
+# ───────────────────────────────────────────────────────────────────────────────
 .env
 .env.*
-.kimi/
-.npm/
-.pytest_cache/
-.venv/
-__pycache__/
-dist/
-logs/
-node_modules/
-pgdata/
-# Claude Code (local/generated — do not commit)
-.claude/settings.local.json
-.claude/.setup-manifest.json
-.claude/context.db
-.claude/mcp-servers/*/node_modules/
-.claude/mcp-servers/*/dist/
-.claude/mcp-servers/*/package-lock.json
+!.env.example
 
-# Memory (local session data — do not commit)
+# ───────────────────────────────────────────────────────────────────────────────
+# OS & editors
+# ───────────────────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/
+*.sublime-*
+
+# ───────────────────────────────────────────────────────────────────────────────
+# Node / pnpm / Next.js
+# ───────────────────────────────────────────────────────────────────────────────
+node_modules/
+.pnpm-store/
+.turbo/
+.next/
+out/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+.eslintcache
+
+# Cypress artifacts
+cypress/screenshots/
+cypress/videos/
+cypress/downloads/
+
+# ───────────────────────────────────────────────────────────────────────────────
+# Python / pytest / mypy / setuptools
+# ───────────────────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+htmlcov/
+.coverage
+.coverage.*
+
+# ───────────────────────────────────────────────────────────────────────────────
+# Databases & runtime data
+# ───────────────────────────────────────────────────────────────────────────────
+pgdata/
+*.sqlite
+*.sqlite3
+*.db-journal
+
+# ───────────────────────────────────────────────────────────────────────────────
+# Logs
+# ───────────────────────────────────────────────────────────────────────────────
+logs/
+*.log
+*.log.*
+
+# ───────────────────────────────────────────────────────────────────────────────
+# AI / dev tooling session state (not runtime config)
+# ───────────────────────────────────────────────────────────────────────────────
+.claude/
+.claude.json
+.kimi/
+.cache/
+.npm/
+
+# Claude Code: local-only overrides (the agent/skill definitions under .claude/
+# are intentionally gitignored because they are developer-machine tooling, not
+# project runtime.)
+
+# Agent memory (per-developer conversation state)
 memory/
