@@ -277,9 +277,8 @@ jobs:
           NEXT_PUBLIC_API_URL: http://localhost:3000
         run: npm run build
 
-      - name: Run Tests
-        working-directory: ./web
-        run: npm test -- --passWithNoTests
+      # Web has no Jest/unit test runner — E2E coverage lives under cypress/
+      # and runs in a separate workflow against a live environment.
 
   # ─────────────────────────────────────────────────────────────────────────────
   # Build Docker Images
