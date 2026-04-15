@@ -1,287 +1,287 @@
-# Guia Operacional - Plataforma Minefy
+# Operations Guide - Minefy Platform
 
-## 1. Introducao
+## 1. Introduction
 
-A plataforma Minefy e um sistema de rastreamento de frota em tempo real, projetado para operacoes de mineracao, fabricas e centros de distribuicao. Ela permite monitorar veiculos no mapa, configurar alertas automaticos, criar cercas virtuais (geofences) e gerar relatorios de desempenho da frota.
+The Minefy platform is a real-time fleet tracking system designed for mining operations, factories, and distribution centers. It lets you monitor vehicles on the map, configure automatic alerts, create virtual fences (geofences), and generate fleet performance reports.
 
-Este guia cobre as principais funcionalidades da plataforma do ponto de vista operacional.
+This guide covers the platform's main features from an operational standpoint.
 
 ---
 
-## 2. Perfis de Usuario
+## 2. User Profiles
 
-A plataforma possui 5 perfis de acesso:
+The platform has 5 access profiles:
 
-| Perfil | Descricao | Acesso principal |
+| Profile | Description | Main access |
 |--------|-----------|-----------------|
-| **super_admin** | Equipe Minefy. Gerencia todos os tenants (empresas clientes), usuarios e tem visao completa do sistema. | Painel admin, todos os tenants |
-| **owner** | Dono da empresa cliente. Gerencia operacoes, veiculos, dispositivos e alertas da sua organizacao. | Painel admin do tenant, dashboard |
-| **admin** | Gerente de operacoes. Similar ao owner, com escopo limitado a operacoes especificas. | Painel admin (escopo limitado), dashboard |
-| **operator** | Operador de sala de controle. Monitora veiculos em tempo real e gerencia alertas. | Dashboard, alertas |
-| **viewer** | Visualizacao apenas. Acesso somente leitura ao dashboard e relatorios. | Dashboard (somente leitura) |
+| **super_admin** | Minefy team. Manages all tenants (client companies), users, and has a full system view. | Admin panel, all tenants |
+| **owner** | Client company owner. Manages operations, vehicles, devices, and alerts for their organization. | Tenant admin panel, dashboard |
+| **admin** | Operations manager. Similar to owner, with scope limited to specific operations. | Admin panel (limited scope), dashboard |
+| **operator** | Control-room operator. Monitors vehicles in real time and manages alerts. | Dashboard, alerts |
+| **viewer** | Read-only. Read access to the dashboard and reports. | Dashboard (read-only) |
 
 ---
 
-## 3. Super Admin: Configuracao Inicial
+## 3. Super Admin: Initial Setup
 
-### 3.1 Criar um Tenant (Empresa Cliente)
+### 3.1 Create a Tenant (Client Company)
 
-1. Acesse o menu lateral e clique em **Tenants**
-2. Clique no botao **Novo Tenant** no canto superior direito
-3. Preencha o formulario:
-   - **Nome** (obrigatorio) -- nome da empresa, ex: "Mineracao XYZ"
-   - **CNPJ** (opcional) -- CNPJ da empresa, ex: "12.345.678/0001-90" ou 14 digitos
-   - **E-mail** (opcional) -- e-mail de contato da empresa, ex: "contato@mineracao.com"
-   - **Telefone** (opcional) -- telefone de contato, ex: "(11) 99999-9999"
-   - **Configuracoes (JSON)** (opcional) -- configuracoes adicionais em formato JSON, ex: `{"timezone": "America/Sao_Paulo", "language": "pt-BR"}`
-4. Clique em **Criar Tenant**
+1. Open the side menu and click **Tenants**
+2. Click the **New Tenant** button in the top-right corner
+3. Fill in the form:
+   - **Name** (required) -- company name, e.g. "Mining XYZ"
+   - **CNPJ** (optional) -- company tax ID, e.g. "12.345.678/0001-90" or 14 digits
+   - **Email** (optional) -- company contact email, e.g. "contact@mining.com"
+   - **Phone** (optional) -- contact phone, e.g. "(11) 99999-9999"
+   - **Settings (JSON)** (optional) -- extra settings in JSON format, e.g. `{"timezone": "America/Sao_Paulo", "language": "pt-BR"}`
+4. Click **Create Tenant**
 
-### 3.2 Gerenciar Tenants
+### 3.2 Manage Tenants
 
-Na listagem de tenants voce pode:
+On the tenant list you can:
 
-- **Buscar** tenants pelo campo "Buscar tenants..."
-- **Filtrar por status**: Todos, Ativo, Suspenso, Cancelado
-- **Editar** -- altera nome, e-mail e telefone do tenant
-- **Suspender** -- suspende temporariamente o acesso do tenant
-- **Cancelar** -- cancela o tenant
-- **Excluir** -- remove o tenant permanentemente
+- **Search** tenants via the "Search tenants..." field
+- **Filter by status**: All, Active, Suspended, Cancelled
+- **Edit** -- change the tenant's name, email, and phone
+- **Suspend** -- temporarily suspend the tenant's access
+- **Cancel** -- cancel the tenant
+- **Delete** -- permanently remove the tenant
 
-A tabela exibe: Nome, E-mail, Status, Usuarios, Operacoes e Dispositivos de cada tenant.
+The table shows: Name, Email, Status, Users, Operations, and Devices for each tenant.
 
-### 3.3 Criar Primeiro Usuario Owner
+### 3.3 Create the First Owner User
 
-Apos criar o tenant, crie um usuario com perfil **owner** para que o cliente possa acessar a plataforma e configurar suas operacoes.
-
----
-
-## 4. Owner: Configurando a Operacao
-
-### 4.1 Criar uma Operacao
-
-Uma operacao representa um local de trabalho (mina, fabrica, centro de distribuicao).
-
-1. No menu lateral, clique em **Operacoes**
-2. Clique em **Nova Operacao**
-3. Preencha o formulario:
-   - **Nome** (obrigatorio) -- ex: "Operacao Norte"
-   - **Tipo** -- Mineracao, Fabrica, Distribuicao ou Outro
-   - **Status** -- Ativo ou Inativo
-   - **Endereco** -- localizacao fisica, ex: "Rodovia BR-101, KM 123, Sao Paulo - SP"
-   - **Fuso Horario** -- selecione o fuso horario da operacao (padrao: America/Sao_Paulo)
-4. Clique em **Criar Operacao**
-
-Apos criar a operacao, voce podera definir a area de atuacao e centro no mapa na pagina de detalhes.
-
-### 4.2 Aprovar Dispositivos GPS Pendentes
-
-Quando um dispositivo GPS se conecta pela primeira vez ao servidor, ele aparece automaticamente na lista de dispositivos com status **Pendente**. Voce precisa aprova-lo para que comece a receber telemetria.
-
-1. No menu lateral, clique em **Dispositivos**
-2. Dispositivos pendentes aparecem com um banner amarelo: "X dispositivo(s) aguardando aprovacao"
-3. Clique no botao **Aprovar** ao lado do dispositivo pendente
-4. Na janela de confirmacao, verifique as informacoes (IMEI, primeira conexao, ultima conexao)
-5. Clique em **Aprovar e Ativar**
-
-Voce tambem pode filtrar dispositivos por status: Ativo, Pendente, Suspenso ou Desativado.
-
-### 4.3 Vincular Dispositivos a Veiculos
-
-Apos aprovar um dispositivo, vincule-o a um veiculo para que os dados de rastreamento aparecam no mapa.
-
-1. Na lista de **Dispositivos**, clique no menu de acoes (tres pontos) do dispositivo
-2. Selecione **Vincular Veiculo**
-3. Escolha o veiculo na lista suspensa
-4. Clique em **Salvar**
-
-Para desvincular, selecione "Sem veiculo (desvincular)" na mesma opcao.
-
-### 4.4 Criar e Gerenciar Veiculos
-
-1. No menu lateral, clique em **Veiculos**
-2. Clique em **Novo Veiculo**
-3. Preencha os dados: placa, modelo, ano, cor, chassi
-4. Associe o veiculo a uma operacao
-
-Na listagem de veiculos voce pode:
-
-- **Buscar** por placa ou modelo
-- **Filtrar por status**: Ativo, Inativo, Manutencao
-- **Editar** dados do veiculo
-- **Transferir** veiculos entre operacoes -- selecione um ou mais veiculos e clique em **Transferir**, depois escolha a operacao de destino
-- **Excluir** veiculos
-
-A tabela exibe: Placa, Modelo, Status, Operacao, Dispositivo vinculado.
+After creating the tenant, create a user with the **owner** profile so the client can access the platform and configure their operations.
 
 ---
 
-## 5. Monitoramento em Tempo Real
+## 4. Owner: Configuring the Operation
 
-### 5.1 Dashboard Principal
+### 4.1 Create an Operation
 
-O dashboard e a tela principal de monitoramento. Acesse pelo menu **Mapa em Tempo Real** (Dashboard).
+An operation represents a work site (mine, factory, distribution center).
 
-O cabecalho exibe resumos de veiculos:
-- **X online** (verde) -- veiculos transmitindo dados
-- **X offline** (cinza) -- veiculos sem comunicacao
-- **X total** -- total de veiculos na operacao
+1. In the side menu, click **Operations**
+2. Click **New Operation**
+3. Fill in the form:
+   - **Name** (required) -- e.g. "North Operation"
+   - **Type** -- Mining, Factory, Distribution, or Other
+   - **Status** -- Active or Inactive
+   - **Address** -- physical location, e.g. "Highway BR-101, KM 123, Sao Paulo - SP"
+   - **Timezone** -- select the operation's timezone (default: America/Sao_Paulo)
+4. Click **Create Operation**
 
-### 5.2 Seletor de Operacao
+After creating the operation, you can define its working area and center on the map from the details page.
 
-No painel lateral esquerdo, use o **seletor de operacao** para escolher qual operacao deseja monitorar. Ao selecionar uma operacao, o mapa e os dados sao filtrados para aquela operacao.
+### 4.2 Approve Pending GPS Devices
 
-### 5.3 Visualizar Veiculos no Mapa
+When a GPS device connects to the server for the first time, it automatically shows up in the device list with status **Pending**. You need to approve it before it starts receiving telemetry.
 
-Os veiculos aparecem no mapa com indicadores coloridos:
+1. In the side menu, click **Devices**
+2. Pending devices appear with a yellow banner: "X device(s) awaiting approval"
+3. Click the **Approve** button next to the pending device
+4. In the confirmation dialog, verify the information (IMEI, first seen, last seen)
+5. Click **Approve and Activate**
 
-| Cor | Status | Descricao |
+You can also filter devices by status: Active, Pending, Suspended, or Decommissioned.
+
+### 4.3 Link Devices to Vehicles
+
+After approving a device, link it to a vehicle so tracking data shows up on the map.
+
+1. In the **Devices** list, click the action menu (three dots) on the device
+2. Select **Link Vehicle**
+3. Choose the vehicle from the dropdown
+4. Click **Save**
+
+To unlink, select "No vehicle (unlink)" from the same option.
+
+### 4.4 Create and Manage Vehicles
+
+1. In the side menu, click **Vehicles**
+2. Click **New Vehicle**
+3. Fill in the data: plate, model, year, color, chassis
+4. Attach the vehicle to an operation
+
+On the vehicle list you can:
+
+- **Search** by plate or model
+- **Filter by status**: Active, Inactive, Maintenance
+- **Edit** vehicle data
+- **Transfer** vehicles between operations -- select one or more vehicles and click **Transfer**, then choose the destination operation
+- **Delete** vehicles
+
+The table shows: Plate, Model, Status, Operation, Linked device.
+
+---
+
+## 5. Real-Time Monitoring
+
+### 5.1 Main Dashboard
+
+The dashboard is the main monitoring screen. Open it from the **Real-Time Map** menu (Dashboard).
+
+The header shows vehicle summaries:
+- **X online** (green) -- vehicles transmitting data
+- **X offline** (grey) -- vehicles with no communication
+- **X total** -- total vehicles in the operation
+
+### 5.2 Operation Selector
+
+In the left sidebar, use the **operation selector** to choose which operation to monitor. When you select an operation, the map and data are filtered to that operation.
+
+### 5.3 Viewing Vehicles on the Map
+
+Vehicles appear on the map with colored indicators:
+
+| Color | Status | Description |
 |-----|--------|-----------|
-| Verde | Em movimento | Veiculo em deslocamento (velocidade > 2 km/h) |
-| Amarelo | Parado (motor ligado) | Veiculo parado mas com comunicacao recente |
-| Cinza | Offline | Sem comunicacao ha mais de 5 minutos |
+| Green | Moving | Vehicle in motion (speed > 2 km/h) |
+| Yellow | Idle (engine on) | Vehicle stopped but with recent communication |
+| Grey | Offline | No communication for more than 5 minutes |
 
-No painel lateral, a secao **Veiculos** lista todos os veiculos da operacao com placa e velocidade atual. Voce pode ativar/desativar a camada de veiculos no mapa usando o toggle.
+In the sidebar, the **Vehicles** section lists every vehicle in the operation with its plate and current speed. You can toggle the vehicle layer on the map on/off.
 
-### 5.4 Legenda do Mapa
+### 5.4 Map Legend
 
-No canto inferior esquerdo do mapa, a legenda mostra:
-- Indicadores de veiculos (verde, amarelo, cinza)
-- Indicadores de geocercas (ativa em vermelho, inativa em cinza)
+The bottom-left corner of the map shows the legend:
+- Vehicle indicators (green, yellow, grey)
+- Geofence indicators (active in red, inactive in grey)
 
 ---
 
-## 6. Alertas
+## 6. Alerts
 
-### 6.1 Tipos de Alerta
+### 6.1 Alert Types
 
-A plataforma suporta os seguintes tipos de regras de alerta:
+The platform supports the following alert rule types:
 
-| Tipo | Descricao |
+| Type | Description |
 |------|-----------|
-| **SPEED** | Velocidade acima do limite configurado |
-| **OFFLINE** | Veiculo sem comunicacao por tempo determinado |
-| **GEOFENCE** | Entrada ou saida de uma cerca virtual |
-| **BATTERY** | Nivel de bateria abaixo do limite |
-| **FUEL_DROP** | Queda brusca no nivel de combustivel |
-| **COOLANT** | Temperatura do liquido de arrefecimento acima do limite |
-| **RPM** | Rotacao do motor acima do limite |
+| **SPEED** | Speed above the configured limit |
+| **OFFLINE** | Vehicle with no communication for a set time |
+| **GEOFENCE** | Entering or leaving a virtual fence |
+| **BATTERY** | Battery level below threshold |
+| **FUEL_DROP** | Sudden drop in fuel level |
+| **COOLANT** | Coolant temperature above threshold |
+| **RPM** | Engine RPM above threshold |
 
-### 6.2 Pagina de Alertas
+### 6.2 Alerts Page
 
-Acesse a pagina **Alertas** pelo menu. A tela exibe:
+Open the **Alerts** page from the menu. The screen shows:
 
-**Cards de resumo no topo:**
-- **Novos** (vermelho) -- alertas que ainda nao foram vistos
-- **Reconhecidos** (amarelo) -- alertas que foram reconhecidos por um operador
-- **Resolvidos** (verde) -- alertas ja resolvidos
-- **Total** (azul) -- total de alertas
+**Summary cards at the top:**
+- **New** (red) -- alerts not yet seen
+- **Acknowledged** (yellow) -- alerts acknowledged by an operator
+- **Resolved** (green) -- alerts already resolved
+- **Total** (blue) -- total alerts
 
-**Filtros disponiveis:**
-- Status do alerta
-- Data inicial e final
+**Available filters:**
+- Alert status
+- Start and end date
 
-### 6.3 Gerenciar Alertas
+### 6.3 Manage Alerts
 
-Para cada alerta na tabela, voce pode:
+For each alert in the table, you can:
 
-1. **Ver Detalhes** -- abre uma janela com mapa e informacoes completas do alerta (veiculo, valor que disparou o alerta, posicao, horario)
-2. **Reconhecer** -- marca o alerta como visto. Voce pode adicionar uma observacao
-3. **Resolver** -- marca o alerta como resolvido. Voce pode adicionar uma observacao
+1. **View Details** -- opens a dialog with a map and full alert information (vehicle, triggering value, position, time)
+2. **Acknowledge** -- marks the alert as seen. You can add a note
+3. **Resolve** -- marks the alert as resolved. You can add a note
 
-**Acoes em lote:** selecione multiplos alertas e clique em **Reconhecer X selecionados** para reconhecer todos de uma vez.
+**Bulk actions:** select multiple alerts and click **Acknowledge X selected** to acknowledge them all at once.
 
-### 6.4 Notificacoes
+### 6.4 Notifications
 
-Quando um novo alerta e recebido, a plataforma:
-- Exibe uma notificacao toast na tela com o nome do veiculo e o valor do alerta
-- Atualiza o contador de **nao lidos** no cabecalho
-
----
-
-## 7. Geofences (Cercas Virtuais)
-
-### 7.1 O que sao Geofences
-
-Geofences sao areas virtuais definidas no mapa. Quando um veiculo entra ou sai de uma geofence, um alerta e gerado automaticamente. Sao uteis para monitorar se veiculos permanecem nas areas permitidas ou se entram em areas restritas.
-
-### 7.2 Criar uma Geofence pelo Mapa
-
-1. Acesse o **Dashboard** (Mapa em Tempo Real)
-2. Selecione uma operacao no painel lateral
-3. Na secao **Ferramentas de Desenho**, escolha a ferramenta:
-   - **Poligono** -- desenhe uma area de formato livre clicando nos vertices
-   - **Retangulo** -- desenhe uma area retangular
-   - **Circulo** -- desenhe uma area circular
-4. Desenhe a area desejada no mapa. O indicador **Modo Desenho** aparece no canto superior direito
-5. Apos concluir o desenho, preencha o formulario:
-   - **Nome** -- nome da geofence
-   - **Disparo** -- quando alertar:
-     - **Entrada** -- alerta quando veiculo ENTRA na area
-     - **Saida** -- alerta quando veiculo SAI da area
-     - **Ambos** -- alerta em entrada e saida
-   - **Cor** -- cor de exibicao no mapa
-   - **Horarios ativos** (opcional) -- defina dias da semana e horario de funcionamento (Seg, Ter, Qua, Qui, Sex, Sab, Dom, com horario inicial e final)
-   - **Veiculos especificos** (opcional) -- aplique a geofence apenas a veiculos selecionados
-6. Clique em **Salvar**
-
-### 7.3 Gerenciar Geofences
-
-Acesse a pagina **Gestao de Geocercas** pelo menu. A tela exibe:
-
-**Cards de resumo:**
-- **Geocercas Ativas** -- total de geofences ativas
-- **Total** -- total de geofences cadastradas
-- **Operacao** -- nome da operacao selecionada
-
-**Filtros disponiveis:**
-- Busca por nome
-- Tipo (poligono, circulo)
-- Status (ativa, inativa)
-
-**Acoes para cada geofence:**
-- **Ativar/Desativar** -- toggle inline para mudar o status
-- **Editar** -- abre janela para alterar nome, tipo de disparo, status e cor
-- **Excluir** -- remove a geofence (com confirmacao)
-
-Para criar uma nova geofence pela pagina de gestao, clique em **Nova Geocerca** -- voce sera redirecionado ao mapa com as ferramentas de desenho.
+When a new alert arrives, the platform:
+- Shows a toast notification on screen with the vehicle name and alert value
+- Updates the **unread** counter in the header
 
 ---
 
-## 8. Dashboard e Relatorios
+## 7. Geofences (Virtual Fences)
 
-### 8.1 KPIs do Dashboard
+### 7.1 What Geofences Are
 
-O cabecalho do dashboard exibe os seguintes indicadores:
+Geofences are virtual areas drawn on the map. When a vehicle enters or leaves a geofence, an alert is generated automatically. They are useful for monitoring whether vehicles stay in allowed areas or enter restricted zones.
 
-- **Veiculos online** -- quantidade de veiculos com comunicacao ativa
-- **Veiculos offline** -- quantidade de veiculos sem comunicacao
-- **Total de veiculos** -- frota total da operacao
+### 7.2 Create a Geofence from the Map
 
-### 8.2 Painel Lateral
+1. Open the **Dashboard** (Real-Time Map)
+2. Select an operation in the sidebar
+3. In the **Drawing Tools** section, pick a tool:
+   - **Polygon** -- draw a free-form area by clicking the vertices
+   - **Rectangle** -- draw a rectangular area
+   - **Circle** -- draw a circular area
+4. Draw the area on the map. The **Drawing Mode** indicator appears in the top-right corner
+5. Once the drawing is complete, fill in the form:
+   - **Name** -- geofence name
+   - **Trigger** -- when to alert:
+     - **Enter** -- alert when the vehicle ENTERS the area
+     - **Exit** -- alert when the vehicle LEAVES the area
+     - **Both** -- alert on enter and exit
+   - **Color** -- display color on the map
+   - **Active hours** (optional) -- define days of the week and operating hours (Mon, Tue, Wed, Thu, Fri, Sat, Sun, with start and end time)
+   - **Specific vehicles** (optional) -- apply the geofence only to selected vehicles
+6. Click **Save**
 
-O painel lateral esquerdo do dashboard contem:
+### 7.3 Manage Geofences
 
-1. **Seletor de Operacao** -- alterna entre operacoes
-2. **Ferramentas de Desenho** -- para criar geofences diretamente no mapa
-3. **Controle de Camadas** -- ativar/desativar exibicao de geofences no mapa, com contagem
-4. **Veiculos** -- lista de veiculos com status (indicador colorido), placa e velocidade atual. Pode ativar/desativar a camada de veiculos
-5. **Lista de Geofences** -- geofences cadastradas para a operacao selecionada
+Open the **Geofence Management** page from the menu. The screen shows:
 
-### 8.3 Pagina de Dispositivos
+**Summary cards:**
+- **Active Geofences** -- total active geofences
+- **Total** -- total registered geofences
+- **Operation** -- name of the selected operation
 
-A pagina de **Dispositivos** serve tambem como painel de saude da frota:
+**Available filters:**
+- Search by name
+- Type (polygon, circle)
+- Status (active, inactive)
 
-- Total de dispositivos cadastrados
-- Quantidade online
-- Quantidade pendente de aprovacao
-- Ultima vez visto (Agora, Xmin atras, Xh atras)
+**Actions for each geofence:**
+- **Activate/Deactivate** -- inline toggle to change status
+- **Edit** -- opens a dialog to change name, trigger type, status, and color
+- **Delete** -- removes the geofence (with confirmation)
 
-### 8.4 Tabelas e Listagens
+To create a new geofence from the management page, click **New Geofence** -- you will be redirected to the map with the drawing tools.
 
-Todas as tabelas da plataforma (tenants, operacoes, veiculos, dispositivos, alertas, geofences) possuem:
+---
 
-- Campo de busca
-- Filtros por status
-- Ordenacao por colunas
-- Paginacao
-- Versao responsiva para dispositivos moveis (cards em vez de tabelas)
+## 8. Dashboard and Reports
+
+### 8.1 Dashboard KPIs
+
+The dashboard header shows the following indicators:
+
+- **Online vehicles** -- number of vehicles with active communication
+- **Offline vehicles** -- number of vehicles with no communication
+- **Total vehicles** -- full fleet for the operation
+
+### 8.2 Sidebar
+
+The dashboard's left sidebar contains:
+
+1. **Operation Selector** -- switch between operations
+2. **Drawing Tools** -- create geofences directly on the map
+3. **Layer Controls** -- toggle geofence display on the map, with counts
+4. **Vehicles** -- list of vehicles with status (colored indicator), plate, and current speed. You can toggle the vehicle layer
+5. **Geofence List** -- geofences registered for the selected operation
+
+### 8.3 Devices Page
+
+The **Devices** page also acts as a fleet health panel:
+
+- Total registered devices
+- Number online
+- Number pending approval
+- Last seen (Now, X min ago, X h ago)
+
+### 8.4 Tables and Listings
+
+All platform tables (tenants, operations, vehicles, devices, alerts, geofences) include:
+
+- Search field
+- Status filters
+- Column sorting
+- Pagination
+- Responsive version for mobile devices (cards instead of tables)

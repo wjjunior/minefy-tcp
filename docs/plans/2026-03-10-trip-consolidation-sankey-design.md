@@ -283,23 +283,23 @@ Accessible from operation detail page. Follows existing admin page patterns (res
 | Actions | Configure / Edit → inline modal |
 
 **Edit modal:**
-- Input "Nome" (text, required)
-- Input "Tipo" (autocomplete with existing types from operation, required)
+- Input "Name" (text, required)
+- Input "Type" (autocomplete with existing types from operation, required)
 - Save button → calls `updateOperationGeofence` mutation
 
-**Top banner:** "X geofences pendentes de configuração" when pending count > 0.
+**Top banner:** "X geofences pending configuration" when pending count > 0.
 
 ### 5.2 Dashboard: Trips Page
 
 **Route:** `/dashboard/trips`
 
-New sidebar entry: "Viagens".
+New sidebar entry: "Trips".
 
 **Layout:**
 1. **Filter bar** (top): operation selector, date range picker, vehicle selector (optional)
 2. **Sankey chart** (main section)
 3. **Trip table** (below Sankey)
-4. **Unclassified counter**: "X viagens não classificadas (geofences pendentes)"
+4. **Unclassified counter**: "X unclassified trips (pending geofences)"
 
 ### 5.3 Sankey Component
 

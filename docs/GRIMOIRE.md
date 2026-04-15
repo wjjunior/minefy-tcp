@@ -1,75 +1,75 @@
-# 📜 GRIMÓRIO — minefy-tcp (Minefy Fleet Tracking Platform)
+# 📜 GRIMOIRE — minefy-tcp (Minefy Fleet Tracking Platform)
 
-> **Versão:** 1.0.0
-> **Data:** 2026-02-23
-> **Autor:** Demiurge (Stakeholder Agent)
-> **Aprovado por:** Wagner-sama
-> **Status:** Todos os blocos aprovados — pronto para desenvolvimento
+> **Version:** 1.0.0
+> **Date:** 2026-02-23
+> **Author:** Demiurge (Stakeholder Agent)
+> **Approved by:** Wagner-sama
+> **Status:** All blocks approved — ready for development
 
 ---
 
-## 1. Visão Geral do Projeto
+## 1. Project Overview
 
-### 1.1 Nome
-**Minefy** — Plataforma de Rastreamento Veicular e Gestão de Frotas
+### 1.1 Name
+**Minefy** — Vehicle Tracking and Fleet Management Platform
 
-### 1.2 Objetivo
-Sistema completo de rastreamento veicular em tempo real para empresas com múltiplas operações (minerações, fábricas, centros de distribuição). Recebe telemetria de dispositivos GPS GalileoSky via protocolo TCP proprietário, processa e distribui dados em tempo real, gera alertas inteligentes e apresenta tudo em um dashboard web interativo com mapa.
+### 1.2 Goal
+Full real-time vehicle tracking system for companies with multiple operations (mines, factories, distribution centers). Receives telemetry from GalileoSky GPS devices over a proprietary TCP protocol, processes and distributes data in real time, generates intelligent alerts, and presents everything in an interactive web dashboard with a map.
 
-### 1.3 Problema que Resolve
-- Falta de visibilidade sobre frotas em operações distribuídas geograficamente
-- Impossibilidade de monitorar veículos em tempo real
-- Ausência de alertas automáticos (velocidade, geocerca, combustível)
-- Dificuldade de gerar relatórios operacionais de frota
-- Necessidade de segregar dados entre múltiplas empresas (multi-tenant)
+### 1.3 Problem It Solves
+- Lack of visibility over fleets in geographically distributed operations
+- Inability to monitor vehicles in real time
+- No automatic alerts (speed, geofence, fuel)
+- Difficulty generating operational fleet reports
+- Need to segregate data across multiple companies (multi-tenant)
 
-### 1.4 Público-Alvo
-- Empresas de mineração com frotas de caminhões e máquinas
-- Indústrias com operações fabris distribuídas
-- Empresas de logística e transporte
-- Integradores de telemetria veicular
+### 1.4 Target Audience
+- Mining companies with truck and machine fleets
+- Industries with distributed factory operations
+- Logistics and transport companies
+- Vehicle telemetry integrators
 
-### 1.5 Escala Esperada
-- **Atual:** ~50 dispositivos simultâneos
-- **Meta:** 100+ dispositivos
-- **Volume estimado:** ~864.000 registros de telemetria/dia (100 devices × 10s interval)
+### 1.5 Expected Scale
+- **Current:** ~50 simultaneous devices
+- **Target:** 100+ devices
+- **Estimated volume:** ~864,000 telemetry records/day (100 devices × 10s interval)
 
-### 1.6 Stack Tecnológica
+### 1.6 Tech Stack
 
-| Camada | Tecnologia | Função |
+| Layer | Technology | Role |
 |--------|-----------|--------|
-| **Ingestor** | Python 3.12, asyncio, SQLAlchemy async, asyncpg | Recepção TCP, decodificação protocolo GalileoSky, persistência PG, publish Redis |
-| **Platform** | NestJS, TypeScript, GraphQL, WebSocket | API, alertas, geocercas, auth, multi-tenancy, notificações |
-| **Web** | Next.js 14+, React, Apollo Client, Leaflet/Mapbox | Dashboard interativo com mapa em tempo real |
-| **Database** | PostgreSQL 16 + PostGIS | Persistência, queries geoespaciais |
-| **Broker** | Redis 7 | Pub/Sub entre serviços, cache, sessions |
-| **Infra** | Docker Compose | Orquestração local e produção |
+| **Ingestor** | Python 3.12, asyncio, SQLAlchemy async, asyncpg | TCP reception, GalileoSky protocol decoding, PG persistence, Redis publish |
+| **Platform** | NestJS, TypeScript, GraphQL, WebSocket | API, alerts, geofences, auth, multi-tenancy, notifications |
+| **Web** | Next.js 14+, React, Apollo Client, Leaflet/Mapbox | Interactive dashboard with real-time map |
+| **Database** | PostgreSQL 16 + PostGIS | Persistence, geospatial queries |
+| **Broker** | Redis 7 | Pub/Sub across services, cache, sessions |
+| **Infra** | Docker Compose | Local and production orchestration |
 
 ---
 
-## 2. Arquitetura
+## 2. Architecture
 
-### 2.1 Visão Geral
+### 2.1 Overview
 
 ```
-Dispositivos GalileoSky (GPS/CAN bus)
+GalileoSky Devices (GPS/CAN bus)
         │
-        ▼ (TCP porta 9281)
+        ▼ (TCP port 9281)
 ┌─────────────────┐
 │   INGESTOR      │ Python 3.12 + asyncio
 │   (ingestor/)   │
 │                 │
-│  • Recebe TCP   │         Redis Pub/Sub
+│  • Receive TCP  │         Redis Pub/Sub
 │  • Decode proto │  ─────────────────────>  ┌─────────────────────┐
-│  • Valida CRC   │   telemetry:received     │   PLATFORM          │
-│  • Persiste PG  │   device:connected       │   (platform/)       │
+│  • Validate CRC │   telemetry:received     │   PLATFORM          │
+│  • Persist PG   │   device:connected       │   (platform/)       │
 │  • Publish Redis│   device:disconnected    │                     │
 │                 │   device:registered      │  • GraphQL API      │
 └────────┬────────┘                          │  • WebSocket RT     │
          │                                   │  • Alert Engine     │
-         ▼                                   │  • Geocercas PostGIS│
-┌─────────────────┐                          │  • Auth Multi-tenant│
-│   PostgreSQL    │◄─────────────────────────│  • Notificações     │
+         ▼                                   │  • PostGIS Geofences│
+┌─────────────────┐                          │  • Multi-tenant Auth│
+│   PostgreSQL    │◄─────────────────────────│  • Notifications    │
 │   + PostGIS     │                          └──────────┬──────────┘
 └─────────────────┘                                     │
                                                         ▼
@@ -78,13 +78,13 @@ Dispositivos GalileoSky (GPS/CAN bus)
 │  (Pub/Sub +     │                          │   (web/)            │
 │   Cache)        │                          │                     │
 └─────────────────┘                          │  • Next.js 14+      │
-                                             │  • Mapa interativo  │
+                                             │  • Interactive map  │
                                              │  • Real-time WS     │
                                              │  • Apollo GraphQL   │
                                              └─────────────────────┘
 ```
 
-### 2.2 Estrutura do Monorepo
+### 2.2 Monorepo Structure
 
 ```
 minefy-tcp/
@@ -92,7 +92,7 @@ minefy-tcp/
 ├── .env.example
 ├── README.md
 ├── docs/
-│   └── GRIMOIRE.md              ← este documento
+│   └── GRIMOIRE.md              ← this document
 │
 ├── ingestor/                    ← Python 3.12
 │   ├── src/
@@ -130,7 +130,7 @@ minefy-tcp/
 │   │   │   ├── operation/
 │   │   │   ├── device/
 │   │   │   ├── vehicle/
-│   │   │   ├── driver/          (Fase 2)
+│   │   │   ├── driver/          (Phase 2)
 │   │   │   ├── telemetry/
 │   │   │   ├── alert/
 │   │   │   ├── geofence/
@@ -153,13 +153,13 @@ minefy-tcp/
 │   ├── next.config.js
 │   └── package.json
 │
-└── shared/                      ← Schemas/types compartilhados
-    └── events/                  ← Definição dos eventos Redis
+└── shared/                      ← Shared schemas/types
+    └── events/                  ← Redis event definitions
 ```
 
-### 2.3 Eventos Redis (Contrato entre serviços)
+### 2.3 Redis Events (Contract between services)
 
-#### Canal: `telemetry:received`
+#### Channel: `telemetry:received`
 ```json
 {
   "imei": "867959035419043",
@@ -181,7 +181,7 @@ minefy-tcp/
 }
 ```
 
-#### Canal: `device:connected`
+#### Channel: `device:connected`
 ```json
 {
   "imei": "867959035419043",
@@ -190,7 +190,7 @@ minefy-tcp/
 }
 ```
 
-#### Canal: `device:disconnected`
+#### Channel: `device:disconnected`
 ```json
 {
   "imei": "867959035419043",
@@ -201,7 +201,7 @@ minefy-tcp/
 }
 ```
 
-#### Canal: `device:registered`
+#### Channel: `device:registered`
 ```json
 {
   "imei": "867959035419043",
@@ -213,50 +213,50 @@ minefy-tcp/
 
 ---
 
-## 3. Personas e User Journeys
+## 3. Personas and User Journeys
 
 ### 3.1 Personas
 
-| Persona | Descrição | Acesso |
+| Persona | Description | Access |
 |---------|-----------|--------|
-| **Super Admin** | Equipe Minefy. Gerencia todos os tenants, contratos, suporte | Cross-tenant, todas funcionalidades |
-| **Owner** | Dono da empresa cliente. Configura tudo no seu tenant | Todas operações do tenant, configurações |
-| **Admin** | Gerente de operações. Gerencia usuários e regras | Todas operações do tenant, config de alertas e usuários |
-| **Operator** | Operador de sala de controle. Monitora frota em tempo real | Operações específicas, responde alertas |
-| **Viewer** | Acesso somente leitura (cliente do tenant, auditor) | Operações específicas, apenas visualização |
+| **Super Admin** | Minefy team. Manages all tenants, contracts, support | Cross-tenant, all features |
+| **Owner** | Customer company owner. Configures everything in their tenant | All tenant operations, configuration |
+| **Admin** | Operations manager. Manages users and rules | All tenant operations, alert and user config |
+| **Operator** | Control room operator. Monitors fleet in real time | Specific operations, responds to alerts |
+| **Viewer** | Read-only access (tenant customer, auditor) | Specific operations, view only |
 
 ### 3.2 User Journeys
 
-#### Journey 1 — Operador monitora frota
-1. Login → Dashboard principal
-2. Seleciona operação "Mina Carajás Norte" no dropdown
-3. Mapa exibe todos os veículos da operação com auto-zoom
-4. Vê caminhão CAM-042 em vermelho (alerta de velocidade)
-5. Clica no ícone → popup mostra detalhes (placa, velocidade, motorista)
-6. Notificação sonora: novo alerta de geocerca
-7. Abre tela de Alertas → reconhece alerta com nota
-8. Volta ao mapa → monitora
+#### Journey 1 — Operator monitors fleet
+1. Login → Main dashboard
+2. Selects operation "Mina Carajás Norte" in the dropdown
+3. Map shows all vehicles in the operation with auto-zoom
+4. Sees truck CAM-042 in red (speed alert)
+5. Clicks the icon → popup shows details (plate, speed, driver)
+6. Sound notification: new geofence alert
+7. Opens Alerts screen → acknowledges alert with a note
+8. Returns to map → monitors
 
-#### Journey 2 — Admin configura nova operação
-1. Login → Configurações → Operações
-2. Cria operação "Fábrica Cubatão"
-3. Acessa tela de Devices → ativa 5 devices pendentes vinculando a veículos
-4. Acessa tela de Geocercas → desenha perímetro da fábrica
-5. Acessa Configurações de Alertas → cria regra de velocidade (máx 40km/h)
-6. Convida operador "João" com acesso apenas a esta operação
+#### Journey 2 — Admin configures a new operation
+1. Login → Settings → Operations
+2. Creates operation "Fábrica Cubatão"
+3. Opens Devices screen → activates 5 pending devices by linking to vehicles
+4. Opens Geofences screen → draws the factory perimeter
+5. Opens Alert Settings → creates a speed rule (max 40 km/h)
+6. Invites operator "João" with access only to this operation
 
-#### Journey 3 — Super Admin onboarda novo tenant
-1. Login no painel Super Admin
-2. Cria tenant "Mineradora XYZ" com CNPJ
-3. Cria contrato com vigência e limites
-4. Cria usuário owner para o tenant
-5. Owner recebe email e configura sua empresa
+#### Journey 3 — Super Admin onboards a new tenant
+1. Login to the Super Admin panel
+2. Creates tenant "Mineradora XYZ" with CNPJ
+3. Creates contract with term and limits
+4. Creates owner user for the tenant
+5. Owner receives email and configures their company
 
 ---
 
-## 4. Modelo de Dados
+## 4. Data Model
 
-### 4.1 Diagrama de Entidades (ERD)
+### 4.1 Entity Diagram (ERD)
 
 ```
 ┌──────────────┐
@@ -363,7 +363,7 @@ minefy-tcp/
                       │ vehicle_id FK    │
 ┌──────────────┐      │ device_id FK     │
 │   Driver     │      │ position (geo)   │
-│  (Fase 2)    │      │ triggered_at     │
+│  (Phase 2)   │      │ triggered_at     │
 │              │      │ trigger_value    │
 │ id           │      │ status           │
 │ tenant_id FK │      │ resolved_by FK   │
@@ -384,282 +384,282 @@ minefy-tcp/
                       └──────────────────┘
 ```
 
-### 4.2 Detalhamento das Entidades
+### 4.2 Entity Details
 
-#### Tenant (Empresa)
-| Campo | Tipo | Obrigatório | Descrição |
+#### Tenant (Company)
+| Field | Type | Required | Description |
 |-------|------|-------------|-----------|
-| id | Integer PK | auto | Identificador único |
-| name | String(200) | sim | Nome da empresa |
-| cnpj | String(14) | sim, unique | CNPJ sem formatação |
-| email | String(255) | sim | Email principal |
-| phone | String(20) | não | Telefone |
-| logo | String(500) | não | URL do logo |
-| status | Enum | sim | `active`, `suspended`, `cancelled` |
-| settings | JSONB | não | Configurações (timezone, unidades, idioma) |
-| created_at | DateTime TZ | auto | Data de criação |
+| id | Integer PK | auto | Unique identifier |
+| name | String(200) | yes | Company name |
+| cnpj | String(14) | yes, unique | CNPJ without formatting |
+| email | String(255) | yes | Primary email |
+| phone | String(20) | no | Phone |
+| logo | String(500) | no | Logo URL |
+| status | Enum | yes | `active`, `suspended`, `cancelled` |
+| settings | JSONB | no | Settings (timezone, units, language) |
+| created_at | DateTime TZ | auto | Creation date |
 
-#### Contract (Contrato)
-| Campo | Tipo | Obrigatório | Descrição |
+#### Contract
+| Field | Type | Required | Description |
 |-------|------|-------------|-----------|
-| id | Integer PK | auto | Identificador único |
-| tenant_id | Integer FK | sim | Referência ao tenant |
-| start_date | Date | sim | Início do contrato |
-| end_date | Date | não | Fim do contrato (null = indeterminado) |
-| retention_days | Integer | sim | Dias para reter telemetria após fim |
-| max_devices | Integer | sim | Limite de devices no contrato |
-| status | Enum | sim | `active`, `expired`, `cancelled` |
-| notes | Text | não | Observações |
-| created_at | DateTime TZ | auto | Data de criação |
+| id | Integer PK | auto | Unique identifier |
+| tenant_id | Integer FK | yes | Tenant reference |
+| start_date | Date | yes | Contract start |
+| end_date | Date | no | Contract end (null = open-ended) |
+| retention_days | Integer | yes | Days to retain telemetry after end |
+| max_devices | Integer | yes | Device limit on the contract |
+| status | Enum | yes | `active`, `expired`, `cancelled` |
+| notes | Text | no | Notes |
+| created_at | DateTime TZ | auto | Creation date |
 
-#### Operation (Operação/Planta)
-| Campo | Tipo | Obrigatório | Descrição |
+#### Operation (Operation/Site)
+| Field | Type | Required | Description |
 |-------|------|-------------|-----------|
-| id | Integer PK | auto | Identificador único |
-| tenant_id | Integer FK | sim | Referência ao tenant |
-| name | String(200) | sim | Nome (ex: "Mina Carajás Norte") |
-| type | Enum | sim | `mining`, `factory`, `distribution`, `other` |
-| address | String(500) | não | Endereço textual |
-| center_point | Geography(Point) | não | Coordenada central para mapa |
-| area | Geography(Polygon) | não | Perímetro da operação |
-| timezone | String(50) | sim | Fuso horário (ex: "America/Sao_Paulo") |
-| status | Enum | sim | `active`, `inactive` |
-| settings | JSONB | não | Config próprias (limites padrão de velocidade, etc.) |
-| created_at | DateTime TZ | auto | Data de criação |
+| id | Integer PK | auto | Unique identifier |
+| tenant_id | Integer FK | yes | Tenant reference |
+| name | String(200) | yes | Name (e.g. "Mina Carajás Norte") |
+| type | Enum | yes | `mining`, `factory`, `distribution`, `other` |
+| address | String(500) | no | Text address |
+| center_point | Geography(Point) | no | Center coordinate for the map |
+| area | Geography(Polygon) | no | Operation perimeter |
+| timezone | String(50) | yes | Timezone (e.g. "America/Sao_Paulo") |
+| status | Enum | yes | `active`, `inactive` |
+| settings | JSONB | no | Own config (default speed limits, etc.) |
+| created_at | DateTime TZ | auto | Creation date |
 
-#### Vehicle (Veículo)
-| Campo | Tipo | Obrigatório | Descrição |
+#### Vehicle
+| Field | Type | Required | Description |
 |-------|------|-------------|-----------|
-| id | Integer PK | auto | Identificador único |
-| operation_id | Integer FK | sim | Operação à qual pertence |
-| plate | String(10) | sim | Placa do veículo |
-| model | String(100) | não | Modelo (ex: "Volvo FH 540") |
-| year | SmallInt | não | Ano de fabricação |
-| type | Enum | sim | `truck`, `car`, `motorcycle`, `machine`, `other` |
-| color | String(30) | não | Cor |
-| chassis | String(17) | não | Número do chassi |
-| current_driver_id | Integer FK | não | Motorista atual (Fase 2) |
-| current_device_id | Integer FK | não | Device GPS vinculado (unique) |
-| status | Enum | sim | `active`, `maintenance`, `inactive` |
-| created_at | DateTime TZ | auto | Data de criação |
+| id | Integer PK | auto | Unique identifier |
+| operation_id | Integer FK | yes | Parent operation |
+| plate | String(10) | yes | Vehicle plate |
+| model | String(100) | no | Model (e.g. "Volvo FH 540") |
+| year | SmallInt | no | Manufacture year |
+| type | Enum | yes | `truck`, `car`, `motorcycle`, `machine`, `other` |
+| color | String(30) | no | Color |
+| chassis | String(17) | no | Chassis number |
+| current_driver_id | Integer FK | no | Current driver (Phase 2) |
+| current_device_id | Integer FK | no | Linked GPS device (unique) |
+| status | Enum | yes | `active`, `maintenance`, `inactive` |
+| created_at | DateTime TZ | auto | Creation date |
 
-#### Device (Dispositivo GPS)
-| Campo | Tipo | Obrigatório | Descrição |
+#### Device (GPS Device)
+| Field | Type | Required | Description |
 |-------|------|-------------|-----------|
-| id | Integer PK | auto | Identificador único |
-| imei | String(15) | sim, unique | IMEI do dispositivo |
-| tenant_id | Integer FK | não | Tenant (null quando pending sem associação) |
-| hw_version | SmallInt | não | Versão do hardware |
-| fw_version | SmallInt | não | Versão do firmware |
-| device_id | Integer | não | Identificador interno do dispositivo |
-| registration_status | Enum | sim | `pending`, `active`, `suspended`, `decommissioned` |
-| first_seen | DateTime TZ | auto | Primeira conexão |
-| last_seen | DateTime TZ | auto | Última telemetria recebida |
-| is_active | Boolean | sim | Se está recebendo dados |
+| id | Integer PK | auto | Unique identifier |
+| imei | String(15) | yes, unique | Device IMEI |
+| tenant_id | Integer FK | no | Tenant (null while pending without association) |
+| hw_version | SmallInt | no | Hardware version |
+| fw_version | SmallInt | no | Firmware version |
+| device_id | Integer | no | Device-internal identifier |
+| registration_status | Enum | yes | `pending`, `active`, `suspended`, `decommissioned` |
+| first_seen | DateTime TZ | auto | First connection |
+| last_seen | DateTime TZ | auto | Last telemetry received |
+| is_active | Boolean | yes | Whether it is receiving data |
 
-#### User (Usuário)
-| Campo | Tipo | Obrigatório | Descrição |
+#### User
+| Field | Type | Required | Description |
 |-------|------|-------------|-----------|
-| id | Integer PK | auto | Identificador único |
-| tenant_id | Integer FK | não | Tenant (null para Super Admin) |
-| name | String(200) | sim | Nome completo |
-| email | String(255) | sim, unique | Email (usado para login) |
-| password_hash | String(255) | sim | Senha com bcrypt |
-| role | Enum | sim | `super_admin`, `owner`, `admin`, `operator`, `viewer` |
-| phone | String(20) | não | Telefone |
-| avatar | String(500) | não | URL do avatar |
-| status | Enum | sim | `active`, `inactive`, `invited` |
-| last_login | DateTime TZ | não | Último login |
-| preferences | JSONB | não | Notificações, idioma, etc. |
-| created_at | DateTime TZ | auto | Data de criação |
+| id | Integer PK | auto | Unique identifier |
+| tenant_id | Integer FK | no | Tenant (null for Super Admin) |
+| name | String(200) | yes | Full name |
+| email | String(255) | yes, unique | Email (used for login) |
+| password_hash | String(255) | yes | Password with bcrypt |
+| role | Enum | yes | `super_admin`, `owner`, `admin`, `operator`, `viewer` |
+| phone | String(20) | no | Phone |
+| avatar | String(500) | no | Avatar URL |
+| status | Enum | yes | `active`, `inactive`, `invited` |
+| last_login | DateTime TZ | no | Last login |
+| preferences | JSONB | no | Notifications, language, etc. |
+| created_at | DateTime TZ | auto | Creation date |
 
-#### Geofence (Geocerca)
-| Campo | Tipo | Obrigatório | Descrição |
+#### Geofence
+| Field | Type | Required | Description |
 |-------|------|-------------|-----------|
-| id | Integer PK | auto | Identificador único |
-| operation_id | Integer FK | sim | Operação à qual pertence |
-| name | String(200) | sim | Nome (ex: "Área de Detonação") |
-| type | Enum | sim | `polygon`, `circle` |
-| geometry | Geography | sim | Polígono ou ponto+raio (PostGIS) |
-| color | String(7) | sim | Cor hex para exibição no mapa |
-| trigger_on | Enum | sim | `enter`, `exit`, `both` |
-| active_hours | JSONB | não | Janela de horário ativo (null = sempre) |
-| vehicle_ids | Integer[] | não | Veículos específicos (null = todos da operação) |
-| status | Enum | sim | `active`, `inactive` |
-| created_at | DateTime TZ | auto | Data de criação |
+| id | Integer PK | auto | Unique identifier |
+| operation_id | Integer FK | yes | Parent operation |
+| name | String(200) | yes | Name (e.g. "Blasting Area") |
+| type | Enum | yes | `polygon`, `circle` |
+| geometry | Geography | yes | Polygon or point+radius (PostGIS) |
+| color | String(7) | yes | Hex color for map display |
+| trigger_on | Enum | yes | `enter`, `exit`, `both` |
+| active_hours | JSONB | no | Active-hours window (null = always) |
+| vehicle_ids | Integer[] | no | Specific vehicles (null = all in the operation) |
+| status | Enum | yes | `active`, `inactive` |
+| created_at | DateTime TZ | auto | Creation date |
 
-#### AlertRule (Regra de Alerta)
-| Campo | Tipo | Obrigatório | Descrição |
+#### AlertRule
+| Field | Type | Required | Description |
 |-------|------|-------------|-----------|
-| id | Integer PK | auto | Identificador único |
-| operation_id | Integer FK | sim | Operação à qual pertence |
-| type | Enum | sim | `speed`, `geofence`, `offline`, `battery`, `fuel_drop`, `coolant` |
-| params | JSONB | sim | Parâmetros (ex: `{"maxSpeed": 80}`) |
-| vehicle_scope | Enum | sim | `all` ou `specific` |
-| vehicle_ids | Integer[] | não | Se scope=specific, lista de veículos |
-| channels | String[] | sim | Canais: `["in_app", "email", "webhook"]` |
-| active_hours | JSONB | não | Janela de horário (null = sempre) |
-| cooldown_min | Integer | sim | Minutos antes de repetir alerta (default 15) |
-| status | Enum | sim | `active`, `paused` |
-| created_at | DateTime TZ | auto | Data de criação |
+| id | Integer PK | auto | Unique identifier |
+| operation_id | Integer FK | yes | Parent operation |
+| type | Enum | yes | `speed`, `geofence`, `offline`, `battery`, `fuel_drop`, `coolant` |
+| params | JSONB | yes | Parameters (e.g. `{"maxSpeed": 80}`) |
+| vehicle_scope | Enum | yes | `all` or `specific` |
+| vehicle_ids | Integer[] | no | If scope=specific, list of vehicles |
+| channels | String[] | yes | Channels: `["in_app", "email", "webhook"]` |
+| active_hours | JSONB | no | Hour window (null = always) |
+| cooldown_min | Integer | yes | Minutes before repeating the alert (default 15) |
+| status | Enum | yes | `active`, `paused` |
+| created_at | DateTime TZ | auto | Creation date |
 
-#### AlertEvent (Evento de Alerta)
-| Campo | Tipo | Obrigatório | Descrição |
+#### AlertEvent
+| Field | Type | Required | Description |
 |-------|------|-------------|-----------|
-| id | BigInteger PK | auto | Identificador único |
-| alert_rule_id | Integer FK | sim | Regra que disparou |
-| vehicle_id | Integer FK | sim | Veículo que trigou |
-| device_id | Integer FK | sim | Device que enviou a telemetria |
-| position | Geography(Point) | sim | Posição GPS no momento do alerta |
-| triggered_at | DateTime TZ | sim | Momento do disparo |
-| trigger_value | String(100) | sim | Valor que causou (ex: "speed=125") |
-| status | Enum | sim | `new`, `seen`, `acknowledged`, `resolved` |
-| resolved_by | Integer FK | não | Usuário que resolveu |
-| resolved_at | DateTime TZ | não | Data de resolução |
-| notes | Text | não | Observações do operador |
+| id | BigInteger PK | auto | Unique identifier |
+| alert_rule_id | Integer FK | yes | Rule that fired |
+| vehicle_id | Integer FK | yes | Vehicle that triggered |
+| device_id | Integer FK | yes | Device that sent the telemetry |
+| position | Geography(Point) | yes | GPS position at alert time |
+| triggered_at | DateTime TZ | yes | Fire time |
+| trigger_value | String(100) | yes | Value that caused it (e.g. "speed=125") |
+| status | Enum | yes | `new`, `seen`, `acknowledged`, `resolved` |
+| resolved_by | Integer FK | no | User who resolved |
+| resolved_at | DateTime TZ | no | Resolution date |
+| notes | Text | no | Operator notes |
 
-#### Driver (Motorista) — Fase 2
-| Campo | Tipo | Obrigatório | Descrição |
+#### Driver — Phase 2
+| Field | Type | Required | Description |
 |-------|------|-------------|-----------|
-| id | Integer PK | auto | Identificador único |
-| tenant_id | Integer FK | sim | Tenant |
-| name | String(200) | sim | Nome completo |
-| cnh | String(11) | sim | Número da CNH |
-| cnh_category | String(5) | sim | Categoria (A, B, C, D, E) |
-| cnh_expiry | Date | sim | Validade da CNH |
-| phone | String(20) | não | Telefone |
-| status | Enum | sim | `active`, `inactive` |
+| id | Integer PK | auto | Unique identifier |
+| tenant_id | Integer FK | yes | Tenant |
+| name | String(200) | yes | Full name |
+| cnh | String(11) | yes | Driver's license number |
+| cnh_category | String(5) | yes | Category (A, B, C, D, E) |
+| cnh_expiry | Date | yes | License expiry |
+| phone | String(20) | no | Phone |
+| status | Enum | yes | `active`, `inactive` |
 
 #### Telemetry
-| Campo | Tipo | Obrigatório | Descrição |
+| Field | Type | Required | Description |
 |-------|------|-------------|-----------|
-| id | BigInteger PK | auto | Identificador único |
-| device_id | Integer FK | sim | Device que enviou |
-| recorded_at | DateTime TZ | sim | Timestamp do dispositivo |
-| received_at | DateTime TZ | auto | Timestamp de recebimento |
-| position | Geography(Point, 4326) | não | Posição geoespacial (PostGIS) |
-| latitude | Float | não | Latitude (redundante para leitura rápida) |
-| longitude | Float | não | Longitude (redundante para leitura rápida) |
-| satellites | SmallInt | não | Satélites visíveis |
-| gps_valid | Boolean | não | GPS com fix válido |
-| speed | Float | não | Velocidade km/h |
-| direction | Float | não | Direção em graus |
-| elevation | Float | não | Altitude metros |
-| hdop | Float | não | Precisão horizontal |
-| fuel_level | Float | não | Nível combustível % |
-| coolant_temp | Float | não | Temperatura líquido arrefecimento °C |
-| engine_rpm | Integer | não | RPM do motor |
-| fuel_used | Float | não | Combustível total consumido L |
-| mileage | Float | não | Quilometragem total km |
-| eco_accel | Float | não | Score aceleração (g) |
-| eco_brake | Float | não | Score frenagem (g) |
-| eco_cornering | Float | não | Score curvas (g) |
-| extended_data | JSONB | não | Dados de tags extended |
-| raw_packet | LargeBinary | não | Pacote binário original |
+| id | BigInteger PK | auto | Unique identifier |
+| device_id | Integer FK | yes | Device that sent it |
+| recorded_at | DateTime TZ | yes | Device timestamp |
+| received_at | DateTime TZ | auto | Reception timestamp |
+| position | Geography(Point, 4326) | no | Geospatial position (PostGIS) |
+| latitude | Float | no | Latitude (redundant for fast read) |
+| longitude | Float | no | Longitude (redundant for fast read) |
+| satellites | SmallInt | no | Visible satellites |
+| gps_valid | Boolean | no | GPS has a valid fix |
+| speed | Float | no | Speed km/h |
+| direction | Float | no | Direction in degrees |
+| elevation | Float | no | Altitude meters |
+| hdop | Float | no | Horizontal precision |
+| fuel_level | Float | no | Fuel level % |
+| coolant_temp | Float | no | Coolant temperature °C |
+| engine_rpm | Integer | no | Engine RPM |
+| fuel_used | Float | no | Total fuel consumed L |
+| mileage | Float | no | Total mileage km |
+| eco_accel | Float | no | Acceleration score (g) |
+| eco_brake | Float | no | Braking score (g) |
+| eco_cornering | Float | no | Cornering score (g) |
+| extended_data | JSONB | no | Extended tag data |
+| raw_packet | LargeBinary | no | Original binary packet |
 
-**Índices:**
-- `(device_id, recorded_at DESC)` — queries de histórico
-- GiST em `position` — queries geoespaciais
+**Indexes:**
+- `(device_id, recorded_at DESC)` — history queries
+- GiST on `position` — geospatial queries
 - `device_id` — FK lookup
 
 #### ConnectionLog
-| Campo | Tipo | Obrigatório | Descrição |
+| Field | Type | Required | Description |
 |-------|------|-------------|-----------|
-| id | BigInteger PK | auto | Identificador único |
-| device_id | Integer FK | não | Device (se identificado) |
-| client_addr | String(45) | não | IP:porta do cliente |
-| connected_at | DateTime TZ | auto | Momento da conexão |
-| disconnected_at | DateTime TZ | não | Momento da desconexão |
-| packets_received | Integer | sim | Pacotes recebidos nesta conexão |
-| bytes_received | BigInteger | sim | Bytes recebidos nesta conexão |
+| id | BigInteger PK | auto | Unique identifier |
+| device_id | Integer FK | no | Device (if identified) |
+| client_addr | String(45) | no | Client IP:port |
+| connected_at | DateTime TZ | auto | Connection time |
+| disconnected_at | DateTime TZ | no | Disconnection time |
+| packets_received | Integer | yes | Packets received on this connection |
+| bytes_received | BigInteger | yes | Bytes received on this connection |
 
 ---
 
-## 5. Requisitos Funcionais
+## 5. Functional Requirements
 
 ### Ingestor (Python)
 
-| ID | Descrição | Critérios de Aceite | Prioridade |
+| ID | Description | Acceptance Criteria | Priority |
 |----|-----------|-------------------|-----------|
-| RF001 | Receber conexões TCP de dispositivos GalileoSky na porta configurável | Aceitar múltiplas conexões simultâneas; timeout configurável; log de connect/disconnect | Must (MVP) |
-| RF002 | Decodificar pacotes Main (0x01) com tags TLV standard | Extrair GPS, CAN bus, sensores, eco-drive de ~60 tags mapeadas | Must (MVP) |
-| RF003 | Decodificar pacotes Comprimidos (0x08) com zlib | Descomprimir payload e reutilizar parser de tags existente | Must (MVP) |
-| RF004 | Validar CRC-16 Modbus em todos os pacotes | Descartar pacotes com CRC inválido; logar warning | Must (MVP) |
-| RF005 | Enviar ACK (0x02 + CRC) para cada pacote válido | ACK enviado imediatamente após parse bem-sucedido | Must (MVP) |
-| RF006 | Persistir telemetria no PostgreSQL em batch | Buffer configurável (default 50 records ou 5s); retry em caso de falha | Must (MVP) |
-| RF007 | Auto-registrar devices desconhecidos com status `pending` | Device criado ao receber primeiro pacote de IMEI novo | Must (MVP) |
-| RF008 | Devices pending gravam telemetria normalmente | Não descartar dados de devices não ativados | Must (MVP) |
-| RF009 | Atualizar `Device.last_seen` a cada flush | UPDATE no device com timestamp atual | Must (MVP) |
-| RF010 | Atualizar `Device.hw_version` e `fw_version` | Gravar versões recebidas nos tags 0x01/0x02 | Should (MVP) |
-| RF011 | Registrar ConnectionLog a cada connect/disconnect | Gravar IP, timestamps, packets e bytes recebidos | Must (MVP) |
-| RF012 | Publicar eventos no Redis Pub/Sub | Canais: telemetry:received, device:connected, device:disconnected, device:registered | Must (MVP) |
-| RF013 | Parsear extended tags (0xFE) relevantes | Combustível, localização, velocidade das extended tags | Should (MVP) |
+| RF001 | Accept TCP connections from GalileoSky devices on a configurable port | Accept multiple simultaneous connections; configurable timeout; connect/disconnect logging | Must (MVP) |
+| RF002 | Decode Main packets (0x01) with standard TLV tags | Extract GPS, CAN bus, sensors, eco-drive from ~60 mapped tags | Must (MVP) |
+| RF003 | Decode Compressed packets (0x08) with zlib | Decompress payload and reuse existing tag parser | Must (MVP) |
+| RF004 | Validate CRC-16 Modbus on every packet | Drop packets with invalid CRC; log warning | Must (MVP) |
+| RF005 | Send ACK (0x02 + CRC) for each valid packet | ACK sent immediately after successful parse | Must (MVP) |
+| RF006 | Persist telemetry in PostgreSQL in batches | Configurable buffer (default 50 records or 5s); retry on failure | Must (MVP) |
+| RF007 | Auto-register unknown devices with status `pending` | Device created on receiving the first packet from a new IMEI | Must (MVP) |
+| RF008 | Pending devices record telemetry normally | Do not drop data from non-activated devices | Must (MVP) |
+| RF009 | Update `Device.last_seen` on every flush | UPDATE the device with the current timestamp | Must (MVP) |
+| RF010 | Update `Device.hw_version` and `fw_version` | Record versions received in tags 0x01/0x02 | Should (MVP) |
+| RF011 | Record ConnectionLog on every connect/disconnect | Record IP, timestamps, packets and bytes received | Must (MVP) |
+| RF012 | Publish events on Redis Pub/Sub | Channels: telemetry:received, device:connected, device:disconnected, device:registered | Must (MVP) |
+| RF013 | Parse relevant extended tags (0xFE) | Fuel, location, speed from extended tags | Should (MVP) |
 
 ### Platform (NestJS)
 
-| ID | Descrição | Critérios de Aceite | Prioridade |
+| ID | Description | Acceptance Criteria | Priority |
 |----|-----------|-------------------|-----------|
-| RF100 | Autenticação JWT (access + refresh token) | Login por email/senha; access token 15min; refresh 7d; bcrypt | Must (MVP) |
-| RF101 | Isolamento multi-tenant via Guard | Toda query filtra por tenant_id do JWT; impossível acessar dados de outro tenant | Must (MVP) |
-| RF102 | Roles: super_admin, owner, admin, operator, viewer | Permissões granulares por role conforme Seção 3.1 | Must (MVP) |
-| RF103 | Permissão por operação | Usuários operator/viewer vinculados a operações específicas via user_operations | Must (MVP) |
-| RF104 | CRUD de Tenants (Super Admin) | Criar, editar, suspender, cancelar tenants | Must (MVP) |
-| RF105 | CRUD de Contratos (Super Admin) | Criar, editar contratos com datas e limites | Must (MVP) |
-| RF106 | CRUD de Operações | Owner/Admin cria operações com nome, tipo, localização, timezone | Must (MVP) |
-| RF107 | CRUD de Veículos | Criar veículo vinculado a operação com placa, modelo, tipo | Must (MVP) |
-| RF108 | Ativar device (pending → active) | Vincular device a veículo e tenant; mudar status | Must (MVP) |
-| RF109 | Suspender/Descomissionar device | Mudar status do device; desvincular veículo se necessário | Must (MVP) |
-| RF110 | CRUD de Usuários do tenant | Owner/Admin convida por email; define role e operações | Must (MVP) |
-| RF111 | Consumir Redis `telemetry:received` | Subscriber que processa cada telemetria recebida | Must (MVP) |
-| RF112 | Alert Engine: avaliar regras a cada telemetria | Para cada telemetria, verificar todas as AlertRules ativas da operação | Must (MVP) |
-| RF113 | Alerta de excesso de velocidade | Disparar quando `speed > AlertRule.params.maxSpeed` | Must (MVP) |
-| RF114 | Alerta de device offline | Disparar quando device sem telemetria por X minutos (configurável) | Must (MVP) |
-| RF115 | Alerta de bateria baixa | Disparar quando `batteryVoltage < limite` | Must (MVP) |
-| RF116 | Alerta de queda de combustível | Disparar quando `fuelLevel` cai mais que X% em Y minutos | Must (MVP) |
-| RF117 | Alerta de temperatura do motor | Disparar quando `coolantTemp > limite` | Must (MVP) |
-| RF118 | Alerta de geocerca (entrada/saída) | Verificar `ST_Contains(geofence, position)` via PostGIS; disparar conforme trigger_on | Must (MVP) |
-| RF119 | Cooldown de alertas | Não repetir mesmo tipo de alerta para mesmo veículo dentro do cooldown_min | Must (MVP) |
-| RF120 | Persistir AlertEvent | Gravar cada alerta disparado com todos os dados contextuais | Must (MVP) |
-| RF121 | CRUD de Geocercas | Criar polígono ou círculo via GeoJSON; vincular a operação | Must (MVP) |
-| RF122 | CRUD de AlertRules | Criar regras configuráveis por tipo, params, veículos, canais, horário | Must (MVP) |
-| RF123 | Notificação in-app via WebSocket | Enviar alerta para dashboards conectados em real-time | Must (MVP) |
-| RF124 | Notificação por email | Enviar email quando alerta disparar (Resend ou SendGrid) | Must (MVP) |
-| RF125 | Notificação por webhook | POST para URL configurada pelo tenant com payload do alerta | Must (MVP) |
-| RF126 | GraphQL API completa | Queries, Mutations, Subscriptions conforme schema Seção 5.3 | Must (MVP) |
-| RF127 | WebSocket para telemetria real-time | Subscriptions para posição de veículos com filtro por operação | Must (MVP) |
-| RF128 | Replay de rota | Query de telemetria entre duas datas para um veículo, retorna pontos ordenados | Must (MVP) |
-| RF129 | Cache de última posição no Redis | `device:{imei}:last` atualizado a cada telemetria para leitura instantânea | Should (MVP) |
-| RF130 | CRUD de Motoristas | Criar, editar, vincular a veículo | Should (Fase 2) |
-| RF131 | Notificação por WhatsApp | Integração Twilio ou Meta API | Should (Fase 2) |
-| RF132 | Purge de dados por retenção | Job diário que deleta telemetria expirada conforme contrato | Should (Fase 2) |
+| RF100 | JWT authentication (access + refresh token) | Login by email/password; 15min access token; 7d refresh; bcrypt | Must (MVP) |
+| RF101 | Multi-tenant isolation via Guard | Every query filters by JWT `tenant_id`; impossible to access another tenant's data | Must (MVP) |
+| RF102 | Roles: super_admin, owner, admin, operator, viewer | Granular permissions per role per Section 3.1 | Must (MVP) |
+| RF103 | Per-operation permission | operator/viewer users bound to specific operations via user_operations | Must (MVP) |
+| RF104 | Tenant CRUD (Super Admin) | Create, edit, suspend, cancel tenants | Must (MVP) |
+| RF105 | Contract CRUD (Super Admin) | Create, edit contracts with dates and limits | Must (MVP) |
+| RF106 | Operation CRUD | Owner/Admin creates operations with name, type, location, timezone | Must (MVP) |
+| RF107 | Vehicle CRUD | Create vehicle linked to operation with plate, model, type | Must (MVP) |
+| RF108 | Activate device (pending → active) | Link device to vehicle and tenant; change status | Must (MVP) |
+| RF109 | Suspend/decommission device | Change device status; unlink vehicle if necessary | Must (MVP) |
+| RF110 | Tenant user CRUD | Owner/Admin invites by email; sets role and operations | Must (MVP) |
+| RF111 | Consume Redis `telemetry:received` | Subscriber that processes every received telemetry | Must (MVP) |
+| RF112 | Alert Engine: evaluate rules on every telemetry | For each telemetry, check all active AlertRules for the operation | Must (MVP) |
+| RF113 | Overspeed alert | Fire when `speed > AlertRule.params.maxSpeed` | Must (MVP) |
+| RF114 | Device offline alert | Fire when device has no telemetry for X minutes (configurable) | Must (MVP) |
+| RF115 | Low battery alert | Fire when `batteryVoltage < threshold` | Must (MVP) |
+| RF116 | Fuel drop alert | Fire when `fuelLevel` drops more than X% in Y minutes | Must (MVP) |
+| RF117 | Engine temperature alert | Fire when `coolantTemp > threshold` | Must (MVP) |
+| RF118 | Geofence alert (enter/exit) | Check `ST_Contains(geofence, position)` via PostGIS; fire per `trigger_on` | Must (MVP) |
+| RF119 | Alert cooldown | Do not repeat the same alert type for the same vehicle within `cooldown_min` | Must (MVP) |
+| RF120 | Persist AlertEvent | Record every fired alert with full context data | Must (MVP) |
+| RF121 | Geofence CRUD | Create polygon or circle via GeoJSON; bind to operation | Must (MVP) |
+| RF122 | AlertRule CRUD | Create configurable rules by type, params, vehicles, channels, schedule | Must (MVP) |
+| RF123 | In-app notification via WebSocket | Send alert to connected dashboards in real time | Must (MVP) |
+| RF124 | Email notification | Send email when an alert fires (Resend or SendGrid) | Must (MVP) |
+| RF125 | Webhook notification | POST to URL configured by the tenant with the alert payload | Must (MVP) |
+| RF126 | Complete GraphQL API | Queries, Mutations, Subscriptions per schema Section 5.3 | Must (MVP) |
+| RF127 | WebSocket for real-time telemetry | Subscriptions for vehicle position filtered by operation | Must (MVP) |
+| RF128 | Route replay | Telemetry query between two dates for a vehicle, returns ordered points | Must (MVP) |
+| RF129 | Last-position cache in Redis | `device:{imei}:last` updated on every telemetry for instant reads | Should (MVP) |
+| RF130 | Driver CRUD | Create, edit, bind to vehicle | Should (Phase 2) |
+| RF131 | WhatsApp notification | Twilio or Meta API integration | Should (Phase 2) |
+| RF132 | Retention-based data purge | Daily job that deletes telemetry expired per contract | Should (Phase 2) |
 
 ### Web (Next.js)
 
-| ID | Descrição | Critérios de Aceite | Prioridade |
+| ID | Description | Acceptance Criteria | Priority |
 |----|-----------|-------------------|-----------|
-| RF200 | Tela de Login | Email + senha; "Esqueci minha senha" com reset por email | Must (MVP) |
-| RF201 | Wizard de primeiro acesso | Configurar empresa, primeiro veículo, primeiro device | Must (MVP) |
-| RF202 | Dashboard com mapa principal | Mapa do Brasil com veículos plotados em tempo real; atualização via WebSocket | Must (MVP) |
-| RF203 | Seletor de Operação | Dropdown no header; filtra mapa + KPIs + alertas; persiste seleção no localStorage | Must (MVP) |
-| RF204 | Auto-zoom bounding box | Calcular menor zoom que contém todos os veículos da operação; recalcular ao sair do bounds | Must (MVP) |
-| RF205 | Zoom manual com "Recentrar" | Quando usuário faz zoom/pan manual, manter até clicar botão "Recentrar" | Must (MVP) |
-| RF206 | Ícones de veículos por status | Verde=movimento, Amarelo=parado+ligado, Cinza=parado+desligado, Vermelho=alerta | Must (MVP) |
-| RF207 | Popup de veículo no mapa | Click mostra placa, velocidade, motorista, último update | Must (MVP) |
-| RF208 | Geocercas como overlays no mapa | Polígonos coloridos com transparência sobre o mapa | Must (MVP) |
-| RF209 | KPIs sidebar | Veículos online/offline, alertas abertos, km total hoje | Must (MVP) |
-| RF210 | Lista de alertas recentes no dashboard | Últimos alertas com link para tela de alertas | Must (MVP) |
-| RF211 | Tela de Veículos | Lista com filtros; detalhe com mapa individual + gráficos + histórico | Must (MVP) |
-| RF212 | Replay de rota no mapa | Selecionar período; animar veículo percorrendo a rota no mapa | Must (MVP) |
-| RF213 | Tela de Alertas | Lista com filtros por tipo/status/veículo/período; ações: ver/reconhecer/resolver | Must (MVP) |
-| RF214 | Som de notificação | Tocar som no browser quando alerta novo chega (configurável on/off) | Must (MVP) |
-| RF215 | Tela de Geocercas | Mapa com ferramentas de desenho (polígono, círculo); CRUD inline | Must (MVP) |
-| RF216 | Tela de Devices | Lista com status; CTA "Ativar" para devices pending; health monitor | Must (MVP) |
-| RF217 | Tela de Configurações | Usuários, regras de alerta, notificações, dados da empresa, contrato | Must (MVP) |
-| RF218 | Relatório de km rodados | Total por veículo/período; exportação PDF/CSV | Must (MVP) |
-| RF219 | Relatório de alertas | Quantidade por tipo/veículo/período; exportação PDF/CSV | Must (MVP) |
-| RF220 | Relatórios avançados | Velocidade, consumo, tempo parado, eco score, geocercas | Should (Fase 2) |
-| RF221 | Painel Super Admin | Lista de tenants, métricas, criar/suspender tenants, health do sistema | Should (Fase 2) |
-| RF222 | Visão "Todas as Operações" | Mapa com clusters por operação; comparativo entre operações | Should (Fase 2) |
+| RF200 | Login screen | Email + password; "Forgot my password" with email reset | Must (MVP) |
+| RF201 | First-access wizard | Configure company, first vehicle, first device | Must (MVP) |
+| RF202 | Main dashboard with map | Map of Brazil with vehicles plotted in real time; WebSocket updates | Must (MVP) |
+| RF203 | Operation selector | Dropdown in header; filters map + KPIs + alerts; persists selection in localStorage | Must (MVP) |
+| RF204 | Auto-zoom bounding box | Compute smallest zoom containing all vehicles in the operation; recompute on leaving bounds | Must (MVP) |
+| RF205 | Manual zoom with "Recenter" | When the user zooms/pans manually, keep it until clicking "Recenter" | Must (MVP) |
+| RF206 | Vehicle icons by status | Green=moving, Yellow=stopped+on, Gray=stopped+off, Red=alert | Must (MVP) |
+| RF207 | Vehicle popup on the map | Click shows plate, speed, driver, last update | Must (MVP) |
+| RF208 | Geofences as map overlays | Colored polygons with transparency over the map | Must (MVP) |
+| RF209 | KPIs sidebar | Online/offline vehicles, open alerts, total km today | Must (MVP) |
+| RF210 | Recent alerts list on dashboard | Latest alerts with a link to the alerts screen | Must (MVP) |
+| RF211 | Vehicles screen | List with filters; detail with individual map + charts + history | Must (MVP) |
+| RF212 | Route replay on the map | Select period; animate vehicle traversing the route on the map | Must (MVP) |
+| RF213 | Alerts screen | List with filters by type/status/vehicle/period; actions: view/acknowledge/resolve | Must (MVP) |
+| RF214 | Notification sound | Play a browser sound when a new alert arrives (configurable on/off) | Must (MVP) |
+| RF215 | Geofences screen | Map with drawing tools (polygon, circle); inline CRUD | Must (MVP) |
+| RF216 | Devices screen | List with status; "Activate" CTA for pending devices; health monitor | Must (MVP) |
+| RF217 | Settings screen | Users, alert rules, notifications, company data, contract | Must (MVP) |
+| RF218 | Distance-driven report | Total per vehicle/period; PDF/CSV export | Must (MVP) |
+| RF219 | Alerts report | Count by type/vehicle/period; PDF/CSV export | Must (MVP) |
+| RF220 | Advanced reports | Speed, consumption, stopped time, eco score, geofences | Should (Phase 2) |
+| RF221 | Super Admin panel | Tenant list, metrics, create/suspend tenants, system health | Should (Phase 2) |
+| RF222 | "All Operations" view | Map with clusters per operation; cross-operation comparison | Should (Phase 2) |
 
 ### 5.3 GraphQL Schema
 
@@ -752,234 +752,234 @@ type Subscription {
 
 ---
 
-## 6. Requisitos Não-Funcionais
+## 6. Non-Functional Requirements
 
-| ID | Categoria | Descrição | Critério |
+| ID | Category | Description | Criterion |
 |----|----------|-----------|---------|
-| RNF001 | Performance | Latência de ingestão TCP → persistência PG | < 100ms por pacote |
-| RNF002 | Performance | Latência Redis pub → WebSocket no dashboard | < 500ms end-to-end |
-| RNF003 | Performance | Tempo de resposta GraphQL queries | < 200ms para queries simples; < 1s para relatórios |
-| RNF004 | Escalabilidade | Suportar 100+ devices simultâneos | Sem degradação perceptível |
-| RNF005 | Disponibilidade | Uptime do ingestor TCP | 99.9% (não perder telemetria) |
-| RNF006 | Segurança | Autenticação JWT com bcrypt | Tokens expiram; refresh rotation |
-| RNF007 | Segurança | Isolamento multi-tenant | Impossível acessar dados de outro tenant via API |
-| RNF008 | Segurança | Senhas | bcrypt com salt; mínimo 8 caracteres |
-| RNF009 | Segurança | HTTPS | TLS em todas as conexões HTTP/WebSocket |
-| RNF010 | Dados | Retenção conforme contrato | Purge automático após retention_days |
-| RNF011 | Dados | Backup PostgreSQL | Diário, com retenção de 30 dias |
-| RNF012 | Geoespacial | Queries PostGIS | Geocercas avaliadas em < 50ms por telemetria |
-| RNF013 | Compatibilidade | Browser | Chrome, Firefox, Edge (últimas 2 versões) |
-| RNF014 | Compatibilidade | Resolução | Desktop 1366×768 mínimo; responsivo |
+| RNF001 | Performance | TCP ingestion → PG persistence latency | < 100ms per packet |
+| RNF002 | Performance | Redis pub → dashboard WebSocket latency | < 500ms end-to-end |
+| RNF003 | Performance | GraphQL query response time | < 200ms for simple queries; < 1s for reports |
+| RNF004 | Scalability | Support 100+ simultaneous devices | No perceptible degradation |
+| RNF005 | Availability | Ingestor TCP uptime | 99.9% (do not lose telemetry) |
+| RNF006 | Security | JWT authentication with bcrypt | Tokens expire; refresh rotation |
+| RNF007 | Security | Multi-tenant isolation | Impossible to access another tenant's data via the API |
+| RNF008 | Security | Passwords | bcrypt with salt; minimum 8 characters |
+| RNF009 | Security | HTTPS | TLS on all HTTP/WebSocket connections |
+| RNF010 | Data | Contract-based retention | Automatic purge after retention_days |
+| RNF011 | Data | PostgreSQL backup | Daily, with 30-day retention |
+| RNF012 | Geospatial | PostGIS queries | Geofences evaluated in < 50ms per telemetry |
+| RNF013 | Compatibility | Browser | Chrome, Firefox, Edge (last 2 versions) |
+| RNF014 | Compatibility | Resolution | Desktop 1366×768 minimum; responsive |
 
 ---
 
-## 7. Integrações
+## 7. Integrations
 
-| Sistema | Tipo | Dados | Frequência | Fase |
+| System | Type | Data | Frequency | Phase |
 |---------|------|-------|-----------|------|
-| **GalileoSky (devices)** | TCP binário proprietário | Telemetria GPS + CAN | Real-time (cada 10s) | MVP |
-| **PostgreSQL + PostGIS** | SQLAlchemy async | Persistência completa | Real-time | MVP |
-| **Redis** | Pub/Sub + Cache | Eventos entre serviços | Real-time | MVP |
-| **Resend ou SendGrid** | API REST | Emails transacionais (alertas, convites) | Sob demanda | MVP |
-| **Webhook (tenants)** | HTTP POST | Payload de alertas | Sob demanda | MVP |
-| **Grafana (terceiros)** | PostgreSQL como datasource | Telemetria, alertas | Sob demanda | Fase 2 |
-| **Twilio / Meta** | API REST | WhatsApp/SMS (alertas) | Sob demanda | Fase 2 |
+| **GalileoSky (devices)** | Proprietary binary TCP | GPS + CAN telemetry | Real-time (every 10s) | MVP |
+| **PostgreSQL + PostGIS** | SQLAlchemy async | Full persistence | Real-time | MVP |
+| **Redis** | Pub/Sub + Cache | Cross-service events | Real-time | MVP |
+| **Resend or SendGrid** | REST API | Transactional email (alerts, invites) | On demand | MVP |
+| **Webhook (tenants)** | HTTP POST | Alert payload | On demand | MVP |
+| **Grafana (third party)** | PostgreSQL as datasource | Telemetry, alerts | On demand | Phase 2 |
+| **Twilio / Meta** | REST API | WhatsApp/SMS (alerts) | On demand | Phase 2 |
 
 ---
 
-## 8. Telas e Fluxos
+## 8. Screens and Flows
 
-### 8.1 Mapa de Telas
+### 8.1 Screen Map
 
 ```
 Login
- └── Dashboard Principal (mapa + KPIs + alertas)
-      ├── [Header] Seletor de Operação
-      ├── Veículos
-      │    └── Detalhe do Veículo (mapa + gráficos + replay)
-      ├── Alertas
-      ├── Geocercas (mapa + desenho)
+ └── Main Dashboard (map + KPIs + alerts)
+      ├── [Header] Operation selector
+      ├── Vehicles
+      │    └── Vehicle detail (map + charts + replay)
+      ├── Alerts
+      ├── Geofences (map + drawing)
       ├── Devices
-      ├── Relatórios
-      │    ├── Km Rodados
-      │    └── Alertas
-      └── Configurações
-           ├── Usuários
-           ├── Regras de Alerta
-           ├── Notificações
-           ├── Dados da Empresa
-           └── Contrato (somente leitura)
+      ├── Reports
+      │    ├── Distance Driven
+      │    └── Alerts
+      └── Settings
+           ├── Users
+           ├── Alert Rules
+           ├── Notifications
+           ├── Company Data
+           └── Contract (read only)
 
 [Super Admin]
- └── Painel Admin
+ └── Admin Panel
       ├── Tenants
-      ├── Contratos
-      └── Health do Sistema
+      ├── Contracts
+      └── System Health
 ```
 
-### 8.2 Comportamento do Auto-Zoom
+### 8.2 Auto-Zoom Behavior
 
-1. Coletar posições de todos os veículos online da operação selecionada
-2. Calcular bounding box (min_lat, max_lat, min_lon, max_lon)
-3. Adicionar padding de 10-15% nas bordas
-4. `map.fitBounds()` com animação suave
-5. A cada telemetria via WebSocket:
-   - Atualizar posição do veículo (animação de movimento)
-   - Se veículo SAIU do bounds atual → recalcular e re-fit
-   - Se veículo se moveu DENTRO do bounds → não alterar zoom
-6. Se usuário fez zoom/pan manual → desativar auto-fit
-7. Botão "Recentrar" reativa o auto-fit
+1. Collect positions of every online vehicle in the selected operation
+2. Compute bounding box (min_lat, max_lat, min_lon, max_lon)
+3. Add 10-15% padding on the edges
+4. `map.fitBounds()` with smooth animation
+5. On every telemetry via WebSocket:
+   - Update vehicle position (movement animation)
+   - If vehicle LEFT the current bounds → recompute and re-fit
+   - If vehicle moved INSIDE the bounds → do not change zoom
+6. If the user zoomed/panned manually → disable auto-fit
+7. "Recenter" button reactivates auto-fit
 
 **Edge cases:**
-- 1 veículo → zoom fixo nível 16, centrado nele
-- Todos parados → manter último bounds
-- Nenhum online → mostrar área da operação ou últimas posições conhecidas
+- 1 vehicle → fixed zoom level 16, centered on it
+- All stopped → keep last bounds
+- None online → show the operation area or last known positions
 
-### 8.3 Stack Frontend
+### 8.3 Frontend Stack
 
-| Lib | Função |
+| Lib | Role |
 |-----|--------|
 | Next.js 14+ (App Router) | Framework, SSR, routing |
 | Apollo Client | GraphQL queries, mutations, subscriptions |
-| Leaflet ou Mapbox GL | Mapa interativo (a definir com Wagner-sama) |
+| Leaflet or Mapbox GL | Interactive map (TBD with Wagner-sama) |
 | Tailwind CSS | Styling |
-| shadcn/ui | Componentes UI |
-| Recharts ou Tremor | Gráficos e KPIs |
-| React Hook Form + Zod | Formulários com validação |
+| shadcn/ui | UI components |
+| Recharts or Tremor | Charts and KPIs |
+| React Hook Form + Zod | Forms with validation |
 
 ---
 
-## 9. Roadmap de Features
+## 9. Feature Roadmap
 
-### Fase 1 — MVP
+### Phase 1 — MVP
 
-**Ingestor Python:**
-- [x] Servidor TCP asyncio (existe)
-- [x] Parser Main Packet 0x01 (existe)
-- [x] CRC-16 Modbus (existe)
-- [x] Database writer com batch (existe)
-- [x] Auto-registro de devices (existe)
-- [ ] Fix: ConnectionLog populado
-- [ ] Fix: Device.last_seen atualizado
-- [ ] Fix: hw_version/fw_version preenchidos
-- [ ] Parser Compressed 0x08
+**Python Ingestor:**
+- [x] asyncio TCP server (exists)
+- [x] Main Packet 0x01 parser (exists)
+- [x] CRC-16 Modbus (exists)
+- [x] Database writer with batch (exists)
+- [x] Device auto-registration (exists)
+- [ ] Fix: ConnectionLog populated
+- [ ] Fix: Device.last_seen updated
+- [ ] Fix: hw_version/fw_version filled
+- [ ] Compressed 0x08 parser
 - [ ] Redis Publish (telemetry, device events)
-- [ ] Reestruturar para ingestor/
+- [ ] Restructure into ingestor/
 
 **Migrations:**
-- [ ] PostGIS: coluna position + índice GiST
-- [ ] Índice composto (device_id, recorded_at DESC)
-- [ ] Novas tabelas: tenants, contracts, operations, users, user_operations, vehicles, geofences, alert_rules, alert_events
-- [ ] Alterar devices: + tenant_id, registration_status
+- [ ] PostGIS: position column + GiST index
+- [ ] Composite index (device_id, recorded_at DESC)
+- [ ] New tables: tenants, contracts, operations, users, user_operations, vehicles, geofences, alert_rules, alert_events
+- [ ] Alter devices: + tenant_id, registration_status
 
-**Platform NestJS:**
+**NestJS Platform:**
 - [ ] Auth (JWT + bcrypt + refresh)
 - [ ] Tenant Guard (multi-tenant isolation)
-- [ ] Módulo Tenant (CRUD)
-- [ ] Módulo Contract (CRUD)
-- [ ] Módulo Operation (CRUD)
-- [ ] Módulo User (CRUD + convite)
-- [ ] Módulo Device (ativar, suspender, decommission)
-- [ ] Módulo Vehicle (CRUD)
-- [ ] Módulo Telemetry (Redis subscriber + queries + subscriptions + replay)
-- [ ] Módulo Geofence (CRUD + avaliação PostGIS)
-- [ ] Módulo Alert (Rules CRUD + Engine + Events)
-- [ ] Módulo Notification (in-app + email + webhook)
-- [ ] GraphQL Schema completo
+- [ ] Tenant module (CRUD)
+- [ ] Contract module (CRUD)
+- [ ] Operation module (CRUD)
+- [ ] User module (CRUD + invite)
+- [ ] Device module (activate, suspend, decommission)
+- [ ] Vehicle module (CRUD)
+- [ ] Telemetry module (Redis subscriber + queries + subscriptions + replay)
+- [ ] Geofence module (CRUD + PostGIS evaluation)
+- [ ] Alert module (Rules CRUD + Engine + Events)
+- [ ] Notification module (in-app + email + webhook)
+- [ ] Complete GraphQL schema
 - [ ] WebSocket Gateway
 
-**Web Next.js:**
+**Next.js Web:**
 - [ ] Login + Forgot Password
-- [ ] Wizard de primeiro acesso
-- [ ] Dashboard com mapa + KPIs + alertas recentes
-- [ ] Seletor de Operação
-- [ ] Auto-zoom bounding box + "Recentrar"
-- [ ] Ícones de status dos veículos
-- [ ] Popup de veículo
-- [ ] Geocercas como overlays
-- [ ] Tela de Veículos (lista + detalhe + replay)
-- [ ] Tela de Alertas (lista + ações + som)
-- [ ] Tela de Geocercas (mapa + desenho)
-- [ ] Tela de Devices (lista + ativação)
-- [ ] Tela de Configurações
-- [ ] Relatório Km Rodados
-- [ ] Relatório Alertas
+- [ ] First-access wizard
+- [ ] Dashboard with map + KPIs + recent alerts
+- [ ] Operation selector
+- [ ] Auto-zoom bounding box + "Recenter"
+- [ ] Vehicle status icons
+- [ ] Vehicle popup
+- [ ] Geofences as overlays
+- [ ] Vehicles screen (list + detail + replay)
+- [ ] Alerts screen (list + actions + sound)
+- [ ] Geofences screen (map + drawing)
+- [ ] Devices screen (list + activation)
+- [ ] Settings screen
+- [ ] Distance-driven report
+- [ ] Alerts report
 
 **Infra:**
 - [ ] Docker Compose (postgres + redis + ingestor + platform + web)
-- [ ] .env.example atualizado
+- [ ] Updated .env.example
 
-### Fase 2
+### Phase 2
 
-- [ ] Módulo Driver (motoristas)
-- [ ] Eco Score ranking de motoristas
-- [ ] Relatórios avançados (velocidade, consumo, tempo parado, eco score, geocercas)
-- [ ] Exportação PDF/CSV em todos os relatórios
-- [ ] Notificação WhatsApp (Twilio/Meta)
-- [ ] Painel Super Admin
-- [ ] Visão "Todas as Operações" com clusters
-- [ ] Purge de dados por retenção (job diário)
-- [ ] Branding por tenant (logo na tela de login)
-- [ ] Cache de geocercas ativas no Redis
-- [ ] Rate limiting de alertas via Redis
-- [ ] Session store no Redis
+- [ ] Driver module (drivers)
+- [ ] Eco Score driver ranking
+- [ ] Advanced reports (speed, consumption, stopped time, eco score, geofences)
+- [ ] PDF/CSV export on all reports
+- [ ] WhatsApp notification (Twilio/Meta)
+- [ ] Super Admin panel
+- [ ] "All Operations" view with clusters
+- [ ] Retention-based data purge (daily job)
+- [ ] Per-tenant branding (logo on login screen)
+- [ ] Active-geofence cache in Redis
+- [ ] Alert rate limiting via Redis
+- [ ] Session store in Redis
 
-### Fase 3
+### Phase 3
 
-- [ ] Push notifications mobile (FCM)
-- [ ] App mobile (PWA ou React Native)
-- [ ] API pública com documentação OpenAPI
-- [ ] Integração Grafana como datasource
-- [ ] Relatórios agendados por email
-- [ ] Multi-idioma (i18n)
-- [ ] Modo offline para operações remotas
+- [ ] Mobile push notifications (FCM)
+- [ ] Mobile app (PWA or React Native)
+- [ ] Public API with OpenAPI documentation
+- [ ] Grafana integration as a datasource
+- [ ] Scheduled reports by email
+- [ ] Multi-language (i18n)
+- [ ] Offline mode for remote operations
 
 ---
 
-## 10. Sugestões de Demiurge
+## 10. Demiurge Suggestions
 
-| # | Sugestão | Status | Fase | Notas |
+| # | Suggestion | Status | Phase | Notes |
 |---|----------|--------|------|-------|
-| 1.1 | Entidade Tenant | ✅ Aprovada | MVP | |
-| 1.2 | Entidade Contract | ✅ Aprovada | MVP | |
-| 1.3 | Device Registration Status (pending→active) | ✅ Aprovada | MVP | Devices pending GRAVAM telemetria |
-| 1.4 | Entidade Vehicle | ✅ Aprovada | MVP | |
-| 1.5 | Entidade Driver | ✅ Aprovada | Fase 2 | |
-| 2.1 | Motor de Alertas RT | ✅ Aprovada | MVP | No NestJS |
-| 2.2 | Geocercas PostGIS | ✅ Aprovada | MVP | Por operação |
-| 2.3 | Regras configuráveis por tenant | ✅ Aprovada | MVP | Por operação |
-| 2.4 | Canais de notificação | ✅ Aprovada | MVP (in-app+email+webhook) | WhatsApp Fase 2 |
-| 2.5 | Histórico de alertas | ✅ Aprovada | MVP | |
-| 2.6 | Migração PostGIS | ✅ Aprovada | MVP | |
-| A.1 | Monorepo (ingestor + platform + web) | ✅ Aprovada | MVP | |
-| A.2 | Contrato eventos Redis | ✅ Aprovada | MVP | |
-| A.3 | Alert Engine no NestJS | ✅ Aprovada | MVP | |
-| A.4 | Redis como Cache | ✅ Aprovada | MVP parcial | |
-| A.5 | Alterações Python Ingestor | ✅ Aprovada | MVP | |
-| 4.1–4.10 | Dashboard Next.js completo | ✅ Aprovada | MVP | |
-| 4.11 | Transferência veículo entre operações | ❌ Rejeitada | — | Won't Have: não será utilizada |
-| 4.12 | Visão "Todas as Operações" | ✅ Aprovada | Fase 2 | |
-| ADJ.1 | Entidade Operation | ✅ Aprovada | MVP | Hierarquia: Tenant→Operation→Vehicle |
-| ADJ.2 | Permissão por Operação | ✅ Aprovada | MVP | user_operations N:N |
-| ADJ.3 | Seletor de Operação | ✅ Aprovada | MVP | Persiste localStorage |
-| ADJ.4 | Auto-Zoom Bounding Box | ✅ Aprovada | MVP | Manual mantém até "Recentrar" |
-| ADJ.5 | Cascata de filtros por operação | ✅ Aprovada | MVP | |
-| 5.1–5.9 | Correções técnicas + infra | ✅ Aprovada | MVP | |
-| 5.10 | Purge de retenção | ✅ Aprovada | Fase 2 | |
+| 1.1 | Tenant entity | ✅ Approved | MVP | |
+| 1.2 | Contract entity | ✅ Approved | MVP | |
+| 1.3 | Device Registration Status (pending→active) | ✅ Approved | MVP | Pending devices DO record telemetry |
+| 1.4 | Vehicle entity | ✅ Approved | MVP | |
+| 1.5 | Driver entity | ✅ Approved | Phase 2 | |
+| 2.1 | Real-time Alert Engine | ✅ Approved | MVP | In NestJS |
+| 2.2 | PostGIS geofences | ✅ Approved | MVP | Per operation |
+| 2.3 | Configurable rules per tenant | ✅ Approved | MVP | Per operation |
+| 2.4 | Notification channels | ✅ Approved | MVP (in-app+email+webhook) | WhatsApp Phase 2 |
+| 2.5 | Alert history | ✅ Approved | MVP | |
+| 2.6 | PostGIS migration | ✅ Approved | MVP | |
+| A.1 | Monorepo (ingestor + platform + web) | ✅ Approved | MVP | |
+| A.2 | Redis event contract | ✅ Approved | MVP | |
+| A.3 | Alert Engine in NestJS | ✅ Approved | MVP | |
+| A.4 | Redis as Cache | ✅ Approved | Partial MVP | |
+| A.5 | Python Ingestor changes | ✅ Approved | MVP | |
+| 4.1–4.10 | Complete Next.js dashboard | ✅ Approved | MVP | |
+| 4.11 | Vehicle transfer between operations | ❌ Rejected | — | Won't Have: will not be used |
+| 4.12 | "All Operations" view | ✅ Approved | Phase 2 | |
+| ADJ.1 | Operation entity | ✅ Approved | MVP | Hierarchy: Tenant→Operation→Vehicle |
+| ADJ.2 | Per-Operation permission | ✅ Approved | MVP | user_operations N:N |
+| ADJ.3 | Operation selector | ✅ Approved | MVP | Persists in localStorage |
+| ADJ.4 | Auto-Zoom Bounding Box | ✅ Approved | MVP | Manual stays until "Recenter" |
+| ADJ.5 | Cascading filters by operation | ✅ Approved | MVP | |
+| 5.1–5.9 | Technical corrections + infra | ✅ Approved | MVP | |
+| 5.10 | Retention purge | ✅ Approved | Phase 2 | |
 
 ---
 
-## 11. Perguntas Pendentes
+## 11. Open Questions
 
-| # | Pergunta | Status |
+| # | Question | Status |
 |---|----------|--------|
-| 1 | Mapa: Google Maps, Mapbox ou Leaflet? | ⏳ Aguardando Wagner-sama |
-| 2 | Geocercas por operação (confirmado implicitamente) | ✅ Confirmado |
+| 1 | Map: Google Maps, Mapbox or Leaflet? | ⏳ Awaiting Wagner-sama |
+| 2 | Geofences per operation (implicitly confirmed) | ✅ Confirmed |
 
 ---
 
 ## Changelog
 
-| Data | Versão | Alteração |
+| Date | Version | Change |
 |------|--------|-----------|
-| 2026-02-23 | 1.0.0 | Grimório inicial — todos os 5 blocos aprovados por Wagner-sama |
+| 2026-02-23 | 1.0.0 | Initial grimoire — all 5 blocks approved by Wagner-sama |

@@ -2,26 +2,26 @@
 
 ## Overview
 
-Este documento descreve o workflow de sincronização automática de types entre o schema GraphQL do backend e o frontend Next.js.
+This document describes the automatic type synchronization workflow between the backend GraphQL schema and the Next.js frontend.
 
-## Estrutura
+## Structure
 
 ```
 minefy-tcp/
 ├── platform/
 │   └── src/
-│       └── schema.gql          # Schema GraphQL (gerado automaticamente)
+│       └── schema.gql          # GraphQL schema (auto-generated)
 ├── web/
-│   ├── codegen.ts              # Configuração do Codegen
+│   ├── codegen.ts              # Codegen configuration
 │   └── src/
 │       └── generated/
-│           ├── graphql.ts      # Types e hooks gerados
+│           ├── graphql.ts      # Generated types and hooks
 │           └── schema.json     # Introspection schema
 └── shared-types/
-    ├── codegen.ts              # Configuração do Codegen
+    ├── codegen.ts              # Codegen configuration
     └── src/
-        ├── graphql.ts          # Types GraphQL base
-        └── domain.ts           # Domain types compartilhados
+        ├── graphql.ts          # Base GraphQL types
+        └── domain.ts           # Shared domain types
 ```
 
 ## Scripts
@@ -31,13 +31,13 @@ minefy-tcp/
 ```bash
 cd web
 
-# Gerar types uma vez
+# Generate types once
 npm run generate:types
 
-# Gerar types em modo watch (desenvolvimento)
+# Generate types in watch mode (development)
 npm run generate:types:watch
 
-# Build inclui geração automática
+# Build includes automatic generation
 npm run build
 ```
 
@@ -46,48 +46,48 @@ npm run build
 ```bash
 cd shared-types
 
-# Gerar types base do GraphQL
+# Generate base GraphQL types
 npm run generate:types
 
 # Watch mode
 npm run generate:types:watch
 ```
 
-## Configuração
+## Configuration
 
 ### Frontend (`web/codegen.ts`)
 
-Gera:
-- Types TypeScript do schema
+Generates:
+- TypeScript types from the schema
 - Operations (queries/mutations)
-- React Query hooks tipados
+- Typed React Query hooks
 
 ### Shared Types (`shared-types/codegen.ts`)
 
-Gera:
-- Types base do schema GraphQL
-- Scalars customizados
+Generates:
+- Base types from the GraphQL schema
+- Custom scalars
 
-## Workflow de Desenvolvimento
+## Development Workflow
 
-### 1. Alterações no Backend
+### 1. Backend Changes
 
-Quando você altera resolvers ou types no backend:
+When you change resolvers or types in the backend:
 
-1. O NestJS atualiza `platform/src/schema.gql` automaticamente
-2. Commite as mudanças do schema
+1. NestJS updates `platform/src/schema.gql` automatically
+2. Commit the schema changes
 
-### 2. Sincronização Automática (Pre-commit)
+### 2. Automatic Sync (Pre-commit)
 
-O hook pre-commit detecta mudanças no schema e:
+The pre-commit hook detects schema changes and:
 
-1. Regenera types para `shared-types`
-2. Regenera types e hooks para `web`
-3. Adiciona os arquivos gerados ao commit
+1. Regenerates types for `shared-types`
+2. Regenerates types and hooks for `web`
+3. Adds the generated files to the commit
 
-### 3. Uso no Frontend
+### 3. Frontend Usage
 
-Importe os hooks gerados:
+Import the generated hooks:
 
 ```typescript
 import { useGetUserQuery, useCreateUserMutation } from '@/generated/graphql';
@@ -99,13 +99,13 @@ function UserComponent({ userId }: { userId: string }) {
   
   const [createUser] = useCreateUserMutation();
   
-  // Types são inferidos automaticamente!
+  // Types are inferred automatically!
 }
 ```
 
 ## CI/CD
 
-O build do frontend inclui geração automática:
+The frontend build includes automatic generation:
 
 ```json
 {
@@ -117,34 +117,34 @@ O build do frontend inclui geração automática:
 
 ## Troubleshooting
 
-### Erro: "Cannot find module '@/generated/graphql'"
+### Error: "Cannot find module '@/generated/graphql'"
 
-Execute:
+Run:
 ```bash
 cd web && npm run generate:types
 ```
 
-### Erro: "Schema file not found"
+### Error: "Schema file not found"
 
-Verifique se o backend está rodando ou se o arquivo `platform/src/schema.gql` existe.
+Check that the backend is running or that the `platform/src/schema.gql` file exists.
 
-### Types desatualizados
+### Stale types
 
-Se os types não refletem as mudanças mais recentes:
+If the types don't reflect the latest changes:
 
-1. Verifique se o schema foi atualizado
-2. Regenere manualmente: `npm run generate:types`
-3. Reinicie o TypeScript server no IDE
+1. Check that the schema has been updated
+2. Regenerate manually: `npm run generate:types`
+3. Restart the TypeScript server in your IDE
 
-## Dependências
+## Dependencies
 
 ### Frontend
-- `@graphql-codegen/cli` - CLI do codegen
-- `@graphql-codegen/typescript` - Gerador de types
-- `@graphql-codegen/typescript-operations` - Operações tipadas
-- `@graphql-codegen/typescript-react-query` - Hooks React Query
-- `@graphql-codegen/client-preset` - Preset cliente
+- `@graphql-codegen/cli` - Codegen CLI
+- `@graphql-codegen/typescript` - Type generator
+- `@graphql-codegen/typescript-operations` - Typed operations
+- `@graphql-codegen/typescript-react-query` - React Query hooks
+- `@graphql-codegen/client-preset` - Client preset
 
 ### Shared Types
-- `@graphql-codegen/cli` - CLI do codegen
-- `@graphql-codegen/typescript` - Gerador de types base
+- `@graphql-codegen/cli` - Codegen CLI
+- `@graphql-codegen/typescript` - Base type generator
