@@ -16,8 +16,6 @@ class Config:
     socket_timeout: int = int(os.getenv("SOCKET_TIMEOUT", "120"))
     batch_size: int = int(os.getenv("BATCH_SIZE", "50"))
     batch_flush_interval: float = float(os.getenv("BATCH_FLUSH_INTERVAL", "5.0"))
-    # Hard cap on the in-memory retry buffer. When flush() fails repeatedly,
-    # we drop the oldest rows beyond this cap instead of growing unboundedly.
     max_buffer_size: int = int(os.getenv("MAX_BUFFER_SIZE", "5000"))
     redis_url: str = os.getenv("REDIS_URL", "redis://localhost:6379/0")
 

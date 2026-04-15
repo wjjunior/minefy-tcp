@@ -10,7 +10,6 @@ import pytest
 
 
 def _override_config(monkeypatch, **overrides):
-    """Replace tcp_server.config with a frozen clone carrying `overrides`."""
     from src.server import tcp_server as tcp_server_module
 
     new_cfg = dataclasses.replace(tcp_server_module.config, **overrides)
@@ -19,14 +18,10 @@ def _override_config(monkeypatch, **overrides):
 
 
 class _FakeReader:
-    """StreamReader stand-in that blocks forever until its gate is released."""
-
     def __init__(self):
         self._gate = asyncio.Event()
 
     async def read(self, n: int) -> bytes:
-        # Block the handler until the test releases us — long enough that
-        # the TTL must be what closes the connection.
         await self._gate.wait()
         return b""
 
@@ -58,15 +53,10 @@ class _FakeWriter:
 
 @pytest.mark.asyncio
 async def test_handle_connection_closes_after_ttl(monkeypatch):
-    """A socket that never sends data must be closed when connection TTL elapses."""
-    # Import lazily so the monkeypatch applies cleanly even if other tests
-    # have already imported the module.
     from src.server import tcp_server as tcp_server_module
 
-    # Shrink the TTL and socket_timeout so the test runs in well under a second.
     _override_config(monkeypatch, connection_ttl=1, socket_timeout=10)
 
-    # Stub out the parts of TcpServer we don't need for this test.
     server = tcp_server_module.TcpServer.__new__(tcp_server_module.TcpServer)
     server._connections = {}
     server._publisher = MagicMock()
@@ -88,20 +78,12 @@ async def test_handle_connection_closes_after_ttl(monkeypatch):
     )
     elapsed = time.monotonic() - start
 
-    # The handler must have closed the connection roughly at TTL, not at
-    # socket_timeout (which we set to 10s).
     assert elapsed < 4.5, f"handler took {elapsed:.2f}s — TTL was not enforced"
     assert writer.is_closing(), "connection was not closed after TTL"
 
 
 @pytest.mark.asyncio
 async def test_handle_connection_respects_ttl_even_with_recent_activity(monkeypatch):
-    """TTL is wall-clock from connect, independent of last-activity.
-
-    The audit finding: a device sending a packet every 119s keeps
-    ``last_activity`` fresh but the connection can live forever. TTL must
-    fire from the original connect time.
-    """
     from src.server import tcp_server as tcp_server_module
 
     _override_config(monkeypatch, connection_ttl=1, socket_timeout=10)
@@ -117,18 +99,14 @@ async def test_handle_connection_respects_ttl_even_with_recent_activity(monkeypa
     server._sample_collector.collect = AsyncMock()
     server._flespi_validator = None
 
-    # Reader that hands back a trickle of benign (unknown header) bytes so
-    # the handler keeps updating last_activity but never parses a real packet.
     class _DrippingReader:
         def __init__(self):
             self._count = 0
 
         async def read(self, n: int) -> bytes:
-            # Small interval, much shorter than the TTL, so many "reads"
-            # happen before TTL fires.
             await asyncio.sleep(0.02)
             self._count += 1
-            return b"\x99"  # unknown header — connection.py will drop it
+            return b"\x99"
 
     reader = _DrippingReader()
     writer = _FakeWriter()

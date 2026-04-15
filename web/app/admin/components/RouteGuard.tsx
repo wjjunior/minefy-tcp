@@ -6,30 +6,13 @@ import { useAuth } from '../context/AuthContext';
 
 interface RouteGuardProps {
   children: ReactNode;
-  /**
-   * Paths that should be accessible without authentication.
-   * Matched as a prefix against the current pathname.
-   * Defaults to `/admin/login` and `/admin/access-denied`.
-   */
   publicPaths?: string[];
 }
 
 const DEFAULT_PUBLIC_PATHS = ['/admin/login', '/admin/access-denied'];
 
-/**
- * Client-side auth guard.
- *
- * Why client-side and not `middleware.ts`?
- * Auth tokens currently live in `localStorage` (see AuthContext) which is
- * inaccessible to Next.js edge middleware. Mirroring the JWT into a cookie
- * just for the middleware would introduce a second source of truth that can
- * drift on refresh/impersonate flows. Until token storage is migrated to
- * httpOnly cookies, this component is the authoritative guard — render-time
- * on the client, before any protected child is mounted.
- *
- * Protected routes that want this guard must be wrapped in a layout that
- * renders <RouteGuard>.
- */
+// Client-side guard: access tokens live in localStorage, which edge middleware
+// cannot reach. Swap to middleware.ts once tokens move to httpOnly cookies.
 export function RouteGuard({ children, publicPaths = DEFAULT_PUBLIC_PATHS }: RouteGuardProps) {
   const { user, isLoading } = useAuth();
   const router = useRouter();
@@ -58,7 +41,6 @@ export function RouteGuard({ children, publicPaths = DEFAULT_PUBLIC_PATHS }: Rou
   }
 
   if (!user) {
-    // Redirect is in-flight; avoid flashing protected content.
     return null;
   }
 

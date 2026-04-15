@@ -109,37 +109,20 @@ class AsyncDatabaseLogHandler(logging.Handler):
                 self._buffer = records[:500] + self._buffer[:500]
 
     async def close_async(self, shutdown_timeout: float = 5.0) -> None:
-        """Shut the handler down cleanly.
-
-        Sequence:
-
-        1. Cancel the periodic flush task and *await it* (via ``gather`` with
-           ``return_exceptions=True`` so ``CancelledError`` is absorbed). This
-           eliminates the race where the task completes after ``cancel()`` was
-           called but before the caller noticed.
-        2. Drain any remaining buffered records with a final ``_flush()``,
-           bounded by ``shutdown_timeout`` so a hung DB cannot block shutdown.
-        3. Release the task reference so the handler is safe to GC.
-        """
         task = self._flush_task
         self._flush_task = None
         if task is not None and not task.done():
             task.cancel()
-            # gather+return_exceptions swallows CancelledError but still waits
-            # for the task to finish unwinding — this is what closes the race.
+            # gather(return_exceptions=True) absorbs CancelledError and still
+            # waits for the task to unwind, closing the cancel-vs-flush race.
             try:
                 await asyncio.wait_for(
                     asyncio.gather(task, return_exceptions=True),
                     timeout=shutdown_timeout,
                 )
             except asyncio.TimeoutError:
-                # Last-ditch: the task is still wedged. We cannot block
-                # shutdown forever, so log and move on. The event loop will
-                # surface a warning if the task is never collected.
                 pass
 
-        # Final drain of any remaining buffered records. Bound it too so a
-        # dead DB connection cannot block process exit.
         try:
             await asyncio.wait_for(self._flush(), timeout=shutdown_timeout)
         except asyncio.TimeoutError:

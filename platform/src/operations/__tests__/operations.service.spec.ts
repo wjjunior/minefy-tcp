@@ -145,11 +145,6 @@ describe('OperationsService', () => {
       }
     });
 
-    // Regression guard: previously the resolver held a hardcoded ~60-zone
-    // allow-list that rejected legitimate IANA zones (e.g. every non-capital
-    // Brazilian state zone). Validation now flows through
-    // OperationsService.isValidTimezone which uses Intl.DateTimeFormat, so
-    // any real IANA zone must be accepted on the create path.
     it('should accept IANA timezones that were missing from the legacy allow-list', async () => {
       const rareButValid = [
         'America/Porto_Velho',

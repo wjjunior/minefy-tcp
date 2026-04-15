@@ -18,8 +18,6 @@ def _make_handler(session_factory) -> AsyncDatabaseLogHandler:
 
 
 class _SlowSession:
-    """Session stand-in whose `execute` blocks on an external gate."""
-
     def __init__(self, gate: asyncio.Event, started: asyncio.Event):
         self._gate = gate
         self._started = started
@@ -46,7 +44,6 @@ class _SlowSession:
     async def execute(self, *args, **kwargs):
         self.execute_calls += 1
         self._started.set()
-        # Block until the test releases the gate OR the test times us out.
         try:
             await asyncio.wait_for(self._gate.wait(), timeout=2.0)
         except asyncio.TimeoutError:
@@ -54,55 +51,30 @@ class _SlowSession:
 
 
 async def test_close_async_awaits_periodic_task_and_does_not_leak_tasks():
-    """close_async must *await* the cancelled periodic task, not just cancel it.
-
-    The bug: the original implementation calls ``self._flush_task.cancel()``
-    and returns without awaiting it. If the periodic task had a pending
-    CancelledError, the task remains in a "not done" state after close_async
-    returns — it's a leak that can cause "Task was destroyed but it is
-    pending!" warnings during shutdown.
-    """
     handler = _make_handler(MagicMock())
 
-    # Simulate a periodic loop that handles CancelledError via one extra
-    # suspension point (e.g. an awaited cleanup or re-raise after yielding).
     async def periodic_with_cancel_tail():
         try:
             await asyncio.sleep(3600)
         except asyncio.CancelledError:
-            # Mimic real-world behavior: any further await after cancel leaves
-            # the task not-done until the loop cycles again.
             await asyncio.sleep(0)
             raise
 
     task = asyncio.create_task(periodic_with_cancel_tail())
     handler._flush_task = task
-    # Let the task get scheduled.
     await asyncio.sleep(0)
 
     await asyncio.wait_for(handler.close_async(), timeout=3.0)
 
-    # After close_async returns, the periodic task must be fully settled.
-    assert task.done(), (
-        "close_async returned while the periodic task was still pending — "
-        "it cancelled without awaiting."
-    )
+    assert task.done(), "close_async returned with periodic task still pending"
 
-    # Collecting the result must not raise an unawaited-task exception.
     try:
         task.result()
     except asyncio.CancelledError:
-        pass  # expected — cancellation is the normal shutdown path
+        pass
 
 
 async def test_close_async_handles_inflight_flush_safely():
-    """If _flush was already in flight when close_async runs, it must not leak.
-
-    This guards against the original cancel-then-await-final-flush race
-    documented in the audit: a slow DB call started before cancel could
-    complete after, and the task's CancelledError could race with the
-    final drain.
-    """
     started = asyncio.Event()
     gate = asyncio.Event()
     slow_session = _SlowSession(gate, started)
@@ -138,11 +110,6 @@ async def test_close_async_handles_inflight_flush_safely():
 
 
 async def test_close_async_drains_remaining_buffer_after_cancel():
-    """If there are still records buffered at shutdown, close_async must drain them.
-
-    We simulate a handler that has no in-flight flush but still has buffered
-    records. close_async should invoke a final flush and clear the buffer.
-    """
     calls: list[list[dict]] = []
 
     class _RecordingSession:
@@ -173,7 +140,6 @@ async def test_close_async_drains_remaining_buffer_after_cancel():
         for i in range(3)
     ])
 
-    # No running periodic task this time.
     handler._flush_task = None
     await handler.close_async()
 
@@ -186,7 +152,6 @@ async def test_close_async_drains_remaining_buffer_after_cancel():
 
 
 async def test_close_async_safe_when_flush_task_already_cancelled():
-    """Calling close_async twice, or after cancellation, must not raise."""
     handler = _make_handler(MagicMock())
     handler._flush_task = asyncio.create_task(asyncio.sleep(3600))
     handler._flush_task.cancel()
@@ -194,5 +159,4 @@ async def test_close_async_safe_when_flush_task_already_cancelled():
         await handler._flush_task
     except asyncio.CancelledError:
         pass
-    # Should be a no-op, no exception.
     await handler.close_async()

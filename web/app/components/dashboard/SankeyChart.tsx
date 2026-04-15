@@ -102,8 +102,7 @@ export function SankeyChart({ flows, height = 400 }: SankeyChartProps) {
         [innerWidth, height - margin.bottom],
       ]);
 
-    // d3-sankey mutates inputs — clone nodes/links to isolated SankeyNode/SankeyLink
-    // shapes so the generator can attach layout properties (x0, y0, width, ...).
+    // d3-sankey mutates its inputs; clone before handing them over.
     const graphNodes: LaidOutNode[] = nodesArray.map((n) => ({ ...n }));
     const graphLinks: LaidOutLink[] = links.map((l) => ({ ...l }));
 
@@ -129,8 +128,6 @@ export function SankeyChart({ flows, height = 400 }: SankeyChartProps) {
           {/* Links */}
           <g>
             {links.map((link, i) => {
-              // After layout, source/target are resolved to LaidOutNode objects
-              // (see d3-sankey docs). Narrow here so we can read node.name safely.
               const sourceNode = link.source as LaidOutNode;
               const targetNode = link.target as LaidOutNode;
               const pathGenerator = sankeyLinkHorizontal<NodeDatum, LinkDatum>();

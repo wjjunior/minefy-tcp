@@ -143,8 +143,6 @@ export class OperationsResolver {
       throw new Error(`Invalid operation status: ${input.status}`);
     }
 
-    // Validate timezone (delegates to the service, which uses Intl.DateTimeFormat
-    // so every current IANA zone is accepted without a hardcoded allow-list).
     if (!input.timezone || !this.operationsService.isValidTimezone(input.timezone)) {
       throw new Error(`Invalid timezone: ${input.timezone}. Must be a valid IANA timezone.`);
     }
@@ -183,8 +181,6 @@ export class OperationsResolver {
       throw new Error(`Invalid operation status: ${input.status}`);
     }
 
-    // Validate timezone if provided (delegates to the service, which uses
-    // Intl.DateTimeFormat so every current IANA zone is accepted).
     if (input.timezone !== undefined && !this.operationsService.isValidTimezone(input.timezone)) {
       throw new Error(`Invalid timezone: ${input.timezone}. Must be a valid IANA timezone.`);
     }

@@ -8,17 +8,6 @@ import { Sidebar } from '../../components/dashboard';
 import { GET_MY_OPERATIONS, GET_VEHICLES_ON_MAP } from '../../lib/graphql';
 import { GET_TRIPS, GET_TRIPS_SANKEY } from '../../lib/graphql/trips';
 
-/**
- * Local result shapes for the trips page.
- *
- * Ideally these would be produced by GraphQL codegen, but the trips schema
- * (TripsFilterInput / trips / tripsSankey) is not yet exported in
- * platform/src/schema.gql, so codegen can't validate the query. Until the
- * platform schema export is fixed, we declare the response shapes here to
- * avoid the previous `as Record<string, any>` escape hatches. If the server
- * ever returns fewer fields than expected, the mismatch surfaces at runtime
- * rather than being silently swallowed by `any`.
- */
 interface TripItem {
   id: string;
   vehicleId: string;

@@ -90,27 +90,13 @@ async def test_compare_matching_values_no_divergence(validator):
 
 
 def test_ensure_tcp_connection_uses_monotonic_clock():
-    """The reconnection cooldown must use time.monotonic(), not the event loop
-    clock.
-
-    ``CircuitBreaker`` in ``pubsub/publisher.py`` already uses
-    ``time.monotonic()``. Mixing clock domains here would make cooldown
-    calculations wrong whenever the event loop clock and monotonic clock
-    drift relative to each other (notably during loop recreation in tests).
-    """
     source = inspect.getsource(FlespiValidator._ensure_tcp_connection)
-    assert "time.monotonic" in source, (
-        "_ensure_tcp_connection must read time.monotonic() for cooldown"
-    )
-    assert "get_event_loop().time" not in source, (
-        "event loop clock must not be used for reconnection cooldown"
-    )
+    assert "time.monotonic" in source
+    assert "get_event_loop().time" not in source
 
 
 @pytest.mark.asyncio
 async def test_cooldown_respects_monotonic_clock(monkeypatch, validator):
-    """After a failed connect, a second attempt within cooldown must raise
-    ConnectionError and the cooldown gate must be computed from time.monotonic."""
     fake_now = [1000.0]
 
     def fake_monotonic():
@@ -123,21 +109,17 @@ async def test_cooldown_respects_monotonic_clock(monkeypatch, validator):
 
     monkeypatch.setattr(flespi_validator_module.asyncio, "open_connection", boom)
 
-    # First attempt fails and arms the cooldown.
     with pytest.raises(ConnectionError):
         await validator._ensure_tcp_connection()
 
-    # Advance monotonic clock by less than the cooldown → still locked out.
     fake_now[0] += validator._connect_cooldown / 2
     with pytest.raises(ConnectionError) as exc:
         await validator._ensure_tcp_connection()
     assert "cooldown" in str(exc.value).lower()
 
-    # Advance past the cooldown → attempt is issued (and fails again here).
     fake_now[0] += validator._connect_cooldown
     with pytest.raises(ConnectionError):
         await validator._ensure_tcp_connection()
-    # Cooldown gate was re-armed at the new fake_now.
     assert validator._last_connect_failure == fake_now[0]
 
 

@@ -72,10 +72,6 @@ class FlespiValidator:
     async def _ensure_tcp_connection(self) -> None:
         if self._tcp_writer is not None and not self._tcp_writer.is_closing():
             return
-        # Cooldown to avoid connection storms when Flespi is down.
-        # Use time.monotonic() — the same clock source as CircuitBreaker in
-        # pubsub/publisher.py — so cooldown arithmetic stays consistent across
-        # the process and does not depend on the event loop's time reference.
         now = time.monotonic()
         if now - self._last_connect_failure < self._connect_cooldown:
             raise ConnectionError("Flespi TCP connection in cooldown")

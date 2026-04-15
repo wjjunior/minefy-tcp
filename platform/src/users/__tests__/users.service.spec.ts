@@ -62,8 +62,6 @@ describe('UsersService', () => {
         service.resendInvite(42, caller, 'https://app.example.com'),
       ).rejects.toThrow(NotFoundException);
 
-      // The initial lookup MUST filter by tenantId so a user from another tenant
-      // is never loaded in the first place (defense in depth).
       expect(userRepo.findOne).toHaveBeenCalledTimes(1);
       const callArg = userRepo.findOne.mock.calls[0][0];
       expect(callArg).toEqual({

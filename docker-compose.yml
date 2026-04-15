@@ -156,21 +156,15 @@ services:
       DB_NAME: ${DB_NAME:-minefy_tcp}
       DB_USER: ${DB_USER:-minefy}
       DB_PASSWORD: ${DB_PASSWORD:-minefy_secret}
-      # JWT — secrets are intentionally required (fail-fast) to prevent
-      # accidental production deploys with placeholder values.
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set in .env (openssl rand -base64 32)}
       JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?JWT_REFRESH_SECRET must be set in .env}
       JWT_EXPIRATION: ${JWT_EXPIRATION:-15m}
       JWT_REFRESH_EXPIRATION: ${JWT_REFRESH_EXPIRATION:-7d}
-      # Redis
       REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
       REDIS_HOST: redis
       REDIS_PORT: 6379
-      # Server
       PLATFORM_PORT: ${PLATFORM_PORT:-3000}
       NODE_ENV: ${NODE_ENV:-production}
-      # CORS — defaults to local development origins only.
-      # Production deploys must set CORS_ORIGINS explicitly in .env.
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3001}
       # Rate limiting
       THROTTLE_TTL: ${THROTTLE_TTL:-60}
@@ -231,7 +225,6 @@ services:
         condition: service_healthy
     environment:
       NODE_ENV: ${NODE_ENV:-production}
-      # Public API URL — exposed to the browser, must be set per-environment.
       NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:3000}
       PORT: 3000
       HOSTNAME: "0.0.0.0"
