@@ -1,4 +1,5 @@
 import { AuthProvider } from './context/AuthContext';
+import { RouteGuard } from './components/RouteGuard';
 
 export default function AdminLayout({
   children,
@@ -7,7 +8,7 @@ export default function AdminLayout({
 }) {
   return (
     <AuthProvider>
-      {children}
+      <RouteGuard>{children}</RouteGuard>
     </AuthProvider>
   );
 }

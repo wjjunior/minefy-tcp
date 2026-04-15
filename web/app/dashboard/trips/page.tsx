@@ -8,6 +8,63 @@ import { Sidebar } from '../../components/dashboard';
 import { GET_MY_OPERATIONS, GET_VEHICLES_ON_MAP } from '../../lib/graphql';
 import { GET_TRIPS, GET_TRIPS_SANKEY } from '../../lib/graphql/trips';
 
+/**
+ * Local result shapes for the trips page.
+ *
+ * Ideally these would be produced by GraphQL codegen, but the trips schema
+ * (TripsFilterInput / trips / tripsSankey) is not yet exported in
+ * platform/src/schema.gql, so codegen can't validate the query. Until the
+ * platform schema export is fixed, we declare the response shapes here to
+ * avoid the previous `as Record<string, any>` escape hatches. If the server
+ * ever returns fewer fields than expected, the mismatch surfaces at runtime
+ * rather than being silently swallowed by `any`.
+ */
+interface TripItem {
+  id: string;
+  vehicleId: string;
+  vehiclePlate: string;
+  originGeofenceId: number | null;
+  originName: string | null;
+  originType: string | null;
+  destinationGeofenceId: number | null;
+  destinationName: string | null;
+  destinationType: string | null;
+  loadStartAt: string | null;
+  loadEndAt: string | null;
+  unloadStartAt: string | null;
+  unloadEndAt: string | null;
+  queueTimeSecs: number | null;
+  loadingTimeSecs: number | null;
+  travelTimeSecs: number | null;
+  totalCycleTimeSecs: number | null;
+  status: string;
+}
+
+interface TripsQueryResult {
+  trips: {
+    items: TripItem[];
+    total: number;
+    unclassifiedCount: number;
+  } | null;
+}
+
+interface SankeyFlowResult {
+  originGeofenceId: number;
+  originName: string;
+  destinationGeofenceId: number;
+  destinationName: string;
+  tripCount: number;
+  avgTravelTimeSecs: number;
+}
+
+interface TripsSankeyQueryResult {
+  tripsSankey: {
+    flows: SankeyFlowResult[];
+    computedAt: string | null;
+    unclassifiedCount: number;
+  } | null;
+}
+
 // Helper to format seconds into readable duration
 function formatDuration(secs: number | null | undefined): string {
   if (secs == null) return '\u2014';
@@ -98,22 +155,25 @@ function TripsPageContent() {
   }, [operationId, startDate, endDate, vehicleId, page]);
 
   // Queries (skip if no filter)
-  const { data: tripsData, loading: tripsLoading } = useQuery(GET_TRIPS, {
+  const { data: tripsData, loading: tripsLoading } = useQuery<TripsQueryResult>(GET_TRIPS, {
     variables: { input: filterInput },
     skip: !filterInput,
   });
 
-  const { data: sankeyData, loading: sankeyLoading } = useQuery(GET_TRIPS_SANKEY, {
-    variables: { input: filterInput },
-    skip: !filterInput,
-  });
+  const { data: sankeyData, loading: sankeyLoading } = useQuery<TripsSankeyQueryResult>(
+    GET_TRIPS_SANKEY,
+    {
+      variables: { input: filterInput },
+      skip: !filterInput,
+    }
+  );
 
-  const tripsResult = (tripsData as Record<string, any>)?.trips;
-  const trips = tripsResult?.items ?? [];
+  const tripsResult = tripsData?.trips;
+  const trips: TripItem[] = tripsResult?.items ?? [];
   const totalTrips = tripsResult?.total ?? 0;
   const tripsUnclassified = tripsResult?.unclassifiedCount ?? 0;
-  const sankeyResult = (sankeyData as Record<string, any>)?.tripsSankey;
-  const sankeyFlows = sankeyResult?.flows ?? [];
+  const sankeyResult = sankeyData?.tripsSankey;
+  const sankeyFlows: SankeyFlowResult[] = sankeyResult?.flows ?? [];
   const sankeyUnclassified = sankeyResult?.unclassifiedCount ?? 0;
   const unclassifiedCount = sankeyUnclassified || tripsUnclassified;
 
@@ -343,7 +403,7 @@ function TripsPageContent() {
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-gray-100">
-                            {trips.map((trip: any) => (
+                            {trips.map((trip) => (
                               <tr
                                 key={trip.id}
                                 className="hover:bg-gray-50 transition-colors"

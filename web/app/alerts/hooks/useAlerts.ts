@@ -11,6 +11,7 @@ import {
   AlertSeverity,
   AlertRuleType,
 } from '../types/alerts';
+import type { OnAlertEventCreatedSubscription } from '../../../src/generated/graphql';
 import { playNotificationSound } from '../../lib/sound';
 
 // GraphQL Queries
@@ -266,17 +267,22 @@ export function useAlerts(options: UseAlertsOptions = {}): UseAlertsReturn {
   const [resolveMutation] = useMutation(RESOLVE_ALERT_EVENT);
   const [bulkAcknowledgeMutation] = useMutation(BULK_ACKNOWLEDGE_ALERT_EVENTS);
 
-  // Subscription for new alerts
-  useSubscription(ALERT_EVENT_CREATED, {
+  // Subscription for new alerts — typed via GraphQL codegen.
+  // `OnAlertEventCreatedSubscription` is generated from the gql document below
+  // and gives us the exact shape of `alertEventCreated` (id, vehicleId,
+  // position, status, ...) instead of reaching for `any`.
+  useSubscription<OnAlertEventCreatedSubscription>(ALERT_EVENT_CREATED, {
     skip: !enableRealtime,
-    onData: (options) => {
-      const newAlert = (options.data as any)?.alertEventCreated as AlertEvent | undefined;
+    onData: ({ data }) => {
+      const newAlert = data.data?.alertEventCreated;
       if (newAlert) {
         // Play notification sound
         playNotificationSound();
 
-        // Call callback
-        onNewAlert?.(newAlert);
+        // The local AlertEvent type is richer (includes optional fields the
+        // subscription payload doesn't carry), so widen through unknown rather
+        // than casting from a narrower shape directly.
+        onNewAlert?.(newAlert as unknown as AlertEvent);
 
         // Refetch to include new alert
         refetch();

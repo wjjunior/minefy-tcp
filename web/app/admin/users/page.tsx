@@ -42,6 +42,38 @@ const roleLabels: Record<string, string> = {
   viewer: 'Visualizador',
 };
 
+/**
+ * Local result shape for the `adminImpersonateUser` mutation.
+ *
+ * The platform schema does not export an explicit named type for the
+ * impersonation response, so we mirror the fields selected in the gql
+ * document (`web/app/admin/graphql/mutations.ts`) here. This removes the
+ * previous `as Record<string, any>` cast and makes the mutation payload
+ * self-documenting at the call site.
+ */
+interface ImpersonateUserMutationResult {
+  adminImpersonateUser: {
+    accessToken: string;
+    refreshToken: string;
+    expiresIn: number;
+    user: {
+      id: string | number;
+      name: string;
+      email: string;
+      role: string;
+      tenantId: number | null;
+    };
+  } | null;
+}
+
+interface TenantsQueryResult {
+  tenants: Array<{ id: number; name: string }> | null;
+}
+
+interface UsersQueryResult {
+  users: User[] | null;
+}
+
 export default function UsersListPage() {
   const { impersonate, user: currentUser } = useAuth();
   const [search, setSearch] = useState('');
@@ -59,7 +91,7 @@ export default function UsersListPage() {
   const [resetPasswordError, setResetPasswordError] = useState('');
   const [resetPasswordSuccess, setResetPasswordSuccess] = useState(false);
 
-  const { data, loading, error, refetch } = useQuery(GET_USERS, {
+  const { data, loading, error, refetch } = useQuery<UsersQueryResult>(GET_USERS, {
     variables: {
       filter: {
         role: roleFilter ? roleFilter.toUpperCase() : undefined,
@@ -79,8 +111,8 @@ export default function UsersListPage() {
 
   const [resetUserPassword, { loading: resettingPassword }] = useMutation(RESET_USER_PASSWORD);
 
-  const { data: tenantsData } = useQuery(GET_TENANTS);
-  const tenants = (tenantsData as { tenants?: { id: number; name: string }[] })?.tenants || [];
+  const { data: tenantsData } = useQuery<TenantsQueryResult>(GET_TENANTS);
+  const tenants = tenantsData?.tenants ?? [];
 
   const [updateUser, { loading: updating }] = useMutation(ADMIN_UPDATE_USER, {
     onCompleted: () => {
@@ -94,7 +126,7 @@ export default function UsersListPage() {
     },
   });
 
-  const [impersonateUser] = useMutation(IMPERSONATE_USER, {
+  const [impersonateUser] = useMutation<ImpersonateUserMutationResult>(IMPERSONATE_USER, {
     onError: (err) => {
       toast.error(err.message || 'Erro ao impersonar usuario');
     },
@@ -103,13 +135,13 @@ export default function UsersListPage() {
   const handleImpersonate = async (userId: number) => {
     setMenuOpen(null);
     const result = await impersonateUser({ variables: { id: userId.toString() } });
-    const impersonateData = (result.data as Record<string, any>)?.adminImpersonateUser;
+    const impersonateData = result.data?.adminImpersonateUser;
     if (impersonateData) {
       impersonate(impersonateData.accessToken, impersonateData.refreshToken, impersonateData.user);
     }
   };
 
-  const users: User[] = (data as { users?: User[] })?.users || [];
+  const users: User[] = data?.users ?? [];
 
   const toggleMenu = useCallback((userId: number, e: React.MouseEvent<HTMLButtonElement>) => {
     if (menuOpen === userId) {
@@ -162,8 +194,9 @@ export default function UsersListPage() {
         },
       });
       setResetPasswordSuccess(true);
-    } catch (err: any) {
-      setResetPasswordError(err?.message || 'Erro ao resetar senha');
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Erro ao resetar senha';
+      setResetPasswordError(message);
     }
   };
 
