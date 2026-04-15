@@ -1,6 +1,6 @@
 # Minefy TCP Fleet Management Platform
 
-[![License](https://img.shields.io/badge/license-Proprietary-red.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue.svg)](https://www.typescriptlang.org/)
 [![Python](https://img.shields.io/badge/Python-3.12-blue.svg)](https://www.python.org/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16%2BPostGIS-blue.svg)](https://www.postgresql.org/)
@@ -847,7 +847,7 @@ Exemplo: `feat(ingestor): add compressed packet support`
 
 ## 📝 Licença
 
-**Proprietary** — Minefy © 2026
+Released under the [MIT License](LICENSE) © 2026 Wagner Junior.
 
 Todos os direitos reservados. Este software é proprietário e não pode ser copiado, modificado ou distribuído sem autorização expressa da Minefy.
 
