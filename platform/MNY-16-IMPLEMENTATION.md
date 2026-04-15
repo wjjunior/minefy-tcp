@@ -2,92 +2,92 @@
 
 ## Tasks Completed
 
-### MNY-148: Filtros por período e operação ✅
+### MNY-148: Period and operation filters
 
 **GraphQL API:**
 - Query: `dashboardStats(filter: DashboardFilterInput): DashboardStats!`
-- Input `DashboardFilterInput`:
-  - `dataInicio: Date` - Data de início do período
-  - `dataFim: Date` - Data de fim do período  
-  - `operationIds: [ID!]` - IDs das operações para filtrar
+- `DashboardFilterInput` input:
+  - `dataInicio: Date` - Period start date
+  - `dataFim: Date` - Period end date
+  - `operationIds: [ID!]` - Operation IDs to filter by
 
-**Aggregations (PostgreSQL com GROUP BY):**
-- `getVehicleStatsAggregate()` - Contagem de veículos por status
-- `getDeviceStatsAggregate()` - Contagem de dispositivos por status
-- `getTelemetryStats()` - Estatísticas de telemetria (avg, max, sum)
-- `getAlertStats()` - Estatísticas de alertas por severidade
-- `getGeofenceStats()` - Contagem de geocercas ativas
-- `getKmByDaySeries()` - Série temporal de KM/dia (GROUP BY DATE)
-- `getAlertsByDaySeries()` - Série temporal de alertas/dia (GROUP BY DATE)
+**Aggregations (PostgreSQL with GROUP BY):**
+- `getVehicleStatsAggregate()` - Vehicle counts by status
+- `getDeviceStatsAggregate()` - Device counts by status
+- `getTelemetryStats()` - Telemetry statistics (avg, max, sum)
+- `getAlertStats()` - Alert statistics by severity
+- `getGeofenceStats()` - Active geofence counts
+- `getKmByDaySeries()` - KM/day time series (GROUP BY DATE)
+- `getAlertsByDaySeries()` - Alerts/day time series (GROUP BY DATE)
 
-**Tipos GraphQL criados:**
-- `DashboardStats` - Resposta principal
-- `VehicleStatsAggregate` - Estatísticas de veículos
-- `DeviceStatsAggregate` - Estatísticas de dispositivos
-- `TelemetryStats` - Estatísticas de telemetria
-- `AlertStats` - Estatísticas de alertas
-- `GeofenceStats` - Estatísticas de geocercas
-- `ChartSeries` / `ChartDataPoint` - Dados para gráficos
+**GraphQL types created:**
+- `DashboardStats` - Main response
+- `VehicleStatsAggregate` - Vehicle statistics
+- `DeviceStatsAggregate` - Device statistics
+- `TelemetryStats` - Telemetry statistics
+- `AlertStats` - Alert statistics
+- `GeofenceStats` - Geofence statistics
+- `ChartSeries` / `ChartDataPoint` - Chart data
 
-### MNY-149: Atualização em tempo real (WebSocket) ✅
+### MNY-149: Real-time updates (WebSocket)
 
 **GraphQL Subscription:**
 - `dashboardStatsUpdated(operationId: ID!): DashboardStatsUpdatedPayload!`
-- Filtra automaticamente por operationId
+- Automatically filters by operationId
 
 **Redis PubSub:**
-- Canal: `dashboard:stats:updated:${operationId}`
-- Broadcast entre múltiplas instâncias
-- Publicação via `DashboardService.publishStatsUpdate()`
+- Channel: `dashboard:stats:updated:${operationId}`
+- Broadcast across multiple instances
+- Published via `DashboardService.publishStatsUpdate()`
 
-**Atualizações periódicas (30s):**
-- `DashboardSchedulerService` - Agendador automático
-- Intervalo configurável via `DASHBOARD_SCHEDULER_ENABLED`
-- Atualiza todas as operações ativas a cada 30 segundos
-- Método `triggerImmediateUpdate()` para atualizações sob demanda
+**Periodic updates (30s):**
+- `DashboardSchedulerService` - Automatic scheduler
+- Interval configurable via `DASHBOARD_SCHEDULER_ENABLED`
+- Refreshes all active operations every 30 seconds
+- `triggerImmediateUpdate()` method for on-demand updates
 
-### MNY-150: Export de relatórios (PDF/CSV/Excel) ✅
+### MNY-150: Report export (PDF/CSV/Excel)
 
 **REST API:**
 - Endpoint: `GET /api/dashboard/export`
-- Formato: CSV (biblioteca `csv-writer`)
-- Parâmetros de query:
-  - `format` - Formato (atualmente apenas 'csv')
-  - `dataInicio` - Data de início (ISO 8601)
-  - `dataFim` - Data de fim (ISO 8601)
-  - `operationIds` - IDs das operações (array ou vírgula-separado)
+- Format: CSV (`csv-writer` library)
+- Query parameters:
+  - `format` - Format (currently only 'csv')
+  - `dataInicio` - Start date (ISO 8601)
+  - `dataFim` - End date (ISO 8601)
+  - `operationIds` - Operation IDs (array or comma-separated)
 
-**Dados exportados:**
-- KPIs de veículos (total, ativos, manutenção, online/offline)
-- KPIs de dispositivos (total, pendentes, ativos, suspensos, online/offline)
-- Telemetria (registros, velocidades, distância, horas em movimento)
-- Alertas (total por severidade, resolvidos, pendentes)
-- Geocercas (total ativas, entradas, saídas, violações)
+**Exported data:**
+- Vehicle KPIs (total, active, maintenance, online/offline)
+- Device KPIs (total, pending, active, suspended, online/offline)
+- Telemetry (records, speeds, distance, moving hours)
+- Alerts (total by severity, resolved, pending)
+- Geofences (total active, entries, exits, violations)
 
-## Arquivos Criados/Modificados
+## Created/Modified Files
 
-### Novos Arquivos:
-1. `src/dashboard/types/dashboard-stats.types.ts` - Tipos GraphQL para stats
-2. `src/dashboard/dashboard-export.controller.ts` - Controller REST para exportação
-3. `src/dashboard/dashboard-scheduler.service.ts` - Agendador de atualizações
-4. `src/dashboard/types/index.ts` - Exports centralizados
+### New Files:
+1. `src/dashboard/types/dashboard-stats.types.ts` - GraphQL types for stats
+2. `src/dashboard/dashboard-export.controller.ts` - REST controller for export
+3. `src/dashboard/dashboard-scheduler.service.ts` - Update scheduler
+4. `src/dashboard/types/index.ts` - Centralized exports
 
-### Arquivos Modificados:
-1. `src/dashboard/dashboard.service.ts` - Adicionados métodos de stats, export e PubSub
-2. `src/dashboard/dashboard.resolver.ts` - Adicionados query e subscription
-3. `src/dashboard/dashboard.module.ts` - Registrados novos providers e controller
-4. `src/dashboard/__tests__/dashboard.resolver.spec.ts` - Atualizado mock RedisPubSub
-5. `src/graphql/graphql.module.ts` - Adicionado driver ApolloDriver
+### Modified Files:
+1. `src/dashboard/dashboard.service.ts` - Added stats, export, and PubSub methods
+2. `src/dashboard/dashboard.resolver.ts` - Added query and subscription
+3. `src/dashboard/dashboard.module.ts` - Registered new providers and controller
+4. `src/dashboard/__tests__/dashboard.resolver.spec.ts` - Updated RedisPubSub mock
+5. `src/graphql/graphql.module.ts` - Added ApolloDriver driver
 
-## Instalação de Dependências
+## Installing Dependencies
 
 ```bash
 npm install csv-writer --save --legacy-peer-deps
 ```
 
-## Uso
+## Usage
 
-### GraphQL - Query com Filtros
+### GraphQL - Query with Filters
 ```graphql
 query GetDashboardStats($filter: DashboardFilterInput) {
   dashboardStats(filter: $filter) {
@@ -128,7 +128,7 @@ Variables:
 }
 ```
 
-### GraphQL - Subscription em Tempo Real
+### GraphQL - Real-Time Subscription
 ```graphql
 subscription OnDashboardStatsUpdated($operationId: ID!) {
   dashboardStatsUpdated(operationId: $operationId) {
@@ -142,20 +142,20 @@ subscription OnDashboardStatsUpdated($operationId: ID!) {
 }
 ```
 
-### REST - Export CSV
+### REST - CSV Export
 ```bash
 curl -H "Authorization: Bearer $TOKEN" \
   "http://localhost:3000/api/dashboard/export?format=csv&dataInicio=2026-02-01&dataFim=2026-03-01&operationIds=1,2,3"
 ```
 
-## Configuração
+## Configuration
 
-Adicionar ao `.env`:
+Add to `.env`:
 ```env
 # Dashboard Scheduler
 DASHBOARD_SCHEDULER_ENABLED=true
 
-# Redis (já existente)
+# Redis (already present)
 REDIS_HOST=localhost
 REDIS_PORT=6379
 REDIS_PASSWORD=

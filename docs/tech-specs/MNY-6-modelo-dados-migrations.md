@@ -1,34 +1,34 @@
-# Tech Spec — MNY-6: Modelo de Dados + Migrations (PostgreSQL + PostGIS)
+# Tech Spec — MNY-6: Data Model + Migrations (PostgreSQL + PostGIS)
 
 > **Stories:** MNY-18, MNY-23, MNY-33
-> **Autor:** Sebas Tian (Tech Lead)
-> **Data:** 2026-02-24
+> **Author:** Sebas Tian (Tech Lead)
+> **Date:** 2026-02-24
 > **Status:** Ready for Development
 
 ---
 
-## 1. Visão Geral
+## 1. Overview
 
-Reestruturar o projeto para o layout monorepo (`ingestor/`), evoluir os models SQLAlchemy para suportar multi-tenancy com todas as entidades do Grimório, e gerar migrations com PostGIS.
+Restructure the project into the monorepo layout (`ingestor/`), evolve the SQLAlchemy models to support multi-tenancy with all of the Grimoire entities, and generate migrations with PostGIS.
 
-## 2. Estado Atual
+## 2. Current State
 
-O código do ingestor está em `src/` (raiz). Já existem:
-- `src/database/models.py` — Device, Telemetry, ConnectionLog (sem multi-tenancy)
+The ingestor code lives in `src/` (root). Already in place:
+- `src/database/models.py` — Device, Telemetry, ConnectionLog (no multi-tenancy)
 - `src/database/engine.py` — AsyncEngine
 - `src/config.py` — Config dataclass
-- `alembic/` + `alembic.ini` — configurados
-- `alembic/versions/b1b41b0f572c_initial_schema.py` — migration existente
-- `pyproject.toml` — dependências base
-- `Dockerfile` — aponta para `src/`
+- `alembic/` + `alembic.ini` — configured
+- `alembic/versions/b1b41b0f572c_initial_schema.py` — existing migration
+- `pyproject.toml` — base dependencies
+- `Dockerfile` — points to `src/`
 
-## 3. Plano de Execução
+## 3. Execution Plan
 
-### 3.1 — MNY-18: Setup do projeto Ingestor + Alembic
+### 3.1 — MNY-18: Ingestor project setup + Alembic
 
-#### Sub-task MNY-19: Criar estrutura de pastas do ingestor
+#### Sub-task MNY-19: Create ingestor folder structure
 
-Mover toda a estrutura para `ingestor/`:
+Move the full structure into `ingestor/`:
 
 ```
 minefy-tcp/
@@ -57,7 +57,7 @@ minefy-tcp/
 │   │       ├── __init__.py
 │   │       └── logging.py
 │   ├── tests/
-│   │   └── (mover todos os testes)
+│   │   └── (move all tests)
 │   ├── alembic/
 │   │   ├── env.py
 │   │   ├── script.py.mako
@@ -70,7 +70,7 @@ minefy-tcp/
 │   └── Dockerfile
 ```
 
-**Ações:**
+**Actions:**
 1. `mkdir -p ingestor`
 2. `git mv src/ ingestor/src/`
 3. `git mv tests/ ingestor/tests/`
@@ -79,13 +79,13 @@ minefy-tcp/
 6. `git mv pyproject.toml ingestor/`
 7. `git mv Dockerfile ingestor/`
 8. `git mv scripts/ ingestor/scripts/`
-9. Atualizar imports se necessário (module paths não mudam pois `src` continua sendo o package)
-10. Atualizar `docker-compose.yml` para build context `./ingestor`
-11. Atualizar `Dockerfile` paths se necessário
+9. Update imports if needed (module paths don't change because `src` is still the package)
+10. Update `docker-compose.yml` to use build context `./ingestor`
+11. Update `Dockerfile` paths if needed
 
-#### Sub-task MNY-20: Criar pyproject.toml com dependências
+#### Sub-task MNY-20: Create pyproject.toml with dependencies
 
-Atualizar `ingestor/pyproject.toml`:
+Update `ingestor/pyproject.toml`:
 
 ```toml
 [project]
@@ -118,27 +118,27 @@ testpaths = ["tests"]
 asyncio_mode = "auto"
 ```
 
-**Novas dependências:**
-- `geoalchemy2>=0.15` — tipos PostGIS para SQLAlchemy
-- `redis>=5.0` — para publish de eventos (preparação)
+**New dependencies:**
+- `geoalchemy2>=0.15` — PostGIS types for SQLAlchemy
+- `redis>=5.0` — for event publishing (prep)
 
-#### Sub-task MNY-21: Configurar Alembic para migrations async
+#### Sub-task MNY-21: Configure Alembic for async migrations
 
-O Alembic já está configurado para async em `alembic/env.py`. Verificar que:
-1. `target_metadata = Base.metadata` aponta para o Base atualizado
-2. `run_migrations_online()` usa `create_async_engine`
-3. `sqlalchemy.url` é carregado de env var ou `.env`
+Alembic is already configured for async in `alembic/env.py`. Verify that:
+1. `target_metadata = Base.metadata` points to the updated Base
+2. `run_migrations_online()` uses `create_async_engine`
+3. `sqlalchemy.url` is loaded from env var or `.env`
 
-Atualizar `alembic/env.py` para importar `geoalchemy2` (necessário para types PostGIS serem reconhecidos pelo autogenerate).
+Update `alembic/env.py` to import `geoalchemy2` (required so PostGIS types are recognized by autogenerate).
 
-#### Sub-task MNY-22: Criar config.py e database/engine.py
+#### Sub-task MNY-22: Create config.py and database/engine.py
 
-Config já existe. Adicionar ao `config.py`:
+Config already exists. Add to `config.py`:
 ```python
 redis_url: str = os.getenv("REDIS_URL", "redis://localhost:6379/0")
 ```
 
-Engine já existe. Verificar pool settings adequados:
+Engine already exists. Verify appropriate pool settings:
 ```python
 engine = create_async_engine(
     config.database_url,
@@ -150,11 +150,11 @@ engine = create_async_engine(
 
 ---
 
-### 3.2 — MNY-23: Models SQLAlchemy (Entidades Core)
+### 3.2 — MNY-23: SQLAlchemy Models (Core Entities)
 
-#### Base e Mixins
+#### Base and Mixins
 
-Criar mixin para timestamps e soft delete:
+Create a mixin for timestamps and soft delete:
 
 ```python
 # src/database/models.py
@@ -271,7 +271,7 @@ class AlertEventStatus(str, enum.Enum):
     resolved = "resolved"
 ```
 
-#### Sub-task MNY-24: Model Tenant + Contract
+#### Sub-task MNY-24: Tenant + Contract models
 
 ```python
 class Tenant(TimestampMixin, Base):
@@ -313,7 +313,7 @@ class Contract(TimestampMixin, Base):
     tenant = relationship("Tenant", back_populates="contracts")
 ```
 
-#### Sub-task MNY-25: Model User + user_operations
+#### Sub-task MNY-25: User model + user_operations
 
 ```python
 # Association table
@@ -347,7 +347,7 @@ class User(TimestampMixin, Base):
     operations = relationship("Operation", secondary=user_operations, back_populates="users")
 ```
 
-#### Sub-task MNY-26: Model Operation
+#### Sub-task MNY-26: Operation model
 
 ```python
 class Operation(TimestampMixin, Base):
@@ -374,7 +374,7 @@ class Operation(TimestampMixin, Base):
     users = relationship("User", secondary=user_operations, back_populates="operations")
 ```
 
-#### Sub-task MNY-27: Model Device (evolução)
+#### Sub-task MNY-27: Device model (evolution)
 
 Evolve existing Device model:
 
@@ -400,7 +400,7 @@ class Device(TimestampMixin, Base):
     vehicle = relationship("Vehicle", back_populates="device", uselist=False)
 ```
 
-#### Sub-task MNY-28: Model Vehicle
+#### Sub-task MNY-28: Vehicle model
 
 ```python
 class Vehicle(TimestampMixin, Base):
@@ -427,7 +427,7 @@ class Vehicle(TimestampMixin, Base):
     device = relationship("Device", back_populates="vehicle", foreign_keys=[current_device_id])
 ```
 
-#### Sub-task MNY-29: Model Telemetry (evolução)
+#### Sub-task MNY-29: Telemetry model (evolution)
 
 Add PostGIS `position` column to existing Telemetry:
 
@@ -470,9 +470,9 @@ class Telemetry(Base):
     raw_packet: Mapped[Optional[bytes]] = mapped_column(LargeBinary)
 ```
 
-**Nota:** Telemetry NÃO tem TimestampMixin (high-volume table, usa recorded_at/received_at).
+**Note:** Telemetry does NOT use TimestampMixin (high-volume table, uses recorded_at/received_at).
 
-#### Sub-task MNY-30: Model Geofence
+#### Sub-task MNY-30: Geofence model
 
 ```python
 class Geofence(TimestampMixin, Base):
@@ -497,7 +497,7 @@ class Geofence(TimestampMixin, Base):
     operation = relationship("Operation", back_populates="geofences")
 ```
 
-#### Sub-task MNY-31: Model AlertRule + AlertEvent
+#### Sub-task MNY-31: AlertRule + AlertEvent models
 
 ```python
 class AlertRule(TimestampMixin, Base):
@@ -542,17 +542,17 @@ class AlertEvent(Base):
     alert_rule = relationship("AlertRule", back_populates="events")
 ```
 
-#### Sub-task MNY-32: Model ConnectionLog (evolução)
+#### Sub-task MNY-32: ConnectionLog model (evolution)
 
-Manter como está, já funcional. Apenas garantir que `bytes_received` existe (está na migration mas não no model atual — adicionar).
+Keep it as is — already functional. Just make sure `bytes_received` exists (it is in the migration but not in the current model — add it).
 
 ---
 
-### 3.3 — MNY-33: Migrations Alembic + PostGIS
+### 3.3 — MNY-33: Alembic migrations + PostGIS
 
-#### Sub-task MNY-34: Migration: habilitar PostGIS
+#### Sub-task MNY-34: Migration: enable PostGIS
 
-Criar nova migration (não modificar a existente):
+Create a new migration (do not modify the existing one):
 
 ```python
 def upgrade():
@@ -562,21 +562,21 @@ def downgrade():
     op.execute("DROP EXTENSION IF EXISTS postgis CASCADE")
 ```
 
-#### Sub-task MNY-35: Migration: tabelas iniciais
+#### Sub-task MNY-35: Migration: initial tables
 
-Usar `alembic revision --autogenerate -m "add multi-tenancy entities"`.
+Use `alembic revision --autogenerate -m "add multi-tenancy entities"`.
 
-Isto vai gerar:
+This will generate:
 - CREATE TABLE tenants, contracts, operations, users, user_operations, vehicles, geofences, alert_rules, alert_events
 - ALTER TABLE devices ADD tenant_id, registration_status; DROP is_active (replaced by registration_status)
 - ALTER TABLE telemetry ADD position (Geography)
-- ALTER TABLE connection_log ADD bytes_received (se não existir)
+- ALTER TABLE connection_log ADD bytes_received (if missing)
 
-**IMPORTANTE:** Revisar o autogenerate antes de aplicar. PostGIS columns e enums podem precisar de ajuste manual.
+**IMPORTANT:** Review the autogenerate output before applying. PostGIS columns and enums may need manual adjustment.
 
-#### Sub-task MNY-36: Migration: criar índices
+#### Sub-task MNY-36: Migration: create indexes
 
-Na mesma migration ou separada:
+In the same migration or a separate one:
 
 ```python
 # Telemetry performance indices
@@ -599,7 +599,7 @@ op.create_index("ix_users_email", "users", ["email"], unique=True)
 
 #### Sub-task MNY-37: Script: seed data
 
-Criar `ingestor/scripts/seed.py`:
+Create `ingestor/scripts/seed.py`:
 
 ```python
 """Seed script - creates demo tenant, admin user, and sample operation."""
@@ -612,7 +612,7 @@ async def seed():
     contract = Contract(tenant=tenant, start_date=date.today(), retention_days=90, max_devices=50, status=ContractStatus.active)
 
     # 3. Create operation
-    operation = Operation(tenant=tenant, name="Mina Demo", type=OperationType.mining, timezone="America/Sao_Paulo")
+    operation = Operation(tenant=tenant, name="Demo Mine", type=OperationType.mining, timezone="America/Sao_Paulo")
 
     # 4. Create admin user (password: "admin123")
     user = User(tenant=tenant, name="Admin Demo", email="admin@demo.com",
@@ -620,9 +620,9 @@ async def seed():
     user.operations.append(operation)
 ```
 
-#### Sub-task MNY-38: Testes: migrations up/down
+#### Sub-task MNY-38: Tests: migrations up/down
 
-Criar `ingestor/tests/test_migrations.py`:
+Create `ingestor/tests/test_migrations.py`:
 - Test `alembic upgrade head` succeeds
 - Test `alembic downgrade base` succeeds
 - Test all tables exist after upgrade
@@ -630,19 +630,19 @@ Criar `ingestor/tests/test_migrations.py`:
 
 ---
 
-## 4. Pontos de Atenção
+## 4. Watch-outs
 
-1. **Migration existente:** Já existe `b1b41b0f572c_initial_schema.py`. As novas migrations devem ser incrementais (não reescrever).
-2. **Device model mudança:** O campo `is_active` é substituído por `registration_status` enum. A migration precisa migrar dados: `is_active=true → active`, `is_active=false → suspended`.
-3. **Imports no codebase:** Ao mover para `ingestor/`, verificar que `src.database.models`, `src.config`, etc. continuam funcionando (o `src` package está dentro de `ingestor/` mas o Dockerfile copia `src/` para `/app/src/`).
-4. **GeoAlchemy2:** Precisa estar importado no `alembic/env.py` para o autogenerate reconhecer Geography columns.
-5. **bytes_received:** Existe na migration inicial mas NÃO no model atual de ConnectionLog. Adicionar ao model.
-6. **Testes existentes:** Devem continuar passando após a reestruturação.
+1. **Existing migration:** `b1b41b0f572c_initial_schema.py` already exists. New migrations must be incremental (don't rewrite it).
+2. **Device model change:** The `is_active` field is replaced by the `registration_status` enum. The migration needs to migrate data: `is_active=true → active`, `is_active=false → suspended`.
+3. **Imports in the codebase:** When moving to `ingestor/`, verify that `src.database.models`, `src.config`, etc. still work (the `src` package lives inside `ingestor/` but the Dockerfile copies `src/` to `/app/src/`).
+4. **GeoAlchemy2:** Must be imported in `alembic/env.py` so autogenerate recognizes Geography columns.
+5. **bytes_received:** Exists in the initial migration but NOT in the current ConnectionLog model. Add it to the model.
+6. **Existing tests:** Must keep passing after the restructure.
 
-## 5. Ordem de Execução
+## 5. Execution Order
 
 ```
-MNY-19 → MNY-20 → MNY-21 → MNY-22  (Setup - podem ser feitos em sequência rápida)
+MNY-19 → MNY-20 → MNY-21 → MNY-22  (Setup - can be done in quick succession)
     ↓
 MNY-24 → MNY-25 → MNY-26 → MNY-27 → MNY-28 → MNY-29 → MNY-30 → MNY-31 → MNY-32  (Models)
     ↓
@@ -653,4 +653,4 @@ MNY-34 → MNY-35 → MNY-36 → MNY-37 → MNY-38  (Migrations)
 
 `feature/MNY-6-modelo-dados-migrations`
 
-Commits granulares por sub-task: `feat(MNY-19): restructure to ingestor/ layout`
+Granular commits per sub-task: `feat(MNY-19): restructure to ingestor/ layout`

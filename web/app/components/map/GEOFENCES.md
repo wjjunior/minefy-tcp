@@ -1,31 +1,31 @@
-# Componentes de Geocercas
+# Geofence Components
 
-Documentação dos componentes React utilizados para gerenciamento e renderização de geocercas no mapa.
+Documentation for the React components used to manage and render geofences on the map.
 
-## Índice
+## Index
 
 - [DrawingControl](#drawingcontrol)
 - [GeofenceLayer](#geofencelayer)
-- [Exemplos de Uso](#exemplos-de-uso)
+- [Usage Examples](#usage-examples)
 
 ---
 
 ## DrawingControl
 
-Componente para criação e edição de geocercas no mapa utilizando Leaflet.draw.
+Component for creating and editing geofences on the map using Leaflet.draw.
 
 ### Props
 
-| Prop | Tipo | Descrição |
+| Prop | Type | Description |
 |------|------|-----------|
-| `activeTool` | `DrawingTool` | Ferramenta ativa ('polygon', 'rectangle', 'circle') |
-| `isDrawing` | `boolean` | Indica se está em modo de desenho |
-| `onGeometryDrawn` | `(geometry: DrawnGeometry) => void` | Callback quando geometria é desenhada |
-| `onDrawingStart` | `() => void` | Callback ao iniciar desenho (opcional) |
-| `onDrawingStop` | `() => void` | Callback ao finalizar desenho (opcional) |
-| `drawingLayerRef` | `React.MutableRefObject<L.Layer \| null>` | Ref para a camada desenhada |
+| `activeTool` | `DrawingTool` | Active tool ('polygon', 'rectangle', 'circle') |
+| `isDrawing` | `boolean` | Indicates whether drawing mode is active |
+| `onGeometryDrawn` | `(geometry: DrawnGeometry) => void` | Callback invoked when geometry is drawn |
+| `onDrawingStart` | `() => void` | Callback on drawing start (optional) |
+| `onDrawingStop` | `() => void` | Callback on drawing end (optional) |
+| `drawingLayerRef` | `React.MutableRefObject<L.Layer \| null>` | Ref to the drawn layer |
 
-### Tipos
+### Types
 
 ```typescript
 import { GeofenceType } from '../../types/geofence';
@@ -35,19 +35,19 @@ type DrawingTool = 'polygon' | 'rectangle' | 'circle';
 interface DrawnGeometry {
   type: GeofenceType;
   coordinates: number[][] | number[];
-  radius?: number; // apenas para círculos
+  radius?: number; // circles only
 }
 ```
 
-### Funcionalidades
+### Features
 
-- **Desenho de Polígonos**: Crie áreas poligonais livres
-- **Desenho de Retângulos**: Crie áreas retangulares
-- **Desenho de Círculos**: Crie áreas circulares com raio definido
-- **Edição**: Edite geometrias existentes
-- **Exclusão**: Remova geometrias desenhadas
+- **Polygon drawing**: Create free-form polygonal areas
+- **Rectangle drawing**: Create rectangular areas
+- **Circle drawing**: Create circular areas with a defined radius
+- **Editing**: Edit existing geometries
+- **Deletion**: Remove drawn geometries
 
-### Exemplo Básico
+### Basic Example
 
 ```tsx
 import { useRef, useState } from 'react';
@@ -62,7 +62,7 @@ function MapWithDrawing() {
   const drawingLayerRef = useRef<L.Layer | null>(null);
 
   const handleGeometryDrawn = (geometry: DrawnGeometry) => {
-    console.log('Geometria desenhada:', geometry);
+    console.log('Drawn geometry:', geometry);
     // {
     //   type: 'POLYGON',
     //   coordinates: [[[lng, lat], [lng, lat], ...]]
@@ -84,7 +84,7 @@ function MapWithDrawing() {
 }
 ```
 
-### Exemplo com Seleção de Ferramenta
+### Example With Tool Selection
 
 ```tsx
 function MapWithToolSelection() {
@@ -94,14 +94,14 @@ function MapWithToolSelection() {
   const [drawnGeometry, setDrawnGeometry] = useState<DrawnGeometry | null>(null);
 
   const tools = [
-    { id: 'polygon', label: 'Polígono', icon: '⬡' },
-    { id: 'rectangle', label: 'Retângulo', icon: '▭' },
-    { id: 'circle', label: 'Círculo', icon: '○' },
+    { id: 'polygon', label: 'Polygon', icon: '⬡' },
+    { id: 'rectangle', label: 'Rectangle', icon: '▭' },
+    { id: 'circle', label: 'Circle', icon: '○' },
   ] as const;
 
   return (
     <div>
-      {/* Barra de ferramentas */}
+      {/* Toolbar */}
       <div className="drawing-toolbar">
         {tools.map((tool) => (
           <button
@@ -116,11 +116,11 @@ function MapWithToolSelection() {
           </button>
         ))}
         <button onClick={() => setIsDrawing(false)}>
-          Cancelar
+          Cancel
         </button>
       </div>
 
-      {/* Mapa */}
+      {/* Map */}
       <MapContainer center={[-19.9167, -43.9345]} zoom={13} style={{ height: '500px' }}>
         <DrawingControl
           activeTool={activeTool}
@@ -135,7 +135,7 @@ function MapWithToolSelection() {
         />
       </MapContainer>
 
-      {/* Preview da geometria */}
+      {/* Geometry preview */}
       {drawnGeometry && (
         <pre>{JSON.stringify(drawnGeometry, null, 2)}</pre>
       )}
@@ -148,15 +148,15 @@ function MapWithToolSelection() {
 
 ## GeofenceLayer
 
-Componente para renderização de uma geocerca no mapa.
+Component for rendering a geofence on the map.
 
 ### Props
 
-| Prop | Tipo | Descrição |
+| Prop | Type | Description |
 |------|------|-----------|
-| `geofence` | `Geofence` | Objeto da geocerca a ser renderizada |
+| `geofence` | `Geofence` | Geofence object to render |
 
-### Tipos
+### Types
 
 ```typescript
 interface Geofence {
@@ -177,15 +177,15 @@ enum GeofenceType {
 }
 ```
 
-### Funcionalidades
+### Features
 
-- **Renderização de Polígonos**: Converte coordenadas GeoJSON para Leaflet
-- **Renderização de Círculos**: Suporte a geocercas circulares
-- **Estilização**: Cores personalizáveis com transparência
-- **Tooltip**: Exibe nome e status ao passar o mouse
-- **Conversão de Coordenadas**: Automática GeoJSON [lng, lat] → Leaflet [lat, lng]
+- **Polygon rendering**: Converts GeoJSON coordinates to Leaflet
+- **Circle rendering**: Supports circular geofences
+- **Styling**: Customizable colors with transparency
+- **Tooltip**: Shows name and status on hover
+- **Coordinate conversion**: Automatic GeoJSON [lng, lat] → Leaflet [lat, lng]
 
-### Exemplo Básico
+### Basic Example
 
 ```tsx
 import { MapContainer } from 'react-leaflet';
@@ -194,7 +194,7 @@ import { Geofence, GeofenceType } from '@/app/types/geofence';
 
 const geofence: Geofence = {
   id: '1',
-  name: 'Área Restrita A',
+  name: 'Restricted Area A',
   type: GeofenceType.POLYGON,
   geometry: {
     type: 'Polygon',
@@ -219,7 +219,7 @@ function MapWithGeofence() {
 }
 ```
 
-### Exemplo com Múltiplas Geocercas
+### Example With Multiple Geofences
 
 ```tsx
 import { MapContainer } from 'react-leaflet';
@@ -229,7 +229,7 @@ import { Geofence, GeofenceType } from '@/app/types/geofence';
 const geofences: Geofence[] = [
   {
     id: '1',
-    name: 'Área Restrita A',
+    name: 'Restricted Area A',
     type: GeofenceType.POLYGON,
     geometry: {
       type: 'Polygon',
@@ -241,23 +241,23 @@ const geofences: Geofence[] = [
         [-43.94, -19.92],
       ]],
     },
-    color: '#EF4444', // Vermelho
+    color: '#EF4444', // Red
     status: 'active',
   },
   {
     id: '2',
-    name: 'Área de Operação B',
+    name: 'Operation Area B',
     type: GeofenceType.CIRCLE,
     geometry: {
       type: 'Point',
       coordinates: [-43.935, -19.915],
     },
-    color: '#3B82F6', // Azul
+    color: '#3B82F6', // Blue
     status: 'active',
   },
   {
     id: '3',
-    name: 'Área de Manutenção',
+    name: 'Maintenance Area',
     type: GeofenceType.POLYGON,
     geometry: {
       type: 'Polygon',
@@ -269,7 +269,7 @@ const geofences: Geofence[] = [
         [-43.95, -19.93],
       ]],
     },
-    color: '#10B981', // Verde
+    color: '#10B981', // Green
     status: 'inactive',
   },
 ];
@@ -291,9 +291,9 @@ function MapWithMultipleGeofences() {
 
 ---
 
-## Exemplos de Uso
+## Usage Examples
 
-### Exemplo Completo: Criar e Visualizar Geocerca
+### Full Example: Create and Visualize a Geofence
 
 ```tsx
 import { useState, useRef } from 'react';
@@ -314,7 +314,7 @@ export function GeofenceManager() {
   const handleGeometryDrawn = (geometry: DrawnGeometry) => {
     const newGeofence: Geofence = {
       id: `temp-${Date.now()}`,
-      name: newGeofenceName || 'Nova Geocerca',
+      name: newGeofenceName || 'New Geofence',
       type: geometry.type,
       geometry: {
         type: geometry.type === GeofenceType.CIRCLE ? 'Point' : 'Polygon',
@@ -331,13 +331,13 @@ export function GeofenceManager() {
 
   return (
     <div className="geofence-manager">
-      {/* Painel de controle */}
+      {/* Control panel */}
       <div className="control-panel">
-        <h3>Criar Geocerca</h3>
+        <h3>Create Geofence</h3>
         
         <input
           type="text"
-          placeholder="Nome da geocerca"
+          placeholder="Geofence name"
           value={newGeofenceName}
           onChange={(e) => setNewGeofenceName(e.target.value)}
         />
@@ -350,7 +350,7 @@ export function GeofenceManager() {
             }}
             className={activeTool === 'polygon' && isDrawing ? 'active' : ''}
           >
-            ⬡ Polígono
+            ⬡ Polygon
           </button>
           <button
             onClick={() => {
@@ -359,7 +359,7 @@ export function GeofenceManager() {
             }}
             className={activeTool === 'rectangle' && isDrawing ? 'active' : ''}
           >
-            ▭ Retângulo
+            ▭ Rectangle
           </button>
           <button
             onClick={() => {
@@ -368,17 +368,17 @@ export function GeofenceManager() {
             }}
             className={activeTool === 'circle' && isDrawing ? 'active' : ''}
           >
-            ○ Círculo
+            ○ Circle
           </button>
         </div>
 
         <button onClick={() => setIsDrawing(false)}>
-          Cancelar Desenho
+          Cancel Drawing
         </button>
 
-        {/* Lista de geocercas */}
+        {/* Geofence list */}
         <div className="geofence-list">
-          <h4>Geocercas ({geofences.length})</h4>
+          <h4>Geofences ({geofences.length})</h4>
           {geofences.map((g) => (
             <div key={g.id} className="geofence-item">
               <span style={{ color: g.color }}>●</span>
@@ -388,7 +388,7 @@ export function GeofenceManager() {
         </div>
       </div>
 
-      {/* Mapa */}
+      {/* Map */}
       <MapContainer
         center={[-19.9167, -43.9345]}
         zoom={13}
@@ -399,7 +399,7 @@ export function GeofenceManager() {
           attribution="© OpenStreetMap"
         />
 
-        {/* Componente de desenho */}
+        {/* Drawing component */}
         <DrawingControl
           activeTool={activeTool}
           isDrawing={isDrawing}
@@ -409,7 +409,7 @@ export function GeofenceManager() {
           drawingLayerRef={drawingLayerRef}
         />
 
-        {/* Renderizar geocercas existentes */}
+        {/* Render existing geofences */}
         {geofences.map((geofence) => (
           <GeofenceLayer key={geofence.id} geofence={geofence} />
         ))}
@@ -419,7 +419,7 @@ export function GeofenceManager() {
 }
 ```
 
-### Exemplo: Edição de Geocerca Existente
+### Example: Editing an Existing Geofence
 
 ```tsx
 import { useState, useRef } from 'react';
@@ -454,12 +454,12 @@ export function EditGeofence({ geofence, onSave, onCancel }: EditGeofenceProps) 
   return (
     <div>
       <div className="edit-toolbar">
-        <h3>Editando: {geofence.name}</h3>
+        <h3>Editing: {geofence.name}</h3>
         <button onClick={() => setIsEditing(true)}>
-          Editar Forma
+          Edit Shape
         </button>
         <button onClick={onCancel}>
-          Cancelar
+          Cancel
         </button>
       </div>
 
@@ -483,7 +483,7 @@ export function EditGeofence({ geofence, onSave, onCancel }: EditGeofenceProps) 
 }
 ```
 
-### Exemplo: Filtro de Geocercas por Status
+### Example: Filtering Geofences by Status
 
 ```tsx
 import { useState, useMemo } from 'react';
@@ -506,16 +506,16 @@ export function FilteredGeofences({ geofences }: FilteredGeofencesProps) {
   return (
     <div>
       <div className="filter-bar">
-        <label>Filtrar por status:</label>
+        <label>Filter by status:</label>
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value as any)}
         >
-          <option value="all">Todas</option>
-          <option value="active">Ativas</option>
-          <option value="inactive">Inativas</option>
+          <option value="all">All</option>
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
         </select>
-        <span>Mostrando {filteredGeofences.length} de {geofences.length}</span>
+        <span>Showing {filteredGeofences.length} of {geofences.length}</span>
       </div>
 
       <MapContainer
@@ -534,39 +534,39 @@ export function FilteredGeofences({ geofences }: FilteredGeofencesProps) {
 
 ---
 
-## Notas de Implementação
+## Implementation Notes
 
 ### Leaflet.draw
 
-O `DrawingControl` utiliza a biblioteca `leaflet-draw` para fornecer funcionalidades de desenho. Certifique-se de importar os estilos CSS:
+`DrawingControl` uses the `leaflet-draw` library for drawing functionality. Make sure to import the CSS styles:
 
 ```typescript
 import 'leaflet-draw/dist/leaflet.draw.css';
 import 'leaflet-draw';
 ```
 
-### Conversão de Coordenadas
+### Coordinate Conversion
 
-- **GeoJSON**: Usa formato `[longitude, latitude]`
-- **Leaflet**: Usa formato `[latitude, longitude]`
+- **GeoJSON**: Uses `[longitude, latitude]` format
+- **Leaflet**: Uses `[latitude, longitude]` format
 
-O `GeofenceLayer` faz a conversão automaticamente ao renderizar.
+`GeofenceLayer` handles the conversion automatically when rendering.
 
-### Cores
+### Colors
 
-As cores são aplicadas com:
-- **Preenchimento**: 30% de opacidade da cor base
-- **Borda**: 20% mais escura que a cor base
+Colors are applied as:
+- **Fill**: 30% opacity of the base color
+- **Border**: 20% darker than the base color
 
 ### Performance
 
-Para melhor performance com muitas geocercas:
-- Use `React.memo` no componente pai
-- Considere virtualização para listas grandes
-- Utilize clustering se necessário
+For best performance with many geofences:
+- Use `React.memo` on the parent component
+- Consider virtualization for large lists
+- Use clustering if needed
 
 ---
 
-## Testes
+## Tests
 
-Veja os testes E2E em [`cypress/e2e/map.cy.ts`](../cypress/e2e/map.cy.ts) para exemplos de como testar esses componentes.
+See the E2E tests in [`cypress/e2e/map.cy.ts`](../cypress/e2e/map.cy.ts) for examples of how to test these components.

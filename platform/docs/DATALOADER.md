@@ -2,37 +2,37 @@
 
 ## Overview
 
-Esta implementação utiliza DataLoaders para resolver o problema N+1 em resolvers GraphQL.
+This implementation uses DataLoaders to solve the N+1 problem in GraphQL resolvers.
 
-## O Problema N+1
+## The N+1 Problem
 
-Sem DataLoader:
-- Query GraphQL retorna 50 veículos
-- Cada veículo precisa da operação (campo `operation`)
-- Resultado: 1 query para veículos + 50 queries para operações = **51 queries**
+Without DataLoader:
+- A GraphQL query returns 50 vehicles
+- Each vehicle needs its operation (the `operation` field)
+- Result: 1 query for vehicles + 50 queries for operations = **51 queries**
 
-Com DataLoader:
-- Query GraphQL retorna 50 veículos
-- DataLoader agrupa todas as requisições de operações
-- Resultado: 1 query para veículos + 1 query batch para operações = **2 queries**
+With DataLoader:
+- A GraphQL query returns 50 vehicles
+- DataLoader batches all operation requests
+- Result: 1 query for vehicles + 1 batch query for operations = **2 queries**
 
-## Estrutura
+## Structure
 
 ```
 src/graphql/loaders/
-├── dataloader.module.ts    # Módulo NestJS com todos os loaders
-├── index.ts                # Exportações públicas
-├── operation.loader.ts     # Loader para entidades Operation
-├── vehicle.loader.ts       # Loader para entidades Vehicle
-├── device.loader.ts        # Loader para entidades Device
-├── user.loader.ts          # Loader para entidades User
-├── tenant.loader.ts        # Loader para entidades Tenant
-└── telemetry.loader.ts     # Loader para entidades Telemetry
+├── dataloader.module.ts    # NestJS module with all loaders
+├── index.ts                # Public exports
+├── operation.loader.ts     # Loader for Operation entities
+├── vehicle.loader.ts       # Loader for Vehicle entities
+├── device.loader.ts        # Loader for Device entities
+├── user.loader.ts          # Loader for User entities
+├── tenant.loader.ts        # Loader for Tenant entities
+└── telemetry.loader.ts     # Loader for Telemetry entities
 ```
 
-## Uso nos Resolvers
+## Usage in Resolvers
 
-### Importando o Módulo
+### Importing the Module
 
 ```typescript
 import { DataloaderModule } from '../graphql/loaders/dataloader.module';
@@ -40,14 +40,14 @@ import { DataloaderModule } from '../graphql/loaders/dataloader.module';
 @Module({
   imports: [
     TypeOrmModule.forFeature([Vehicle]),
-    DataloaderModule,  // Adicione isso
+    DataloaderModule,  // Add this
   ],
   providers: [VehiclesResolver, VehiclesService],
 })
 export class VehiclesModule {}
 ```
 
-### Usando em Field Resolvers
+### Using It in Field Resolvers
 
 ```typescript
 @Resolver(() => Vehicle)
@@ -59,7 +59,7 @@ export class VehiclesResolver {
 
   @ResolveField(() => Operation)
   async operation(@Parent() vehicle: VehicleEntity) {
-    // Usa DataLoader - batch automático
+    // Uses DataLoader - automatic batching
     return this.operationLoader.load(vehicle.operationId);
   }
 
@@ -71,52 +71,52 @@ export class VehiclesResolver {
 }
 ```
 
-## Características
+## Features
 
 ### 1. Batching
-Múltiplas requisições ao mesmo loader em um único tick do event loop são agrupadas em uma única query SQL.
+Multiple requests to the same loader within a single event-loop tick are grouped into a single SQL query.
 
 ### 2. Caching
-Resultados são cacheados por requisição (REQUEST scope). A mesma entidade solicitada múltiplas vezes retorna do cache.
+Results are cached per request (REQUEST scope). The same entity requested multiple times is served from the cache.
 
-### 3. Logs de Debug
-Em ambiente de desenvolvimento, logs mostram quando o batching ocorre:
+### 3. Debug Logs
+In the development environment, logs show when batching happens:
 ```
 Loading operations batch: [1, 2, 3, 4, 5]
 Fetched 5 operations from database
 ```
 
-## Testes
+## Tests
 
-Execute os testes específicos:
+Run the specific tests:
 ```bash
 npm test -- --testPathPatterns="vehicles.resolver|users.resolver"
 ```
 
-Os testes verificam:
-- Resolvers usam DataLoaders corretamente
-- Queries são agrupadas (batching)
-- Cache funciona por requisição
+The tests verify:
+- Resolvers use DataLoaders correctly
+- Queries are batched
+- Cache works per request
 
-## Configuração de Cache
+## Cache Configuration
 
-O cache é **desabilitado em desenvolvimento** para facilitar debugging:
+The cache is **disabled in development** to make debugging easier:
 ```typescript
 {
   cache: process.env.NODE_ENV === 'production',
 }
 ```
 
-Em produção, o cache está ativo para maximizar performance.
+In production, the cache is enabled to maximize performance.
 
-## Adicionando Novos Loaders
+## Adding New Loaders
 
-1. Crie o loader em `src/graphql/loaders/nome.loader.ts`
-2. Adicione ao `DataloaderModule` (imports, providers, exports)
-3. Exporte em `src/graphql/loaders/index.ts`
-4. Atualize os resolvers para usar o novo loader
+1. Create the loader at `src/graphql/loaders/name.loader.ts`
+2. Add it to `DataloaderModule` (imports, providers, exports)
+3. Export it from `src/graphql/loaders/index.ts`
+4. Update resolvers to use the new loader
 
-Exemplo de loader:
+Example loader:
 ```typescript
 @Injectable({ scope: Scope.REQUEST })
 export class MyEntityLoader {

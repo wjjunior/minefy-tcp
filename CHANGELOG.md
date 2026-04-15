@@ -93,117 +93,125 @@ opening it to the public. Every commit on this pass is green on
   `.github/workflows/build-and-test.yml`. Lint and test failures now
   block the build.
 
-## [MNY-13] Sistema de Alertas - Notificações por Email e Webhook
+## [MNY-13] Alert System — Email and Webhook Notifications
 
-### MNY-98: Notificações por Email ✅
-**Status:** Implementado
+### MNY-98: Email notifications ✅
 
-**Funcionalidades:**
-- Múltiplos provedores de email: SMTP, SendGrid, AWS SES
-- Templates de email personalizáveis por operação e tipo de alerta
-- Envio assíncrono via fila Bull/Redis
-- Template HTML responsivo padrão
-- API REST: `POST /api/alerts/notify/email`
+**Status:** Shipped
 
-**Arquivos:**
-- `platform/src/alert-notifications/` — Módulo completo
-- `platform/src/alert-notifications/email-providers.service.ts` — Provedores de email
-- `platform/src/alert-notifications/processors/email.processor.ts` — Processador de fila
-- `platform/src/alert-notifications/templates/alert-email.template.ts` — Template padrão
+**Features:**
+- Multiple email providers: SMTP, SendGrid, AWS SES
+- Email templates customizable per operation and alert type
+- Async delivery through the Bull/Redis queue
+- Default responsive HTML template
+- REST endpoint: `POST /api/alerts/notify/email`
 
-**Configuração:**
+**Files:**
+- `platform/src/alert-notifications/` — full module
+- `platform/src/alert-notifications/email-providers.service.ts` — provider abstraction
+- `platform/src/alert-notifications/processors/email.processor.ts` — Bull queue processor
+- `platform/src/alert-notifications/templates/alert-email.template.ts` — default template
+
+**Configuration:**
 ```bash
 EMAIL_PROVIDER=smtp|sendgrid|ses
-EMAIL_FROM_ADDRESS=alerts@minefy.io
+EMAIL_FROM_ADDRESS=alerts@minefy.example
 SMTP_HOST=smtp.gmail.com
 SENDGRID_API_KEY=SG.xxx
 AWS_ACCESS_KEY_ID=...
 ```
 
-### MNY-99: Notificações por Webhook ✅
-**Status:** Implementado
+### MNY-99: Webhook notifications ✅
 
-**Funcionalidades:**
-- Configuração de webhooks por operação
-- Retry com exponential backoff (até 3 tentativas)
-- Validação de assinatura HMAC-SHA256
-- Registro de deliveries com status
-- API REST: `POST /api/alerts/webhook`
+**Status:** Shipped
 
-**Arquivos:**
-- `platform/src/alert-notifications/processors/webhook.processor.ts` — Processador com retry
-- `platform/src/entities/webhook.entity.ts` — Entidade Webhook
-- `platform/src/entities/webhook-delivery.entity.ts` — Entrega de webhooks
-- `platform/src/migrations/1772489253914-CreateAlertNotificationTables.ts` — Migration
+**Features:**
+- Per-operation webhook configuration
+- Retry with exponential backoff (up to 3 attempts)
+- HMAC-SHA256 signature validation
+- Delivery records with status tracking
+- REST endpoint: `POST /api/alerts/webhook`
 
-**Headers de segurança enviados:**
-- `X-Minefy-Signature`: HMAC-SHA256 do payload
-- `X-Minefy-Timestamp`: Timestamp da requisição
-- `X-Minefy-Event-Type`: Tipo do evento
+**Files:**
+- `platform/src/alert-notifications/processors/webhook.processor.ts` — processor with retry
+- `platform/src/entities/webhook.entity.ts` — Webhook entity
+- `platform/src/entities/webhook-delivery.entity.ts` — delivery tracking
+- `platform/src/migrations/1772489253914-CreateAlertNotificationTables.ts` — migration
 
-**Retry Policy:**
-- Tentativa 1: Imediata
-- Tentativa 2: 2s + jitter
-- Tentativa 3: 4s + jitter
-- Máximo delay: 1 hora
+**Security headers sent on every delivery:**
+- `X-Minefy-Signature`: HMAC-SHA256 of the payload
+- `X-Minefy-Timestamp`: request timestamp
+- `X-Minefy-Event-Type`: event type
+
+**Retry policy:**
+- Attempt 1: immediate
+- Attempt 2: 2s + jitter
+- Attempt 3: 4s + jitter
+- Max delay: 1 hour
 
 ---
 
 ## [MNY-9] CAN Bus Parser, Bulk Insert & Device Auto-Registration
 
-### MNY-77: Parser de tags CAN bus ✅
-**Status:** Completo (já implementado)
+### MNY-77: CAN bus tag parsers ✅
 
-Parsers implementados para tags CAN bus GalileoSky:
-- **CAN_A0 (0xC0)**: Combustível usado desde fabricação (litros)
-- **CAN_A1 (0xC1)**: Nível de combustível (%), temperatura líquido arrefecimento (°C), RPM do motor
-- **CAN_B0 (0xD6)**: Odômetro do veículo (quilometragem)
-- **CAN32BITR0 (0xD4)**: Tempo de operação do motor (segundos/horas)
-- **CAN32BITR1 (0xD5)**: Nível de combustível do CAN-LOG (litros)
-- **CAN8BITR0 (0xC4)**: Velocidade e indicador de marcha ré
-- **CAN8BITR1 (0xC5)**: Status PTO (Power Take-Off)
-- **CAN16BITRx (0xC8-0xCC)**: Registradores genéricos de 16 bits
+**Status:** Shipped
 
-**Arquivos:**
-- `ingestor/src/protocol/tag_parsers.py` — Funções parse_can_*
-- `ingestor/src/protocol/tags.py` — Mapeamento de tags CAN
+GalileoSky CAN bus tag parsers implemented:
 
-### MNY-79: Persistência otimizada com bulk insert ✅
-**Status:** Implementado
+- **CAN_A0 (0xC0)**: fuel consumed since manufacture (litres)
+- **CAN_A1 (0xC1)**: fuel level (%), coolant temperature (°C), engine RPM
+- **CAN_B0 (0xD6)**: vehicle odometer (km)
+- **CAN32BITR0 (0xD4)**: engine run-time (seconds/hours)
+- **CAN32BITR1 (0xD5)**: CAN-LOG fuel level (litres)
+- **CAN8BITR0 (0xC4)**: speed and reverse-gear indicator
+- **CAN8BITR1 (0xC5)**: PTO (Power Take-Off) status
+- **CAN16BITRx (0xC8-0xCC)**: generic 16-bit registers
 
-**Otimizações:**
-1. **Bulk insert** usando `session.execute(Telemetry.__table__.insert(), bulk_data)`
-2. **Agrupamento por device** para minimizar lookups de IMEI
-3. **Performance melhorada** — insere todos os registros em uma única transação SQL
+**Files:**
+- `ingestor/src/protocol/tag_parsers.py` — `parse_can_*` functions
+- `ingestor/src/protocol/tags.py` — CAN tag registry
 
-**Antes:**
+### MNY-79: Optimized persistence with bulk insert ✅
+
+**Status:** Shipped
+
+**Optimizations:**
+
+1. **Bulk insert** via `session.execute(Telemetry.__table__.insert(), bulk_data)`
+2. **Group by device** to minimise per-IMEI lookups
+3. **Single-transaction write** — every buffered row lands in one SQL statement
+
+**Before:**
 ```python
 for row in rows_to_write:
     telemetry = Telemetry(...)
-    session.add(telemetry)  # INSERT individual por row
+    session.add(telemetry)  # one INSERT per row
 ```
 
-**Depois:**
+**After:**
 ```python
-bulk_data = [...]  # Lista de dicts
-await session.execute(Telemetry.__table__.insert(), bulk_data)  # Bulk INSERT
+bulk_data = [...]  # list of dicts
+await session.execute(Telemetry.__table__.insert(), bulk_data)  # bulk INSERT
 ```
 
-**Arquivos modificados:**
-- `ingestor/src/database/writer.py` — Método `flush()` otimizado
+**Files modified:**
+- `ingestor/src/database/writer.py` — optimized `flush()` method
 
-### MNY-80: Auto-registro de devices + logs estruturados ✅
-**Status:** Implementado
+### MNY-80: Device auto-registration + structured logs ✅
 
-**Melhorias:**
-1. **Captura de metadata do protocolo**: `hardwareVersion`, `firmwareVersion`, `deviceIdentifier`
-2. **Auto-registro** — devices são criados automaticamente ao receber primeira telemetria
-3. **Atualização inteligente** — metadata do device é atualizada quando muda (ex: firmware upgrade)
-4. **Logs estruturados** com eventos:
-   - `device_auto_registered` — Quando novo device é criado
-   - `device_metadata_updated` — Quando metadata muda
+**Status:** Shipped
 
-**Exemplo de log:**
+**Improvements:**
+
+1. **Protocol metadata capture**: `hardwareVersion`, `firmwareVersion`, `deviceIdentifier`
+2. **Auto-registration** — devices are created automatically when the first telemetry arrives
+3. **Smart updates** — device metadata is refreshed when the device changes (for example, after a firmware upgrade)
+4. **Structured log events:**
+   - `device_auto_registered` — emitted when a new device is created
+   - `device_metadata_updated` — emitted when metadata changes
+
+**Log sample:**
 ```json
 {
   "event": "device_auto_registered",
@@ -215,23 +223,27 @@ await session.execute(Telemetry.__table__.insert(), bulk_data)  # Bulk INSERT
 }
 ```
 
-**Arquivos modificados:**
-- `ingestor/src/database/writer.py` — Método `_get_or_create_device()` melhorado
+**Files modified:**
+- `ingestor/src/database/writer.py` — improved `_get_or_create_device()` method
 
-### Testes
-- ✅ 77 testes passando
-- Cobertura: parsers CAN, bulk insert, device registration
-- Suite de regressão mantida
+### Tests
 
-### Breaking Changes
-Nenhum — mudanças são backward-compatible.
+- ✅ 77 tests passing
+- Coverage: CAN parsers, bulk insert, device registration
+- Regression suite preserved
 
-### Performance Esperada
-- **Bulk insert**: ~10-100x mais rápido para batches grandes (depende do batch_size)
-- **Device caching**: Reduz queries por device de N para 1 por batch
-- **Logs estruturados**: Facilita debugging e monitoramento
+### Breaking changes
 
-### Próximos Passos
-- [ ] Benchmark de performance (comparar antes/depois)
-- [ ] Adicionar métricas (Prometheus) para flush time
-- [ ] Alertas quando device desconhecido aparece
+None — changes are backward-compatible.
+
+### Expected performance impact
+
+- **Bulk insert**: ~10-100× faster for large batches (depends on `BATCH_SIZE`)
+- **Device caching**: reduces per-device lookups from N to 1 per batch
+- **Structured logs**: simpler debugging and monitoring
+
+### Follow-ups
+
+- [ ] Benchmark the performance improvement (before vs. after)
+- [ ] Add Prometheus metrics for flush latency
+- [ ] Alert when an unknown device appears
