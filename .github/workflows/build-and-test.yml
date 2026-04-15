@@ -83,15 +83,15 @@ jobs:
       
       - name: Lint Platform
         working-directory: ./platform
-        run: npm run lint || true
-      
+        run: npm run lint
+
       - name: Install Web Dependencies
         working-directory: ./web
         run: npm ci
-      
+
       - name: Lint Web
         working-directory: ./web
-        run: npm run lint || true
+        run: npm run lint
 
   # ─────────────────────────────────────────────────────────────────────────────
   # Ingestor Tests
@@ -269,17 +269,17 @@ jobs:
       
       - name: Lint
         working-directory: ./web
-        run: npm run lint || true
-      
+        run: npm run lint
+
       - name: Build
         working-directory: ./web
         env:
           NEXT_PUBLIC_API_URL: http://localhost:3000
         run: npm run build
-      
+
       - name: Run Tests
         working-directory: ./web
-        run: npm test -- --passWithNoTests || true
+        run: npm test -- --passWithNoTests
 
   # ─────────────────────────────────────────────────────────────────────────────
   # Build Docker Images
