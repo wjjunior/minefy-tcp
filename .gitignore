@@ -68,17 +68,29 @@ logs/
 *.log.*
 
 # ───────────────────────────────────────────────────────────────────────────────
-# AI / dev tooling session state (not runtime config)
+# Claude Code — OpenClaw agent harness
+#
+# We COMMIT the harness definition (agents, skills, hooks, MCP servers,
+# settings) because it shows how the autonomous-agent framework is wired.
+# We IGNORE ephemeral session state (debug, backups, projects, todos, etc.).
 # ───────────────────────────────────────────────────────────────────────────────
-.claude/
 .claude.json
+.claude/context.db
+.claude/.setup-manifest.json
+.claude/settings.local.json
+.claude/backups/
+.claude/debug/
+.claude/projects/
+.claude/shell-snapshots/
+.claude/todos/
+.claude/mcp-servers/*/node_modules/
+.claude/mcp-servers/*/dist/
+.claude/mcp-servers/*/package-lock.json
+
+# ───────────────────────────────────────────────────────────────────────────────
+# Other dev tooling
+# ───────────────────────────────────────────────────────────────────────────────
 .kimi/
 .cache/
 .npm/
-
-# Claude Code: local-only overrides (the agent/skill definitions under .claude/
-# are intentionally gitignored because they are developer-machine tooling, not
-# project runtime.)
-
-# Agent memory (per-developer conversation state)
 memory/
