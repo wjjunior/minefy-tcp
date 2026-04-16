@@ -8,11 +8,11 @@ description: Use whenever working on the Python ingestor service for minefy-tcp 
 ## Stack
 
 - Python 3.12
-- `asyncio` event loop (uvloop opcional)
+- `asyncio` event loop (uvloop optional)
 - SQLAlchemy 2.x async + `asyncpg`
-- `redis.asyncio` para pub/sub
-- Alembic para migrations
-- pytest + pytest-asyncio para testes
+- `redis.asyncio` for pub/sub
+- Alembic for migrations
+- pytest + pytest-asyncio for tests
 
 ## Layout
 
@@ -20,10 +20,10 @@ description: Use whenever working on the Python ingestor service for minefy-tcp 
 ingestor/
 ├── src/
 │   ├── config.py        # Settings (pydantic-settings)
-│   ├── main.py          # entry point — boot do server
+│   ├── main.py          # entry point — server boot
 │   ├── server/          # TCP server, connection_handler
 │   ├── database/        # engine, session, batch_writer, models
-│   ├── protocol/        # PARSER — não tocar aqui (ver protocol-parser)
+│   ├── protocol/        # PARSER — do not touch here (see protocol-parser)
 │   ├── pubsub/          # Redis publisher
 │   ├── state/           # connection state cache
 │   ├── validation/      # data validators
@@ -32,40 +32,40 @@ ingestor/
 └── alembic/             # migrations
 ```
 
-## Regra-mestre: ASYNC ONLY
+## Master rule: ASYNC ONLY
 
-ZERO I/O bloqueante no event loop. Tudo que faz I/O é `async`:
+ZERO blocking I/O on the event loop. Everything that does I/O is `async`:
 - DB → `AsyncSession` + `await session.execute(...)`
 - Redis → `redis.asyncio`
-- HTTP → `httpx.AsyncClient` (não `requests`)
-- Sleep → `await asyncio.sleep()` (não `time.sleep`)
+- HTTP → `httpx.AsyncClient` (not `requests`)
+- Sleep → `await asyncio.sleep()` (not `time.sleep`)
 
-Se precisa rodar código bloqueante de biblioteca terceira: `await asyncio.to_thread(func, args)`.
+If you need to run blocking third-party library code: `await asyncio.to_thread(func, args)`.
 
 ## TCP Server pattern
 
-- `asyncio.start_server` cria o listener
-- Cada conexão = 1 task (`connection_handler`)
-- Connection state vive em `state/` (dict ou cache TTL) indexado por IMEI (não por socket — devices reconectam)
-- Reads são `await reader.read(N)` com timeout via `asyncio.wait_for`
-- Sempre tratar `ConnectionResetError`, `IncompleteReadError`, `TimeoutError` separadamente
+- `asyncio.start_server` creates the listener
+- Each connection = 1 task (`connection_handler`)
+- Connection state lives in `state/` (dict or TTL cache) indexed by IMEI (not by socket — devices reconnect)
+- Reads are `await reader.read(N)` with timeout via `asyncio.wait_for`
+- Always handle `ConnectionResetError`, `IncompleteReadError`, `TimeoutError` separately
 
 ## Batch Writer pattern (HOT PATH)
 
-Batch writer agrega registros e flush em lote para o DB. Mudanças aqui afetam throughput de toda a frota.
+Batch writer aggregates records and flushes in bulk to the DB. Changes here affect throughput of the entire fleet.
 
-Princípios:
-- **Tamanho do batch** vs **latência do flush** — trade-off explícito, configurável.
-- **Backpressure**: se o DB está lento, fila não pode crescer infinitamente. Use `asyncio.Queue` com `maxsize`.
-- **Erro em flush ≠ perder dados.** Reenfileire ou persista local.
-- **Métricas**: contar inserts, falhas, tamanho médio do batch — exponha via log estruturado.
+Principles:
+- **Batch size** vs **flush latency** — explicit trade-off, configurable.
+- **Backpressure**: if the DB is slow, the queue cannot grow indefinitely. Use `asyncio.Queue` with `maxsize`.
+- **Flush error != data loss.** Re-enqueue or persist locally.
+- **Metrics**: count inserts, failures, average batch size — expose via structured logging.
 
-Antes de mudar o batch writer:
-1. Leia o código completo
-2. Identifique todos os produtores e o consumidor
-3. Meça antes (se possível, com payloads sintéticos)
-4. Mude
-5. Meça depois
+Before changing the batch writer:
+1. Read the full code
+2. Identify all producers and the consumer
+3. Measure before (if possible, with synthetic payloads)
+4. Change
+5. Measure after
 
 ## SQLAlchemy async
 
@@ -76,79 +76,79 @@ async with AsyncSessionLocal() as session:
         rows = result.scalars().all()
 ```
 
-- Use `async with session.begin()` para transações.
-- NÃO faça `session.query()` (síncrono). Use `select()` + `session.execute()`.
-- Lazy loading não funciona — use `selectinload()` ou `joinedload()` explícitos.
+- Use `async with session.begin()` for transactions.
+- Do NOT use `session.query()` (synchronous). Use `select()` + `session.execute()`.
+- Lazy loading does not work — use explicit `selectinload()` or `joinedload()`.
 
 ## Redis Pub/Sub
 
-- Publisher é simples: `await redis.publish(channel, json.dumps(payload))`
-- Subscribers ficam no platform (NestJS), não no ingestor
-- Channels comuns: `telemetry.<tenantId>`, `events.<tenantId>` — confirmar com platform-engineer ao criar novos
+- Publisher is simple: `await redis.publish(channel, json.dumps(payload))`
+- Subscribers live in the platform (NestJS), not in the ingestor
+- Common channels: `telemetry.<tenantId>`, `events.<tenantId>` — confirm with platform-engineer when creating new ones
 
 ## Alembic migrations
 
 ```bash
-# Gerar
-cd ingestor && alembic revision --autogenerate -m "descrição curta"
+# Generate
+cd ingestor && alembic revision --autogenerate -m "short description"
 
-# Aplicar
+# Apply
 cd ingestor && alembic upgrade head
 
-# Reverter última
+# Revert last
 cd ingestor && alembic downgrade -1
 ```
 
-Regras:
-- Revise SEMPRE o SQL gerado — autogenerate erra com PostGIS, índices parciais, tipos custom
-- Inclua `downgrade()` quando reversível for trivial
-- NÃO renomeie colunas em produção sem estratégia de double-write
-- Migrations precisam rodar sem dados perdidos — teste com cópia de produção quando possível
+Rules:
+- ALWAYS review the generated SQL — autogenerate gets it wrong with PostGIS, partial indexes, custom types
+- Include `downgrade()` when reversal is trivial
+- Do NOT rename columns in production without a double-write strategy
+- Migrations must run without data loss — test with a production copy when possible
 
 ## Logging
 
-- `INFO` = eventos significativos (conexão estabelecida, batch flushed N rows)
-- `DEBUG` = detalhes (cada pacote, cada query)
-- `WARNING` = recuperável (parsing falhou, retry programado)
-- `ERROR` = falha não recuperável dentro de uma operação
-- **NUNCA** logar payload completo, IMEI completo (ofuscar), JWT, secrets em INFO
+- `INFO` = significant events (connection established, batch flushed N rows)
+- `DEBUG` = details (each packet, each query)
+- `WARNING` = recoverable (parsing failed, retry scheduled)
+- `ERROR` = unrecoverable failure within an operation
+- **NEVER** log full payload, full IMEI (obfuscate), JWT, secrets at INFO level
 
-## Testes
+## Tests
 
 ```bash
-# Tudo
+# All
 cd ingestor && python -m pytest tests/ -v
 
-# Módulo específico
+# Specific module
 cd ingestor && python -m pytest tests/test_batch_writer.py -v
 
 # Marker
 cd ingestor && python -m pytest tests/ -v -m "not slow"
 ```
 
-Padrões de teste:
+Test patterns:
 - Use `pytest-asyncio` (`@pytest.mark.asyncio`)
-- Mock o DB apenas em testes unitários — testes de integração devem usar Postgres real (memory diz: parser tests rodam local; integration tests dependem de stack)
-- Fixtures async em `conftest.py`
+- Mock the DB only in unit tests — integration tests should use real Postgres (memory says: parser tests run locally; integration tests depend on the stack)
+- Async fixtures in `conftest.py`
 
-## Erros comuns
+## Common mistakes
 
-- `requests.get` em handler async → bloqueia event loop, derruba throughput
-- `time.sleep` no loop → idem
-- Esquecer `await` (silencioso, retorna coroutine não consumida)
-- Compartilhar `AsyncSession` entre tasks (não é thread-safe entre tasks concorrentes)
-- Migration sem `downgrade` quando seria trivial
-- Alembic autogenerate de PostGIS — muitas vezes precisa edição manual
+- `requests.get` in async handler → blocks event loop, kills throughput
+- `time.sleep` in the loop → same
+- Forgetting `await` (silent, returns unconsumed coroutine)
+- Sharing `AsyncSession` between tasks (not thread-safe across concurrent tasks)
+- Migration without `downgrade` when it would be trivial
+- Alembic autogenerate for PostGIS — often needs manual editing
 
-## Comandos de operação
+## Operation commands
 
 ```bash
-# Rodar local
+# Run locally
 cd ingestor && python -m src.main
 
-# Rodar via docker
+# Run via docker
 docker compose up -d ingestor
 
-# Logs do ingestor
+# Ingestor logs
 docker compose logs -f ingestor
 ```

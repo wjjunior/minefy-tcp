@@ -5,104 +5,104 @@ description: Use whenever working with the GalileoSky tracking protocol — pack
 
 # GalileoSky Protocol — Parser Reference
 
-## Onde está a verdade
+## Where the source of truth lives
 
-| Recurso | Localização |
+| Resource | Location |
 |---|---|
-| Spec markdown (canônico do projeto) | `docs/galileosky-protocol.md` |
-| PDF oficial | `galileosky-protocol.pdf` (raiz) |
-| Parser canônico | `ingestor/src/protocol/` |
-| Parser legado/compartilhado | `src/protocol/` |
-| Testes | `ingestor/tests/test_*parser*.py`, `tests/test_*parser*.py` |
-| Geração de relatório por payload | `scripts/generate_packet_report.py` |
-| Exemplos de relatório | `relatorio-pacotes-865513071241422*.pdf`, `relatorio-pacotes-865513071291336.pdf` |
+| Spec markdown (project canonical) | `docs/galileosky-protocol.md` |
+| Official PDF | `galileosky-protocol.pdf` (root) |
+| Canonical parser | `ingestor/src/protocol/` |
+| Legacy/shared parser | `src/protocol/` |
+| Tests | `ingestor/tests/test_*parser*.py`, `tests/test_*parser*.py` |
+| Per-payload report generation | `scripts/generate_packet_report.py` |
+| Report examples | `relatorio-pacotes-865513071241422*.pdf`, `relatorio-pacotes-865513071291336.pdf` |
 
-**Sempre consulte o markdown ou o PDF antes de modificar parsing.** Não confie em memória ou em commits antigos.
+**Always consult the markdown or PDF before modifying parsing.** Do not rely on memory or old commits.
 
-## Conceitos centrais
+## Core concepts
 
-### Pacote
-Um pacote GalileoSky tem:
-- Header byte (`0x01` Main, `0x07` Header, `0x08` Extended Header, `0x15` Ignition data, etc — confirme na spec)
-- Length (2 bytes, com bit alto = "unsent flag")
-- Stream de tags (TLV-ish: tag ID + payload)
+### Packet
+A GalileoSky packet has:
+- Header byte (`0x01` Main, `0x07` Header, `0x08` Extended Header, `0x15` Ignition data, etc — confirm in spec)
+- Length (2 bytes, with high bit = "unsent flag")
+- Tag stream (TLV-ish: tag ID + payload)
 - CRC16 (2 bytes)
 
 ### Tags
-- **Standard tags:** ~162 tags (IDs 0x00-0xFF principalmente abaixo de 0x80)
-- **Extended tags:** ~203 tags adicionais
-- Cada tag tem **tamanho fixo** documentado, MAS **mesmo tag ID pode ter tamanho variável entre dispositivos** dependendo do firmware.
+- **Standard tags:** ~162 tags (IDs 0x00-0xFF mostly below 0x80)
+- **Extended tags:** ~203 additional tags
+- Each tag has a **fixed size** as documented, BUT **the same tag ID can have variable size across devices** depending on firmware.
 
 ### MDS (Minimal Data Set)
-Subconjunto crítico de tags que sempre devem ser parseadas (timestamp, lat/lon, velocidade, etc). Falhar uma tag MDS = pacote descartado.
+Critical subset of tags that must always be parsed (timestamp, lat/lon, speed, etc). Failing an MDS tag = packet discarded.
 
-### Pacotes comprimidos
-Algumas tags em pacotes Extended Header usam compressão de delta. Verifique a spec antes de mudar lógica de descompressão.
+### Compressed packets
+Some tags in Extended Header packets use delta compression. Check the spec before changing decompression logic.
 
-### Coordenadas
-Lat/lon em formato **degrees * 1e6** (int32). Conversão: `value / 1e6`. Atenção a sinal e ao byte de "satélites + correções" que precede.
+### Coordinates
+Lat/lon in **degrees * 1e6** format (int32). Conversion: `value / 1e6`. Watch for sign and the "satellites + corrections" byte that precedes them.
 
-## Variabilidade entre dispositivos (REGRA)
+## Device variability (RULE)
 
-Esta é a parte que mais causa bugs no projeto. Memorize:
+This is the part that causes the most bugs in the project. Memorize:
 
-- A mesma tag pode significar coisas diferentes em dispositivos diferentes (firmware, configuração, modelo).
-- O projeto já enfrentou isso com tags como `0xE2`, `0x5B`, `0xEA`.
-- **Quando dados parecem absurdos, antes de mudar a tabela de tags, considere auto-calibração** baseada em valores observados.
-- Auto-calibração já implementada: `0xE2` device 2, `0x5B` device 2.
+- The same tag can mean different things on different devices (firmware, configuration, model).
+- The project has already encountered this with tags like `0xE2`, `0x5B`, `0xEA`.
+- **When data looks absurd, before changing the tag table, consider auto-calibration** based on observed values.
+- Auto-calibration already implemented: `0xE2` device 2, `0x5B` device 2.
 
-## Tags com tratamento especial conhecido
+## Tags with known special handling
 
-| Tag | Tamanho | Tratamento |
+| Tag | Size | Handling |
 |---|---|---|
-| `0x21` | 2 bytes | Milliseconds — adicionada para suporte a Main packet |
-| `0x5B` | 7 bytes default | Auto-calibrada para device 2 |
-| `0xE2` | varia | Auto-calibrada para device 2 |
-| `0xE3-0xE8` | user data | Tratadas individualmente, não como bloco |
-| `0xEA` | userArray | Validação RIGOROSA — rejeitar lixo, prevenir overflow int32 |
+| `0x21` | 2 bytes | Milliseconds — added for Main packet support |
+| `0x5B` | 7 bytes default | Auto-calibrated for device 2 |
+| `0xE2` | varies | Auto-calibrated for device 2 |
+| `0xE3-0xE8` | user data | Handled individually, not as a block |
+| `0xEA` | userArray | STRICT validation — reject garbage, prevent int32 overflow |
 
-## Workflow para fix de parser
+## Parser fix workflow
 
-1. **Capture payload real.** Pegue hex bytes do dispositivo problemático. Fontes:
-   - Log do ingestor
-   - Tabela `raw_packets` no DB de produção (acesso via tunnel — ver `memory/reference_production_db.md`)
-   - `scripts/generate_packet_report.py` com IMEI específico
-2. **Reproduza em teste.** Crie um novo `test_parser_*` com o hex como bytes literal.
-3. **Confronte com a spec.** Abra `docs/galileosky-protocol.md` e localize a tag/feature em questão. Se a spec não cobre, abra o PDF.
-4. **Hipótese:** firmware variant? tag mal-mapeada? compressão? padding?
-5. **Fix mínimo no parser.** Não refatore arrastando outras coisas.
-6. **Espelhar?** Verifique se `src/protocol/` precisa do mesmo fix.
-7. **Rode o teste:** `cd ingestor && python -m pytest tests/ -v -k parser`
-8. **Atualize observações** no MCP context server: `add_observation` no símbolo da função afetada com a lição aprendida.
+1. **Capture real payload.** Get hex bytes from the problematic device. Sources:
+   - Ingestor log
+   - `raw_packets` table in production DB (access via tunnel — see `memory/reference_production_db.md`)
+   - `scripts/generate_packet_report.py` with specific IMEI
+2. **Reproduce in test.** Create a new `test_parser_*` with the hex as bytes literal.
+3. **Compare against spec.** Open `docs/galileosky-protocol.md` and locate the tag/feature in question. If the spec does not cover it, open the PDF.
+4. **Hypothesis:** firmware variant? mis-mapped tag? compression? padding?
+5. **Minimal parser fix.** Do not refactor other things along the way.
+6. **Mirror?** Check if `src/protocol/` needs the same fix.
+7. **Run the test:** `cd ingestor && python -m pytest tests/ -v -k parser`
+8. **Update observations** on MCP context server: `add_observation` on the affected function symbol with the lesson learned.
 
-## Padrões de validação defensiva
+## Defensive validation patterns
 
-- Length antes de slice: nunca `payload[i:i+N]` sem checar `len(payload) >= i+N`.
-- Valores numéricos: validar range plausível (lat/lon dentro de [-90/-180, 90/180], velocidade < 500 km/h).
-- userArray (0xEA): validar count antes de iterar; rejeitar se count > tamanho restante / element_size.
-- Timestamp: rejeitar valores fora de [2000, ano atual + 1].
+- Length before slice: never `payload[i:i+N]` without checking `len(payload) >= i+N`.
+- Numeric values: validate plausible range (lat/lon within [-90/-180, 90/180], speed < 500 km/h).
+- userArray (0xEA): validate count before iterating; reject if count > remaining size / element_size.
+- Timestamp: reject values outside [2000, current year + 1].
 
-## Erros comuns (já cometidos)
+## Common mistakes (already made)
 
-- Hardcodar tamanho sem checar firmware (causa: variabilidade)
-- Esquecer `dispatch_tag` quando adiciona tag nova (causa: tag silenciosamente ignorada)
-- Mudar default de tag existente para "consertar" um device (causa: quebra outros devices) — use auto-calibração
-- Não validar `userArray` (causa: overflow int32 em produção)
-- Mexer só em `ingestor/src/protocol/` e esquecer `src/protocol/`
+- Hardcoding size without checking firmware (cause: variability)
+- Forgetting `dispatch_tag` when adding a new tag (cause: tag silently ignored)
+- Changing a tag default to "fix" one device (cause: breaks other devices) — use auto-calibration
+- Not validating `userArray` (cause: int32 overflow in production)
+- Editing only `ingestor/src/protocol/` and forgetting `src/protocol/`
 
-## Comandos úteis
+## Useful commands
 
 ```bash
-# Testes do parser
+# Parser tests
 cd ingestor && python -m pytest tests/ -v -k parser
 
-# Gerar relatório de pacotes para um IMEI
+# Generate packet report for an IMEI
 python scripts/generate_packet_report.py --imei <IMEI>
 
-# Buscar todas as tags definidas
+# Find all defined tags
 rg "0x[0-9A-Fa-f]{2}" ingestor/src/protocol/tags.py
 ```
 
-## Quando algo não está na spec
+## When something is not in the spec
 
-Se a spec não cobre o caso (ex: firmware customizado), documente em `memory/decisions/YYYY-MM-DD.md` antes de mudar o parser. Inclua: hex de exemplo, comportamento observado, hipótese, decisão, dispositivos afetados.
+If the spec does not cover the case (e.g., custom firmware), document in `memory/decisions/YYYY-MM-DD.md` before changing the parser. Include: example hex, observed behavior, hypothesis, decision, affected devices.

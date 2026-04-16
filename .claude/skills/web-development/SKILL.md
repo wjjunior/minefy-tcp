@@ -10,70 +10,70 @@ description: Use whenever working on the Next.js web dashboard for minefy-tcp �
 - Next.js 14 (App Router)
 - React 18
 - TypeScript (strict, no `any`)
-- TailwindCSS para estilo
-- Apollo Client para GraphQL
-- Leaflet para mapas
-- Recharts para gráficos
-- Cypress para E2E
+- TailwindCSS for styling
+- Apollo Client for GraphQL
+- Leaflet for maps
+- Recharts for charts
+- Cypress for E2E
 
 ## Layout
 
 ```
 web/
-├── app/                    # App Router (rotas)
+├── app/                    # App Router (routes)
 │   ├── layout.tsx          # root layout
 │   ├── page.tsx            # home
-│   ├── admin/              # rotas /admin/*
+│   ├── admin/              # /admin/* routes
 │   ├── alerts/
 │   ├── dashboard/
 │   ├── geofences/
 │   └── settings/
-├── components/ui/          # componentes compartilhados
+├── components/ui/          # shared components
 ├── lib/                    # utilities
 ├── src/
-│   └── generated/          # GraphQL codegen output (NÃO EDITAR)
+│   └── generated/          # GraphQL codegen output (DO NOT EDIT)
 ├── cypress/                # E2E tests
-├── public/                 # assets estáticos
+├── public/                 # static assets
 └── package.json
 ```
 
-## Server vs Client Components (regra base)
+## Server vs Client Components (base rule)
 
-- **Default = Server Component.** Use isso a menos que precise de hooks/eventos/estado do browser.
-- Adicione `"use client"` no topo SOMENTE quando precisa de:
-  - `useState`, `useEffect`, hooks do React
+- **Default = Server Component.** Use this unless you need browser hooks/events/state.
+- Add `"use client"` at the top ONLY when you need:
+  - `useState`, `useEffect`, React hooks
   - Event handlers (`onClick`, etc)
-  - APIs do browser (`window`, `localStorage`)
+  - Browser APIs (`window`, `localStorage`)
   - Apollo Client hooks (`useQuery`, `useMutation`)
 
 Server Components:
-- Não podem usar hooks
-- Podem fazer fetch direto (await no body)
-- Renderizam no servidor → HTML inicial mais leve
+- Cannot use hooks
+- Can fetch directly (await in body)
+- Render on server → lighter initial HTML
 
 ## App Router conventions
 
-| Arquivo | Função |
+| File | Purpose |
 |---|---|
-| `app/<rota>/page.tsx` | Página da rota |
-| `app/<rota>/layout.tsx` | Layout da subárvore |
-| `app/<rota>/loading.tsx` | UI de loading |
-| `app/<rota>/error.tsx` | Error boundary |
-| `app/<rota>/not-found.tsx` | 404 customizado |
+| `app/<route>/page.tsx` | Route page |
+| `app/<route>/layout.tsx` | Subtree layout |
+| `app/<route>/loading.tsx` | Loading UI |
+| `app/<route>/error.tsx` | Error boundary |
+| `app/<route>/not-found.tsx` | Custom 404 |
 
-NÃO use `pages/` (Pages Router antigo).
+Do NOT use `pages/` (old Pages Router).
 
 ## GraphQL via codegen
 
-**Os tipos vêm de `web/src/generated/`. NUNCA editar à mão.**
+**Types come from `web/src/generated/`. NEVER edit by hand.**
 
-Quando o platform muda o GraphQL schema:
+When platform changes the GraphQL schema:
 
 ```bash
 cd web && npm run generate:types
 ```
 
-Uso típico:
+Typical usage:
 
 ```typescript
 "use client";
@@ -85,26 +85,26 @@ export function DeviceList() {
 }
 ```
 
-Se um tipo do codegen está "errado", o problema é no schema do platform — fale com o platform-engineer, NÃO use `as any`.
+If a codegen type is "wrong", the problem is in the platform schema — talk to platform-engineer, do NOT use `as any`.
 
 ## Apollo Client cache
 
-- O cache normaliza por `__typename:id`. Garanta que queries trazem `id` para itens cacheáveis.
-- Após mutation, atualize o cache via:
-  - `update` callback (preferido para precisão)
-  - `refetchQueries` (mais simples, mais lento)
-  - `awaitRefetchQueries: true` quando UI depende do refetch antes de continuar
+- Cache normalizes by `__typename:id`. Ensure queries bring `id` for cacheable items.
+- After mutation, update cache via:
+  - `update` callback (preferred for precision)
+  - `refetchQueries` (simpler, slower)
+  - `awaitRefetchQueries: true` when UI depends on refetch before continuing
 
 ## Tailwind
 
-- Use classes utility, sem CSS modules ou styled-components
-- `tailwind.config.js` define theme do projeto — respeite tokens existentes
-- Use `cn()` (ou utility similar) para condicionalmente combinar classes
+- Use utility classes, no CSS modules or styled-components
+- `tailwind.config.js` defines project theme — respect existing tokens
+- Use `cn()` (or similar utility) to conditionally combine classes
 
 ## Leaflet / Recharts
 
-- Leaflet só funciona client-side → componentes de mapa são `"use client"` + dynamic import com `ssr: false`
-- Recharts: ResponsiveContainer + componentes específicos por tipo de gráfico
+- Leaflet only works client-side → map components are `"use client"` + dynamic import with `ssr: false`
+- Recharts: ResponsiveContainer + specific components per chart type
 
 ```typescript
 import dynamic from "next/dynamic";
@@ -114,18 +114,18 @@ const Map = dynamic(() => import("@/components/ui/Map"), { ssr: false });
 
 ## Cypress E2E
 
-- Specs em `web/cypress/e2e/`
-- Para fluxos críticos (login, criação de device, dashboard principal), mantenha cobertura E2E
-- Comandos customizados em `web/cypress/support/commands.ts`
+- Specs in `web/cypress/e2e/`
+- For critical flows (login, device creation, main dashboard), maintain E2E coverage
+- Custom commands in `web/cypress/support/commands.ts`
 
 ```bash
 # Headless
 cd web && npx cypress run
 
-# Interativo
+# Interactive
 cd web && npx cypress open
 
-# Spec específico
+# Specific spec
 cd web && npx cypress run --spec cypress/e2e/login.cy.ts
 ```
 
@@ -137,19 +137,19 @@ cd web && npx next lint
 cd web && npm run build
 ```
 
-`npm run build` é parte do gate — não pule. Build pega problemas que tsc/lint não pegam (server/client boundary, etc).
+`npm run build` is part of the gate — do not skip. Build catches problems that tsc/lint miss (server/client boundary, etc).
 
-## Erros comuns
+## Common mistakes
 
-- Editar `web/src/generated/` à mão (sobrescrito no próximo codegen)
-- Usar `as any` ao invés de consertar o schema
-- Adicionar `"use client"` em arquivo que não precisa (perde SSR)
-- Esquecer de atualizar Apollo cache após mutation → UI mostra dados velhos
-- Importar componente client em server component sem ser via dynamic
-- Quebrar build por imports não usados
-- Usar Pages Router em vez de App Router
+- Editing `web/src/generated/` by hand (overwritten on next codegen)
+- Using `as any` instead of fixing the schema
+- Adding `"use client"` to a file that does not need it (loses SSR)
+- Forgetting to update Apollo cache after mutation → UI shows stale data
+- Importing client component in server component without dynamic import
+- Breaking build with unused imports
+- Using Pages Router instead of App Router
 
-## Comandos de operação
+## Operation commands
 
 ```bash
 # Dev

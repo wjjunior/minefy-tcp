@@ -5,133 +5,133 @@ description: Use whenever a change in one service might affect another — verif
 
 # Cross-Service Contract Check
 
-Bugs do projeto vivem nas fronteiras entre serviços. Esta skill é o checklist sistemático para detectar inconsistências antes que cheguem em produção.
+Project bugs live at the boundaries between services. This skill is the systematic checklist to detect inconsistencies before they reach production.
 
-## Quando aplicar
+## When to apply
 
-- Após qualquer mudança em `platform/src/` que afeta GraphQL schema
-- Após qualquer mudança em `shared-types/`
-- Após adicionar/remover queries, mutations, resolvers, entities
-- Antes de qualquer commit que toca mais de um serviço
+- After any change in `platform/src/` that affects GraphQL schema
+- After any change in `shared-types/`
+- After adding/removing queries, mutations, resolvers, entities
+- Before any commit that touches more than one service
 
 ## Check 1: GraphQL schema ↔ codegen ↔ frontend
 
-**Sintoma de bug:** platform muda schema, web continua compilando com tipos antigos, runtime quebra com "Cannot read property X of undefined".
+**Bug symptom:** platform changes schema, web keeps compiling with old types, runtime breaks with "Cannot read property X of undefined".
 
-**Verificação:**
+**Verification:**
 
-1. Houve mudança em arquivos `*.resolver.ts`, `*.entity.ts`, `dto/*.ts` no platform?
-2. Se sim, `web/src/generated/graphql.ts` (ou equivalente) foi regenerado?
+1. Were there changes in `*.resolver.ts`, `*.entity.ts`, `dto/*.ts` files in platform?
+2. If so, was `web/src/generated/graphql.ts` (or equivalent) regenerated?
 
 ```bash
-# Comparar timestamps
+# Compare timestamps
 ls -la platform/src/**/*.resolver.ts | head -5
 ls -la web/src/generated/
 
-# Forçar regeneração
+# Force regeneration
 cd web && npm run generate:types
 
-# Após regenerar, verificar diff
+# After regeneration, check diff
 git status web/src/generated/
 ```
 
-3. Se o diff em `web/src/generated/` é grande, procure pelos consumidores no frontend que usam os tipos modificados:
+3. If the diff in `web/src/generated/` is large, look for frontend consumers that use the modified types:
 
 ```bash
-# Exemplo: campo "imei" foi renomeado para "deviceImei"
+# Example: field "imei" was renamed to "deviceImei"
 rg "\.imei\b" web/app/ web/components/
 ```
 
-4. Build do web tem que passar APÓS o codegen:
+4. Web build must pass AFTER codegen:
 
 ```bash
 cd web && npm run build
 ```
 
-## Check 2: shared-types coerência
+## Check 2: shared-types consistency
 
-**Sintoma de bug:** tipo compartilhado mudou, mas um dos serviços continua usando a versão antiga.
+**Bug symptom:** shared type changed, but one of the services continues using the old version.
 
-**Verificação:**
+**Verification:**
 
-1. Houve mudança em `shared-types/`?
-2. Os consumidores compilam?
+1. Were there changes in `shared-types/`?
+2. Do the consumers compile?
 
 ```bash
-# Build do shared-types
+# Build shared-types
 cd shared-types && npx tsc --noEmit
 
-# Build dos consumidores
+# Build consumers
 cd platform && npx tsc --noEmit
 cd web && npx tsc --noEmit
 ```
 
-3. O ingestor (Python) também tem modelos correspondentes? Procure por `dataclass`/`pydantic.BaseModel` que espelham tipos compartilhados:
+3. Does the ingestor (Python) also have corresponding models? Look for `dataclass`/`pydantic.BaseModel` that mirror shared types:
 
 ```bash
 rg "class.*BaseModel" ingestor/src/
 ```
 
-Se sim, atualize manualmente — ingestor não consome shared-types.
+If so, update manually — ingestor does not consume shared-types.
 
 ## Check 3: Multi-tenant scoping
 
-**Sintoma de bug:** query nova esquece filtro `tenantId`, vaza dados entre clientes.
+**Bug symptom:** new query forgets `tenantId` filter, leaks data across clients.
 
-**Verificação:**
+**Verification:**
 
-1. Quais arquivos de service/repository foram alterados em `platform/src/`?
+1. Which service/repository files were changed in `platform/src/`?
 
 ```bash
 git diff --name-only main...HEAD -- platform/src/ | rg "service\.ts|resolver\.ts"
 ```
 
-2. Para cada arquivo, abra e procure:
-   - Toda chamada `repository.find*`, `repository.createQueryBuilder` deve referenciar `tenantId`
-   - Todo método novo deve aceitar `tenantId` como parâmetro
-   - Todo resolver novo deve usar `@CurrentTenant()`
+2. For each file, open and look for:
+   - Every `repository.find*`, `repository.createQueryBuilder` call must reference `tenantId`
+   - Every new method must accept `tenantId` as a parameter
+   - Every new resolver must use `@CurrentTenant()`
 
-3. Procure por padrões suspeitos:
+3. Look for suspicious patterns:
 
 ```bash
-# Queries SEM tenantId (heurística — pode ter falsos positivos)
+# Queries WITHOUT tenantId (heuristic — may have false positives)
 rg "createQueryBuilder|repository\.find" platform/src/ | rg -v "tenantId"
 ```
 
-4. Para cada match, valide manualmente que tenant scoping existe (talvez via JOIN, talvez via subquery).
+4. For each match, manually validate that tenant scoping exists (possibly via JOIN, possibly via subquery).
 
 ## Check 4: Migration coverage
 
-**Sintoma de bug:** entity mudou, migration esquecida, próximo deploy falha.
+**Bug symptom:** entity changed, migration forgotten, next deploy fails.
 
-**Verificação:**
+**Verification:**
 
-1. Houve mudança em `platform/src/entities/*.entity.ts`?
-2. Houve migration nova em `platform/src/migrations/`?
-3. Se entity mudou e nenhuma migration nova → BLOQUEADOR.
+1. Were there changes in `platform/src/entities/*.entity.ts`?
+2. Were there new migrations in `platform/src/migrations/`?
+3. If entity changed and no new migration → BLOCKER.
 
 ```bash
 git diff --name-only main...HEAD -- platform/src/entities/
 git diff --name-only main...HEAD -- platform/src/migrations/
 ```
 
-4. Mesma checagem para ingestor:
+4. Same check for ingestor:
 
 ```bash
 git diff --name-only main...HEAD -- ingestor/src/database/
 git diff --name-only main...HEAD -- ingestor/alembic/versions/
 ```
 
-5. Para migrations novas, verifique:
-   - SQL tem sentido (revisão visual)
-   - Existe `down()`/`downgrade()` quando reversão é trivial
-   - Nada quebra em DB com dados existentes
+5. For new migrations, verify:
+   - SQL makes sense (visual review)
+   - `down()`/`downgrade()` exists when reversal is trivial
+   - Nothing breaks on a DB with existing data
 
-## Check 5: Logs sensíveis
+## Check 5: Sensitive logs
 
-**Sintoma de bug:** JWT, password ou payload completo aparece em log de produção.
+**Bug symptom:** JWT, password, or full payload appears in production log.
 
-**Verificação:**
+**Verification:**
 
 ```bash
 # TypeScript
@@ -141,47 +141,47 @@ git diff main...HEAD -- platform/ web/ | rg "console\.log|logger\.(info|debug)" 
 git diff main...HEAD -- ingestor/ | rg "logger\.(info|warning|error)" | rg -i "token|password|secret|payload"
 ```
 
-Para qualquer match, peça ao engenheiro responsável para remover ou rebaixar para DEBUG com ofuscação.
+For any match, ask the responsible engineer to remove or downgrade to DEBUG with obfuscation.
 
-## Check 6: REST endpoints (raros)
+## Check 6: REST endpoints (rare)
 
-GraphQL é a API primária. REST só para health, auth, webhooks. Se há endpoint REST novo:
+GraphQL is the primary API. REST only for health, auth, webhooks. If there is a new REST endpoint:
 
-- É um dos casos permitidos? Senão, questionar.
-- Tem auth guard?
-- Tem multi-tenant scoping?
-- Tem teste de integração?
+- Is it one of the allowed cases? If not, question it.
+- Has auth guard?
+- Has multi-tenant scoping?
+- Has integration test?
 
-## Output esperado
+## Expected output
 
 ```
 CROSS-SERVICE CONTRACT CHECK
 =============================
 
 GraphQL schema sync:
-- platform schema mudou: SIM (4 resolvers, 2 entities)
-- web codegen rodou: SIM (15 linhas mudaram em src/generated/graphql.ts)
-- web build pós-codegen: ✅
-- consumidores frontend afetados: 3 arquivos verificados, todos OK
+- platform schema changed: YES (4 resolvers, 2 entities)
+- web codegen ran: YES (15 lines changed in src/generated/graphql.ts)
+- web build post-codegen: ✅
+- affected frontend consumers: 3 files verified, all OK
 
 shared-types:
-- mudanças: nenhuma
+- changes: none
 - status: ✅
 
 Multi-tenant scoping:
-- novas queries: 2 (devices.service.ts, telemetry.service.ts)
-- ambas filtram por tenantId: ✅
-- DataLoader keys incluem tenantId: ✅
+- new queries: 2 (devices.service.ts, telemetry.service.ts)
+- both filter by tenantId: ✅
+- DataLoader keys include tenantId: ✅
 
 Migrations:
-- entities mudadas: 2
-- migrations novas: 1 (AddDeviceLastSeen) — cobre as duas? ✅
-- ingestor: nenhuma mudança
+- entities changed: 2
+- new migrations: 1 (AddDeviceLastSeen) — covers both? ✅
+- ingestor: no changes
 
-Logs sensíveis:
-- nenhum match
+Sensitive logs:
+- no matches
 
-Veredito: APROVADO para commit
+Verdict: APPROVED for commit
 ```
 
-Se qualquer check falha → reporte ao techlead, indique qual agente deve corrigir.
+If any check fails → report to techlead, indicate which agent should fix it.

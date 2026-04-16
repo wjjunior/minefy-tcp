@@ -9,8 +9,8 @@ description: Use whenever working on the NestJS platform API for minefy-tcp — 
 
 - NestJS 10
 - TypeScript (strict, no `any`)
-- TypeORM com PostgreSQL 16 + PostGIS
-- GraphQL via Apollo (code-first, schema gerado a partir dos resolvers)
+- TypeORM with PostgreSQL 16 + PostGIS
+- GraphQL via Apollo (code-first, schema generated from resolvers)
 - JWT auth (access + refresh tokens)
 - Bull queues (Redis)
 - WebSocket gateway
@@ -21,9 +21,9 @@ description: Use whenever working on the NestJS platform API for minefy-tcp — 
 platform/src/
 ├── main.ts                # bootstrap
 ├── app.module.ts          # root module
-├── entities/              # ENTIDADES TYPEORM (TODAS aqui, não dentro dos módulos)
+├── entities/              # TYPEORM ENTITIES (ALL here, not inside modules)
 ├── auth/                  # JWT, guards, decorators
-├── devices/               # cada domínio: module + service + resolver
+├── devices/               # each domain: module + service + resolver
 ├── telemetry/
 ├── vehicles/
 ├── operations/
@@ -37,49 +37,49 @@ platform/src/
 ├── admin/
 ├── dashboard/
 ├── trips/
-├── graphql/               # config Apollo + dataloaders
+├── graphql/               # Apollo config + dataloaders
 ├── websocket/             # gateway
 ├── health/                # REST health endpoint
-├── common/                # guards, decorators, pipes compartilhados
+├── common/                # shared guards, decorators, pipes
 ├── migrations/            # TypeORM migrations
-└── types/                 # tipos compartilhados internos
+└── types/                 # internal shared types
 ```
 
-## Module pattern (NÃO desviar)
+## Module pattern (do NOT deviate)
 
-Cada domínio = 1 pasta com:
+Each domain = 1 folder with:
 
 ```
 devices/
 ├── devices.module.ts      # @Module({ providers, exports })
-├── devices.service.ts     # @Injectable, lógica de negócio
-├── devices.resolver.ts    # @Resolver, fino, delega ao service
+├── devices.service.ts     # @Injectable, business logic
+├── devices.resolver.ts    # @Resolver, thin, delegates to service
 ├── dto/                   # InputTypes, ArgsTypes
-└── tests/ ou *.spec.ts
+└── tests/ or *.spec.ts
 ```
 
-A entidade (`device.entity.ts`) vive em `entities/`, NÃO dentro de `devices/`.
+The entity (`device.entity.ts`) lives in `entities/`, NOT inside `devices/`.
 
-## Multi-tenant scoping (LEI)
+## Multi-tenant scoping (LAW)
 
-**Toda query DEVE filtrar por `tenantId`.** Vazamento entre tenants = incidente de segurança.
+**Every query MUST filter by `tenantId`.** Leaking across tenants = security incident.
 
-Padrões:
+Patterns:
 
 ```typescript
-// Service método
+// Service method
 async findAll(tenantId: string): Promise<Device[]> {
   return this.deviceRepo.find({ where: { tenantId } });
 }
 
-// Resolver — pega tenantId do contexto JWT
+// Resolver — gets tenantId from JWT context
 @Query(() => [Device])
 async devices(@CurrentTenant() tenantId: string): Promise<Device[]> {
   return this.devicesService.findAll(tenantId);
 }
 ```
 
-Em queries com JOIN, filtre por `tenantId` em TODAS as tabelas envolvidas:
+In queries with JOIN, filter by `tenantId` on ALL involved tables:
 
 ```typescript
 this.deviceRepo
@@ -89,7 +89,7 @@ this.deviceRepo
   .getMany();
 ```
 
-DataLoader DEVE incluir `tenantId` na chave:
+DataLoader MUST include `tenantId` in the key:
 
 ```typescript
 const key = `${tenantId}:${entityId}`;
@@ -97,9 +97,9 @@ const key = `${tenantId}:${entityId}`;
 
 ## GraphQL (code-first)
 
-- Schema é gerado de `@ObjectType()`, `@InputType()`, `@Resolver()`
-- O arquivo `schema.gql` é gerado em build/start
-- Quando schema muda, **avise o web-engineer para rodar codegen**
+- Schema is generated from `@ObjectType()`, `@InputType()`, `@Resolver()`
+- The `schema.gql` file is generated at build/start
+- When schema changes, **notify web-engineer to run codegen**
 
 ```typescript
 @ObjectType()
@@ -137,7 +137,7 @@ export class Device {
   @Column()
   imei: string;
 
-  @ManyToOne(() => Vehicle, { lazy: true })  // lazy ou explícito, NUNCA eager por padrão
+  @ManyToOne(() => Vehicle, { lazy: true })  // lazy or explicit, NEVER eager by default
   vehicle: Promise<Vehicle>;
 
   @CreateDateColumn()
@@ -145,50 +145,50 @@ export class Device {
 }
 ```
 
-Regras:
-- Nome de tabela snake_case plural (`devices`, `alert_rules`)
-- Coluna snake_case (mas TypeScript usa camelCase via naming strategy do projeto)
-- Sempre `@Index()` em `tenantId`
-- Sempre `@Index()` em colunas usadas em filtros frequentes
-- NÃO use `eager: true` (performance/N+1 invisível)
+Rules:
+- Table name snake_case plural (`devices`, `alert_rules`)
+- Column snake_case (but TypeScript uses camelCase via project naming strategy)
+- Always `@Index()` on `tenantId`
+- Always `@Index()` on columns used in frequent filters
+- Do NOT use `eager: true` (performance/invisible N+1)
 
 ## Migrations
 
 ```bash
-# Gerar
+# Generate
 cd platform && npx typeorm migration:generate -d src/datasource.ts src/migrations/AddDeviceLastSeen
 
-# Aplicar
+# Apply
 cd platform && npx typeorm migration:run -d src/datasource.ts
 
-# Reverter
+# Revert
 cd platform && npx typeorm migration:revert -d src/datasource.ts
 ```
 
-Regras:
-- NUNCA `synchronize: true` em config de produção
-- Revisar sempre o SQL gerado
-- Migration nova ao mudar entity, sem exceção
-- Reversibilidade: implemente `down()` quando trivial
+Rules:
+- NEVER `synchronize: true` in production config
+- Always review the generated SQL
+- New migration when changing entity, no exceptions
+- Reversibility: implement `down()` when trivial
 
 ## Auth (JWT)
 
-- Access token curto, refresh token longo
-- `JWT_SECRET` e `JWT_REFRESH_SECRET` via env, NUNCA hardcoded
-- Guard padrão: `@UseGuards(JwtAuthGuard)` em resolvers protegidos
+- Short-lived access token, long-lived refresh token
+- `JWT_SECRET` and `JWT_REFRESH_SECRET` via env, NEVER hardcoded
+- Default guard: `@UseGuards(JwtAuthGuard)` on protected resolvers
 - Roles: `@Roles('admin')` + `RolesGuard`
-- Tenant: `@CurrentTenant()` decorator extrai do JWT
+- Tenant: `@CurrentTenant()` decorator extracts from JWT
 
-## Erros comuns
+## Common mistakes
 
-- Esquecer filtro `tenantId` em query nova
-- Adicionar resolver mas esquecer providers/exports no module
-- Mudar entity sem gerar migration
-- `eager: true` em relação grande
-- Usar `any` para fugir de tipo
-- Logar JWT/refresh token (NUNCA)
-- Acoplar lógica de negócio direto no resolver
-- Criar entity dentro de pasta do módulo (vai em `entities/`)
+- Forgetting `tenantId` filter in new query
+- Adding resolver but forgetting providers/exports in module
+- Changing entity without generating migration
+- `eager: true` on large relation
+- Using `any` to escape typing
+- Logging JWT/refresh token (NEVER)
+- Coupling business logic directly in resolver
+- Creating entity inside module folder (goes in `entities/`)
 
 ## Quality gates
 
@@ -198,9 +198,9 @@ cd platform && npx jest
 cd platform && npx eslint "{src,test}/**/*.ts" --fix
 ```
 
-Para mudança em schema GraphQL, sinalize: "web/ precisa rodar `npm run generate:types`".
+For GraphQL schema changes, flag: "web/ needs to run `npm run generate:types`".
 
-## Comandos úteis
+## Useful commands
 
 ```bash
 # Dev
@@ -210,5 +210,5 @@ cd platform && npm run start:dev
 cd platform && npx tsc -p tsconfig.build.json
 
 # Migration
-cd platform && npx typeorm migration:generate -d src/datasource.ts src/migrations/Nome
+cd platform && npx typeorm migration:generate -d src/datasource.ts src/migrations/Name
 ```

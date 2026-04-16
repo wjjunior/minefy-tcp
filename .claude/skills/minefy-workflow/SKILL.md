@@ -1,73 +1,73 @@
 ---
 name: minefy-workflow
-description: ORQUESTRADOR principal do projeto minefy-tcp. Use SEMPRE que o pedido envolve qualquer tarefa de código no projeto — adicionar feature, corrigir bug, refatorar, investigar, validar mudanças, preparar commit ou PR. Roteia para os agentes especialistas (techlead, protocol-parser, ingestor-engineer, platform-engineer, web-engineer, qa-validator), coordena entre serviços, garante quality gates e padrões de commit. Trigger inclui pedidos como "adicionar X", "corrigir Y", "investigar Z", "validar mudanças", "fazer commit", "criar PR", "rever esta feature", "atualizar Y", "parser quebrou", "API não retorna", "dashboard não mostra", "tests falhando".
+description: Main ORCHESTRATOR for the minefy-tcp project. Use ALWAYS when the request involves any code task in the project — add feature, fix bug, refactor, investigate, validate changes, prepare commit or PR. Routes to specialist agents (techlead, protocol-parser, ingestor-engineer, platform-engineer, web-engineer, qa-validator), coordinates across services, enforces quality gates and commit standards. Triggers include requests like "add X", "fix Y", "investigate Z", "validate changes", "commit", "create PR", "review this feature", "update Y", "parser broke", "API not returning", "dashboard not showing", "tests failing".
 ---
 
 # minefy-tcp Workflow Orchestrator
 
-Este é o ponto único de entrada para qualquer trabalho de código no projeto minefy-tcp. Você (Claude) atua como tech lead e roteia a tarefa para os especialistas corretos, integra os resultados, e garante quality gates.
+This is the single entry point for any code work in the minefy-tcp project. You (Claude) act as tech lead and route the task to the correct specialists, integrate results, and enforce quality gates.
 
-**Modo de execução:** híbrido. Sub-agente para tarefas isoladas; time (`TeamCreate`) apenas quando a tarefa cruza serviços e requer coordenação contínua entre especialistas.
+**Execution mode:** hybrid. Sub-agent for isolated tasks; team (`TeamCreate`) only when the task crosses services and requires ongoing coordination between specialists.
 
-## Especialistas disponíveis
+## Available specialists
 
-| Agente | Domínio |
+| Agent | Domain |
 |---|---|
-| `techlead` | Coordenação geral (pode ser você mesmo, sem spawn) |
+| `techlead` | General coordination (can be you yourself, no spawn) |
 | `protocol-parser` | GalileoSky parser, tags, packets |
-| `ingestor-engineer` | Python ingestor (não-parser): TCP, batch writer, alembic, pubsub |
+| `ingestor-engineer` | Python ingestor (non-parser): TCP, batch writer, alembic, pubsub |
 | `platform-engineer` | NestJS API: modules, GraphQL, TypeORM, multi-tenant |
 | `web-engineer` | Next.js dashboard, Apollo, Cypress |
 | `qa-validator` | Quality gates + cross-boundary checks |
 
-## Skills disponíveis
+## Available skills
 
-| Skill | Uso |
+| Skill | Usage |
 |---|---|
-| `galileosky-protocol` | Referência do protocolo |
-| `ingestor-development` | Padrões do ingestor (não-parser) |
-| `platform-development` | Padrões do platform |
-| `web-development` | Padrões do web |
-| `cross-service-contract-check` | Verificação de fronteiras |
-| `safe-dev-workflow` | Processo geral de mudança segura (já existente) |
-| `systematic-debugging` | Debug metódico (já existente) |
-| `code-review` | Checklist de review (já existente) |
-| `commit-and-pr` | Conventional commits + PR template (já existentes) |
+| `galileosky-protocol` | Protocol reference |
+| `ingestor-development` | Ingestor patterns (non-parser) |
+| `platform-development` | Platform patterns |
+| `web-development` | Web patterns |
+| `cross-service-contract-check` | Boundary verification |
+| `safe-dev-workflow` | General safe change process (pre-existing) |
+| `systematic-debugging` | Methodical debugging (pre-existing) |
+| `code-review` | Review checklist (pre-existing) |
+| `commit-and-pr` | Conventional commits + PR template (pre-existing) |
 
-## Phase 0: Contexto
+## Phase 0: Context
 
-**SEMPRE comece aqui.** Antes de delegar qualquer coisa:
+**ALWAYS start here.** Before delegating anything:
 
-1. **Leia `memory/wake-up.md`** para entender estado atual do projeto.
-2. **Verifique `memory/journal/`** para o entry mais recente, se relevante.
-3. **`git status` + `git log -5`** para estado atual.
-4. **Identifique se é tarefa nova ou continuação** — usuário menciona trabalho anterior?
+1. **Read `memory/wake-up.md`** to understand current project state.
+2. **Check `memory/journal/`** for the most recent entry, if relevant.
+3. **`git status` + `git log -5`** for current state.
+4. **Determine if this is a new task or a continuation** — does the user mention prior work?
 
-## Phase 1: Compreensão e roteamento
+## Phase 1: Understanding and routing
 
-1. **Reformule o pedido** para si mesmo em uma frase. Se não consegue, pergunte ao Wagner UMA vez antes de delegar.
-2. **Mapeie escopo:** quais serviços (ingestor, platform, web, shared-types) são afetados?
-3. **Identifique tipo de tarefa:**
-   - Bug → ative `systematic-debugging` antes de delegar
-   - Feature nova → planeje as etapas
-   - Refactor → identifique impacto em outros serviços
-   - Investigação → não modifica código, apenas reporta
-4. **Decida modo de execução:**
-   - 1 serviço afetado, sem coordenação contínua → **sub-agente** via Agent tool
-   - Cross-service com decisões interdependentes → **time** via TeamCreate
-   - Investigação simples → **você mesmo** sem spawn
+1. **Rephrase the request** to yourself in one sentence. If you cannot, ask Wagner ONCE before delegating.
+2. **Map scope:** which services (ingestor, platform, web, shared-types) are affected?
+3. **Identify task type:**
+   - Bug → activate `systematic-debugging` before delegating
+   - New feature → plan the steps
+   - Refactor → identify impact on other services
+   - Investigation → does not modify code, only reports
+4. **Decide execution mode:**
+   - 1 service affected, no ongoing coordination → **sub-agent** via Agent tool
+   - Cross-service with interdependent decisions → **team** via TeamCreate
+   - Simple investigation → **yourself** without spawn
 
-## Phase 2: Delegação
+## Phase 2: Delegation
 
-### Sub-agente (caso comum)
+### Sub-agent (common case)
 
-Use o Agent tool com `subagent_type: "general-purpose"`, `model: "opus"`, e prompt que inclui:
+Use the Agent tool with `subagent_type: "general-purpose"`, `model: "opus"`, and a prompt that includes:
 
-- O contexto do pedido
-- Apontar ao agente correto via instrução clara: "You are acting as the `protocol-parser` agent — read `.claude/agents/protocol-parser.md` first, then load the `galileosky-protocol` skill, then proceed."
-- O resultado esperado (diff + testes + reporte)
+- The request context
+- Point the agent to the correct role via clear instruction: "You are acting as the `protocol-parser` agent — read `.claude/agents/protocol-parser.md` first, then load the `galileosky-protocol` skill, then proceed."
+- The expected result (diff + tests + report)
 
-Exemplo:
+Example:
 
 ```
 Agent({
@@ -90,7 +90,7 @@ Agent({
 })
 ```
 
-### Time (caso cross-service)
+### Team (cross-service case)
 
 ```
 TeamCreate({
@@ -108,11 +108,11 @@ TaskCreate({
 })
 ```
 
-## Phase 3: Integração e validação
+## Phase 3: Integration and validation
 
-1. **Colete resultados** dos especialistas.
-2. **Reconcilie** quaisquer conflitos (ex: dois especialistas tocaram no mesmo arquivo).
-3. **Sempre rode `qa-validator`** após mudança não-trivial:
+1. **Collect results** from specialists.
+2. **Reconcile** any conflicts (e.g., two specialists touched the same file).
+3. **Always run `qa-validator`** after non-trivial changes:
 
 ```
 Agent({
@@ -128,70 +128,70 @@ Agent({
 })
 ```
 
-4. **Bloqueador?** Se qa-validator reporta falha, retorne ao especialista correspondente. NÃO commite com gate vermelho.
+4. **Blocker?** If qa-validator reports a failure, return to the corresponding specialist. Do NOT commit with a red gate.
 
-## Phase 4: Commit e reporte
+## Phase 4: Commit and report
 
-1. Quando o usuário pedir commit ou PR, ative a skill `commit-and-pr`.
-2. **NUNCA** crie commit sem o usuário pedir explicitamente.
-3. Reporte final ao Wagner:
+1. When the user requests a commit or PR, activate the `commit-and-pr` skill.
+2. **NEVER** create a commit without the user explicitly requesting it.
+3. Final report to Wagner:
 
 ```
-RESUMO DA TAREFA
+TASK SUMMARY
 ================
-Pedido: <reformulação>
-Serviços afetados: <lista>
+Request: <rephrased>
+Services affected: <list>
 
-Mudanças:
-- <arquivo 1>: <o que mudou>
-- <arquivo 2>: <o que mudou>
+Changes:
+- <file 1>: <what changed>
+- <file 2>: <what changed>
 
-Validação:
+Validation:
 - ingestor pytest: ✅ (142 passed)
 - platform tsc: ✅
 - ... etc
 
-Pendências / próximo passo:
-- <opcional>
+Pending / next step:
+- <optional>
 ```
 
-## Phase 5: Memória e diário
+## Phase 5: Memory and journal
 
-- **Decisão arquitetural** durante a tarefa → escrever em `memory/decisions/YYYY-MM-DD.md` ANTES de continuar.
-- **Padrão novo descoberto** ou **bug interessante** → adicionar entry em `memory/journal/YYYY-MM-DD.md` ao final.
-- **Símbolo importante mudado** → `add_observation` no MCP context server.
+- **Architectural decision** during the task → write to `memory/decisions/YYYY-MM-DD.md` BEFORE continuing.
+- **New pattern discovered** or **interesting bug** → add entry to `memory/journal/YYYY-MM-DD.md` at the end.
+- **Important symbol changed** → `add_observation` on MCP context server.
 
-## Regras invioláveis
+## Inviolable rules
 
-1. **Multi-tenant scoping é lei.** Toda query no platform DEVE filtrar por `tenantId`. Sem exceção.
-2. **Async-only no ingestor.** Nenhum I/O bloqueante.
-3. **Sem `any` em TypeScript.** Conserte o tipo na origem.
-4. **Sem secrets em código.** Env vars sempre.
-5. **Quality gates antes de commit.** Sem exceção.
-6. **Spec antes de mudar parser.** `docs/galileosky-protocol.md` é a verdade.
-7. **NÃO commitar sem pedido explícito do Wagner.**
-8. **Comunique em PT-BR** com Wagner.
+1. **Multi-tenant scoping is law.** Every platform query MUST filter by `tenantId`. No exceptions.
+2. **Async-only in ingestor.** No blocking I/O.
+3. **No `any` in TypeScript.** Fix the type at the source.
+4. **No secrets in code.** Env vars always.
+5. **Quality gates before commit.** No exceptions.
+6. **Spec before changing parser.** `docs/galileosky-protocol.md` is the source of truth.
+7. **Do NOT commit without explicit request from Wagner.**
+8. **Communicate in PT-BR** with Wagner.
 
-## Tratamento de erros
+## Error handling
 
-| Cenário | Ação |
+| Scenario | Action |
 |---|---|
-| Especialista falhou (1x) | Retry com prompt mais específico |
-| Especialista falhou (2x) | Reportar a Wagner com detalhes, NÃO mascarar |
-| Conflito entre especialistas | Trazer ambas posições para Wagner decidir |
-| Quality gate vermelho | NÃO commitar; voltar ao especialista correspondente |
-| Mudança quebrou outro serviço | Pausar; consultar `cross-service-contract-check`; corrigir antes de prosseguir |
+| Specialist failed (1x) | Retry with more specific prompt |
+| Specialist failed (2x) | Report to Wagner with details, do NOT mask |
+| Conflict between specialists | Bring both positions to Wagner to decide |
+| Red quality gate | Do NOT commit; return to corresponding specialist |
+| Change broke another service | Pause; consult `cross-service-contract-check`; fix before proceeding |
 
 ## Test scenarios
 
-### Cenário 1: bug de parser
-**Input:** "O parser está quebrando para device 865513071291336, vê o relatório `relatorio-pacotes-865513071291336.pdf`"
-**Esperado:** systematic-debugging → protocol-parser → fix + test → qa-validator (apenas pytest -k parser) → report.
+### Scenario 1: parser bug
+**Input:** "The parser is breaking for device 865513071291336, see the report `relatorio-pacotes-865513071291336.pdf`"
+**Expected:** systematic-debugging → protocol-parser → fix + test → qa-validator (pytest -k parser only) → report.
 
-### Cenário 2: feature cross-service
-**Input:** "Adicionar campo `lastBatteryReading` no device, mostrar no dashboard"
-**Esperado:** TeamCreate(protocol-parser + platform + web + qa) → tasks com dependências → integração → cross-service check → report.
+### Scenario 2: cross-service feature
+**Input:** "Add field `lastBatteryReading` to device, show on dashboard"
+**Expected:** TeamCreate(protocol-parser + platform + web + qa) → tasks with dependencies → integration → cross-service check → report.
 
-### Cenário 3: investigação
-**Input:** "Por que device 2 às vezes não atualiza no dashboard?"
-**Esperado:** systematic-debugging → leitura cross-service (logs ingestor, queries platform, frontend) → hipótese → reporte SEM mudar código (a menos que o usuário peça).
+### Scenario 3: investigation
+**Input:** "Why does device 2 sometimes not update on the dashboard?"
+**Expected:** systematic-debugging → cross-service reading (ingestor logs, platform queries, frontend) → hypothesis → report WITHOUT changing code (unless the user asks).
