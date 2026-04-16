@@ -13,7 +13,7 @@
 
 ### Built with OpenClaw
 
-**~90% of this codebase was written by autonomous AI agents.** The project was developed using [OpenClaw](https://github.com/wjjunior/openclaw), a framework for orchestrating specialized AI agents that own the full software lifecycle — from specification and Jira ticket management through implementation, code review, and deployment:
+**~90% of this codebase was written by autonomous AI agents.** The project was developed using [OpenClaw](https://openclaw.ai/), a framework for orchestrating specialized AI agents that own the full software lifecycle — from specification and Jira ticket management through implementation, code review, and deployment:
 
 | Layer | What the agents do | Tools |
 |---|---|---|
