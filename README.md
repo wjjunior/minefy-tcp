@@ -5,10 +5,26 @@
 [![Python](https://img.shields.io/badge/Python-3.12-blue.svg)](https://www.python.org/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16%2BPostGIS-blue.svg)](https://www.postgresql.org/)
 [![Docker](https://img.shields.io/badge/Docker-Compose-blue.svg)](https://www.docker.com/)
+[![AI-Built](https://img.shields.io/badge/AI--Built-90%25%20autonomous-blueviolet.svg)](#-built-with-openclaw)
 
 **Fleet telemetry platform for multi-site operations (mining, logistics, distribution).** Ingests real-time GPS/CAN data from GalileoSky tracking devices over TCP, persists into PostgreSQL + PostGIS, exposes a multi-tenant GraphQL API (NestJS), and serves a real-time dashboard (Next.js 14) with maps, geofences, alerts, and telemetry replay.
 
 > **Monorepo layout**: four workspaces — `ingestor/` (Python 3.12 async TCP server), `platform/` (NestJS + GraphQL API), `web/` (Next.js 14 dashboard), `shared-types/` (cross-service TS types). See [docs/adr/](docs/adr/) for design rationale and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for a reviewer tour.
+
+### Built with OpenClaw
+
+**~90% of this codebase was written by autonomous AI agents.** The project was developed using [OpenClaw](https://github.com/wjjunior/openclaw), a framework for orchestrating specialized AI agents that own the full software lifecycle — from specification and Jira ticket management through implementation, code review, and deployment:
+
+| Layer | What the agents do | Tools |
+|---|---|---|
+| **Specification & planning** | Break features into tickets, write acceptance criteria, design ADRs | OpenClaw planner agents |
+| **Jira & task control** | Create, update, and close Jira tickets; enforce the ticket → branch → PR flow | OpenClaw Jira integration |
+| **Implementation** | Per-service specialist agents (protocol parser, ingestor, platform API, web dashboard, QA) write code with TDD and run quality gates before handing off | **Claude Code** + **Kimi CLI** |
+| **Code review** | Automated review against the project's coding standards, cross-service contract checks, and the routing table in `CLAUDE.md` | OpenClaw reviewer agents |
+| **Deploy & ops** | Build, push, and deploy via CI/CD; post-deploy health checks; infrastructure configuration | OpenClaw deploy agents |
+| **Orchestration** | Every command above is dispatched and monitored from a single **Telegram** chat — the human operator steers the agents, approves PRs, and makes architectural calls without touching an IDE | Telegram ↔ OpenClaw bridge |
+
+The `CLAUDE.md` file at the repo root, the agent and skill definitions under `.claude/` (gitignored, developer-machine only), and the ADRs under `docs/adr/` are artifacts of this harness. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for a walkthrough of the system itself.
 
 ---
 
@@ -772,12 +788,6 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for branch naming, commit convention, and
 - Branch off `main`: `git checkout -b feature/<ticket>-short-description`
 - Conventional Commits (`feat(scope): …`, `fix(scope): …`, `docs(scope): …`)
 - Open a PR, wait for CI to go green, request review, merge once approved
-
----
-
-## 🛠️ Development notes
-
-This repository was built with the help of **OpenClaw**'s autonomous-agent framework — per-service specialist agents (protocol parser, ingestor, platform API, web dashboard, QA) coordinated by a tech-lead orchestrator, driven from the project's workflow skills. The `CLAUDE.md` file at the repo root, the agent and skill definitions under `.claude/` (developer-machine only — gitignored), and the ADRs under `docs/adr/` are all part of that harness. Using OpenClaw allowed each change to be routed to the right specialist, validated against the service-specific quality gates, and committed through a consistent conventional-commit flow, keeping the history coherent across the four workspaces.
 
 ---
 
